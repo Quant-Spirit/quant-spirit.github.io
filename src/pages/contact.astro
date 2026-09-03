@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/shared.css';
+
+const emails = [
+  { address: 'chenzh85@msu.edu', label: 'Research inquiries' },
+  { address: 'drshadyk98@gmail.com', label: 'General contact' },
+];
+---
+
+<Layout title="Contact — Quant-Spirit">
+  <Nav />
+  <div class="page">
+    <header class="page-header">
+      <h1>Contact</h1>
+      <p>Reach out for collaborations, research questions, or joining the collective.</p>
+    </header>
+
+    <section class="section">
+      <div class="container">
+        <div class="contact-grid">
+          {emails.map(({ address, label }) => (
+            <a href={`mailto:${address}`} class="contact-card">
+              <span class="contact-label">{label}</span>
+              <span class="contact-email">{address}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <Footer />
+  </div>
+</Layout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .contact-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--text);
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .contact-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+  .contact-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .contact-email {
+    font-family: var(--mono);
+    font-size: 1rem;
+    color: var(--accent);
+  }
+</style>

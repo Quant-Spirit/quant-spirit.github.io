@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/shared.css';
+---
+
+<Layout title="Members — Quant-Spirit">
+  <Nav />
+  <div class="page">
+    <header class="page-header">
+      <h1>Members</h1>
+      <p>Researchers and engineers building open quant AI for markets.</p>
+    </header>
+
+    <section class="section">
+      <div class="container">
+        <div class="team-grid">
+          <a href="https://github.com/CurryTang" target="_blank" class="team-card">
+            <img src="https://github.com/CurryTang.png" alt="CurryTang" class="avatar" />
+            <h3>CurryTang</h3>
+            <p class="team-role">Founder</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <Footer />
+  </div>
+</Layout>
+
+<style>
+  .team-grid {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .team-card {
+    text-align: center;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+    transition: border-color 0.3s, transform 0.3s;
+    min-width: 180px;
+    color: var(--text);
+  }
+  .team-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin-bottom: 1rem;
+    border: 2px solid var(--border);
+  }
+  .team-card h3 {
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+  }
+  .team-role {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+</style>

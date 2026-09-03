@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/shared.css';
+---
+
+<Layout title="Artifacts — Quant-Spirit">
+  <Nav />
+  <div class="page">
+    <header class="page-header">
+      <h1>Artifacts</h1>
+      <p>Code, models, datasets, and reproducible experiment bundles.</p>
+    </header>
+
+    <section class="section">
+      <div class="container">
+        <div class="empty-state">
+          <p>Artifacts coming soon. Follow our progress on GitHub.</p>
+          <p style="margin-top: 1rem;">
+            <a href="https://github.com/Quant-Spirit" target="_blank">github.com/Quant-Spirit →</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <Footer />
+  </div>
+</Layout>

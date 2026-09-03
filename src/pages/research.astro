@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/shared.css';
+
+const projects = [
+  {
+    status: 'Ongoing',
+    title: 'Foundation Model for Quantitative Prediction',
+    description:
+      'Building a general-purpose foundation model trained on multi-market quantitative data — spanning prediction markets, crypto order books, and macro event streams — for unified forecasting and signal extraction.',
+  },
+  {
+    status: 'Ongoing',
+    title: 'Agentic Post-Training for Market Deep Research',
+    description:
+      'Agent-driven post-training workflows that synthesize market research, news, social signals, and on-chain data into structured quant insights and trading hypotheses.',
+  },
+];
+---
+
+<Layout title="Research — Quant-Spirit">
+  <Nav />
+  <div class="page">
+    <header class="page-header">
+      <h1>Research</h1>
+      <p>Open quantitative research on prediction markets and crypto markets.</p>
+    </header>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Ongoing Works</h2>
+        <div class="card-grid">
+          {projects.map((p) => (
+            <article class="card">
+              <span class="tag tag-ongoing">{p.status}</span>
+              <h3>{p.title}</h3>
+              <p>{p.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <Footer />
+  </div>
+</Layout>
