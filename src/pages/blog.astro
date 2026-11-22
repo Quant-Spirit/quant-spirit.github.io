@@ -6,6 +6,17 @@ import '../styles/shared.css';
 
 const posts = [
   {
+    title: 'OpenRFM: Frontier Relational Prediction from Synthetic Data',
+    series: 'Foundation Models for Prediction • Part I',
+    description:
+      'An open relational foundation model pre-trained only on synthetic databases: what a good relational predictor needs, how the adapter and memory read history, the synthetic prior, the LLM harness, and results on 32 tasks.',
+    url: '/blog/02-openrfm/',
+    tag: 'Research',
+    date: 'Nov 2026',
+    readTime: '38 slides',
+    cta: 'View slides →',
+  },
+  {
     title: 'Demystifying the Machine: An Introduction to Quant',
     series: 'Foundations of Quantitative Finance • Part I',
     description:
@@ -39,7 +50,7 @@ const posts = [
               <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.6rem; color: var(--text); line-height: 1.35;">{post.title}</h3>
               <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; flex-grow: 1;">{post.description}</p>
               <div style="margin-top: 1.25rem; font-size: 0.88rem; font-weight: 500; color: var(--accent); display: flex; align-items: center; gap: 0.4rem;">
-                Read article →
+                {post.cta ?? 'Read article →'}
               </div>
             </a>
           ))}
