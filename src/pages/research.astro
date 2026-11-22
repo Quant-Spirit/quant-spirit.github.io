@@ -10,6 +10,10 @@ const projects = [
     title: 'Foundation Model for Prediction',
     description:
       'A general-purpose foundation model for prediction on relational and time-series data. It targets enterprise tasks such as churn and sales, financial outcomes, and market signals from prediction markets and crypto.',
+    links: [
+      { label: 'Talk: OpenRFM →', href: '/talks/openrfm/' },
+      { label: 'Paper →', href: 'https://arxiv.org/abs/2606.04320' },
+    ],
   },
   {
     status: 'Ongoing',
@@ -37,6 +41,13 @@ const projects = [
               <span class="tag tag-ongoing">{p.status}</span>
               <h3>{p.title}</h3>
               <p>{p.description}</p>
+              {p.links && (
+                <p class="card-links">
+                  {p.links.map((l) => (
+                    <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined}>{l.label}</a>
+                  ))}
+                </p>
+              )}
             </article>
           ))}
         </div>
@@ -46,3 +57,7 @@ const projects = [
     <Footer />
   </div>
 </Layout>
+
+<style>
+  .card-links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: 0.8rem; }
+</style>
