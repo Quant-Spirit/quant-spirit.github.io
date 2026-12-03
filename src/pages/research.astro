@@ -6,7 +6,7 @@ import '../styles/shared.css';
 
 const projects = [
   {
-    status: 'Ongoing',
+    status: 'Released',
     title: 'Foundation Model for Prediction',
     description:
       'A general-purpose foundation model for prediction on relational and time-series data. It targets enterprise tasks such as churn and sales, financial outcomes, and market signals from prediction markets and crypto.',
@@ -43,9 +43,31 @@ const projects = [
       <div class="container">
         <h2 class="section-title">Ongoing Works</h2>
         <div class="card-grid">
-          {projects.map((p) => (
+          {projects.filter((p) => p.status === 'Ongoing').map((p) => (
             <article class="card">
               <span class="tag tag-ongoing">{p.status}</span>
+              <h3>{p.title}</h3>
+              <p>{p.description}</p>
+              {p.links && (
+                <p class="card-links">
+                  {p.links.map((l) => (
+                    <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined}>{l.label}</a>
+                  ))}
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Released Works</h2>
+        <div class="card-grid">
+          {projects.filter((p) => p.status !== 'Ongoing').map((p) => (
+            <article class="card">
+              <span class="tag">{p.status}</span>
               <h3>{p.title}</h3>
               <p>{p.description}</p>
               {p.links && (
