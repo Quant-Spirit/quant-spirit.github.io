@@ -2328,15 +2328,15 @@ class: p1
 
 ## Principle 3 (cont.): rank grows with depth (flow-of-ranks)
 
-- Theorem 3: on low-rank inputs, Q/K/V can be replaced by rank-d̃ matrices with error O(√d·σ_{d̃+1}); on high-rank inputs (text, images) the error is at least σ_{d̃+1}/4
-- With the same architecture, Chronos's W_Q rank barely grows with width, while T5's grows almost linearly
+- Theorem 3: on low-rank inputs, Q/K/V can be replaced by rank-$\tilde d$ matrices with error $O(\sqrt{d}\,\sigma_{\tilde d+1})$; on high-rank inputs (text, images) the error is at least $\sigma_{\tilde d+1}/4$
+- With the same architecture, the rank of Chronos's $W_Q$ barely grows with width, while T5's grows almost linearly
 - Flow-of-ranks (Theorem 4): residual attention raises rank layer by layer, faster with more heads, so early layers compress best
 
 | Truncating a trained Chronos's attention matrices | 7.3% | 15.1% | 23.7% | 39.3% | 100% |
 |---|---:|---:|---:|---:|---:|
 | Zero-shot MASE (relative to original) | 3.435 | 1.576 | 1.011 | 0.994 | 1.000 |
 
-Pretraining with rank ⌈d̃₀(1+i)^α⌉ in layer i extends the speed and accuracy frontier; the compressed Chronos-Bolt beats local methods on both.
+Pretraining with rank $\lceil \tilde d_0\,(1+i)^{\alpha}\rceil$ in layer $i$ extends the speed and accuracy frontier; the compressed Chronos-Bolt beats local methods on both.
 
 
 
@@ -6804,15 +6804,15 @@ class: p1
 
 ## 原理三（续）：秩随深度上升（flow-of-ranks）
 
-- 定理 3：输入低秩时，Q/K/V 可以换成秩 d̃ 的矩阵，误差 O(√d·σ_{d̃+1})；输入高秩时（文本、图像）误差下界是 σ_{d̃+1}/4，压不动
-- 同一架构下，Chronos 的 W_Q 秩几乎不随隐维增长，T5 的秩随隐维近似线性增长
+- 定理 3：输入低秩时，Q/K/V 可以换成秩 $\tilde d$ 的矩阵，误差 $O(\sqrt{d}\,\sigma_{\tilde d+1})$；输入高秩时（文本、图像）误差下界是 $\sigma_{\tilde d+1}/4$，压不动
+- 同一架构下，Chronos 的 $W_Q$ 的秩几乎不随隐维增长，T5 的秩随隐维近似线性增长
 - flow-of-ranks（定理 4）：残差注意力层让秩逐层上升，头数越多升得越快；所以浅层最容易压缩
 
 | 截断已训练 Chronos 的注意力矩阵 | 7.3% | 15.1% | 23.7% | 39.3% | 100% |
 |---|---:|---:|---:|---:|---:|
 | 零样本 MASE（相对原模型） | 3.435 | 1.576 | 1.011 | 0.994 | 1.000 |
 
-从头预训练时第 i 层用秩 ⌈d̃₀(1+i)^α⌉，扩展了速度与精度的前沿；压缩的 Chronos-Bolt 在速度和精度上同时超过局部方法。
+从头预训练时第 $i$ 层用秩 $\lceil \tilde d_0\,(1+i)^{\alpha}\rceil$，扩展了速度与精度的前沿；压缩的 Chronos-Bolt 在速度和精度上同时超过局部方法。
 
 
 
