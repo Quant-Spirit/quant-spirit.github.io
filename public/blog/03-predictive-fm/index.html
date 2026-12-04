@@ -11914,8 +11914,9 @@ Deck.prototype._restore = function () {
   var q = new URLSearchParams(location.search);
   var m = /^#\/(\d+)(?:\/(\d+))?/.exec(location.hash);
   var want = q.get('mode') || (m ? 'present' : (this.cfg.mode || 'blog'));
-  var saved = !m && !location.hash && !q.get('mode') ? posLoad() : null;
-  if (saved) { m = saved.m; want = saved.mode; }
+  /* no slide in the URL: the remembered one, in the remembered mode unless ?mode= asks for one */
+  var saved = !m && !location.hash ? posLoad() : null;
+  if (saved) { m = saved.m; if (!q.get('mode')) want = saved.mode; }
 
   this.root.setAttribute('data-mode', 'blog');
   document.documentElement.setAttribute('data-deck-mode', 'blog');
