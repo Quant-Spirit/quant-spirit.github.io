@@ -11574,6 +11574,7 @@ Deck.prototype.setMode = function (m) {
   document.documentElement.setAttribute('data-deck-mode', m);
   var btn = this.root.querySelector('[data-act="mode"]');
   if (btn) btn.textContent = m === 'blog' ? 'Present' : 'Read';
+  if (m === 'blog') posClear();   // reading mode was chosen: do not reopen in present mode
 
   if (m === 'present') {
     var self = this;
@@ -11749,9 +11750,30 @@ Deck.prototype._sync = function () {
 
   if (this.mode === 'present') {
     var h = '#/' + (this.i + 1) + '/' + this.ov;
-    if (location.hash !== h) history.replaceState(null, '', h);
+    if (location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) {} }
+    posSave(this.i + 1, this.ov);
   }
 };
+
+/* Remembered position: a reload that loses the hash (a republished page, an embedding frame) reopens
+   on the slide last shown. localStorage when the page may use it, window.name as the fallback. */
+var POS_KEY = 'deck-pos:' + location.pathname + ':' + document.title;
+function posSave(i, ov) {
+  var v = i + '/' + ov;
+  try { localStorage.setItem(POS_KEY, v); } catch (e) {}
+  try { window.name = 'deck-pos=' + v; } catch (e) {}
+}
+function posClear() {
+  try { localStorage.removeItem(POS_KEY); } catch (e) {}
+  try { if (/^deck-pos=/.test(window.name || '')) window.name = ''; } catch (e) {}
+}
+function posLoad() {
+  var v = null;
+  try { v = localStorage.getItem(POS_KEY); } catch (e) {}
+  if (!v) { var n = /^deck-pos=(\d+\/\d+)$/.exec(window.name || ''); v = n && n[1]; }
+  var m = /^(\d+)\/(\d+)$/.exec(v || '');
+  return m ? [m[0], m[1], m[2]] : null;
+}
 
 Deck.prototype._buildToc = function () {
   var nav = this.root.querySelector('.toc'), html = '', lastSec = null;
@@ -11893,6 +11915,10 @@ Deck.prototype._restore = function () {
   var q = new URLSearchParams(location.search);
   var m = /^#\/(\d+)(?:\/(\d+))?/.exec(location.hash);
   var want = q.get('mode') || (m ? 'present' : (this.cfg.mode || 'blog'));
+  if (!m && !location.hash && (want === 'present' || !q.get('mode'))) {
+    m = posLoad();
+    if (m) want = 'present';
+  }
 
   this.root.setAttribute('data-mode', 'blog');
   document.documentElement.setAttribute('data-deck-mode', 'blog');
