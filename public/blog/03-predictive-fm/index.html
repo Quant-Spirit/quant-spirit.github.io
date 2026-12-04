@@ -1306,6 +1306,16 @@ html[lang="en"] .deck[data-mode="present"] .ptr .anim-svg {max-height:68cqh;}
 html[lang="en"] .deck[data-mode="present"] .ix .col a {font-size:1.04cqw; padding:.6cqh .35cqw;}
 html[lang="en"] .deck[data-mode="present"] .ix .col a.ix-h {font-size:1.1cqw; min-height:8cqh;}
 
+/* back-to-index button, added to every slide by index_links.py */
+.deck p.ix-back {display:none; margin:0;}
+.deck[data-mode="present"] .slide p.ix-back {display:block; position:fixed; top:12px; right:118px; z-index:60; line-height:1;}
+.deck p.ix-back a {display:inline-flex; align-items:center; gap:5px; padding:6px 12px; font:600 .8rem var(--sans, system-ui, sans-serif); line-height:1;
+  color:#39744c; background:#fff; border:1px solid #b9c9bd; border-radius:999px; text-decoration:none;}
+.deck p.ix-back a::before {content:"\2630"; font-size:.9em;}
+.deck p.ix-back a:hover, .deck p.ix-back a:focus-visible {background:#39744c; color:#fff; border-color:#39744c;}
+.deck.overview p.ix-back {display:none !important;}
+@media print {.deck p.ix-back {display:none !important;}}
+
 </style>
 <style data-reader>
 .deck .ctl [data-act="mode"],.deck .ctl [data-act="presenter"],.deck .ctl [data-act="notes"],.deck .hint,.deck .notes-panel{display:none!important}
@@ -1339,6 +1349,8 @@ November 2026
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p0 map
@@ -1350,6 +1362,8 @@ class: p0 map
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1454,6 +1468,8 @@ class: p0 map
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p0 map
@@ -1471,6 +1487,8 @@ class: p0 map
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p0 inp
@@ -1485,6 +1503,8 @@ class: p0 inp
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 layout: section
@@ -1492,6 +1512,8 @@ layout: section
 # Time-series foundation models
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1517,6 +1539,8 @@ $$\theta^\star=\arg\min_\theta\ \mathbb E_{(y,X)\sim\mathcal D}\textstyle\sum_{t
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1
@@ -1536,6 +1560,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 data
@@ -1551,6 +1577,8 @@ class: p1 data
 Other fev-bench tasks: frequencies from 15 minutes to a year, median lengths from 21 to 175,292 steps, 1 to 30,490 series, up to 100 targets.
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1573,6 +1601,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 tsfm
@@ -1584,6 +1614,8 @@ class: p1 tsfm
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1599,6 +1631,8 @@ class: p1 patch
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 attn
@@ -1613,6 +1647,8 @@ class: p1 attn
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 pbx
@@ -1626,6 +1662,8 @@ class: p1 pbx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1642,6 +1680,8 @@ class: p1 pbx
 **Definition**: with $u = y - c$, $\rho_q(u) = \max\{q\,u,\ (q-1)\,u\}$. With unit costs $c_u$ (short) and $c_o$ (left over), $q = c_u/(c_u+c_o)$; $\rho_{0.5}(u) = |u|/2$.
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1660,6 +1700,8 @@ class: p1 pbx pa1
 - **20 → 200**: that point is still above, the counts do not change, so the optimum stays; the mean follows the values. Many zeros, two peaks or a long tail never change "a share q below"
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1694,6 +1736,8 @@ Its quantile $\mu^*+\sigma^*\Phi^{-1}(q)$ depends only on mean and variance; if 
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 pbx pa1 pb2s
@@ -1712,6 +1756,8 @@ class: p1 pbx pa1 pb2s
 - **SQL and WQL**: both divide 2 × pinball by a scale so series of different magnitudes can be averaged. SQL (scaled quantile loss, fev-bench) divides by the mean absolute error of the seasonal naive forecast on the history; WQL (weighted quantile loss, GIFT-Eval) divides by the sum of absolute true values
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1746,6 +1792,8 @@ The second term does not depend on the forecast; the first is 0 only at $\hat F=
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 pbx
@@ -1764,6 +1812,8 @@ class: p1 pbx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 pbx
@@ -1781,6 +1831,8 @@ class: p1 pbx
 **The mean is biased**: $h^{-1}=\sinh$ is strictly convex on $z>0$, so by Jensen $\sinh(\mathbb E Z)<\mathbb E\,\sinh(Z)=\mathbb E X$. Here $\bar z=12.091/5=2.418$ and $\sinh(2.418)=5.57<20$.
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1802,6 +1854,8 @@ On Exp(1), $c^*=-\ln(1-q)$ and $f(c^*)=1-q$, so the variance is $q/(1-q)$: 1, 4,
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 pbx
@@ -1822,6 +1876,8 @@ Only the marginals $F_t$ appear, never the joint $F_{1:H}$: equal marginals with
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 qm
@@ -1835,6 +1891,8 @@ class: p1 qm
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1852,6 +1910,8 @@ Chronos-2 outputs marginal quantiles for each time step and variate, with no sam
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 paths
@@ -1865,6 +1925,8 @@ class: p1 paths
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1880,6 +1942,8 @@ class: p1 fmx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 pfm
@@ -1894,6 +1958,8 @@ class: p1 pfm
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 pfa
@@ -1907,6 +1973,8 @@ class: p1 pfa
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1928,6 +1996,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 pdd
@@ -1941,6 +2011,8 @@ class: p1 pdd
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -1971,6 +2043,8 @@ class: p1
 Control: a task-specific Gaussian AR(1) copula lifts TimesFM-3 to 0.5243, shrinking the gap to PathFM-126M from 0.051 to 0.014.
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2005,6 +2079,8 @@ Univariate generators: Gaussian-process kernel compositions (KernelSynth), ARMA,
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 ks
@@ -2019,6 +2095,8 @@ class: p1 ks
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 mv
@@ -2032,6 +2110,8 @@ class: p1 mv
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2059,6 +2139,8 @@ SDE generator: a regime-switching OU process dy = θ(μ − y)dt + σ dW, with �
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1
@@ -2085,6 +2167,8 @@ class: p1
 :::
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2114,6 +2198,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 fev
@@ -2130,6 +2216,8 @@ Seasonal naive repeats the last seasonal period (m = 12 for monthly data) and is
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1
@@ -2145,6 +2233,8 @@ $$p(y_{t+1:t+H} \mid y_{1:t}) = \int p(y_{t+1:t+H} \mid y_{1:t}, f)\, p(f \mid y
 - Too many unpredictable components in the prior widen all forecast intervals; too few produce overconfident forecasts
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2163,6 +2253,8 @@ class: p1
 - Cross-entropy and pinball score the forecast; flow matching regresses velocities, so PathFM adds fair CRPS afterwards
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2191,6 +2283,8 @@ Corollary: series without repeatable patterns (such as low signal-to-noise retur
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1 kern
@@ -2204,6 +2298,8 @@ class: p1 kern
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2224,6 +2320,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p1
@@ -2242,6 +2340,8 @@ Pretraining with rank ⌈d̃₀(1+i)^α⌉ in layer i extends the speed and accu
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 layout: section
@@ -2249,6 +2349,8 @@ layout: section
 # Prior-fitted models: tabular and relational data
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2261,6 +2363,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2283,6 +2387,8 @@ This approximates Bayesian inference under the prior. When the prior does not ma
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 tabx
@@ -2296,6 +2402,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2311,6 +2419,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 tabx
@@ -2324,6 +2434,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2339,6 +2451,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 tabx
@@ -2353,6 +2467,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 tabx
@@ -2366,6 +2482,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2396,6 +2514,8 @@ class: p2
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 tabx
@@ -2409,6 +2529,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2424,6 +2546,8 @@ class: p2 tabx ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 tabx
@@ -2437,6 +2561,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2452,6 +2578,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 tabx
@@ -2466,6 +2594,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 ptr
@@ -2477,6 +2607,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2497,6 +2629,8 @@ class: p2 cmpt
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 tsp
@@ -2510,6 +2644,8 @@ class: p2 tsp
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2525,6 +2661,8 @@ class: p2 tsp
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 ptr
@@ -2538,6 +2676,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2553,6 +2693,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 ptr
@@ -2564,6 +2706,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2577,6 +2721,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 ptr
@@ -2588,6 +2734,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2603,6 +2751,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 ptr
@@ -2616,6 +2766,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2634,6 +2786,8 @@ class: p2
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 ptr
@@ -2647,6 +2801,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2662,6 +2818,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 ptr
@@ -2675,6 +2833,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2690,6 +2850,8 @@ class: p2 relc
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 relx
@@ -2703,6 +2865,8 @@ class: p2 relx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2737,6 +2901,8 @@ class: p2
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 ptr
@@ -2750,6 +2916,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2765,6 +2933,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2 relx
@@ -2779,6 +2949,8 @@ class: p2 relx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p2
@@ -2792,6 +2964,8 @@ class: p2
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 layout: section
@@ -2799,6 +2973,8 @@ layout: section
 # World models
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2812,6 +2988,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -2823,6 +3001,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2836,6 +3016,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -2847,6 +3029,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2860,6 +3044,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -2871,6 +3057,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2884,6 +3072,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -2895,6 +3085,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2910,6 +3102,8 @@ class: p3 wmx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -2922,6 +3116,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -2933,6 +3129,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2948,6 +3146,8 @@ class: p3 vj
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -2959,6 +3159,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2972,6 +3174,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -2983,6 +3187,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -2998,6 +3204,8 @@ class: p3 cem
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3009,6 +3217,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3022,6 +3232,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3033,6 +3245,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3047,6 +3261,8 @@ class: p3 rs
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3058,6 +3274,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3071,6 +3289,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3082,6 +3302,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3095,6 +3317,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3106,6 +3330,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3119,6 +3345,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3130,6 +3358,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3143,6 +3373,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3154,6 +3386,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3167,6 +3401,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3178,6 +3414,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3191,6 +3429,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3202,6 +3442,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3215,6 +3457,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3226,6 +3470,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3239,6 +3485,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3250,6 +3498,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3263,6 +3513,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3274,6 +3526,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3287,6 +3541,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3298,6 +3554,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3311,6 +3569,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3322,6 +3582,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3335,6 +3597,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3346,6 +3610,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3359,6 +3625,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3370,6 +3638,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3383,6 +3653,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p3 ptr
@@ -3394,6 +3666,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3410,6 +3684,8 @@ class: p3
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 layout: section
@@ -3417,6 +3693,8 @@ layout: section
 # LLMs as forecasters
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3430,6 +3708,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3441,6 +3721,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3454,6 +3736,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3465,6 +3749,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3478,6 +3764,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3489,6 +3777,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3502,6 +3792,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3513,6 +3805,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3526,6 +3820,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3537,6 +3833,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3550,6 +3848,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3561,6 +3861,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3574,6 +3876,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3585,6 +3889,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3598,6 +3904,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3609,6 +3917,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3622,6 +3932,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3633,6 +3945,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3646,6 +3960,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3657,6 +3973,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3670,6 +3988,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3681,6 +4001,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3694,6 +4016,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3705,6 +4029,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3718,6 +4044,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3729,6 +4057,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3742,6 +4072,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3753,6 +4085,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3766,6 +4100,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3777,6 +4113,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3790,6 +4128,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3801,6 +4141,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3814,6 +4156,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3825,6 +4169,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3838,6 +4184,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3850,6 +4198,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p4 ptr
@@ -3861,6 +4211,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3877,6 +4229,8 @@ class: p4
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 layout: section
@@ -3884,6 +4238,8 @@ layout: section
 # Applications in quantitative finance
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3897,6 +4253,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -3908,6 +4266,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3921,6 +4281,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -3932,6 +4294,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3945,6 +4309,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -3956,6 +4322,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3969,6 +4337,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -3980,6 +4350,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -3993,6 +4365,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4004,6 +4378,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4017,6 +4393,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4028,6 +4406,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4041,6 +4421,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4052,6 +4434,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4065,6 +4449,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4076,6 +4462,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4094,6 +4482,8 @@ class: p5 kro
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4105,6 +4495,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4118,6 +4510,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4129,6 +4523,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4142,6 +4538,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4153,6 +4551,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4166,6 +4566,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4177,6 +4579,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4190,6 +4594,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4201,6 +4607,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4214,6 +4622,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4225,6 +4635,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4238,6 +4650,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4249,6 +4663,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4262,6 +4678,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4273,6 +4691,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4286,6 +4706,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4297,6 +4719,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4310,6 +4734,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4321,6 +4747,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4334,6 +4762,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4345,6 +4775,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4358,6 +4790,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4369,6 +4803,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4382,6 +4818,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4393,6 +4831,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4406,6 +4846,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4417,6 +4859,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4430,6 +4874,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4441,6 +4887,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4454,6 +4902,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4465,6 +4915,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4478,6 +4930,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4489,6 +4943,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4502,6 +4958,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4513,6 +4971,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4526,6 +4986,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4537,6 +4999,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4550,6 +5014,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4561,6 +5027,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4574,6 +5042,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4585,6 +5055,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4598,6 +5070,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4609,6 +5083,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4622,6 +5098,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4633,6 +5111,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4646,6 +5126,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4657,6 +5139,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4670,6 +5154,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4681,6 +5167,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4694,6 +5182,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4705,6 +5195,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4720,6 +5212,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4731,6 +5225,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4744,6 +5240,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4755,6 +5253,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4768,6 +5268,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4779,6 +5281,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4792,6 +5296,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p5 ptr
@@ -4804,6 +5310,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 layout: section
@@ -4811,6 +5319,8 @@ layout: section
 # The boundary between symbolic and parametric models
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4824,6 +5334,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -4835,6 +5347,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4848,6 +5362,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -4859,6 +5375,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4872,6 +5390,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -4883,6 +5403,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4896,6 +5418,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -4907,6 +5431,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4920,6 +5446,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -4931,6 +5459,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4944,6 +5474,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -4955,6 +5487,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4968,6 +5502,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -4979,6 +5515,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -4992,6 +5530,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -5003,6 +5543,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -5016,6 +5558,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -5027,6 +5571,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -5040,6 +5586,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -5051,6 +5599,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -5064,6 +5614,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -5075,6 +5627,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -5088,6 +5642,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -5099,6 +5655,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -5112,6 +5670,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -5123,6 +5683,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -5136,6 +5698,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -5147,6 +5711,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -5160,6 +5726,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 class: p6 ptr
@@ -5171,6 +5739,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 ---
 
@@ -5184,11 +5754,15 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
+
 ---
 
 layout: end
 
 # Thank you
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">Index</a></p>
 
 </script>
 <script type="text/plain" data-deck-lang="zh">---
@@ -5209,6 +5783,8 @@ layout: title
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p0 map
@@ -5220,6 +5796,8 @@ class: p0 map
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5324,6 +5902,8 @@ class: p0 map
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p0 map
@@ -5341,6 +5921,8 @@ class: p0 map
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p0 inp
@@ -5355,6 +5937,8 @@ class: p0 inp
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 layout: section
@@ -5362,6 +5946,8 @@ layout: section
 # 时间序列基础模型
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5387,6 +5973,8 @@ $$\theta^\star=\arg\min_\theta\ \mathbb E_{(y,X)\sim\mathcal D}\textstyle\sum_{t
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1
@@ -5406,6 +5994,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 data
@@ -5421,6 +6011,8 @@ class: p1 data
 其他 fev-bench 任务：频率从 15 分钟到 1 年，长度中位数从 21 到 175,292 步，序列从 1 条到 30,490 条，目标最多 100 个。
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5443,6 +6035,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 tsfm
@@ -5454,6 +6048,8 @@ class: p1 tsfm
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5469,6 +6065,8 @@ class: p1 patch
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 attn
@@ -5483,6 +6081,8 @@ class: p1 attn
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 pbx
@@ -5496,6 +6096,8 @@ class: p1 pbx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5512,6 +6114,8 @@ class: p1 pbx
 **定义**：令 $u = y - c$，$\rho_q(u) = \max\{q\,u,\ (q-1)\,u\}$。少备单价 $c_u$、多备单价 $c_o$ 时 $q = c_u/(c_u+c_o)$；$\rho_{0.5}(u) = |u|/2$。
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5530,6 +6134,8 @@ class: p1 pbx pa1
 - **20 → 200**：这个点仍在上面，个数没变，最优点不动；均值却跟着数值变。很多 0、两个峰、长尾，都不影响“下面占 q”这个答案
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5564,6 +6170,8 @@ $$\mu^*=\mathbb E\,Y,\qquad \sigma^{*2}=\operatorname{Var}Y$$
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 pbx pa1 pb2s
@@ -5582,6 +6190,8 @@ class: p1 pbx pa1 pb2s
 - **SQL 与 WQL**：都是 2 × pinball 除以一个尺度，让量级不同的序列能放在一起平均。SQL（scaled quantile loss，fev-bench）除以季节性朴素预测在历史上的平均绝对误差；WQL（weighted quantile loss，GIFT-Eval）除以真实值绝对值之和
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5616,6 +6226,8 @@ $$\mathbb E\big[(\hat F-\mathbf 1\{Y\le x\})^2\big]=(\hat F-F)^2+F(1-F)$$
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 pbx
@@ -5634,6 +6246,8 @@ class: p1 pbx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 pbx
@@ -5651,6 +6265,8 @@ class: p1 pbx
 **均值有偏**：$h^{-1}=\sinh$ 在 $z>0$ 上严格凸，由 Jensen 不等式 $\sinh(\mathbb E Z)<\mathbb E\,\sinh(Z)=\mathbb E X$。例中 $\bar z=12.091/5=2.418$，$\sinh(2.418)=5.57<20$。
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5672,6 +6288,8 @@ Exp(1) 上 $c^*=-\ln(1-q)$，$f(c^*)=1-q$，方差 $=q/(1-q)$：q = 0.5、0.8、
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 pbx
@@ -5692,6 +6310,8 @@ $$\mathbb E\Big[\sum_{t=1}^{H}\sum_{k}\rho_{q_k}(Y_t-c_{t,k})\Big]=\sum_{t=1}^{H
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 qm
@@ -5705,6 +6325,8 @@ class: p1 qm
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5722,6 +6344,8 @@ Chronos-2 只输出每个时间步、每个变量的边际分位数，不生成�
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 paths
@@ -5735,6 +6359,8 @@ class: p1 paths
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5750,6 +6376,8 @@ class: p1 fmx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 pfm
@@ -5764,6 +6392,8 @@ class: p1 pfm
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 pfa
@@ -5777,6 +6407,8 @@ class: p1 pfa
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5798,6 +6430,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 pdd
@@ -5811,6 +6445,8 @@ class: p1 pdd
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5841,6 +6477,8 @@ class: p1
 对照：给 TimesFM-3 拟合任务专用的 AR(1) 高斯 copula 后，FPS 升到 0.5243，与 PathFM-126M 的差距从 0.051 缩到 0.014。
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5875,6 +6513,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 ks
@@ -5889,6 +6529,8 @@ class: p1 ks
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 mv
@@ -5902,6 +6544,8 @@ class: p1 mv
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5929,6 +6573,8 @@ SDE 生成器：体制切换的 OU 过程 dy = θ(μ − y)dt + σ dW，θ、μ�
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1
@@ -5955,6 +6601,8 @@ class: p1
 :::
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -5984,6 +6632,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 fev
@@ -6000,6 +6650,8 @@ class: p1 fev
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1
@@ -6015,6 +6667,8 @@ $$p(y_{t+1:t+H} \mid y_{1:t}) = \int p(y_{t+1:t+H} \mid y_{1:t}, f)\, p(f \mid y
 - 先验里不可预测的成分太多，所有预测区间都会变宽；太少，模型会过度自信
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6033,6 +6687,8 @@ class: p1
 - 区别在损失：交叉熵和 pinball 直接给预测打分，flow matching 只回归速度，所以 PathFM 后训练再加 fair CRPS
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6061,6 +6717,8 @@ Chronos 在 135 个从未见过的混沌系统上零样本预测，与在同一�
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1 kern
@@ -6074,6 +6732,8 @@ class: p1 kern
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6094,6 +6754,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p1
@@ -6112,6 +6774,8 @@ class: p1
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 layout: section
@@ -6119,6 +6783,8 @@ layout: section
 # 先验拟合模型：表格与关系数据
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6131,6 +6797,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6153,6 +6821,8 @@ $$\ell_\theta = \mathbb{E}_{D, x, y}\big[-\log q_\theta(y \mid x, D)\big] = \mat
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 tabx
@@ -6166,6 +6836,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6181,6 +6853,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 tabx
@@ -6194,6 +6868,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6209,6 +6885,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 tabx
@@ -6223,6 +6901,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 tabx
@@ -6236,6 +6916,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6266,6 +6948,8 @@ class: p2
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 tabx
@@ -6279,6 +6963,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6294,6 +6980,8 @@ class: p2 tabx ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 tabx
@@ -6307,6 +6995,8 @@ class: p2 tabx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6322,6 +7012,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 tabx
@@ -6336,6 +7028,8 @@ class: p2 tabx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 ptr
@@ -6347,6 +7041,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6367,6 +7063,8 @@ class: p2 cmpt
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 tsp
@@ -6380,6 +7078,8 @@ class: p2 tsp
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6395,6 +7095,8 @@ class: p2 tsp
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 ptr
@@ -6408,6 +7110,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6423,6 +7127,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 ptr
@@ -6434,6 +7140,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6447,6 +7155,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 ptr
@@ -6458,6 +7168,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6473,6 +7185,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 ptr
@@ -6486,6 +7200,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6504,6 +7220,8 @@ class: p2
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 ptr
@@ -6517,6 +7235,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6532,6 +7252,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 ptr
@@ -6545,6 +7267,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6560,6 +7284,8 @@ class: p2 relc
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 relx
@@ -6573,6 +7299,8 @@ class: p2 relx
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6607,6 +7335,8 @@ class: p2
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 ptr
@@ -6620,6 +7350,8 @@ class: p2 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6635,6 +7367,8 @@ class: p2 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2 relx
@@ -6649,6 +7383,8 @@ class: p2 relx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p2
@@ -6662,6 +7398,8 @@ class: p2
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 layout: section
@@ -6669,6 +7407,8 @@ layout: section
 # 世界模型
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6682,6 +7422,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6693,6 +7435,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6706,6 +7450,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6717,6 +7463,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6730,6 +7478,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6741,6 +7491,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6754,6 +7506,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6765,6 +7519,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6780,6 +7536,8 @@ class: p3 wmx
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6792,6 +7550,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6803,6 +7563,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6818,6 +7580,8 @@ class: p3 vj
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6829,6 +7593,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6842,6 +7608,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6853,6 +7621,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6868,6 +7638,8 @@ class: p3 cem
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6879,6 +7651,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6892,6 +7666,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6903,6 +7679,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6917,6 +7695,8 @@ class: p3 rs
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6928,6 +7708,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6941,6 +7723,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6952,6 +7736,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6965,6 +7751,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -6976,6 +7764,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -6989,6 +7779,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7000,6 +7792,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7013,6 +7807,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7024,6 +7820,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7037,6 +7835,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7048,6 +7848,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7061,6 +7863,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7072,6 +7876,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7085,6 +7891,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7096,6 +7904,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7109,6 +7919,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7120,6 +7932,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7133,6 +7947,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7144,6 +7960,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7157,6 +7975,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7168,6 +7988,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7181,6 +8003,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7192,6 +8016,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7205,6 +8031,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7216,6 +8044,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7229,6 +8059,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7240,6 +8072,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7253,6 +8087,8 @@ class: p3 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p3 ptr
@@ -7264,6 +8100,8 @@ class: p3 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7280,6 +8118,8 @@ class: p3
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 layout: section
@@ -7287,6 +8127,8 @@ layout: section
 # LLM 做预测
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7300,6 +8142,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7311,6 +8155,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7324,6 +8170,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7335,6 +8183,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7348,6 +8198,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7359,6 +8211,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7372,6 +8226,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7383,6 +8239,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7396,6 +8254,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7407,6 +8267,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7420,6 +8282,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7431,6 +8295,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7444,6 +8310,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7455,6 +8323,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7468,6 +8338,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7479,6 +8351,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7492,6 +8366,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7503,6 +8379,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7516,6 +8394,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7527,6 +8407,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7540,6 +8422,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7551,6 +8435,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7564,6 +8450,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7575,6 +8463,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7588,6 +8478,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7599,6 +8491,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7612,6 +8506,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7623,6 +8519,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7636,6 +8534,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7647,6 +8547,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7660,6 +8562,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7671,6 +8575,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7684,6 +8590,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7695,6 +8603,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7708,6 +8618,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7720,6 +8632,8 @@ class: p4 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p4 ptr
@@ -7731,6 +8645,8 @@ class: p4 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7747,6 +8663,8 @@ class: p4
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 layout: section
@@ -7754,6 +8672,8 @@ layout: section
 # 金融量化中的应用
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7767,6 +8687,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7778,6 +8700,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7791,6 +8715,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7802,6 +8728,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7815,6 +8743,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7826,6 +8756,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7839,6 +8771,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7850,6 +8784,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7863,6 +8799,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7874,6 +8812,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7887,6 +8827,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7898,6 +8840,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7911,6 +8855,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7922,6 +8868,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7935,6 +8883,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7946,6 +8896,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7964,6 +8916,8 @@ class: p5 kro
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7975,6 +8929,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -7988,6 +8944,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -7999,6 +8957,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8012,6 +8972,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8023,6 +8985,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8036,6 +9000,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8047,6 +9013,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8060,6 +9028,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8071,6 +9041,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8084,6 +9056,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8095,6 +9069,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8108,6 +9084,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8119,6 +9097,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8132,6 +9112,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8143,6 +9125,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8156,6 +9140,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8167,6 +9153,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8180,6 +9168,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8191,6 +9181,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8204,6 +9196,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8215,6 +9209,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8228,6 +9224,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8239,6 +9237,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8252,6 +9252,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8263,6 +9265,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8276,6 +9280,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8287,6 +9293,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8300,6 +9308,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8311,6 +9321,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8324,6 +9336,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8335,6 +9349,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8348,6 +9364,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8359,6 +9377,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8372,6 +9392,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8383,6 +9405,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8396,6 +9420,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8407,6 +9433,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8420,6 +9448,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8431,6 +9461,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8444,6 +9476,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8455,6 +9489,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8468,6 +9504,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8479,6 +9517,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8492,6 +9532,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8503,6 +9545,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8516,6 +9560,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8527,6 +9573,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8540,6 +9588,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8551,6 +9601,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8564,6 +9616,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8575,6 +9629,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8590,6 +9646,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8601,6 +9659,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8614,6 +9674,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8625,6 +9687,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8638,6 +9702,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8649,6 +9715,8 @@ class: p5 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8662,6 +9730,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p5 ptr
@@ -8674,6 +9744,8 @@ class: p5 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 layout: section
@@ -8681,6 +9753,8 @@ layout: section
 # 符号与参数的边界
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8694,6 +9768,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8705,6 +9781,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8718,6 +9796,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8729,6 +9809,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8742,6 +9824,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8753,6 +9837,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8766,6 +9852,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8777,6 +9865,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8790,6 +9880,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8801,6 +9893,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8814,6 +9908,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8825,6 +9921,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8838,6 +9936,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8849,6 +9949,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8862,6 +9964,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8873,6 +9977,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8886,6 +9992,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8897,6 +10005,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8912,6 +10022,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8925,6 +10037,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8940,6 +10054,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8953,6 +10069,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8968,6 +10086,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -8979,6 +10099,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -8994,6 +10116,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -9005,6 +10129,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -9018,6 +10144,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -9029,6 +10157,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -9042,6 +10172,8 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 class: p6 ptr
@@ -9053,6 +10185,8 @@ class: p6 ptr
 <!-- /anim -->
 
 
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 ---
 
@@ -9066,11 +10200,15 @@ class: p6 ptr
 
 
 
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
+
 ---
 
 layout: end
 
 # 谢谢
+
+<p class="ix-back"><a href="#/3" onclick="window.deck.goto(2,0);return false">索引</a></p>
 
 </script>
 <script>
@@ -11774,17 +12912,5 @@ addEventListener('keydown', function (e) {
   if (/^[pPnNvV]$/.test(e.key)) { e.stopImmediatePropagation(); e.preventDefault(); }
 }, true);
 </script>
-<a id="ix-back" href="#/3" onclick="window.deck.goto(2,0);return false" title="Index / 索引"><span class="zh">索引</span><span class="en">Index</span></a>
-<style>
-#ix-back {position:fixed; top:12px; right:118px; z-index:70; display:none; align-items:center; gap:5px; padding:6px 12px; line-height:1;
-  font:600 .8rem var(--sans, system-ui, sans-serif); color:#39744c; background:#fff; border:1px solid #b9c9bd; border-radius:999px; text-decoration:none; cursor:pointer;}
-#ix-back::before {content:"\2630"; font-size:.9em;}
-#ix-back:hover, #ix-back:focus-visible {background:#39744c; color:#fff; border-color:#39744c;}
-html[data-deck-mode="present"] #ix-back {display:inline-flex;}
-#deck.overview ~ #ix-back {display:none;}
-#ix-back .zh, html[lang^="zh"] #ix-back .en {display:none;}
-html[lang^="zh"] #ix-back .zh {display:inline;}
-@media print {#ix-back {display:none !important;}}
-</style>
 </body>
 </html>
