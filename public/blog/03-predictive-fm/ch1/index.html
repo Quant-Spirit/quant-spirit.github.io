@@ -2634,6 +2634,9 @@ class: p1
   try { if (!lang) lang = localStorage.getItem(KEY); } catch (e) {}
   if (langs.indexOf(lang) < 0) lang = langs[0];
   window.__deckLang = lang;
+  /* The deck switches language itself; a page translator (the browser's, or a host's) rewriting
+     the text while slides are re-rendered in place leaves the two out of step. */
+  document.documentElement.setAttribute('translate', 'no');
   var origMain = main.textContent;
   function textOf(l) { return l === langs[0] ? origMain : src[l].textContent.replace(/<\\\/script>/gi, '</' + 'script>'); }
   if (lang !== langs[0]) {
@@ -2660,6 +2663,8 @@ class: p1
         lang = to; window.__deckLang = to;
         document.documentElement.lang = to === 'zh' ? 'zh-CN' : to;
         mountSwitches(d);
+        /* the clicked button went with the old markup: keep keys (L, arrows) going to the deck */
+        try { window.focus(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (e) {}
         return;
       } catch (e) { if (window.console) console.error(e); }
     }
