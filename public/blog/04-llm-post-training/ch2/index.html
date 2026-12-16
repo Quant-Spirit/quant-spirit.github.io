@@ -2232,35 +2232,33 @@ Repeat | learn new rubrics against the improved model; stop when no gap is left
 ## 11 · Making AI writing closer to what people prefer (5)
 <div class="sfoot"><div class="cite">Li, Jin, Kim et al., Weston (2026). Aligning Autoresearch: Co-Improvement between Agents &amp; Humans, Sec. 4. arXiv 2610.38882 · Weston, Kulikov, Saha (2026). Towards RL for Superhuman Text: Unslopping AI. Meta FAIR RAM blog</div></div>
 
-**RL against any LLM judge distorts the surface, so add a reward computed by code.** On stories, RL-XAR pushed sentences far past the author's length. A second reward, computed by a program, multiplies the rubric score by how close 12 surface statistics are to the author's.
+**RL against an LLM judge distorts surface style, so add a code reward.** On stories, RL-XAR lengthened sentences far past the author's; multiplying the rubric score by a program's 12-statistic surface match pulls them back.
 
 | Story statistic | Author | Before | RL-XAR | + code reward |
 |---|---:|---:|---:|---:|
-| sentence length, mean | 17.08 | 13.44 | 27.09 | 19.73 |
-| sentence length, std | 12.58 | 6.44 | 14.83 | 12.23 |
+| sentence length, mean / std | 17.08 / 12.58 | 13.44 / 6.44 | 27.09 / 14.83 | 19.73 / 12.23 |
 | paragraphs | 6.92 | 5.10 | 3.55 | 5.72 |
-| semicolons per 100 words | 0.91 | 0.15 | 1.44 | 0.93 |
-| dashes per 100 words | 0.54 | 0.05 | 0.14 | 0.20 |
+| semicolons / dashes per 100 words | 0.91 / 0.54 | 0.15 / 0.05 | 1.44 / 0.14 | 0.93 / 0.20 |
 | surface factor (1 = author) | 1.00 | 0.68 | 0.61 | 0.71 |
 | LLM rubric score | 10.0 | 2.8 | 8.2 | 8.2 |
 
-The code reward moves the distorted statistics back toward the author at no cost on the rubric score. The drift toward long, dense sentences is the same direction that Clark et al. measured in frontier models (step 10).
+The code reward restores surface statistics with no drop in rubric score, countering the drift to long, dense sentences measured by Clark et al. (step 10).
 
 ---
 ## 11 · Making AI writing closer to what people prefer (6)
 <div class="sfoot"><div class="cite">Yuan, Pang, Cho, Li, Sukhbaatar, Xu, Weston (2024). Self-Rewarding Language Models. ICML 2024; arXiv 2401.10020 · Weston, Foerster (2025). AI &amp; Human Co-Improvement for Safer Co-Superintelligence. arXiv 2512.05356 · arXiv 2610.38882</div><div class="bridge">Next: <a href="#/53" onclick="window.deck.goto(52,0);return false">What does safety training cost in 2026 models?</a></div></div>
 
-**One research line: the reward has to improve with the model, and it should be anchored outside the model.**
+**One research line: the reward must improve with the model and stay anchored outside it.**
 
 | Year | Work (Weston group) | The reward |
 |---|---|---|
-| 2024 | Self-Rewarding LMs | the model judges its own answers; iterative DPO on its judgments |
-| 2025 | Co-improvement position | build AI that improves research with humans, not without them |
-| 2026 | RL-XAR | rubrics learned so that published expert text beats the model |
+| 2024 | Self-Rewarding LMs | model judges its own answers; iterative DPO |
+| 2025 | Co-improvement position | AI trained to advance research alongside humans |
+| 2026 | RL-XAR | rubrics learned so published expert text beats the model |
 
-- **Self-rewarding.** Llama 2 70B judged its own answers with a 5-point additive rubric. AlpacaEval 2 win rate rose from 9.94% to 15.38% to 20.44% over three iterations, while the answers grew from 1,092 to 2,552 characters: a judge inside the model rewards what the model already likes, including length.
-- **Co-improvement.** Weston and Foerster argue that autonomous self-improvement is neither the fastest nor the safest path, and that scientific communication with humans is one of the skills to train on purpose.
-- **RL-XAR's answer** to the self-reward problem: keep the ground truth outside the systems under test, learn the criteria instead of writing them, and iterate the judge against the writer until the gap closes.
+- **Self-rewarding:** Llama 2 70B judged itself on a 5-point rubric; AlpacaEval 2 win rate rose 9.94% → 15.38% → 20.44%, while length grew 1,092 → 2,552 chars (internal judges reinforce existing biases).
+- **Co-improvement:** Weston & Foerster argue human-AI collaboration is faster and safer than autonomous self-improvement, requiring trained scientific communication.
+- **RL-XAR:** anchors ground truth outside the model, learns criteria from expert text, and iterates judge against writer.
 
 ---
 id: k2-15
@@ -3372,35 +3370,33 @@ id: k2-17
 ## 11 · 让 AI 写作更接近人类喜好 (5)
 <div class="sfoot"><div class="cite">Li, Jin, Kim et al., Weston (2026). Aligning Autoresearch: Co-Improvement between Agents &amp; Humans, Sec. 4. arXiv 2610.38882 · Weston, Kulikov, Saha (2026). Towards RL for Superhuman Text: Unslopping AI. Meta FAIR RAM blog</div></div>
 
-**针对任何 LLM 评审做 RL 都会扭曲文本的表层特征，所以要再加一个由代码计算的 reward。** 在小说上，RL-XAR 把句子推得远远长于作者的句长。第二个 reward 由程序计算：把细则得分乘以 12 项表层统计量与作者文本的接近程度。
+**针对 LLM 评审做 RL 会扭曲表层风格，需要叠加代码计算的 reward。** 小说任务上，RL-XAR 把句长拉得远超作者；把细则得分乘以程序计算的 12 项表层统计匹配度即可拉回。
 
 | 小说统计量 | 作者 | 训练前 | RL-XAR | + code reward |
 |---|---:|---:|---:|---:|
-| 句长，均值 | 17.08 | 13.44 | 27.09 | 19.73 |
-| 句长，标准差 | 12.58 | 6.44 | 14.83 | 12.23 |
+| 句长，均值 / 标准差 | 17.08 / 12.58 | 13.44 / 6.44 | 27.09 / 14.83 | 19.73 / 12.23 |
 | 段落数 | 6.92 | 5.10 | 3.55 | 5.72 |
-| 每 100 词的分号数 | 0.91 | 0.15 | 1.44 | 0.93 |
-| 每 100 词的破折号数 | 0.54 | 0.05 | 0.14 | 0.20 |
+| 每 100 词分号 / 破折号 | 0.91 / 0.54 | 0.15 / 0.05 | 1.44 / 0.14 | 0.93 / 0.20 |
 | 表层系数（1 = 作者） | 1.00 | 0.68 | 0.61 | 0.71 |
 | LLM 细则得分 | 10.0 | 2.8 | 8.2 | 8.2 |
 
-code reward 把被扭曲的统计量拉回到作者的水平，而细则得分没有损失。偏向长而密的句子，与 Clark et al. 在前沿模型中测得的方向相同（第 10 步）。
+code reward 在不损失细则得分的前提下恢复表层统计量，抵消了 Clark et al. 在前沿模型中测得的长密句漂移（第 10 步）。
 
 ---
 ## 11 · 让 AI 写作更接近人类喜好 (6)
 <div class="sfoot"><div class="cite">Yuan, Pang, Cho, Li, Sukhbaatar, Xu, Weston (2024). Self-Rewarding Language Models. ICML 2024; arXiv 2401.10020 · Weston, Foerster (2025). AI &amp; Human Co-Improvement for Safer Co-Superintelligence. arXiv 2512.05356 · arXiv 2610.38882</div><div class="bridge">下一页：<a href="#/53" onclick="window.deck.goto(52,0);return false">2026 年的模型做安全训练要付出什么代价？</a></div></div>
 
-**一条研究脉络：reward 必须随模型一起改进，并且应当锚定在模型之外。**
+**一条研究脉络：reward 必须随模型一起改进，并锚定在模型之外。**
 
 | 年份 | 工作（Weston 团队） | reward |
 |---|---|---|
-| 2024 | Self-Rewarding LMs | 模型评判自己的回答；用评判结果做迭代 DPO |
-| 2025 | Co-improvement 立场文章 | 构建与人类一起推进研究的 AI，而不是脱离人类 |
-| 2026 | RL-XAR | 学习细则，使已发表的专家文本胜过模型 |
+| 2024 | Self-Rewarding LMs | 模型评判自身回答；迭代 DPO |
+| 2025 | Co-improvement 立场文章 | 训练与人类协同推进研究的 AI |
+| 2026 | RL-XAR | 学习细则，使已发表专家文本胜过模型 |
 
-- **Self-rewarding。** Llama 2 70B 用 5 分制的累加细则评判自己的回答。三轮迭代中，AlpacaEval 2 胜率从 9.94% 升到 15.38%，再升到 20.44%，同时回答长度从 1,092 增长到 2,552 个字符：模型内部的评审会奖励模型本来就偏好的内容，包括长度。
-- **Co-improvement。** Weston 和 Foerster 认为，自主的自我改进既不是最快的路径，也不是最安全的路径，而与人类的科学交流是需要有意训练的技能之一。
-- **RL-XAR 对 self-reward 问题的回答：** 把基准真值放在被测系统之外，学习标准而不是手写标准，并让评审与写作模型反复迭代，直到差距消失。
+- **Self-rewarding：** Llama 2 70B 用 5 分制细则自评，AlpacaEval 2 胜率 9.94% → 15.38% → 20.44%，但长度从 1,092 增至 2,552 字符（内部评审会放大既有偏好）。
+- **Co-improvement：** Weston 与 Foerster 认为人机协同推进比自主自我改进更快更安全，需专门训练科学交流能力。
+- **RL-XAR：** 把基准真值锚定在模型外部，从专家文本学习标准，并让评审与写作模型迭代对抗。
 
 ---
 id: k2-15

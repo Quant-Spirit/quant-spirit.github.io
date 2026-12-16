@@ -1556,35 +1556,40 @@ stage: k1 in the reward (InstructGPT, PPO) | correct, through the policy gradien
 ## The GRPO pipeline: rollout, reward, advantage, loss, update (10)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477 · App. A–B</div></div>
 
-**The three gradients, step by step.** The goal is $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$. Each $y$ is drawn from $\pi_\theta$, so the expected gradient weights every $y$ by $\pi_\theta(y)$; autograd differentiates only the formula, with $y$ held fixed. Two facts are used: $\nabla\log\pi_\theta=\nabla\pi_\theta/\pi_\theta$, and $\pi_{\text{ref}}$ does not depend on θ.
+**The three gradients, step by step.** Goal: $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$ under $y\sim\pi_\theta$. Autograd differentiates only the formula (holding $y$ fixed), using $\nabla\log\pi_\theta=\nabla\pi_\theta/\pi_\theta$ and $\nabla\pi_{\text{ref}}=0$.
 
-**Target.** Differentiate both $\pi_\theta$ factors of $\sum_y\pi_\theta\log\frac{\pi_\theta}{\pi_{\text{ref}}}$; the second sums to $\sum_y\nabla\pi_\theta=\nabla 1=0$:
+::: columns
+::: col
+**Target.** Differentiate both $\pi_\theta$ factors of $\sum_y\pi_\theta\log\frac{\pi_\theta}{\pi_{\text{ref}}}$; $\sum_y\nabla\pi_\theta=\nabla 1=0$:
 $$\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})=\textstyle\sum_y\pi_\theta\log\frac{\pi_\theta}{\pi_{\text{ref}}}\,\nabla\log\pi_\theta$$
 
-**k1** $=\log\frac{\pi_\theta}{\pi_{\text{ref}}}$, so $\nabla k_1=\nabla\log\pi_\theta$:
-$$\mathbb E[\nabla k_1]=\textstyle\sum_y\pi_\theta\cdot\frac{\nabla\pi_\theta}{\pi_\theta}=\sum_y\nabla\pi_\theta=\nabla 1=0$$
+**k1** $=\log\frac{\pi_\theta}{\pi_{\text{ref}}}\implies \nabla k_1=\nabla\log\pi_\theta$:
+$$\mathbb E[\nabla k_1]=\textstyle\sum_y\pi_\theta\frac{\nabla\pi_\theta}{\pi_\theta}=\sum_y\nabla\pi_\theta=0$$
+:::
+::: col
+**k2** $=\tfrac12\big(\log\frac{\pi_\theta}{\pi_{\text{ref}}}\big)^2$: chain rule gives $\nabla k_2=\log\frac{\pi_\theta}{\pi_{\text{ref}}}\nabla\log\pi_\theta$, so $\mathbb E[\nabla k_2]$ equals the target exactly.
 
-**k2** $=\tfrac12\big(\log\frac{\pi_\theta}{\pi_{\text{ref}}}\big)^2$, so by the chain rule $\nabla k_2=\log\frac{\pi_\theta}{\pi_{\text{ref}}}\nabla\log\pi_\theta$, and $\mathbb E[\nabla k_2]$ is exactly the target above.
-
-**k3** $=r-1-\log r$ with $r=\frac{\pi_{\text{ref}}}{\pi_\theta}$, so $\nabla r=-r\nabla\log\pi_\theta$ and $\nabla k_3=(1-r)\nabla\log\pi_\theta$:
-$$\mathbb E[\nabla k_3]=\textstyle\sum_y\nabla\pi_\theta-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$$
+**k3** $=r-1-\log r$ ($r=\frac{\pi_{\text{ref}}}{\pi_\theta}$): $\nabla r=-r\nabla\log\pi_\theta \implies \nabla k_3=(1-r)\nabla\log\pi_\theta$:
+$$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$$
+:::
+:::
 
 ---
 ## The GRPO pipeline: rollout, reward, advantage, loss, update (11)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477 · our exact check, 6-token softmax</div></div>
 
-**Unbiased for the value is not unbiased for the gradient; k2 and k3 swap the two.** Two questions per estimator: does it average to KL(π_θ‖π_ref), and does its autograd gradient average to ∇KL(π_θ‖π_ref)?
+**Value-unbiased $\neq$ gradient-unbiased; k2 and k3 swap the two.**
 
-| Estimator | As a value of KL(π_θ‖π_ref) | Average autograd gradient | As a gradient for KL(π_θ‖π_ref) |
+| Estimator | Value of KL(π_θ‖π_ref) | Average autograd gradient | As gradient of KL(π_θ‖π_ref) |
 |---|---|---|---|
-| k1 | unbiased | $0$ | biased: no pull at all |
+| k1 | unbiased | $0$ | biased: no pull |
 | k2 | biased (slightly high) | $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$ | **unbiased** |
-| k3 | unbiased, never negative | $\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$ | biased: the other direction |
+| k3 | unbiased, $\ge 0$ | $\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$ | biased: reversed direction |
 
 ::: columns
 ::: col
-- **Report** the KL with k3; **train** on it with k2 or its stop-gradient form.
-- The two directions agree near $\pi_{\text{ref}}$, not far from it (page 13).
+- **Report** KL with k3; **train** with k2 or its stop-gradient form.
+- Both directions agree near $\pi_{\text{ref}}$ and diverge far from it (page 13).
 :::
 ::: col
 | Logit | ∇KL(π‖ref) = E[∇k2] | ∇KL(ref‖π) = E[∇k3] | E[∇k1] |
@@ -1617,19 +1622,24 @@ $$\mathbb E[\nabla k_3]=\textstyle\sum_y\nabla\pi_\theta-\sum_y\pi_{\text{ref}}\
 ## The GRPO pipeline: rollout, reward, advantage, loss, update (13)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477</div></div>
 
-**When the choice matters: close to the reference all three work; far from it, and across tokens, only the correct gradient lowers the KL.**
+**When the choice matters:** near $\pi_{\text{ref}}$ all three work; far from it, and across tokens, only the right gradient lowers KL.
 
-- **Low KL** (Llama 3 8B on MATH, β = 0.001): k3 in the loss and the k2 gradient trace the same reward-against-KL curve. Near $\pi_{\text{ref}}$ the two KLs are almost equal.
-- **High KL** (on-policy distillation of Llama 3.1 70B into 8B): the k2 gradient lowers the KL; the k3 loss barely moves it.
-- **With a reward**, k3 converges to the optimum of the reversed KL, not to $\pi^*\propto\pi_{\text{ref}}e^{r/\beta}$ (tabular runs).
-- **Across tokens.** The sequence KL is a sum over positions, and token $t$ changes which tokens follow. A per-token loss, even k2, misses that part. The fix weights $\nabla\log\pi_\theta(y_t)$ by the remaining log-ratios $\sum_{s\ge t}\log\frac{\pi_\theta(y_s)}{\pi_{\text{ref}}(y_s)}$, like a return.
-
-| Implementation | What it actually minimizes |
+::: columns
+::: col
+- **Low KL** (Llama 3 8B, MATH, β = 0.001): k3 loss and k2 gradient match (both KLs nearly equal near $\pi_{\text{ref}}$).
+- **High KL** (70B → 8B on-policy distillation): k2 lowers KL; k3 barely moves it.
+- **With reward** (tabular): k3 converges to the reversed-KL optimum, off from $\pi^*\propto\pi_{\text{ref}}e^{r/\beta}$.
+- **Across tokens:** token $t$ shifts later tokens; weight $\nabla\log\pi_\theta(y_t)$ by $\sum_{s\ge t}\log\frac{\pi_\theta(y_s)}{\pi_{\text{ref}}(y_s)}$.
+:::
+::: col
+| Implementation | What it minimizes |
 |---|---|
-| k1 in the loss | nothing: zero-mean noise |
-| k3 in the loss (GRPO) | a per-token reversed KL, not a sequence divergence |
-| k2 in the loss | the per-token part of $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$ |
-| k1 as a per-token reward, summed to the end | the full sequence gradient |
+| k1 in the loss | nothing (zero-mean noise) |
+| k3 in the loss (GRPO) | per-token reversed KL |
+| k2 in the loss | per-token part of $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$ |
+| k1 as per-token reward, summed to end | full sequence gradient |
+:::
+:::
 
 ---
 ## The GRPO pipeline: rollout, reward, advantage, loss, update (14)
@@ -1717,9 +1727,14 @@ id: k3-th
 ## Theory in practice: entropy, clip, KL and debugging (5)
 <div class="sfoot"><div class="cite">Our derivation · Liu et al. (2025). Understanding R1-Zero-Like Training (Dr. GRPO). arXiv 2503.20783 · Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1 · Chang et al. (2026). Rufus-Air. arXiv 2609.29421</div></div>
 
-**Which prompts carry the gradient:** with a share $p$ of $G$ answers correct, the group's total advantage weight is $2Gp(1-p)$; dividing by the group std makes it $2G\sqrt{p(1-p)}$.
+::: columns
+::: col
+**Which prompts carry the gradient:** with share $p$ of $G$ answers correct, total advantage weight is $2Gp(1-p)$; dividing by group std makes it $2G\sqrt{p(1-p)}$.
 
-::: chart line unit=% max=100 x=share_correct_p Weight of a prompt, relative to p = 1/2 (computed)
+- **Tip:** keep prompts with pass rate in [0.1, 0.8]; track the share of all-correct and all-wrong groups.
+:::
+::: col
+::: chart line unit=% max=100 h=42 x=share_correct_p Weight of a prompt, relative to p = 1/2 (computed)
 | p | without std | with std |
 |---|---:|---:|
 | 0 | 0 | 0 |
@@ -1732,8 +1747,8 @@ id: k3-th
 | 15/16 | 23 | 48 |
 | 1 | 0 | 0 |
 :::
-
-- **Tip:** keep prompts with pass rate in [0.1, 0.8]; track the share of all-correct and all-wrong groups.
+:::
+:::
 
 ---
 ## Theory in practice: entropy, clip, KL and debugging (6)
@@ -1873,22 +1888,28 @@ id: k3-3
 <div class="sfoot"><div class="cite">Shao et al. (2024), arXiv 2402.03300 · Liu et al. (2025), Dr. GRPO, arXiv 2503.20783 · Yu et al. (2025), DAPO, arXiv 2503.14476</div></div>
 
 **A and C: what counts as good, and how much each token weighs.**
-**A (advantage)**: reward minus a baseline (slide "How a 0/1 reward becomes a gradient").
+
+::: columns
+::: col
+**A (advantage):** reward minus baseline.
 
 | Algorithm | Advantage of answer $i$ |
 |---|---|
-| PPO | per token, from a learned value model and GAE |
-| GRPO | $(r_i-\text{mean})/\text{std}$ over the answers to the same prompt |
-| Dr. GRPO | $r_i-\text{mean}$: no division by std |
-| DAPO | as GRPO, but prompts whose answers all score the same ($A=0$ for all) are resampled |
+| PPO | per token, via value model + GAE |
+| GRPO | $(r_i-\text{mean})/\text{std}$ within group |
+| Dr. GRPO | $r_i-\text{mean}$ (no std division) |
+| DAPO | GRPO + resample all-equal ($A=0$) groups |
+:::
+::: col
+**C (reduction):** two answers ($A=+1$), 10 vs 1,000 tokens.
 
-**C (reduction)** decides each token's share of the loss. Example: one batch, two answers with $A=+1$, of 10 and 1,000 tokens.
-
-| Reduction | Used by | Weight per token, short / long answer |
+| Reduction | Used by | Token weight (short / long) |
 |---|---|---|
-| mean per answer, then over answers | GRPO, GSPO, IcePop | 1/20 vs 1/2,000: short tokens count 100× more |
+| per-answer mean, then group | GRPO, GSPO, IcePop | 1/20 vs 1/2,000 (100× gap) |
 | mean over all tokens | DAPO, CISPO | 1/1,010 for both |
-| fixed denominator $N\cdot L_{\max}$ | Dr. GRPO | 1/2,000 for both ($L_{\max}=1{,}000$) |
+| fixed $N\cdot L_{\max}$ | Dr. GRPO | 1/2,000 ($L_{\max}=1{,}000$) |
+:::
+:::
 
 ---
 ## 2 · The GRPO variants (3)
@@ -3648,35 +3669,40 @@ stage: k1 放在 reward 中（InstructGPT、PPO） | 经由策略梯度，结果
 ## GRPO 流水线：rollout、reward、优势、损失、更新 (10)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477 · App. A–B</div></div>
 
-**三种梯度，逐步推导。** 目标是 $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$。每个 $y$ 都从 $\pi_\theta$ 采样，所以期望梯度用 $\pi_\theta(y)$ 给每个 $y$ 加权；autograd 只对公式求导，$y$ 视为固定。推导用到两个事实：$\nabla\log\pi_\theta=\nabla\pi_\theta/\pi_\theta$，以及 $\pi_{\text{ref}}$ 不依赖 θ。
+**三种梯度，逐步推导。** 目标：在 $y\sim\pi_\theta$ 下求 $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$。autograd 固定 $y$ 只对公式求导，用到 $\nabla\log\pi_\theta=\nabla\pi_\theta/\pi_\theta$ 与 $\nabla\pi_{\text{ref}}=0$。
 
-**目标。** 对 $\sum_y\pi_\theta\log\frac{\pi_\theta}{\pi_{\text{ref}}}$ 中两个 $\pi_\theta$ 因子都求导；第二部分求和后为 $\sum_y\nabla\pi_\theta=\nabla 1=0$：
+::: columns
+::: col
+**目标。** 对 $\sum_y\pi_\theta\log\frac{\pi_\theta}{\pi_{\text{ref}}}$ 两个 $\pi_\theta$ 求导，$\sum_y\nabla\pi_\theta=\nabla 1=0$：
 $$\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})=\textstyle\sum_y\pi_\theta\log\frac{\pi_\theta}{\pi_{\text{ref}}}\,\nabla\log\pi_\theta$$
 
-**k1** $=\log\frac{\pi_\theta}{\pi_{\text{ref}}}$，所以 $\nabla k_1=\nabla\log\pi_\theta$：
-$$\mathbb E[\nabla k_1]=\textstyle\sum_y\pi_\theta\cdot\frac{\nabla\pi_\theta}{\pi_\theta}=\sum_y\nabla\pi_\theta=\nabla 1=0$$
+**k1** $=\log\frac{\pi_\theta}{\pi_{\text{ref}}}\implies\nabla k_1=\nabla\log\pi_\theta$：
+$$\mathbb E[\nabla k_1]=\textstyle\sum_y\pi_\theta\frac{\nabla\pi_\theta}{\pi_\theta}=\sum_y\nabla\pi_\theta=0$$
+:::
+::: col
+**k2** $=\tfrac12\big(\log\frac{\pi_\theta}{\pi_{\text{ref}}}\big)^2$：链式法则得 $\nabla k_2=\log\frac{\pi_\theta}{\pi_{\text{ref}}}\nabla\log\pi_\theta$，$\mathbb E[\nabla k_2]$ 恰好等于目标。
 
-**k2** $=\tfrac12\big(\log\frac{\pi_\theta}{\pi_{\text{ref}}}\big)^2$，由链式法则得 $\nabla k_2=\log\frac{\pi_\theta}{\pi_{\text{ref}}}\nabla\log\pi_\theta$，因此 $\mathbb E[\nabla k_2]$ 恰好是上面的目标。
-
-**k3** $=r-1-\log r$，其中 $r=\frac{\pi_{\text{ref}}}{\pi_\theta}$，所以 $\nabla r=-r\nabla\log\pi_\theta$，$\nabla k_3=(1-r)\nabla\log\pi_\theta$：
-$$\mathbb E[\nabla k_3]=\textstyle\sum_y\nabla\pi_\theta-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$$
+**k3** $=r-1-\log r$（$r=\frac{\pi_{\text{ref}}}{\pi_\theta}$）：$\nabla r=-r\nabla\log\pi_\theta\implies\nabla k_3=(1-r)\nabla\log\pi_\theta$：
+$$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$$
+:::
+:::
 
 ---
 ## GRPO 流水线：rollout、reward、优势、损失、更新 (11)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477 · our exact check, 6-token softmax</div></div>
 
-**对值无偏不等于对梯度无偏；k2 和 k3 恰好相反。** 对每个估计量问两个问题：它的平均是否等于 KL(π_θ‖π_ref)，以及它的 autograd 梯度的平均是否等于 ∇KL(π_θ‖π_ref)。
+**对值无偏 $\neq$ 对梯度无偏；k2 与 k3 恰好互换。**
 
-| 估计量 | 作为 KL(π_θ‖π_ref) 的值 | autograd 梯度的平均 | 作为 KL(π_θ‖π_ref) 的梯度 |
+| 估计量 | 作为 KL(π_θ‖π_ref) 的值 | autograd 梯度期望 | 作为 KL(π_θ‖π_ref) 的梯度 |
 |---|---|---|---|
-| k1 | 无偏 | $0$ | 有偏：完全没有拉力 |
-| k2 | 有偏（略偏高） | $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$ | **无偏** |
-| k3 | 无偏，且不为负 | $\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$ | 有偏：方向相反 |
+| k1 | 无偏 | $0$ | 有偏：无拉力 |
+| k2 | 有偏（略高） | $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$ | **无偏** |
+| k3 | 无偏，$\ge 0$ | $\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$ | 有偏：方向相反 |
 
 ::: columns
 ::: col
-- 用 k3 **报告** KL；用 k2 或它的 stop-gradient 形式**训练**。
-- 在 $\pi_{\text{ref}}$ 附近，两个方向的 KL 一致；远离它时则不一致（第 13 页）。
+- 用 k3 **报告** KL；用 k2 或其 stop-gradient 形式**训练**。
+- 靠近 $\pi_{\text{ref}}$ 时两方向一致，远离时分歧（第 13 页）。
 :::
 ::: col
 | Logit | ∇KL(π‖ref) = E[∇k2] | ∇KL(ref‖π) = E[∇k3] | E[∇k1] |
@@ -3709,19 +3735,24 @@ $$\mathbb E[\nabla k_3]=\textstyle\sum_y\nabla\pi_\theta-\sum_y\pi_{\text{ref}}\
 ## GRPO 流水线：rollout、reward、优势、损失、更新 (13)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477</div></div>
 
-**选择何时重要：靠近参考模型时三者都可用；远离它、以及跨 token 时，只有正确的梯度才能降低 KL。**
+**选择何时重要：** 靠近 $\pi_{\text{ref}}$ 时三者均可；远离参考模型及跨 token 时，只有正确梯度能降低 KL。
 
-- **低 KL**（Llama 3 8B 在 MATH 上，β = 0.001）：损失中的 k3 与 k2 梯度画出同一条 reward 对 KL 曲线。在 $\pi_{\text{ref}}$ 附近，两个 KL 几乎相等。
-- **高 KL**（把 Llama 3.1 70B on-policy 蒸馏到 8B）：k2 梯度能降低 KL；k3 损失几乎不改变它。
-- **带 reward 时**，k3 收敛到反向 KL 的最优解，而不是 $\pi^*\propto\pi_{\text{ref}}e^{r/\beta}$（表格型实验）。
-- **跨 token。** 序列 KL 是各位置之和，而 token $t$ 会改变其后出现哪些 token。逐 token 的损失，即使是 k2，也会漏掉这一部分。修正方法是用剩余的对数比 $\sum_{s\ge t}\log\frac{\pi_\theta(y_s)}{\pi_{\text{ref}}(y_s)}$ 给 $\nabla\log\pi_\theta(y_t)$ 加权，就像回报一样。
-
-| 实现方式 | 它实际最小化什么 |
+::: columns
+::: col
+- **低 KL**（Llama 3 8B，MATH，β = 0.001）：k3 损失与 k2 梯度曲线重合（靠近 $\pi_{\text{ref}}$ 时两 KL 近似相等）。
+- **高 KL**（70B → 8B on-policy 蒸馏）：k2 降低 KL；k3 几乎不动。
+- **带 reward**（表格实验）：k3 收敛到反向 KL 最优解，偏离 $\pi^*\propto\pi_{\text{ref}}e^{r/\beta}$。
+- **跨 token：** token $t$ 影响后续分布；需用 $\sum_{s\ge t}\log\frac{\pi_\theta(y_s)}{\pi_{\text{ref}}(y_s)}$ 给 $\nabla\log\pi_\theta(y_t)$ 加权。
+:::
+::: col
+| 实现方式 | 实际最小化目标 |
 |---|---|
-| 损失中的 k1 | 什么也没有：零均值噪声 |
-| 损失中的 k3（GRPO） | 逐 token 的反向 KL，而不是序列散度 |
-| 损失中的 k2 | $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$ 中的逐 token 部分 |
-| k1 作为逐 token 的 reward，累加到序列末尾 | 完整的序列梯度 |
+| 损失中的 k1 | 无（零均值噪声） |
+| 损失中的 k3（GRPO） | 逐 token 反向 KL |
+| 损失中的 k2 | $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$ 的逐 token 部分 |
+| k1 作逐 token reward 并累加 | 完整序列梯度 |
+:::
+:::
 
 ---
 ## GRPO 流水线：rollout、reward、优势、损失、更新 (14)
@@ -3809,9 +3840,14 @@ id: k3-th
 ## 理论如何落地：熵、clip、KL 与调试 (5)
 <div class="sfoot"><div class="cite">Our derivation · Liu et al. (2025). Understanding R1-Zero-Like Training (Dr. GRPO). arXiv 2503.20783 · Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1 · Chang et al. (2026). Rufus-Air. arXiv 2609.29421</div></div>
 
-**哪些 prompt 承载了梯度：** 当 $G$ 个回答中有比例 $p$ 正确时，该组的 advantage 总权重为 $2Gp(1-p)$；除以组内标准差后变为 $2G\sqrt{p(1-p)}$。
+::: columns
+::: col
+**哪些 prompt 承载了梯度：** 当 $G$ 个回答中有比例 $p$ 正确时，该组 advantage 总权重为 $2Gp(1-p)$；除以组内标准差后变为 $2G\sqrt{p(1-p)}$。
 
-::: chart line unit=% max=100 x=share_correct_p prompt 的权重，相对于 p = 1/2（计算得出）
+- **建议：** 保留通过率在 [0.1, 0.8] 的 prompt；记录全对和全错的组所占的比例。
+:::
+::: col
+::: chart line unit=% max=100 h=42 x=share_correct_p prompt 的权重，相对于 p = 1/2（计算得出）
 | p | 不除以标准差 | 除以标准差 |
 |---|---:|---:|
 | 0 | 0 | 0 |
@@ -3824,8 +3860,8 @@ id: k3-th
 | 15/16 | 23 | 48 |
 | 1 | 0 | 0 |
 :::
-
-- **建议：** 保留通过率在 [0.1, 0.8] 的 prompt；记录全对和全错的组所占的比例。
+:::
+:::
 
 ---
 ## 理论如何落地：熵、clip、KL 与调试 (6)
@@ -3965,22 +4001,28 @@ id: k3-3
 <div class="sfoot"><div class="cite">Shao et al. (2024), arXiv 2402.03300 · Liu et al. (2025), Dr. GRPO, arXiv 2503.20783 · Yu et al. (2025), DAPO, arXiv 2503.14476</div></div>
 
 **A 与 C：什么算好，以及每个 token 占多大权重。**
-**A（优势）**：reward 减去 baseline（见“How a 0/1 reward becomes a gradient”那一页）。
+
+::: columns
+::: col
+**A（优势）：** reward 减去 baseline。
 
 | 算法 | 回答 $i$ 的优势 |
 |---|---|
-| PPO | 逐 token，由学得的价值模型和 GAE 给出 |
-| GRPO | $(r_i-\text{mean})/\text{std}$，在同一 prompt 的回答上计算 |
-| Dr. GRPO | $r_i-\text{mean}$：不除以 std |
-| DAPO | 同 GRPO，但若某 prompt 的所有回答得分相同（全部 $A=0$），则重新采样 |
+| PPO | 逐 token，由价值模型 + GAE 给出 |
+| GRPO | 组内 $(r_i-\text{mean})/\text{std}$ |
+| Dr. GRPO | $r_i-\text{mean}$（不除以 std） |
+| DAPO | 同 GRPO + 重采样全相同（$A=0$）组 |
+:::
+::: col
+**C（归约）：** 两个 $A=+1$ 回答，10 对 1,000 token。
 
-**C（归约）** 决定每个 token 在损失中所占的份额。例：一个 batch，两个 $A=+1$ 的回答，长度分别为 10 和 1,000 个 token。
-
-| 归约方式 | 采用者 | 每个 token 的权重，短 / 长回答 |
+| 归约方式 | 采用者 | 单 token 权重（短 / 长） |
 |---|---|---|
-| 先对每个回答取平均，再对回答取平均 | GRPO, GSPO, IcePop | 1/20 对 1/2,000：短回答的 token 权重高 100× |
-| 对所有 token 取平均 | DAPO, CISPO | 两者均为 1/1,010 |
-| 固定分母 $N\cdot L_{\max}$ | Dr. GRPO | 两者均为 1/2,000（$L_{\max}=1{,}000$） |
+| 逐回答再组平均 | GRPO, GSPO, IcePop | 1/20 对 1/2,000（差 100×） |
+| 对所有 token 平均 | DAPO, CISPO | 均为 1/1,010 |
+| 固定分母 $N\cdot L_{\max}$ | Dr. GRPO | 均为 1/2,000（$L_{\max}=1{,}000$） |
+:::
+:::
 
 ---
 ## 2 · GRPO 变体 (3)
