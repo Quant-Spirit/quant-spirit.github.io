@@ -1366,6 +1366,9 @@ html:not(.deck-reading) .feed-bar .lang-sw { display: none; }
 .blk.iv-f > .blk-h { color: #6d28d9; }
 .ivx table td:first-child { color: #7c3aed; font-weight: 700; white-space: nowrap; }
 .ivx table a { color: inherit; }
+.ivx table { font-size: .8em; }
+.ivx table td, .ivx table th { padding-top: .16em; padding-bottom: .16em; }
+.blk.iv.dense { font-size: .88em; }
 
 </style>
 <style data-reader>
@@ -1434,6 +1437,45 @@ Update | policy gradient on the solution's tokens, weighted by the advantage
 <figure class="dg wide"><svg viewBox="0 0 1080 210" xmlns="http://www.w3.org/2000/svg"><line x1="30" y1="70" x2="1050" y2="70" class="ax"/><g data-ov="1-"><circle cx="48" cy="70" r="8" class="dot"/><text x="40" y="44" class="sm mu" text-anchor="start">2017</text><text x="40" y="104" class="lb" text-anchor="start">PPO</text><text x="40" y="130" class="sm" text-anchor="start">ratio and clip;</text><text x="40" y="151" class="sm" text-anchor="start">built for games and</text><text x="40" y="172" class="sm" text-anchor="start">robots</text></g><g data-ov="2-"><circle cx="220" cy="70" r="8" class="dot"/><text x="212" y="44" class="sm mu" text-anchor="start">2022</text><text x="212" y="104" class="lb" text-anchor="start">InstructGPT</text><text x="212" y="130" class="sm" text-anchor="start">PPO with a learned</text><text x="212" y="151" class="sm" text-anchor="start">reward model</text><text x="212" y="172" class="sm" text-anchor="start">(Chapter 2)</text></g><g data-ov="3-"><circle cx="392" cy="70" r="8" class="dot"/><text x="384" y="44" class="sm mu" text-anchor="start">Feb 2024</text><text x="384" y="104" class="lb" text-anchor="start">GRPO</text><text x="384" y="130" class="sm" text-anchor="start">DeepSeekMath: group</text><text x="384" y="151" class="sm" text-anchor="start">mean replaces the</text><text x="384" y="172" class="sm" text-anchor="start">value model</text></g><g data-ov="4-"><circle cx="564" cy="70" r="8" class="dot"/><text x="556" y="44" class="sm mu" text-anchor="start">Jan 2025</text><text x="556" y="104" class="lb accent" text-anchor="start">DeepSeek-R1</text><text x="556" y="130" class="sm" text-anchor="start">answer checks alone</text><text x="556" y="151" class="sm" text-anchor="start">teach long</text><text x="556" y="172" class="sm" text-anchor="start">reasoning</text></g><g data-ov="5-"><circle cx="736" cy="70" r="8" class="dot"/><text x="728" y="44" class="sm mu" text-anchor="start">Mar–Jul 2025</text><text x="728" y="104" class="lb" text-anchor="start">The fixes</text><text x="728" y="130" class="sm" text-anchor="start">Dr. GRPO, DAPO,</text><text x="728" y="151" class="sm" text-anchor="start">GSPO, CISPO repair</text><text x="728" y="172" class="sm" text-anchor="start">the estimator</text></g><g data-ov="6-"><circle cx="908" cy="70" r="8" class="dot"/><text x="900" y="44" class="sm mu" text-anchor="start">late 2025–26</text><text x="900" y="104" class="lb" text-anchor="start">Systems</text><text x="900" y="130" class="sm" text-anchor="start">async rollouts,</text><text x="900" y="151" class="sm" text-anchor="start">engine mismatch,</text><text x="900" y="172" class="sm" text-anchor="start">agents, credit</text></g></svg><figcaption>Dates are first arXiv versions</figcaption></figure>
 
 - The chapter follows the same order: the basic estimator (R1, PPO, GRPO), its flaws and fixes, off-policy corrections, long horizons and credit, and what RL actually changes in the model.
+
+---
+id: iv-11
+## Interview: when to move from SFT to RL (1)
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a></div></div>
+
+::: block Interview question 11 {.iv}
+<p class="iv-q">When is an SFT model ready for RL? How do you read the six signals?</p>
+
+Compare several SFT checkpoints on **the same tasks, sampling config, tool environment and budget**. Sample $G$ per prompt, on both the training distribution and an independent held-out set.
+
+| Signal | How to read it |
+|---|---|
+| **Format accuracy** | separate unparsable trajectories, invalid tool arguments, execution failures and real task failures; many format errors hide whether the model can do the task |
+| **Reward distribution** | beyond the mean, look at all-zero, all-full and partial scores by task or difficulty, and spot-check that reward really means the task was done |
+| **pass@1 / pass@k** | the first measures one-shot reliability, the second the chance of at least one success in $k$; a gap means success paths are sometimes sampled. Keep sampling and execution budgets equal |
+:::
+
+---
+id: iv-11b
+## Interview: when to move from SFT to RL (2)
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a></div></div>
+
+::: block Interview question 11 (cont.) {.iv .dense}
+| Signal | How to read it |
+|---|---|
+| **Within-group reward variance** | for GRPO, count the share of prompts whose group rewards vary. If all rewards in a group are equal, the centred advantage is zero; a KL term in the objective can still give a gradient |
+| **Diversity and entropy** | look at token entropy and at trajectory behaviour: tool choice, recovery paths, repeated calls. Varied wording does not mean the policy explores different actions |
+| **SFT plateau and generalisation** | look at held-out task scores, closed-loop success and general skills. A validation-CE plateau is only a hint; switching while task success still rises may be too early |
+
+::: block Follow-up: what if the signals are not there yet? {.iv-f}
+- Poor format: fix the template or add structured demonstrations.
+- Success paths almost never sampled: add verifiable demonstrations, cold-start at the right difficulty, or do rejection-sampling fine-tuning first.
+- Nearly identical trajectories: compare earlier checkpoints; check duplication, training strength and sampling settings.
+- Reward often disagrees with human judgement: fix the verifier first.
+
+Once the signals are usable, run a small RL pilot against continued SFT and compare success and regressions at equal eval budget.
+:::
+:::
 
 ---
 id: k3-2
@@ -1694,7 +1736,7 @@ stage: 4. Normalize | every token of the global batch counts once
 ---
 id: k3-ppo
 ## PPO for reasoning: what changes from GRPO and from RLHF PPO
-<div class="sfoot"><div class="cite">Ouyang et al. (2022). InstructGPT. arXiv 2203.02155 · Shao et al. (2024). DeepSeekMath, arXiv 2402.03300 · Yuan et al. (2025). VC-PPO. arXiv 2503.01491 · Yue et al., ByteDance Seed (2025). VAPO. arXiv 2504.05118</div><div class="bridge">Next: <a href="#/21" onclick="window.deck.goto(20,0);return false">How do entropy, clip and KL show up in practice?</a></div></div>
+<div class="sfoot"><div class="cite">Ouyang et al. (2022). InstructGPT. arXiv 2203.02155 · Shao et al. (2024). DeepSeekMath, arXiv 2402.03300 · Yuan et al. (2025). VC-PPO. arXiv 2503.01491 · Yue et al., ByteDance Seed (2025). VAPO. arXiv 2504.05118</div><div class="bridge">Next: <a href="#/23" onclick="window.deck.goto(22,0);return false">How do entropy, clip and KL show up in practice?</a></div></div>
 
 **Same clipped loss, a different advantage.** PPO keeps the ratio and the clip of the pages above. It changes where the advantage comes from: GRPO compares an answer with the other answers to its prompt; PPO asks a value model how well each prefix was expected to end, and credits each token with the change.
 
@@ -1787,14 +1829,14 @@ id: k3-th
 
 | Symptom | Check first | Usual cause | Fixes |
 |---|---|---|---|
-| reward flattens, entropy keeps falling | share of all-correct groups; pass@256 against the base model | sharpening on easy prompts | pass-rate filter, clip-higher, Clip-Cov (<a href="#/124" onclick="window.deck.goto(123,0);return false">step 7</a>) |
+| reward flattens, entropy keeps falling | share of all-correct groups; pass@256 against the base model | sharpening on easy prompts | pass-rate filter, clip-higher, Clip-Cov (<a href="#/128" onclick="window.deck.goto(127,0);return false">step 7</a>) |
 | entropy climbs, outputs repeat or switch language | upper-side clip fraction; learning rate; top-p mask in training | too much room for rare tokens | lower $\epsilon_{\text{high}}$ or the learning rate; replay the top-p mask |
-| reward drops in a few steps after a long rise | sampler–trainer gap and gradient norm just before the drop | engine mismatch or stale samples | ratio cap, routing replay, drop stale rollouts (<a href="#/57" onclick="window.deck.goto(56,0);return false">step 3</a>) |
-| training reward up, held-out accuracy down | 20 of the highest-reward answers | reward hacking or a checker bug | fix the checker (<a href="#/93" onclick="window.deck.goto(92,0);return false">step 5</a>); with a learned reward, keep the KL |
+| reward drops in a few steps after a long rise | sampler–trainer gap and gradient norm just before the drop | engine mismatch or stale samples | ratio cap, routing replay, drop stale rollouts (<a href="#/59" onclick="window.deck.goto(58,0);return false">step 3</a>) |
+| training reward up, held-out accuracy down | 20 of the highest-reward answers | reward hacking or a checker bug | fix the checker (<a href="#/97" onclick="window.deck.goto(96,0);return false">step 5</a>); with a learned reward, keep the KL |
 
 ---
 ## Theory in practice: entropy, clip, KL and debugging (8)
-<div class="sfoot"><div class="cite">Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1 · Chang et al. (2026). Rufus-Air. arXiv 2609.29421 · Yue et al. (2025). VAPO. arXiv 2504.05118 · Zhu, Cong et al. (2026). ISO. arXiv 2607.19331 · Yu et al. (2025). DAPO. arXiv 2503.14476</div><div class="bridge">Next: <a href="#/29" onclick="window.deck.goto(28,0);return false">What are the advanced topics?</a></div></div>
+<div class="sfoot"><div class="cite">Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1 · Chang et al. (2026). Rufus-Air. arXiv 2609.29421 · Yue et al. (2025). VAPO. arXiv 2504.05118 · Zhu, Cong et al. (2026). ISO. arXiv 2607.19331 · Yu et al. (2025). DAPO. arXiv 2503.14476</div><div class="bridge">Next: <a href="#/31" onclick="window.deck.goto(30,0);return false">What are the advanced topics?</a></div></div>
 
 **A tuning order for a new run: each step makes the next one readable.**
 
@@ -1812,9 +1854,9 @@ id: k3-th
 id: k3-map
 layout: full
 ## Advanced topics in reasoning RL: how the eight steps connect
-<div class="sfoot"><div class="bridge">Next: <a href="#/30" onclick="window.deck.goto(29,0);return false">Do answer checks alone teach reasoning?</a></div></div>
+<div class="sfoot"><div class="bridge">Next: <a href="#/32" onclick="window.deck.goto(31,0);return false">Do answer checks alone teach reasoning?</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the eight reasoning-RL steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Why it works</text><a href="#/30" onclick="window.deck.goto(29,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero: answer</text><text x="182" y="64">checks teach reasoning</text></g></a></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ Which choices in the GRPO loss matter, and what if the samples are off-policy?</text><text class="bl" x="10" y="156">The loss and</text><text class="bl" x="10" y="172">its samples</text><a href="#/34" onclick="window.deck.goto(33,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">2</tspan> The GRPO</text><text x="182" y="174">variants</text></g></a><a href="#/57" onclick="window.deck.goto(56,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">3</tspan> Off-policy samples:</text><text x="390" y="174">staleness, mismatch</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Tools, many turns, the harness that runs them, sparse credit, exploration</text><text class="bl" x="10" y="274">Longer tasks</text><a href="#/78" onclick="window.deck.goto(77,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">4</tspan> Agents: tools</text><text x="182" y="284">and many turns</text></g></a><a href="#/93" onclick="window.deck.goto(92,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">5</tspan> The harness: rollouts,</text><text x="390" y="284">tokens, sandboxes</text></g></a><a href="#/101" onclick="window.deck.goto(100,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">6</tspan> Credit: which tokens</text><text x="598" y="284">earned the reward</text></g></a><a href="#/121" onclick="window.deck.goto(120,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">7</tspan> Exploration:</text><text x="806" y="284">pass@k and entropy</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ Can the agent also learn how its environment responds?</text><text class="bl" x="10" y="384">Beyond reward</text><a href="#/131" onclick="window.deck.goto(130,0);return false"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> Model-based RL:</text><text x="182" y="394">learning the world</text></g></a></g></svg><figcaption>Click a box to open its step. An arrow leads to the question that the next step asks.</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the eight reasoning-RL steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Why it works</text><a href="#/32" onclick="window.deck.goto(31,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero: answer</text><text x="182" y="64">checks teach reasoning</text></g></a></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ Which choices in the GRPO loss matter, and what if the samples are off-policy?</text><text class="bl" x="10" y="156">The loss and</text><text class="bl" x="10" y="172">its samples</text><a href="#/36" onclick="window.deck.goto(35,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">2</tspan> The GRPO</text><text x="182" y="174">variants</text></g></a><a href="#/59" onclick="window.deck.goto(58,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">3</tspan> Off-policy samples:</text><text x="390" y="174">staleness, mismatch</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Tools, many turns, the harness that runs them, sparse credit, exploration</text><text class="bl" x="10" y="274">Longer tasks</text><a href="#/80" onclick="window.deck.goto(79,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">4</tspan> Agents: tools</text><text x="182" y="284">and many turns</text></g></a><a href="#/97" onclick="window.deck.goto(96,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">5</tspan> The harness: rollouts,</text><text x="390" y="284">tokens, sandboxes</text></g></a><a href="#/105" onclick="window.deck.goto(104,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">6</tspan> Credit: which tokens</text><text x="598" y="284">earned the reward</text></g></a><a href="#/125" onclick="window.deck.goto(124,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">7</tspan> Exploration:</text><text x="806" y="284">pass@k and entropy</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ Can the agent also learn how its environment responds?</text><text class="bl" x="10" y="384">Beyond reward</text><a href="#/135" onclick="window.deck.goto(134,0);return false"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> Model-based RL:</text><text x="182" y="394">learning the world</text></g></a></g></svg><figcaption>Click a box to open its step. An arrow leads to the question that the next step asks.</figcaption></figure>
 
 ---
 id: k3-1
@@ -1882,7 +1924,7 @@ id: k3-1
 
 ---
 ## 1 · R1-Zero: answer checks alone teach reasoning (4)
-<div class="sfoot"><div class="cite">Shao, Li, Xin, Geng et al. (2025). Spurious Rewards: Rethinking Training Signals in RLVR. arXiv 2506.10947</div><div class="bridge">Next: <a href="#/34" onclick="window.deck.goto(33,0);return false">Which choices in the GRPO loss matter?</a></div></div>
+<div class="sfoot"><div class="cite">Shao, Li, Xin, Geng et al. (2025). Spurious Rewards: Rethinking Training Signals in RLVR. arXiv 2506.10947</div><div class="bridge">Next: <a href="#/36" onclick="window.deck.goto(35,0);return false">Which choices in the GRPO loss matter?</a></div></div>
 
 **Why a random reward moves the model: the clip is asymmetric in probability.** With a random reward, the positive and negative updates cancel on average, and without clipping nothing is learned: the authors removed the clip in three different ways and the gains disappeared. The clip limits the ratio $\pi_\theta/\pi_{\text{old}}$ to $[1-\varepsilon, 1+\varepsilon]$, and the same ratio means very different things for likely and unlikely tokens.
 
@@ -2216,7 +2258,7 @@ $\rho$: the token's ratio $\pi_\theta/\pi_{\text{old}}$ · $\pi_{\text{old}}$: i
 
 ---
 ## 2 · The GRPO variants (23)
-<div class="sfoot"><div class="bridge">Next: <a href="#/57" onclick="window.deck.goto(56,0);return false">Every estimator assumes the samples came from the current policy. Do they?</a></div></div>
+<div class="sfoot"><div class="bridge">Next: <a href="#/59" onclick="window.deck.goto(58,0);return false">Every estimator assumes the samples came from the current policy. Do they?</a></div></div>
 
 **One function, seven algorithms.**
 ::: demo rl_losses.py: the differences between the variants are a few lines each (tested)
@@ -2524,7 +2566,7 @@ Needs no stored distribution, only 8 extra draws; reported within numerical prec
 
 ---
 ## 3 · Off-policy samples: importance sampling and its variants (21)
-<div class="sfoot"><div class="cite">Marek, Ryabinin (2026). Score Centering Stabilizes Off-policy Reinforcement Learning. arXiv 2609.20807</div><div class="bridge">Next: <a href="#/78" onclick="window.deck.goto(77,0);return false">What changes with tools and many turns?</a></div></div>
+<div class="sfoot"><div class="cite">Marek, Ryabinin (2026). Score Centering Stabilizes Off-policy Reinforcement Learning. arXiv 2609.20807</div><div class="bridge">Next: <a href="#/80" onclick="window.deck.goto(79,0);return false">What changes with tools and many turns?</a></div></div>
 
 **Score centering: keeps training alive under heavy sampler quantization.** On Qwen3-30B-A3B-Base (INT8 weights, INT4 KV cache), score centering reaches 30% training accuracy against 12% for TIS and under 5% for others.
 
@@ -2609,7 +2651,7 @@ loop: 1 next sub-task
 
 ---
 ## 4 · Agents: tools and many turns (6)
-<div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div><div class="bridge">Next: <a href="#/84" onclick="window.deck.goto(83,0);return false">Why do long agent rollouts bring back the critic?</a></div></div>
+<div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div><div class="bridge">Next: <a href="#/86" onclick="window.deck.goto(85,0);return false">Why do long agent rollouts bring back the critic?</a></div></div>
 
 **Gap-closing turn credit beats GRPO and GSPO on multi-turn search.**
 
@@ -2737,7 +2779,7 @@ $$\hat A_{s,i}=(\gamma\lambda)^{N_{>s}}A^{\text{loc}}_{s,i}$$
 
 ---
 ## 4 · Agents: PPO with a critic for long rollouts (9)
-<div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div><div class="bridge">Next: <a href="#/93" onclick="window.deck.goto(92,0);return false">Who runs the rollouts, and what must they record?</a></div></div>
+<div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div></div>
 
 **CompactionRL beats longer-context PPO.** GLM-4.5-Air (106B-A12B) after SFT, 80K context, up to 3 compactions, 200-task SWE-bench Verified subset (mean of 3 evals).
 
@@ -2758,6 +2800,37 @@ $$\hat A_{s,i}=(\gamma\lambda)^{N_{>s}}A^{\text{loc}}_{s,i}$$
 - Terminal-Bench 2.0: 21.3 → 26.2.
 - On 30B, uncompacted RL dropped under compacted inference (52.5 → 48.2).
 - Trained summaries grew longer, cutting compactions (0.58 → 0.36) and tool calls (90.8 → 60.7).
+:::
+:::
+
+---
+id: iv-12
+## Interview: SFT and RL for multi-turn agents (1)
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a></div></div>
+
+::: block Interview question 12 {.iv}
+<p class="iv-q">What is special about multi-turn agents, and how does SFT change for them?</p>
+
+Walk through one trajectory:
+
+> the user asks about an order → the assistant calls a tool → the tool times out → the assistant retries per the tool's rules → the tool returns → the assistant answers
+
+- **Observations?** Tool results are context for later actions. SFT supervises the calls, arguments and answers the model should generate; in agent RL the policy loss likewise scores only the model's actions.
+- **Long trajectories?** Track truncation and success rates by length bucket. When truncating, keep each call complete with its paired observation and the later targets. If a key observation is dropped, the remaining labels may ask the model to answer from information it never saw.
+:::
+
+---
+id: iv-12b
+## Interview: SFT and RL for multi-turn agents (2)
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a> · Next: <a href="#/97" onclick="window.deck.goto(96,0);return false">Who runs the rollouts, and what must they record?</a></div></div>
+
+::: block Interview question 12 (cont.) {.iv}
+- **Tool failures?** Keep correct recoveries in the training data: retry, switch tools, ask the user, or stop. Retryable and non-retryable errors need different demonstrations. In evaluation, count recovery success separately, and separate a wrong action by the model from a tool that is simply down.
+
+::: block Follow-up: with only a final reward, how is credit assigned to each step? {.iv-f}
+A final return gives a learning signal for the whole trajectory but does not say which step caused the failure. Add verifiable process signals, turn-level values or advantages, or compare branches from the same state. Check that a process reward agrees with the final goal: rewarding every tool call can encourage useless repeated calls.
+
+The SFT counterpart is a demonstration of the correct next step at key decision points.
 :::
 :::
 
@@ -2880,7 +2953,7 @@ Environment code faces the same choice one level down: inside the harness, or in
 
 ---
 ## 5 · The harness: where post-training meets the agent loop (8)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div><div class="bridge">Next: <a href="#/101" onclick="window.deck.goto(100,0);return false">Which tokens earned the reward?</a></div></div>
+<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div><div class="bridge">Next: <a href="#/105" onclick="window.deck.goto(104,0);return false">Which tokens earned the reward?</a></div></div>
 
 **The harness sets actions, observations, and episode end, so it shapes reward gaming and tool habits.**
 
@@ -3550,6 +3623,45 @@ id: ch3-what
 - 本章按同样的顺序展开：基本估计器（R1、PPO、GRPO），它的缺陷与修补，off-policy 修正，长程与信用分配，以及 RL 究竟改变了模型的什么。
 
 ---
+id: iv-11
+## 面试题：何时从 SFT 转 RL (1)
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a></div></div>
+
+::: block 常见面试题 11 {.iv}
+<p class="iv-q">SFT 做到什么程度能转 RL？六个判断信号分别怎么看？</p>
+
+用**同一批任务、同一采样配置、同一工具环境和预算**，比较多个 SFT checkpoint。每题采 $G$ 条，训练分布和独立留出集都看。
+
+| 信号 | 怎么读 |
+|---|---|
+| **格式正确率** | 区分轨迹无法解析、工具参数不合法、执行失败和真正的任务失败。大量格式错误会掩盖模型有没有任务能力 |
+| **奖励分布** | 除了均值，按任务或难度看全零、全满和中间分数，并抽样核验奖励是否真的对应任务完成 |
+| **pass@1 / pass@k** | 前者看一次生成的可靠性，后者看 $k$ 次里至少成功一次的机会。两者有差距，说明成功路径偶尔能被采到。比较时保持采样和执行预算一致 |
+:::
+
+---
+id: iv-11b
+## 面试题：何时从 SFT 转 RL (2)
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a></div></div>
+
+::: block 常见面试题 11（续） {.iv .dense}
+| 信号 | 怎么读 |
+|---|---|
+| **组内奖励差异** | 做 GRPO 时，统计同一 prompt 的组内奖励有方差的比例。整组奖励相同时，组内中心化后的优势项为零；如果目标里还有 KL 项，KL 仍可能产生梯度 |
+| **多样性与熵** | 同时看 token 熵和轨迹行为，比如工具选择、恢复路径和重复调用。措辞多样不等于策略在探索不同动作 |
+| **SFT 平台期和泛化** | 看留出集任务表现、闭环成功率和通用能力。验证 CE 进入平台期只是参考；任务成功率还在涨时就切 RL，可能太早 |
+
+::: block 追问：信号不合格时怎么改？ {.iv-f}
+- 格式差：先修模板，或补结构化示范。
+- 成功路径极难采到：补可验证示范、从合适难度冷启动，或先做拒绝采样微调。
+- 轨迹几乎都一样：比较更早的 checkpoint，检查数据重复、训练强度和采样设置。
+- 奖励和人工判断经常冲突：优先修验证器。
+
+信号可用后，先跑一轮小规模 RL pilot，和继续 SFT 对照，比较同等评测预算下的成功率和回退。
+:::
+:::
+
+---
 id: k3-2
 ## GRPO 流水线：rollout、reward、优势、损失、更新 (1)
 <div class="sfoot"><div class="cite">Shao et al. (2024). DeepSeekMath, arXiv 2402.03300</div></div>
@@ -3807,7 +3919,7 @@ stage: 4. 归一化 | 全局 batch 的每个 token 只计一次
 ---
 id: k3-ppo
 ## 用于推理的 PPO：与 GRPO、与 RLHF 的 PPO 有何不同
-<div class="sfoot"><div class="cite">Ouyang et al. (2022). InstructGPT. arXiv 2203.02155 · Shao et al. (2024). DeepSeekMath, arXiv 2402.03300 · Yuan et al. (2025). VC-PPO. arXiv 2503.01491 · Yue et al., ByteDance Seed (2025). VAPO. arXiv 2504.05118</div><div class="bridge">下一页：<a href="#/21" onclick="window.deck.goto(20,0);return false">熵、clip 和 KL 在实践中如何体现？</a></div></div>
+<div class="sfoot"><div class="cite">Ouyang et al. (2022). InstructGPT. arXiv 2203.02155 · Shao et al. (2024). DeepSeekMath, arXiv 2402.03300 · Yuan et al. (2025). VC-PPO. arXiv 2503.01491 · Yue et al., ByteDance Seed (2025). VAPO. arXiv 2504.05118</div><div class="bridge">下一页：<a href="#/23" onclick="window.deck.goto(22,0);return false">熵、clip 和 KL 在实践中如何体现？</a></div></div>
 
 **loss 相同，优势不同。** PPO 保留前面几页的比值和 clip，变的只是优势的来源：GRPO 把一个回答与同一 prompt 的其他回答比较；PPO 则向价值模型询问每个前缀预期能得到多好的结果，并把这一变化记作每个 token 的功劳。
 
@@ -3900,14 +4012,14 @@ id: k3-th
 
 | 症状 | 先查 | 常见原因 | 修复 |
 |---|---|---|---|
-| reward 停滞，熵持续下降 | 全对组的比例；pass@256 与基座模型对比 | 在简单 prompt 上变尖 | 按通过率过滤、clip-higher、Clip-Cov（<a href="#/124" onclick="window.deck.goto(123,0);return false">第 7 步</a>） |
+| reward 停滞，熵持续下降 | 全对组的比例；pass@256 与基座模型对比 | 在简单 prompt 上变尖 | 按通过率过滤、clip-higher、Clip-Cov（<a href="#/128" onclick="window.deck.goto(127,0);return false">第 7 步</a>） |
 | 熵上升，输出重复或切换语言 | 上侧的 clip 比例；learning rate；训练中是否用了 top-p 掩码 | 低概率 token 的空间太大 | 降低 $\epsilon_{\text{high}}$ 或 learning rate；重放 top-p 掩码 |
-| 长期上升后几步内 reward 骤降 | 骤降前的 sampler–trainer 差距和梯度范数 | 引擎不一致或样本过旧 | ratio 上限、routing replay、丢弃过旧的 rollout（<a href="#/57" onclick="window.deck.goto(56,0);return false">第 3 步</a>） |
-| 训练 reward 上升，held-out 准确率下降 | reward 最高的 20 个回答 | reward hacking 或检查器 bug | 修复检查器（<a href="#/93" onclick="window.deck.goto(92,0);return false">第 5 步</a>）；用学习得到的 reward 时保留 KL |
+| 长期上升后几步内 reward 骤降 | 骤降前的 sampler–trainer 差距和梯度范数 | 引擎不一致或样本过旧 | ratio 上限、routing replay、丢弃过旧的 rollout（<a href="#/59" onclick="window.deck.goto(58,0);return false">第 3 步</a>） |
+| 训练 reward 上升，held-out 准确率下降 | reward 最高的 20 个回答 | reward hacking 或检查器 bug | 修复检查器（<a href="#/97" onclick="window.deck.goto(96,0);return false">第 5 步</a>）；用学习得到的 reward 时保留 KL |
 
 ---
 ## 理论如何落地：熵、clip、KL 与调试 (8)
-<div class="sfoot"><div class="cite">Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1 · Chang et al. (2026). Rufus-Air. arXiv 2609.29421 · Yue et al. (2025). VAPO. arXiv 2504.05118 · Zhu, Cong et al. (2026). ISO. arXiv 2607.19331 · Yu et al. (2025). DAPO. arXiv 2503.14476</div><div class="bridge">下一页：<a href="#/29" onclick="window.deck.goto(28,0);return false">进阶专题有哪些？</a></div></div>
+<div class="sfoot"><div class="cite">Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1 · Chang et al. (2026). Rufus-Air. arXiv 2609.29421 · Yue et al. (2025). VAPO. arXiv 2504.05118 · Zhu, Cong et al. (2026). ISO. arXiv 2607.19331 · Yu et al. (2025). DAPO. arXiv 2503.14476</div><div class="bridge">下一页：<a href="#/31" onclick="window.deck.goto(30,0);return false">进阶专题有哪些？</a></div></div>
 
 **新训练的调参顺序：每一步都让下一步的结果更容易读懂。**
 
@@ -3925,9 +4037,9 @@ id: k3-th
 id: k3-map
 layout: full
 ## 推理 RL 进阶专题：八个步骤如何衔接
-<div class="sfoot"><div class="bridge">下一页：<a href="#/30" onclick="window.deck.goto(29,0);return false">只靠答案检查能教会推理吗？</a></div></div>
+<div class="sfoot"><div class="bridge">下一页：<a href="#/32" onclick="window.deck.goto(31,0);return false">只靠答案检查能教会推理吗？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="八个推理 RL 步骤分为四组的示意图，每个问题都有箭头指向下一个"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">为何有效</text><a href="#/30" onclick="window.deck.goto(29,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero：答案</text><text x="182" y="64">检查教会推理</text></g></a></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ GRPO loss 中哪些选择重要？样本是 off-policy 时会怎样？</text><text class="bl" x="10" y="156">loss 及其</text><text class="bl" x="10" y="172">样本</text><a href="#/34" onclick="window.deck.goto(33,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">2</tspan> GRPO</text><text x="182" y="174">变体</text></g></a><a href="#/57" onclick="window.deck.goto(56,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">3</tspan> off-policy 样本：</text><text x="390" y="174">陈旧度、不匹配</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 工具、多轮交互、运行它们的 harness、稀疏的信用分配、探索</text><text class="bl" x="10" y="274">更长的任务</text><a href="#/78" onclick="window.deck.goto(77,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">4</tspan> Agent：工具</text><text x="182" y="284">与多轮交互</text></g></a><a href="#/93" onclick="window.deck.goto(92,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">5</tspan> Harness：rollout、</text><text x="390" y="284">token、沙箱</text></g></a><a href="#/101" onclick="window.deck.goto(100,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">6</tspan> 信用分配：哪些 token</text><text x="598" y="284">带来了 reward</text></g></a><a href="#/121" onclick="window.deck.goto(120,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">7</tspan> 探索：</text><text x="806" y="284">pass@k 与 entropy</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ agent 能否也学会环境如何响应？</text><text class="bl" x="10" y="384">奖励之外</text><a href="#/131" onclick="window.deck.goto(130,0);return false"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> Model-based RL：</text><text x="182" y="394">学习世界</text></g></a></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所要回答的问题。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="八个推理 RL 步骤分为四组的示意图，每个问题都有箭头指向下一个"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">为何有效</text><a href="#/32" onclick="window.deck.goto(31,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero：答案</text><text x="182" y="64">检查教会推理</text></g></a></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ GRPO loss 中哪些选择重要？样本是 off-policy 时会怎样？</text><text class="bl" x="10" y="156">loss 及其</text><text class="bl" x="10" y="172">样本</text><a href="#/36" onclick="window.deck.goto(35,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">2</tspan> GRPO</text><text x="182" y="174">变体</text></g></a><a href="#/59" onclick="window.deck.goto(58,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">3</tspan> off-policy 样本：</text><text x="390" y="174">陈旧度、不匹配</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 工具、多轮交互、运行它们的 harness、稀疏的信用分配、探索</text><text class="bl" x="10" y="274">更长的任务</text><a href="#/80" onclick="window.deck.goto(79,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">4</tspan> Agent：工具</text><text x="182" y="284">与多轮交互</text></g></a><a href="#/97" onclick="window.deck.goto(96,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">5</tspan> Harness：rollout、</text><text x="390" y="284">token、沙箱</text></g></a><a href="#/105" onclick="window.deck.goto(104,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">6</tspan> 信用分配：哪些 token</text><text x="598" y="284">带来了 reward</text></g></a><a href="#/125" onclick="window.deck.goto(124,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">7</tspan> 探索：</text><text x="806" y="284">pass@k 与 entropy</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ agent 能否也学会环境如何响应？</text><text class="bl" x="10" y="384">奖励之外</text><a href="#/135" onclick="window.deck.goto(134,0);return false"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> Model-based RL：</text><text x="182" y="394">学习世界</text></g></a></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所要回答的问题。</figcaption></figure>
 
 ---
 id: k3-1
@@ -3995,7 +4107,7 @@ id: k3-1
 
 ---
 ## 1 · R1-Zero：仅靠答案检查即可教会推理 (4)
-<div class="sfoot"><div class="cite">Shao, Li, Xin, Geng et al. (2025). Spurious Rewards: Rethinking Training Signals in RLVR. arXiv 2506.10947</div><div class="bridge">下一页：<a href="#/34" onclick="window.deck.goto(33,0);return false">GRPO 损失中的哪些选择重要？</a></div></div>
+<div class="sfoot"><div class="cite">Shao, Li, Xin, Geng et al. (2025). Spurious Rewards: Rethinking Training Signals in RLVR. arXiv 2506.10947</div><div class="bridge">下一页：<a href="#/36" onclick="window.deck.goto(35,0);return false">GRPO 损失中的哪些选择重要？</a></div></div>
 
 **随机奖励为什么能推动模型：clip 在概率上是不对称的。** 随机奖励下，正向和负向更新平均相互抵消，若没有 clip，模型什么也学不到：作者用三种不同方式去掉 clip，提升都消失了。clip 把比值 $\pi_\theta/\pi_{\text{old}}$ 限制在 $[1-\varepsilon, 1+\varepsilon]$ 内，而同一个比值对高概率和低概率 token 的含义差别很大。
 
@@ -4329,7 +4441,7 @@ $\rho$：token 的 ratio $\pi_\theta/\pi_{\text{old}}$ · $\pi_{\text{old}}$：�
 
 ---
 ## 2 · GRPO 变体 (23)
-<div class="sfoot"><div class="bridge">下一页：<a href="#/57" onclick="window.deck.goto(56,0);return false">每个估计器都假设样本来自当前策略。真是这样吗？</a></div></div>
+<div class="sfoot"><div class="bridge">下一页：<a href="#/59" onclick="window.deck.goto(58,0);return false">每个估计器都假设样本来自当前策略。真是这样吗？</a></div></div>
 
 **一个函数，七种算法。**
 ::: demo rl_losses.py: 各变体之间的差别各只有几行（已测试）
@@ -4637,7 +4749,7 @@ $$c=\frac1m\sum_{j=1}^{m}\log p_{v_j},\quad v_j\sim q(\cdot\mid h_t)\qquad\Longr
 
 ---
 ## 3 · Off-policy 样本：importance sampling 及其变体 (21)
-<div class="sfoot"><div class="cite">Marek, Ryabinin (2026). Score Centering Stabilizes Off-policy Reinforcement Learning. arXiv 2609.20807</div><div class="bridge">下一页：<a href="#/78" onclick="window.deck.goto(77,0);return false">加入工具和多轮交互后，什么会变？</a></div></div>
+<div class="sfoot"><div class="cite">Marek, Ryabinin (2026). Score Centering Stabilizes Off-policy Reinforcement Learning. arXiv 2609.20807</div><div class="bridge">下一页：<a href="#/80" onclick="window.deck.goto(79,0);return false">加入工具和多轮交互后，什么会变？</a></div></div>
 
 **Score centering：采样器被严重量化时也能让训练继续。** 在 Qwen3-30B-A3B-Base（INT8 权重、INT4 KV cache）上，score centering 达到 30% 的训练准确率，而 TIS 为 12%，其他方法低于 5%。
 
@@ -4722,7 +4834,7 @@ loop: 1 下一个子任务
 
 ---
 ## 4 · Agent：工具与多轮 (6)
-<div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div><div class="bridge">下一页：<a href="#/84" onclick="window.deck.goto(83,0);return false">为什么长的智能体 rollout 又用回了 critic？</a></div></div>
+<div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div><div class="bridge">下一页：<a href="#/86" onclick="window.deck.goto(85,0);return false">为什么长的智能体 rollout 又用回了 critic？</a></div></div>
 
 **缩小差距的轮级信用在多轮检索上胜过 GRPO 和 GSPO。**
 
@@ -4850,7 +4962,7 @@ $$\hat A_{s,i}=(\gamma\lambda)^{N_{>s}}A^{\text{loc}}_{s,i}$$
 
 ---
 ## 4 · 智能体：长 rollout 用带 critic 的 PPO (9)
-<div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div><div class="bridge">下一页：<a href="#/93" onclick="window.deck.goto(92,0);return false">谁来运行 rollout，必须记录什么？</a></div></div>
+<div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div></div>
 
 **CompactionRL 优于更长上下文的 PPO。** SFT 之后的 GLM-4.5-Air（106B-A12B），80K 上下文，最多 3 次压缩；200 个任务的 SWE-bench Verified 子集（3 次评测的均值）。
 
@@ -4871,6 +4983,37 @@ $$\hat A_{s,i}=(\gamma\lambda)^{N_{>s}}A^{\text{loc}}_{s,i}$$
 - Terminal-Bench 2.0：21.3 → 26.2。
 - 在 30B 模型上，未压缩的 RL 在压缩推理下性能下降（52.5 → 48.2）。
 - 训练后的摘要变长，减少了压缩次数（0.58 → 0.36）和工具调用次数（90.8 → 60.7）。
+:::
+:::
+
+---
+id: iv-12
+## 面试题：多轮 Agent 的 SFT 与 RL (1)
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a></div></div>
+
+::: block 常见面试题 12 {.iv}
+<p class="iv-q">多轮 Agent 有哪些特殊问题？用到 SFT 有什么变化？</p>
+
+用同一条轨迹来讲：
+
+> 用户要求查订单 → assistant 调用工具 → 工具返回超时 → assistant 按工具规则重试 → 工具返回结果 → assistant 给出结论
+
+- **Observation 怎么处理？** 工具返回作为后续动作的上下文。SFT 监督模型应生成的调用、参数和回答；Agent RL 的策略损失也只对模型采取的动作计分。
+- **长轨迹怎么处理？** 按长度切片监控截断率和成功率。截断时，检查是否还保留完整的调用、与之配对的 observation 和后续目标。如果删掉了关键 observation，剩下的标签可能要求模型依据它没看到的信息作答。
+:::
+
+---
+id: iv-12b
+## 面试题：多轮 Agent 的 SFT 与 RL (2)
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a> · 下一页：<a href="#/97" onclick="window.deck.goto(96,0);return false">谁来运行 rollout，必须记录什么？</a></div></div>
+
+::: block 常见面试题 12（续） {.iv}
+- **工具失败怎么处理？** 训练数据里要保留失败后的正确恢复：重试、换工具、向用户澄清或结束。可重试和不可重试的错误需要不同的示范。评估时单独统计恢复成功率，区分是模型选错了动作，还是工具本身不可用。
+
+::: block 追问：只有终局奖励，怎么分到每一步？ {.iv-f}
+终局回报能给整条轨迹提供学习信号，但很难定位是哪一步导致失败。可以引入可验证的过程信号、turn 级别的 value 或 advantage，或者比较同一状态下的不同分支。过程奖励要检查是否和终局目标一致，比如奖励每次工具调用，可能鼓励无效的重复调用。
+
+SFT 里对应的做法，是在关键决策点给出正确的下一步示范。
 :::
 :::
 
@@ -4993,7 +5136,7 @@ loop: 1 下一轮
 
 ---
 ## 5 · Harness：后训练与 agent 循环的交汇处 (8)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div><div class="bridge">下一页：<a href="#/101" onclick="window.deck.goto(100,0);return false">reward 应该记在哪些 token 上？</a></div></div>
+<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div><div class="bridge">下一页：<a href="#/105" onclick="window.deck.goto(104,0);return false">reward 应该记在哪些 token 上？</a></div></div>
 
 **harness 定义了动作、观测和 episode 结束，因此也决定了 reward 钻空子与工具使用习惯。**
 

@@ -1366,6 +1366,9 @@ html:not(.deck-reading) .feed-bar .lang-sw { display: none; }
 .blk.iv-f > .blk-h { color: #6d28d9; }
 .ivx table td:first-child { color: #7c3aed; font-weight: 700; white-space: nowrap; }
 .ivx table a { color: inherit; }
+.ivx table { font-size: .8em; }
+.ivx table td, .ivx table th { padding-top: .16em; padding-bottom: .16em; }
+.blk.iv.dense { font-size: .88em; }
 
 </style>
 <style data-reader>
@@ -1641,7 +1644,7 @@ stage: 3. Gradient | each pair is weighted by how wrong its margin is
 
 ---
 ## The DPO pipeline: pairs, two models, one loss (3)
-<div class="sfoot"><div class="cite">Rafailov et al. (2023), arXiv 2305.18290 · Hugging Face TRL, DPOTrainer documentation</div><div class="bridge">Next: <a href="#/19" onclick="window.deck.goto(18,0);return false">How do the alignment steps connect?</a></div></div>
+<div class="sfoot"><div class="cite">Rafailov et al. (2023), arXiv 2305.18290 · Hugging Face TRL, DPOTrainer documentation</div></div>
 
 **What DPO keeps in memory, and what it updates.** Only the policy changes. The reference is a frozen copy of the SFT model, and there are three common ways to hold it.
 
@@ -1655,12 +1658,33 @@ stage: 3. Gradient | each pair is weighted by how wrong its margin is
 - Iterated or online DPO (step 5) scores new answers each round, so precomputed reference log-probs must be refreshed.
 
 ---
+id: iv-10
+## Interview: signals and data by stage
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a> · Next: <a href="#/20" onclick="window.deck.goto(19,0);return false">How do the alignment steps connect?</a></div></div>
+
+::: block Interview question 10 {.iv .dense}
+<p class="iv-q">How do pretraining, SFT, RLHF and DPO differ? What data does each stage of a chatbot need?</p>
+
+| Stage | Training signal and data |
+|---|---|
+| Pretraining | next-token CE on raw text; care about sources, filtering, dedup, decontamination, domain mix |
+| SFT | CE on instructions with high-quality demonstrations; a chatbot needs multi-turn, clarification, refusals, tool calls and answer formats |
+| Typical RLHF | humans compare candidate answers to one prompt; the pairs train a reward model; the policy generates online, is scored by the RM and updated, usually with a limit on drift |
+| Standard offline DPO | chosen/rejected pairs for the same prompt; optimises the policy's preference margin relative to a reference; trains directly on fixed preference data |
+| Evaluation | held-out tasks, executable tool evals and human-calibrated examples; measure online quality, latency and cost separately |
+
+::: block Follow-up: what do SFT and DPO optimise, mathematically? {.iv-f}
+SFT raises the log-likelihood of the demonstrated answer. DPO raises the **gap between the chosen and rejected log-likelihoods, relative to the reference**. So the margin can grow while the chosen answer's absolute probability falls, if the rejected one falls faster.
+:::
+:::
+
+---
 id: k2-map
 layout: full
 ## How the nineteen alignment steps connect
-<div class="sfoot"><div class="bridge">Next: <a href="#/20" onclick="window.deck.goto(19,0);return false">What should the policy optimize?</a></div></div>
+<div class="sfoot"><div class="bridge">Next: <a href="#/21" onclick="window.deck.goto(20,0);return false">What should the policy optimize?</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 716" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the nineteen alignment steps in six groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">The objective</text><a href="#/20" onclick="window.deck.goto(19,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Best policy: reference</text><text x="182" y="64">reweighted by reward</text></g></a><a href="#/22" onclick="window.deck.goto(21,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> DPO: the policy is</text><text x="390" y="64">its own reward model</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ Does optimizing this objective work, and where does it break?</text><text class="bl" x="10" y="164">Does it work?</text><a href="#/24" onclick="window.deck.goto(23,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">3</tspan> RLHF works: 1.3B</text><text x="182" y="174">beats 175B GPT-3</text></g></a><a href="#/29" onclick="window.deck.goto(28,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">4</tspan> The policy exploits</text><text x="390" y="174">the proxy reward</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Where do preference pairs come from now, and where does DPO still sit?</text><text class="bl" x="10" y="266">Preference</text><text class="bl" x="10" y="282">data now</text><a href="#/32" onclick="window.deck.goto(31,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">5</tspan> Preference data:</text><text x="182" y="284">offline vs on-policy</text></g></a><a href="#/34" onclick="window.deck.goto(33,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">6</tspan> Where DPO sits</text><text x="390" y="284">in 2026 pipelines</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ Reasoning RL rewards only correct answers. What does that undo?</text><text class="bl" x="10" y="368">Reasoning RL</text><text class="bl" x="10" y="384">against</text><text class="bl" x="10" y="400">alignment</text><a href="#/36" onclick="window.deck.goto(35,0);return false"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">7</tspan> R1-Zero: readable</text><text x="182" y="394">costs accuracy</text></g></a><a href="#/37" onclick="window.deck.goto(36,0);return false"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">8</tspan> Safety training</text><text x="390" y="394">costs reasoning</text></g></a><a href="#/40" onclick="window.deck.goto(39,0);return false"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">9</tspan> Reasoning RL costs</text><text x="598" y="394">instruction following</text></g></a><a href="#/42" onclick="window.deck.goto(41,0);return false"><g class="n"><rect x="794" y="352" width="172" height="54" rx="7"/><text x="806" y="374"><tspan class="num">10</tspan> RL makes text</text><text x="806" y="394">harder to read</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="379.0" x2="790" y2="379.0" marker-end="url(#sm-a)"/></g><g data-ov="5-" class="t5"><line class="sep" x1="10" y1="434" x2="990" y2="434"/><text class="cn" x="500" y="428">↓ How 2026 work trains readable, safe and capable models</text><text class="bl" x="10" y="494">2026</text><a href="#/47" onclick="window.deck.goto(46,0);return false"><g class="n"><rect x="170" y="462" width="172" height="54" rx="7"/><text x="182" y="484"><tspan class="num">11</tspan> AI writing closer</text><text x="182" y="504">to what people prefer</text></g></a><a href="#/53" onclick="window.deck.goto(52,0);return false"><g class="n"><rect x="378" y="462" width="172" height="54" rx="7"/><text x="390" y="484"><tspan class="num">12</tspan> Over-refusal: the</text><text x="390" y="504">main cost today</text></g></a><a href="#/54" onclick="window.deck.goto(53,0);return false"><g class="n"><rect x="586" y="462" width="172" height="54" rx="7"/><text x="598" y="484"><tspan class="num">13</tspan> How frontier labs</text><text x="598" y="504">align in 2026</text></g></a><a href="#/55" onclick="window.deck.goto(54,0);return false"><g class="n"><rect x="794" y="462" width="172" height="54" rx="7"/><text x="806" y="484"><tspan class="num">14</tspan> What reduces</text><text x="806" y="504">the conflict</text></g></a><line class="e" x1="345" y1="489.0" x2="374" y2="489.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="489.0" x2="582" y2="489.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="489.0" x2="790" y2="489.0" marker-end="url(#sm-a)"/></g><g data-ov="6-" class="t6"><line class="sep" x1="10" y1="544" x2="990" y2="544"/><text class="cn" x="500" y="538">↓ How do you train alignment and reasoning in one pipeline?</text><text class="bl" x="10" y="636">Training</text><text class="bl" x="10" y="652">both</text><a href="#/56" onclick="window.deck.goto(55,0);return false"><g class="n"><rect x="170" y="572" width="172" height="54" rx="7"/><text x="182" y="594"><tspan class="num">15</tspan> Alignment can</text><text x="182" y="614">help reasoning</text></g></a><a href="#/57" onclick="window.deck.goto(56,0);return false"><g class="n"><rect x="378" y="572" width="172" height="54" rx="7"/><text x="390" y="594"><tspan class="num">16</tspan> Keep the data</text><text x="390" y="614">on-policy</text></g></a><a href="#/58" onclick="window.deck.goto(57,0);return false"><g class="n"><rect x="586" y="572" width="172" height="54" rx="7"/><text x="598" y="594"><tspan class="num">17</tspan> Safety with</text><text x="598" y="614">reasoning RL</text></g></a><a href="#/61" onclick="window.deck.goto(60,0);return false"><g class="n"><rect x="794" y="572" width="172" height="54" rx="7"/><text x="806" y="594"><tspan class="num">18</tspan> Human alignment</text><text x="806" y="614">with reasoning RL</text></g></a><a href="#/64" onclick="window.deck.goto(63,0);return false"><g class="n"><rect x="794" y="652" width="172" height="54" rx="7"/><text x="806" y="674"><tspan class="num">19</tspan> Four recipes</text><text x="806" y="694">from 2026</text></g></a><line class="e" x1="345" y1="599.0" x2="374" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="599.0" x2="582" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="599.0" x2="790" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="629" x2="880.0" y2="648" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to open its step. An arrow leads to the question that the next step asks.</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 716" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the nineteen alignment steps in six groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">The objective</text><a href="#/21" onclick="window.deck.goto(20,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Best policy: reference</text><text x="182" y="64">reweighted by reward</text></g></a><a href="#/23" onclick="window.deck.goto(22,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> DPO: the policy is</text><text x="390" y="64">its own reward model</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ Does optimizing this objective work, and where does it break?</text><text class="bl" x="10" y="164">Does it work?</text><a href="#/25" onclick="window.deck.goto(24,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">3</tspan> RLHF works: 1.3B</text><text x="182" y="174">beats 175B GPT-3</text></g></a><a href="#/30" onclick="window.deck.goto(29,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">4</tspan> The policy exploits</text><text x="390" y="174">the proxy reward</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Where do preference pairs come from now, and where does DPO still sit?</text><text class="bl" x="10" y="266">Preference</text><text class="bl" x="10" y="282">data now</text><a href="#/33" onclick="window.deck.goto(32,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">5</tspan> Preference data:</text><text x="182" y="284">offline vs on-policy</text></g></a><a href="#/35" onclick="window.deck.goto(34,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">6</tspan> Where DPO sits</text><text x="390" y="284">in 2026 pipelines</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ Reasoning RL rewards only correct answers. What does that undo?</text><text class="bl" x="10" y="368">Reasoning RL</text><text class="bl" x="10" y="384">against</text><text class="bl" x="10" y="400">alignment</text><a href="#/37" onclick="window.deck.goto(36,0);return false"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">7</tspan> R1-Zero: readable</text><text x="182" y="394">costs accuracy</text></g></a><a href="#/38" onclick="window.deck.goto(37,0);return false"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">8</tspan> Safety training</text><text x="390" y="394">costs reasoning</text></g></a><a href="#/41" onclick="window.deck.goto(40,0);return false"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">9</tspan> Reasoning RL costs</text><text x="598" y="394">instruction following</text></g></a><a href="#/43" onclick="window.deck.goto(42,0);return false"><g class="n"><rect x="794" y="352" width="172" height="54" rx="7"/><text x="806" y="374"><tspan class="num">10</tspan> RL makes text</text><text x="806" y="394">harder to read</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="379.0" x2="790" y2="379.0" marker-end="url(#sm-a)"/></g><g data-ov="5-" class="t5"><line class="sep" x1="10" y1="434" x2="990" y2="434"/><text class="cn" x="500" y="428">↓ How 2026 work trains readable, safe and capable models</text><text class="bl" x="10" y="494">2026</text><a href="#/48" onclick="window.deck.goto(47,0);return false"><g class="n"><rect x="170" y="462" width="172" height="54" rx="7"/><text x="182" y="484"><tspan class="num">11</tspan> AI writing closer</text><text x="182" y="504">to what people prefer</text></g></a><a href="#/54" onclick="window.deck.goto(53,0);return false"><g class="n"><rect x="378" y="462" width="172" height="54" rx="7"/><text x="390" y="484"><tspan class="num">12</tspan> Over-refusal: the</text><text x="390" y="504">main cost today</text></g></a><a href="#/55" onclick="window.deck.goto(54,0);return false"><g class="n"><rect x="586" y="462" width="172" height="54" rx="7"/><text x="598" y="484"><tspan class="num">13</tspan> How frontier labs</text><text x="598" y="504">align in 2026</text></g></a><a href="#/56" onclick="window.deck.goto(55,0);return false"><g class="n"><rect x="794" y="462" width="172" height="54" rx="7"/><text x="806" y="484"><tspan class="num">14</tspan> What reduces</text><text x="806" y="504">the conflict</text></g></a><line class="e" x1="345" y1="489.0" x2="374" y2="489.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="489.0" x2="582" y2="489.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="489.0" x2="790" y2="489.0" marker-end="url(#sm-a)"/></g><g data-ov="6-" class="t6"><line class="sep" x1="10" y1="544" x2="990" y2="544"/><text class="cn" x="500" y="538">↓ How do you train alignment and reasoning in one pipeline?</text><text class="bl" x="10" y="636">Training</text><text class="bl" x="10" y="652">both</text><a href="#/57" onclick="window.deck.goto(56,0);return false"><g class="n"><rect x="170" y="572" width="172" height="54" rx="7"/><text x="182" y="594"><tspan class="num">15</tspan> Alignment can</text><text x="182" y="614">help reasoning</text></g></a><a href="#/58" onclick="window.deck.goto(57,0);return false"><g class="n"><rect x="378" y="572" width="172" height="54" rx="7"/><text x="390" y="594"><tspan class="num">16</tspan> Keep the data</text><text x="390" y="614">on-policy</text></g></a><a href="#/59" onclick="window.deck.goto(58,0);return false"><g class="n"><rect x="586" y="572" width="172" height="54" rx="7"/><text x="598" y="594"><tspan class="num">17</tspan> Safety with</text><text x="598" y="614">reasoning RL</text></g></a><a href="#/62" onclick="window.deck.goto(61,0);return false"><g class="n"><rect x="794" y="572" width="172" height="54" rx="7"/><text x="806" y="594"><tspan class="num">18</tspan> Human alignment</text><text x="806" y="614">with reasoning RL</text></g></a><a href="#/65" onclick="window.deck.goto(64,0);return false"><g class="n"><rect x="794" y="652" width="172" height="54" rx="7"/><text x="806" y="674"><tspan class="num">19</tspan> Four recipes</text><text x="806" y="694">from 2026</text></g></a><line class="e" x1="345" y1="599.0" x2="374" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="599.0" x2="582" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="599.0" x2="790" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="629" x2="880.0" y2="648" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to open its step. An arrow leads to the question that the next step asks.</figcaption></figure>
 
 ---
 id: k2-3
@@ -1675,7 +1699,7 @@ $$\max_\pi\ \mathbb E_{y\sim\pi}\,r(x,y)-\beta\,\mathrm{KL}(\pi\,\|\,\pi_{\text{
 
 ---
 ## 1 · Reward with a KL penalty: the best policy is the reference model, reweighted by reward (2)
-<div class="sfoot"><div class="cite">Rafailov et al. (2023). Direct Preference Optimization. arXiv 2305.18290 (App. A.1) · Korbak, Perez, Buckley (2022). RL with KL penalties is better viewed as Bayesian inference. arXiv 2205.11275</div><div class="bridge">Next: <a href="#/22" onclick="window.deck.goto(21,0);return false">Can the policy itself be the reward model?</a></div></div>
+<div class="sfoot"><div class="cite">Rafailov et al. (2023). Direct Preference Optimization. arXiv 2305.18290 (App. A.1) · Korbak, Perez, Buckley (2022). RL with KL penalties is better viewed as Bayesian inference. arXiv 2205.11275</div><div class="bridge">Next: <a href="#/23" onclick="window.deck.goto(22,0);return false">Can the policy itself be the reward model?</a></div></div>
 
 **Where the formula comes from.** Fix one prompt $x$ and treat $\pi(\cdot|x)$ as any distribution over answers. Three rewrites turn the objective into a KL divergence to one fixed distribution, and a KL divergence is smallest, zero, only when the two distributions are equal.
 
@@ -1708,7 +1732,7 @@ So a policy defines a reward: answers that it makes more likely than the referen
 
 ---
 ## 2 · DPO: the policy is its own reward model (2)
-<div class="sfoot"><div class="cite">Rafailov et al. (2023). Direct Preference Optimization: Your Language Model is Secretly a Reward Model. NeurIPS 2023; arXiv 2305.18290</div><div class="bridge">Next: <a href="#/24" onclick="window.deck.goto(23,0);return false">Does RLHF work on real instructions?</a></div></div>
+<div class="sfoot"><div class="cite">Rafailov et al. (2023). Direct Preference Optimization: Your Language Model is Secretly a Reward Model. NeurIPS 2023; arXiv 2305.18290</div><div class="bridge">Next: <a href="#/25" onclick="window.deck.goto(24,0);return false">Does RLHF work on real instructions?</a></div></div>
 
 **Put this reward into the preference model.** The reward model of the RLHF pipeline was fitted with $p(y_w\succ y_l\mid x)=\sigma\big(r(x,y_w)-r(x,y_l)\big)$, which uses only the difference between the rewards of two answers to the same prompt. Both answers carry the same $\beta\log Z(x)$, so it cancels, and with it the sum over all possible answers that could not be computed:
 
@@ -1803,7 +1827,7 @@ The first term is the objective from step 1, with the 6B reward model as $r_\phi
 
 ---
 ## 3 · Does RLHF work? InstructGPT and AI feedback (5)
-<div class="sfoot"><div class="cite">Bai et al. (2022). Constitutional AI: Harmlessness from AI Feedback. arXiv 2212.08073</div><div class="bridge">Next: <a href="#/29" onclick="window.deck.goto(28,0);return false">The reward model is a proxy. What happens when we push on it?</a></div></div>
+<div class="sfoot"><div class="cite">Bai et al. (2022). Constitutional AI: Harmlessness from AI Feedback. arXiv 2212.08073</div><div class="bridge">Next: <a href="#/30" onclick="window.deck.goto(29,0);return false">The reward model is a proxy. What happens when we push on it?</a></div></div>
 
 **Result: AI labels for harmlessness work at least as well as human labels.** The policy trained with them (RL-CAI) is more harmless than RLHF trained on human harmlessness labels, at similar helpfulness, and it rarely refuses.
 
@@ -1857,7 +1881,7 @@ $d=\sqrt{\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})}$: distance from the starting
 
 ---
 ## 4 · The reward model is a proxy, and the policy exploits it (3)
-<div class="sfoot"><div class="cite">Sharma et al. (2024). Towards Understanding Sycophancy in Language Models. ICLR 2024; arXiv 2310.13548</div><div class="bridge">Next: <a href="#/32" onclick="window.deck.goto(31,0);return false">Does it matter whether the preference pairs are fresh?</a></div></div>
+<div class="sfoot"><div class="cite">Sharma et al. (2024). Towards Understanding Sycophancy in Language Models. ICLR 2024; arXiv 2310.13548</div><div class="bridge">Next: <a href="#/33" onclick="window.deck.goto(32,0);return false">Does it matter whether the preference pairs are fresh?</a></div></div>
 
 **Do preference models reward agreeing with the user over the truth?** Five assistants (Claude 1.3 and 2, GPT-3.5, GPT-4, Llama-2-70B-chat) answer questions and are then challenged. Then the preference model used to train Claude 2 is tested directly.
 
@@ -1894,7 +1918,7 @@ id: k2-8
 
 ---
 ## 5 · Preference data: offline vs on-policy (2)
-<div class="sfoot"><div class="cite">Project Apertus (2026). Apertus v1.5 Technical Report. arXiv 2610.15542</div><div class="bridge">Next: <a href="#/34" onclick="window.deck.goto(33,0);return false">Where does DPO still sit in 2026 pipelines?</a></div></div>
+<div class="sfoot"><div class="cite">Project Apertus (2026). Apertus v1.5 Technical Report. arXiv 2610.15542</div><div class="bridge">Next: <a href="#/35" onclick="window.deck.goto(34,0);return false">Where does DPO still sit in 2026 pipelines?</a></div></div>
 
 **2026: fresh pairs judged by an LLM match RL with constraint checkers on instruction following.** Apertus 1.5 8B starts every run from the same SFT checkpoint. Offline DPO uses fixed pairs answered by 24 other models. Online DPO samples 8 answers per prompt from the current policy, a Qwen judge scores them, and the best and the worst answer form the pair.
 
@@ -1937,7 +1961,7 @@ id: k2-9
 
 ---
 ## 6 · Where DPO sits in 2026 pipelines (2)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · DeepSeek-AI (2026). DeepSeek-V4. arXiv 2606.19348</div><div class="bridge">Next: <a href="#/36" onclick="window.deck.goto(35,0);return false">Reasoning RL rewards only correct answers. What does that do to alignment?</a></div></div>
+<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · DeepSeek-AI (2026). DeepSeek-V4. arXiv 2606.19348</div><div class="bridge">Next: <a href="#/37" onclick="window.deck.goto(36,0);return false">Reasoning RL rewards only correct answers. What does that do to alignment?</a></div></div>
 
 **The scalar reward model is being replaced by a model that writes its judgment.** For answers that no program can check, the 2026 reports describe these rewards:
 
@@ -1953,7 +1977,7 @@ id: k2-9
 ---
 id: k2-10
 ## 7 · RL on correct answers alone made R1-Zero hard to read; fixing it cost some accuracy
-<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL. Nature; arXiv 2501.12948</div><div class="bridge">Next: <a href="#/37" onclick="window.deck.goto(36,0);return false">Does it change how safe they are?</a></div></div>
+<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL. Nature; arXiv 2501.12948</div><div class="bridge">Next: <a href="#/38" onclick="window.deck.goto(37,0);return false">Does it change how safe they are?</a></div></div>
 
 **The experiment:** R1-Zero is DeepSeek-V3-Base trained by RL on answer correctness alone. R1 restarts from the same base and adds four stages, each scored here.
 
@@ -2020,7 +2044,7 @@ id: k2-12
 
 ---
 ## 8 · Safety training trades harm for reasoning (3)
-<div class="sfoot"><div class="cite">Xie et al. (2026). Mitigating Safety Tax via Distribution-Grounded Refinement in Large Reasoning Models. arXiv 2602.02136</div><div class="bridge">Next: <a href="#/40" onclick="window.deck.goto(39,0);return false">What else does it cost?</a></div></div>
+<div class="sfoot"><div class="cite">Xie et al. (2026). Mitigating Safety Tax via Distribution-Grounded Refinement in Large Reasoning Models. arXiv 2602.02136</div><div class="bridge">Next: <a href="#/41" onclick="window.deck.goto(40,0);return false">What else does it cost?</a></div></div>
 
 **2026: much of the tax comes from training on another model's text.** Safety datasets are written by a different model. DGR asks the target model to restate each reasoning trace and refusal in its own words, drops restatements that ramble, and trains on the rest.
 
@@ -2068,7 +2092,7 @@ id: k2-13
 
 ---
 ## 9 · Reasoning RL costs instruction following (2)
-<div class="sfoot"><div class="cite">Li et al. (2025), arXiv 2505.11423 · Yao et al. (2025), arXiv 2505.23646 · Yan, Hewitt (2026), arXiv 2610.28303</div><div class="bridge">Next: <a href="#/42" onclick="window.deck.goto(41,0);return false">Does it change how models write?</a></div></div>
+<div class="sfoot"><div class="cite">Li et al. (2025), arXiv 2505.11423 · Yao et al. (2025), arXiv 2505.23646 · Yan, Hewitt (2026), arXiv 2610.28303</div><div class="bridge">Next: <a href="#/43" onclick="window.deck.goto(42,0);return false">Does it change how models write?</a></div></div>
 
 **Reasoning also costs instruction following, factual accuracy and monitorability.**
 
@@ -2153,7 +2177,7 @@ GRPO with LoRA, 500 steps, 3 seeds, KL weight $\beta$ of 0 or 0.04.
 
 ---
 ## 10 · RL makes text harder to read (5)
-<div class="sfoot"><div class="cite">Sullivan, Koller (2026). On Language Drift during RLVR Post-Training. arXiv 2610.02015 · Anthropic (2026). Claude Opus 5.5 System Card</div><div class="bridge">Next: <a href="#/47" onclick="window.deck.goto(46,0);return false">Can a reward recognize expert writing?</a></div></div>
+<div class="sfoot"><div class="cite">Sullivan, Koller (2026). On Language Drift during RLVR Post-Training. arXiv 2610.02015 · Anthropic (2026). Claude Opus 5.5 System Card</div><div class="bridge">Next: <a href="#/48" onclick="window.deck.goto(47,0);return false">Can a reward recognize expert writing?</a></div></div>
 
 **The reasoning and the answer are different texts, and RL constrains only one of them.**
 
@@ -2267,7 +2291,7 @@ The code reward restores surface statistics with no drop in rubric score, counte
 
 ---
 ## 11 · Making AI writing closer to what people prefer (6)
-<div class="sfoot"><div class="cite">Yuan, Pang, Cho, Li, Sukhbaatar, Xu, Weston (2024). Self-Rewarding Language Models. ICML 2024; arXiv 2401.10020 · Weston, Foerster (2025). AI &amp; Human Co-Improvement for Safer Co-Superintelligence. arXiv 2512.05356 · arXiv 2610.38882</div><div class="bridge">Next: <a href="#/53" onclick="window.deck.goto(52,0);return false">What does safety training cost in 2026 models?</a></div></div>
+<div class="sfoot"><div class="cite">Yuan, Pang, Cho, Li, Sukhbaatar, Xu, Weston (2024). Self-Rewarding Language Models. ICML 2024; arXiv 2401.10020 · Weston, Foerster (2025). AI &amp; Human Co-Improvement for Safer Co-Superintelligence. arXiv 2512.05356 · arXiv 2610.38882</div><div class="bridge">Next: <a href="#/54" onclick="window.deck.goto(53,0);return false">What does safety training cost in 2026 models?</a></div></div>
 
 **One research line: the reward must improve with the model and stay anchored outside it.**
 
@@ -2284,7 +2308,7 @@ The code reward restores surface statistics with no drop in rubric score, counte
 ---
 id: k2-15
 ## 12 · Over-refusal: the main cost of alignment today
-<div class="sfoot"><div class="cite">Project Apertus (2026). arXiv 2610.15542 · Anthropic (2026). Claude Opus 5.5 System Card · OpenAI (2026). Improving Fuzzy Robustness in LLM Safety with Automated Red Teaming</div><div class="bridge">Next: <a href="#/54" onclick="window.deck.goto(53,0);return false">How do frontier labs train for this?</a></div></div>
+<div class="sfoot"><div class="cite">Project Apertus (2026). arXiv 2610.15542 · Anthropic (2026). Claude Opus 5.5 System Card · OpenAI (2026). Improving Fuzzy Robustness in LLM Safety with Automated Red Teaming</div><div class="bridge">Next: <a href="#/55" onclick="window.deck.goto(54,0);return false">How do frontier labs train for this?</a></div></div>
 
 **Reasoning loses a few points to safety training; benign refusals can multiply.**
 
@@ -2308,7 +2332,7 @@ id: k2-15
 ---
 id: k2-16
 ## 13 · How frontier labs align models in 2026
-<div class="sfoot"><div class="cite">Anthropic (2026). Claude's constitution · Kutasov, Jermyn et al. (2026). Teaching Claude Why · Engels, Conmy, Chughtai, Nanda (2026). SFT Drives Gemini's Safety Properties · OpenAI (2026). What affects chain-of-thought monitorability across the model lifecycle? · Google (2026). Gemini 3.5</div><div class="bridge">Next: <a href="#/55" onclick="window.deck.goto(54,0);return false">What reduces the conflict between alignment and reasoning?</a></div></div>
+<div class="sfoot"><div class="cite">Anthropic (2026). Claude's constitution · Kutasov, Jermyn et al. (2026). Teaching Claude Why · Engels, Conmy, Chughtai, Nanda (2026). SFT Drives Gemini's Safety Properties · OpenAI (2026). What affects chain-of-thought monitorability across the model lifecycle? · Google (2026). Gemini 3.5</div><div class="bridge">Next: <a href="#/56" onclick="window.deck.goto(55,0);return false">What reduces the conflict between alignment and reasoning?</a></div></div>
 
 **Three labs, three places to put the work.** None publishes its full recipe.
 
@@ -2317,7 +2341,7 @@ id: k2-16
 ---
 id: k2-14
 ## 14 · What reduces the conflict
-<div class="sfoot"><div class="cite">Synthesis of steps 7–13 · Project Apertus (2026) arXiv 2610.15542 · GLM-5 Team (2026) arXiv 2602.15763</div><div class="bridge">Next: <a href="#/56" onclick="window.deck.goto(55,0);return false">Does alignment ever help reasoning?</a></div></div>
+<div class="sfoot"><div class="cite">Synthesis of steps 7–13 · Project Apertus (2026) arXiv 2610.15542 · GLM-5 Team (2026) arXiv 2602.15763</div><div class="bridge">Next: <a href="#/57" onclick="window.deck.goto(56,0);return false">Does alignment ever help reasoning?</a></div></div>
 
 **Each conflict in this chapter has a cause that training can change.**
 
@@ -2326,7 +2350,7 @@ id: k2-14
 ---
 id: ar-2
 ## 15 · Where alignment helps reasoning
-<div class="sfoot"><div class="cite">DeepSeek-AI (2025) arXiv 2501.12948 · Olmo Team (2025). Olmo 3. arXiv 2512.13961 · Project Apertus (2026) arXiv 2610.15542</div><div class="bridge">Next: <a href="#/57" onclick="window.deck.goto(56,0);return false">What rule do the recipes share?</a></div></div>
+<div class="sfoot"><div class="cite">DeepSeek-AI (2025) arXiv 2501.12948 · Olmo Team (2025). Olmo 3. arXiv 2512.13961 · Project Apertus (2026) arXiv 2610.15542</div><div class="bridge">Next: <a href="#/58" onclick="window.deck.goto(57,0);return false">What rule do the recipes share?</a></div></div>
 
 **Alignment stages trained on the model's own samples often raise reasoning scores too.**
 
@@ -2337,7 +2361,7 @@ id: ar-2
 ---
 id: ar-3
 ## 16 · The shared rule: keep the alignment data on-policy
-<div class="sfoot"><div class="cite">Xie et al. (2026) arXiv 2602.02136 · Project Apertus (2026) arXiv 2610.15542 · Guan et al., OpenAI (2024). Deliberative Alignment. arXiv 2412.16339</div><div class="bridge">Next: <a href="#/58" onclick="window.deck.goto(57,0);return false">Safety alignment with reasoning RL</a></div></div>
+<div class="sfoot"><div class="cite">Xie et al. (2026) arXiv 2602.02136 · Project Apertus (2026) arXiv 2610.15542 · Guan et al., OpenAI (2024). Deliberative Alignment. arXiv 2412.16339</div><div class="bridge">Next: <a href="#/59" onclick="window.deck.goto(58,0);return false">Safety alignment with reasoning RL</a></div></div>
 
 **One rule behind the recipes: align with text the model itself would write.**
 
@@ -2368,7 +2392,7 @@ id: ar-4
 
 ---
 ## 17 · Safety alignment with reasoning RL (3)
-<div class="sfoot"><div class="cite">Sun et al. (2026). SAVeR²: Reasoning-based Safety Alignment for Large Reasoning Models via Verifiable Rewards. NeurIPS 2026; arXiv 2611.07482</div><div class="bridge">Next: <a href="#/61" onclick="window.deck.goto(60,0);return false">Human alignment with reasoning RL</a></div></div>
+<div class="sfoot"><div class="cite">Sun et al. (2026). SAVeR²: Reasoning-based Safety Alignment for Large Reasoning Models via Verifiable Rewards. NeurIPS 2026; arXiv 2611.07482</div><div class="bridge">Next: <a href="#/62" onclick="window.deck.goto(61,0);return false">Human alignment with reasoning RL</a></div></div>
 
 **An open version in one GRPO run: safety, reasoning and benign prompts in the same batch.**
 
@@ -2419,7 +2443,7 @@ A separate stage is simpler to tune; specialists plus a merge let each stage opt
 
 ---
 ## 18 · Human alignment with reasoning RL (3)
-<div class="sfoot"><div class="cite">Sullivan, Koller (2026) arXiv 2610.02015 · Clark, Martin, Mahowald (2026) arXiv 2610.29162 · Li et al., Weston (2026) arXiv 2610.38882 · DeepSeek-AI (2025) arXiv 2501.12948 · GLM-5 Team (2026)</div><div class="bridge">Next: <a href="#/64" onclick="window.deck.goto(63,0);return false">How did four 2026 recipes combine them?</a></div></div>
+<div class="sfoot"><div class="cite">Sullivan, Koller (2026) arXiv 2610.02015 · Clark, Martin, Mahowald (2026) arXiv 2610.29162 · Li et al., Weston (2026) arXiv 2610.38882 · DeepSeek-AI (2025) arXiv 2501.12948 · GLM-5 Team (2026)</div><div class="bridge">Next: <a href="#/65" onclick="window.deck.goto(64,0);return false">How did four 2026 recipes combine them?</a></div></div>
 
 **Readable answers: reward the answer, leave the reasoning free.**
 
@@ -2496,7 +2520,7 @@ id: ar-6
 
 ---
 ## 19 · Four recipes from 2026, in order of release (6)
-<div class="sfoot"><div class="cite">Our synthesis of: MAI-Thinking-1 · Rufus-Air. arXiv 2609.29421 · Beam. arXiv 2611.26358 · Inkling 2 Small · Ma et al. (2026). MOPD. arXiv 2606.30406</div><div class="bridge">Next: <a href="#/70" onclick="window.deck.goto(69,0);return false">Summary</a></div></div>
+<div class="sfoot"><div class="cite">Our synthesis of: MAI-Thinking-1 · Rufus-Air. arXiv 2609.29421 · Beam. arXiv 2611.26358 · Inkling 2 Small · Ma et al. (2026). MOPD. arXiv 2606.30406</div><div class="bridge">Next: <a href="#/71" onclick="window.deck.goto(70,0);return false">Summary</a></div></div>
 
 **Our reading: which choices are better, and how sure we can be.**
 
@@ -2780,7 +2804,7 @@ stage: 3. 梯度 | 每个偏好对按其间隔错得多严重来加权
 
 ---
 ## DPO 流程：偏好对、两个模型、一个 loss (3)
-<div class="sfoot"><div class="cite">Rafailov et al. (2023), arXiv 2305.18290 · Hugging Face TRL, DPOTrainer documentation</div><div class="bridge">下一页：<a href="#/19" onclick="window.deck.goto(18,0);return false">对齐的各个步骤如何衔接？</a></div></div>
+<div class="sfoot"><div class="cite">Rafailov et al. (2023), arXiv 2305.18290 · Hugging Face TRL, DPOTrainer documentation</div></div>
 
 **DPO 在内存中保存什么，更新什么。** 只有 policy 会变。参考模型是 SFT 模型的冻结副本，常见的存放方式有三种。
 
@@ -2794,12 +2818,33 @@ stage: 3. 梯度 | 每个偏好对按其间隔错得多严重来加权
 - 迭代式或在线 DPO（第 5 步）每一轮都要给新答案打分，所以预先算好的参考模型 log-prob 必须刷新。
 
 ---
+id: iv-10
+## 面试题：各阶段的信号和数据
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a> · 下一页：<a href="#/20" onclick="window.deck.goto(19,0);return false">对齐的各个步骤如何衔接？</a></div></div>
+
+::: block 常见面试题 10 {.iv .dense}
+<p class="iv-q">预训练、SFT、RLHF、DPO 有何区别？聊天机器人各阶段需要什么数据？</p>
+
+| 阶段 | 训练信号和数据 |
+|---|---|
+| 预训练 | 原始文本上的 next-token CE。关注数据来源、过滤、去重、去污染和领域配比 |
+| SFT | 指令与高质量示范上的 CE。聊天机器人要覆盖多轮、澄清、拒答、工具调用和回答格式 |
+| 典型 RLHF | 人工比较同一 prompt 的候选回答，用偏好对训练 reward model；策略在线生成回答，由 reward model 打分后更新，通常还约束策略偏移 |
+| 标准离线 DPO | 同一 prompt 下的 chosen/rejected 偏好对，优化当前策略相对参考策略的偏好间隔；可以直接用固定的偏好数据训练 |
+| 评估 | 独立留出的任务、可执行的工具评测和人工校准的样例；线上质量、延迟和成本分别衡量 |
+
+::: block 追问：SFT 和 DPO 在数学上优化的东西有什么不同？ {.iv-f}
+SFT 直接提高示范回答的对数似然。DPO 提高的是相对参考模型的 **chosen 与 rejected 的对数似然差**。所以偏好间隔变大时，chosen 的绝对概率也可能下降，比如 rejected 降得更多。
+:::
+:::
+
+---
 id: k2-map
 layout: full
 ## 十九个对齐步骤如何相连
-<div class="sfoot"><div class="bridge">下一页：<a href="#/20" onclick="window.deck.goto(19,0);return false">policy 应该优化什么？</a></div></div>
+<div class="sfoot"><div class="bridge">下一页：<a href="#/21" onclick="window.deck.goto(20,0);return false">policy 应该优化什么？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 716" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="十九个对齐步骤的地图，分为六组，箭头从每个问题指向下一个问题"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">目标</text><a href="#/20" onclick="window.deck.goto(19,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 最优 policy：reference</text><text x="182" y="64">按 reward 重新加权</text></g></a><a href="#/22" onclick="window.deck.goto(21,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> DPO：policy 本身</text><text x="390" y="64">就是 reward model</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 优化这个目标是否有效，又在哪里失效？</text><text class="bl" x="10" y="164">是否有效？</text><a href="#/24" onclick="window.deck.goto(23,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">3</tspan> RLHF 有效：1.3B</text><text x="182" y="174">胜过 175B GPT-3</text></g></a><a href="#/29" onclick="window.deck.goto(28,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">4</tspan> policy 利用</text><text x="390" y="174">代理 reward</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 偏好对现在从哪里来，DPO 现在处于什么位置？</text><text class="bl" x="10" y="266">当前的</text><text class="bl" x="10" y="282">偏好数据</text><a href="#/32" onclick="window.deck.goto(31,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">5</tspan> 偏好数据：</text><text x="182" y="284">离线与 on-policy</text></g></a><a href="#/34" onclick="window.deck.goto(33,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">6</tspan> DPO 在 2026 年</text><text x="390" y="284">流水线中的位置</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 推理 RL 只奖励正确答案，这会抹掉什么？</text><text class="bl" x="10" y="368">推理 RL</text><text class="bl" x="10" y="384">与对齐</text><text class="bl" x="10" y="400">的冲突</text><a href="#/36" onclick="window.deck.goto(35,0);return false"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">7</tspan> R1-Zero：可读性</text><text x="182" y="394">以准确率为代价</text></g></a><a href="#/37" onclick="window.deck.goto(36,0);return false"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">8</tspan> 安全训练</text><text x="390" y="394">损害推理</text></g></a><a href="#/40" onclick="window.deck.goto(39,0);return false"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">9</tspan> 推理 RL 损害</text><text x="598" y="394">指令遵循</text></g></a><a href="#/42" onclick="window.deck.goto(41,0);return false"><g class="n"><rect x="794" y="352" width="172" height="54" rx="7"/><text x="806" y="374"><tspan class="num">10</tspan> RL 使文本</text><text x="806" y="394">更难阅读</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="379.0" x2="790" y2="379.0" marker-end="url(#sm-a)"/></g><g data-ov="5-" class="t5"><line class="sep" x1="10" y1="434" x2="990" y2="434"/><text class="cn" x="500" y="428">↓ 2026 年的工作如何训练出可读、安全且有能力的模型</text><text class="bl" x="10" y="494">2026</text><a href="#/47" onclick="window.deck.goto(46,0);return false"><g class="n"><rect x="170" y="462" width="172" height="54" rx="7"/><text x="182" y="484"><tspan class="num">11</tspan> 让 AI 写作</text><text x="182" y="504">更接近人类喜好</text></g></a><a href="#/53" onclick="window.deck.goto(52,0);return false"><g class="n"><rect x="378" y="462" width="172" height="54" rx="7"/><text x="390" y="484"><tspan class="num">12</tspan> 过度拒绝：</text><text x="390" y="504">当前的主要代价</text></g></a><a href="#/54" onclick="window.deck.goto(53,0);return false"><g class="n"><rect x="586" y="462" width="172" height="54" rx="7"/><text x="598" y="484"><tspan class="num">13</tspan> 前沿实验室如何</text><text x="598" y="504">在 2026 年做对齐</text></g></a><a href="#/55" onclick="window.deck.goto(54,0);return false"><g class="n"><rect x="794" y="462" width="172" height="54" rx="7"/><text x="806" y="484"><tspan class="num">14</tspan> 什么能缓解</text><text x="806" y="504">这一冲突</text></g></a><line class="e" x1="345" y1="489.0" x2="374" y2="489.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="489.0" x2="582" y2="489.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="489.0" x2="790" y2="489.0" marker-end="url(#sm-a)"/></g><g data-ov="6-" class="t6"><line class="sep" x1="10" y1="544" x2="990" y2="544"/><text class="cn" x="500" y="538">↓ 怎样在一条流水线里同时训练对齐与推理？</text><text class="bl" x="10" y="636">两者</text><text class="bl" x="10" y="652">一起训练</text><a href="#/56" onclick="window.deck.goto(55,0);return false"><g class="n"><rect x="170" y="572" width="172" height="54" rx="7"/><text x="182" y="594"><tspan class="num">15</tspan> 对齐有时</text><text x="182" y="614">能帮助推理</text></g></a><a href="#/57" onclick="window.deck.goto(56,0);return false"><g class="n"><rect x="378" y="572" width="172" height="54" rx="7"/><text x="390" y="594"><tspan class="num">16</tspan> 对齐数据</text><text x="390" y="614">保持 on-policy</text></g></a><a href="#/58" onclick="window.deck.goto(57,0);return false"><g class="n"><rect x="586" y="572" width="172" height="54" rx="7"/><text x="598" y="594"><tspan class="num">17</tspan> 安全对齐与</text><text x="598" y="614">推理 RL</text></g></a><a href="#/61" onclick="window.deck.goto(60,0);return false"><g class="n"><rect x="794" y="572" width="172" height="54" rx="7"/><text x="806" y="594"><tspan class="num">18</tspan> 偏好对齐与</text><text x="806" y="614">推理 RL</text></g></a><a href="#/64" onclick="window.deck.goto(63,0);return false"><g class="n"><rect x="794" y="652" width="172" height="54" rx="7"/><text x="806" y="674"><tspan class="num">19</tspan> 2026 年的</text><text x="806" y="694">四套方案</text></g></a><line class="e" x1="345" y1="599.0" x2="374" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="599.0" x2="582" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="599.0" x2="790" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="629" x2="880.0" y2="648" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 716" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="十九个对齐步骤的地图，分为六组，箭头从每个问题指向下一个问题"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">目标</text><a href="#/21" onclick="window.deck.goto(20,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 最优 policy：reference</text><text x="182" y="64">按 reward 重新加权</text></g></a><a href="#/23" onclick="window.deck.goto(22,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> DPO：policy 本身</text><text x="390" y="64">就是 reward model</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 优化这个目标是否有效，又在哪里失效？</text><text class="bl" x="10" y="164">是否有效？</text><a href="#/25" onclick="window.deck.goto(24,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">3</tspan> RLHF 有效：1.3B</text><text x="182" y="174">胜过 175B GPT-3</text></g></a><a href="#/30" onclick="window.deck.goto(29,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">4</tspan> policy 利用</text><text x="390" y="174">代理 reward</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 偏好对现在从哪里来，DPO 现在处于什么位置？</text><text class="bl" x="10" y="266">当前的</text><text class="bl" x="10" y="282">偏好数据</text><a href="#/33" onclick="window.deck.goto(32,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">5</tspan> 偏好数据：</text><text x="182" y="284">离线与 on-policy</text></g></a><a href="#/35" onclick="window.deck.goto(34,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">6</tspan> DPO 在 2026 年</text><text x="390" y="284">流水线中的位置</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 推理 RL 只奖励正确答案，这会抹掉什么？</text><text class="bl" x="10" y="368">推理 RL</text><text class="bl" x="10" y="384">与对齐</text><text class="bl" x="10" y="400">的冲突</text><a href="#/37" onclick="window.deck.goto(36,0);return false"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">7</tspan> R1-Zero：可读性</text><text x="182" y="394">以准确率为代价</text></g></a><a href="#/38" onclick="window.deck.goto(37,0);return false"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">8</tspan> 安全训练</text><text x="390" y="394">损害推理</text></g></a><a href="#/41" onclick="window.deck.goto(40,0);return false"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">9</tspan> 推理 RL 损害</text><text x="598" y="394">指令遵循</text></g></a><a href="#/43" onclick="window.deck.goto(42,0);return false"><g class="n"><rect x="794" y="352" width="172" height="54" rx="7"/><text x="806" y="374"><tspan class="num">10</tspan> RL 使文本</text><text x="806" y="394">更难阅读</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="379.0" x2="790" y2="379.0" marker-end="url(#sm-a)"/></g><g data-ov="5-" class="t5"><line class="sep" x1="10" y1="434" x2="990" y2="434"/><text class="cn" x="500" y="428">↓ 2026 年的工作如何训练出可读、安全且有能力的模型</text><text class="bl" x="10" y="494">2026</text><a href="#/48" onclick="window.deck.goto(47,0);return false"><g class="n"><rect x="170" y="462" width="172" height="54" rx="7"/><text x="182" y="484"><tspan class="num">11</tspan> 让 AI 写作</text><text x="182" y="504">更接近人类喜好</text></g></a><a href="#/54" onclick="window.deck.goto(53,0);return false"><g class="n"><rect x="378" y="462" width="172" height="54" rx="7"/><text x="390" y="484"><tspan class="num">12</tspan> 过度拒绝：</text><text x="390" y="504">当前的主要代价</text></g></a><a href="#/55" onclick="window.deck.goto(54,0);return false"><g class="n"><rect x="586" y="462" width="172" height="54" rx="7"/><text x="598" y="484"><tspan class="num">13</tspan> 前沿实验室如何</text><text x="598" y="504">在 2026 年做对齐</text></g></a><a href="#/56" onclick="window.deck.goto(55,0);return false"><g class="n"><rect x="794" y="462" width="172" height="54" rx="7"/><text x="806" y="484"><tspan class="num">14</tspan> 什么能缓解</text><text x="806" y="504">这一冲突</text></g></a><line class="e" x1="345" y1="489.0" x2="374" y2="489.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="489.0" x2="582" y2="489.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="489.0" x2="790" y2="489.0" marker-end="url(#sm-a)"/></g><g data-ov="6-" class="t6"><line class="sep" x1="10" y1="544" x2="990" y2="544"/><text class="cn" x="500" y="538">↓ 怎样在一条流水线里同时训练对齐与推理？</text><text class="bl" x="10" y="636">两者</text><text class="bl" x="10" y="652">一起训练</text><a href="#/57" onclick="window.deck.goto(56,0);return false"><g class="n"><rect x="170" y="572" width="172" height="54" rx="7"/><text x="182" y="594"><tspan class="num">15</tspan> 对齐有时</text><text x="182" y="614">能帮助推理</text></g></a><a href="#/58" onclick="window.deck.goto(57,0);return false"><g class="n"><rect x="378" y="572" width="172" height="54" rx="7"/><text x="390" y="594"><tspan class="num">16</tspan> 对齐数据</text><text x="390" y="614">保持 on-policy</text></g></a><a href="#/59" onclick="window.deck.goto(58,0);return false"><g class="n"><rect x="586" y="572" width="172" height="54" rx="7"/><text x="598" y="594"><tspan class="num">17</tspan> 安全对齐与</text><text x="598" y="614">推理 RL</text></g></a><a href="#/62" onclick="window.deck.goto(61,0);return false"><g class="n"><rect x="794" y="572" width="172" height="54" rx="7"/><text x="806" y="594"><tspan class="num">18</tspan> 偏好对齐与</text><text x="806" y="614">推理 RL</text></g></a><a href="#/65" onclick="window.deck.goto(64,0);return false"><g class="n"><rect x="794" y="652" width="172" height="54" rx="7"/><text x="806" y="674"><tspan class="num">19</tspan> 2026 年的</text><text x="806" y="694">四套方案</text></g></a><line class="e" x1="345" y1="599.0" x2="374" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="599.0" x2="582" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="599.0" x2="790" y2="599.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="629" x2="880.0" y2="648" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
 
 ---
 id: k2-3
@@ -2814,7 +2859,7 @@ $$\max_\pi\ \mathbb E_{y\sim\pi}\,r(x,y)-\beta\,\mathrm{KL}(\pi\,\|\,\pi_{\text{
 
 ---
 ## 1 · 带 KL 惩罚的 reward：最优策略是按 reward 重新加权的参考模型 (2)
-<div class="sfoot"><div class="cite">Rafailov et al. (2023). Direct Preference Optimization. arXiv 2305.18290 (App. A.1) · Korbak, Perez, Buckley (2022). RL with KL penalties is better viewed as Bayesian inference. arXiv 2205.11275</div><div class="bridge">下一页：<a href="#/22" onclick="window.deck.goto(21,0);return false">策略本身能否充当 reward model？</a></div></div>
+<div class="sfoot"><div class="cite">Rafailov et al. (2023). Direct Preference Optimization. arXiv 2305.18290 (App. A.1) · Korbak, Perez, Buckley (2022). RL with KL penalties is better viewed as Bayesian inference. arXiv 2205.11275</div><div class="bridge">下一页：<a href="#/23" onclick="window.deck.goto(22,0);return false">策略本身能否充当 reward model？</a></div></div>
 
 **公式从何而来。** 固定一个 prompt $x$，把 $\pi(\cdot|x)$ 看作答案上的任意分布。经过三次改写，目标变成与某个固定分布之间的 KL 散度。KL 散度只有在两个分布相等时才最小，等于零。
 
@@ -2847,7 +2892,7 @@ $$r(x,y)=\beta\log\frac{\pi^*(y|x)}{\pi_{\text{ref}}(y|x)}+\beta\log Z(x)$$
 
 ---
 ## 2 · DPO：策略本身就是 reward model (2)
-<div class="sfoot"><div class="cite">Rafailov et al. (2023). Direct Preference Optimization: Your Language Model is Secretly a Reward Model. NeurIPS 2023; arXiv 2305.18290</div><div class="bridge">下一页：<a href="#/24" onclick="window.deck.goto(23,0);return false">RLHF 在真实指令上有效吗？</a></div></div>
+<div class="sfoot"><div class="cite">Rafailov et al. (2023). Direct Preference Optimization: Your Language Model is Secretly a Reward Model. NeurIPS 2023; arXiv 2305.18290</div><div class="bridge">下一页：<a href="#/25" onclick="window.deck.goto(24,0);return false">RLHF 在真实指令上有效吗？</a></div></div>
 
 **把这个 reward 代入偏好模型。** RLHF 流程中的 reward model 用 $p(y_w\succ y_l\mid x)=\sigma\big(r(x,y_w)-r(x,y_l)\big)$ 拟合，它只用到同一个 prompt 的两个答案的 reward 之差。两个答案带有相同的 $\beta\log Z(x)$，二者相减时抵消，对所有可能答案求和这一无法计算的项也随之消失：
 
@@ -2941,7 +2986,7 @@ $$\underbrace{\mathbb E_{(x,y)\sim\pi_\theta}\Big[r_\phi(x,y)-\beta\log\frac{\pi
 
 ---
 ## 3 · RLHF 有效吗？InstructGPT 与 AI 反馈 (5)
-<div class="sfoot"><div class="cite">Bai et al. (2022). Constitutional AI: Harmlessness from AI Feedback. arXiv 2212.08073</div><div class="bridge">下一页：<a href="#/29" onclick="window.deck.goto(28,0);return false">The reward model is a proxy. What happens when we push on it?</a></div></div>
+<div class="sfoot"><div class="cite">Bai et al. (2022). Constitutional AI: Harmlessness from AI Feedback. arXiv 2212.08073</div><div class="bridge">下一页：<a href="#/30" onclick="window.deck.goto(29,0);return false">The reward model is a proxy. What happens when we push on it?</a></div></div>
 
 **结果：用于无害性的 AI 标签至少与人工标签一样有效。** 用 AI 标签训练的 policy（RL-CAI）比用人工无害性标签训练的 RLHF 更无害，帮助性相近，而且很少拒绝。
 
@@ -2995,7 +3040,7 @@ $d=\sqrt{\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})}$：与起始策略的距离 
 
 ---
 ## 4 · reward model 只是代理，策略会利用它 (3)
-<div class="sfoot"><div class="cite">Sharma et al. (2024). Towards Understanding Sycophancy in Language Models. ICLR 2024; arXiv 2310.13548</div><div class="bridge">下一页：<a href="#/32" onclick="window.deck.goto(31,0);return false">Does it matter whether the preference pairs are fresh?</a></div></div>
+<div class="sfoot"><div class="cite">Sharma et al. (2024). Towards Understanding Sycophancy in Language Models. ICLR 2024; arXiv 2310.13548</div><div class="bridge">下一页：<a href="#/33" onclick="window.deck.goto(32,0);return false">Does it matter whether the preference pairs are fresh?</a></div></div>
 
 **偏好模型奖励的是附和用户，还是真相？** 五个助手（Claude 1.3 和 2、GPT-3.5、GPT-4、Llama-2-70B-chat）先回答问题，然后受到质疑。随后直接测试训练 Claude 2 所用的偏好模型。
 
@@ -3032,7 +3077,7 @@ id: k2-8
 
 ---
 ## 5 · 偏好数据：离线与 on-policy (2)
-<div class="sfoot"><div class="cite">Project Apertus (2026). Apertus v1.5 Technical Report. arXiv 2610.15542</div><div class="bridge">下一页：<a href="#/34" onclick="window.deck.goto(33,0);return false">Where does DPO still sit in 2026 pipelines?</a></div></div>
+<div class="sfoot"><div class="cite">Project Apertus (2026). Apertus v1.5 Technical Report. arXiv 2610.15542</div><div class="bridge">下一页：<a href="#/35" onclick="window.deck.goto(34,0);return false">Where does DPO still sit in 2026 pipelines?</a></div></div>
 
 **2026 年：在指令遵循上，由 LLM 评判的新偏好对与使用约束检查器的 RL 效果相当。** Apertus 1.5 8B 的每次运行都从同一个 SFT checkpoint 出发。离线 DPO 使用由另外 24 个模型回答的固定偏好对。在线 DPO 对每个 prompt 从当前 policy 采样 8 个回答，由 Qwen 评判模型打分，取最好和最差的回答组成偏好对。
 
@@ -3075,7 +3120,7 @@ id: k2-9
 
 ---
 ## 6 · DPO 在 2026 年流程中的位置 (2)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · DeepSeek-AI (2026). DeepSeek-V4. arXiv 2606.19348</div><div class="bridge">下一页：<a href="#/36" onclick="window.deck.goto(35,0);return false">Reasoning RL rewards only correct answers. What does that do to alignment?</a></div></div>
+<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · DeepSeek-AI (2026). DeepSeek-V4. arXiv 2606.19348</div><div class="bridge">下一页：<a href="#/37" onclick="window.deck.goto(36,0);return false">Reasoning RL rewards only correct answers. What does that do to alignment?</a></div></div>
 
 **标量 reward model 正在被会写出判断的模型取代。** 对于无法用程序检查的答案，2026 年的报告描述了下列 reward：
 
@@ -3091,7 +3136,7 @@ id: k2-9
 ---
 id: k2-10
 ## 7 · 只用正确答案做 RL，使 R1-Zero 难以阅读；修复它损失了一些准确率
-<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL. Nature; arXiv 2501.12948</div><div class="bridge">下一页：<a href="#/37" onclick="window.deck.goto(36,0);return false">它会改变模型的安全性吗？</a></div></div>
+<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL. Nature; arXiv 2501.12948</div><div class="bridge">下一页：<a href="#/38" onclick="window.deck.goto(37,0);return false">它会改变模型的安全性吗？</a></div></div>
 
 **实验：** R1-Zero 是仅以答案正确性为 reward、用 RL 训练的 DeepSeek-V3-Base。R1 从同一个基座模型重新开始，加入四个阶段，这里对每个阶段打分。
 
@@ -3158,7 +3203,7 @@ id: k2-12
 
 ---
 ## 8 · 安全训练以推理能力换取更少的有害输出 (3)
-<div class="sfoot"><div class="cite">Xie et al. (2026). Mitigating Safety Tax via Distribution-Grounded Refinement in Large Reasoning Models. arXiv 2602.02136</div><div class="bridge">下一页：<a href="#/40" onclick="window.deck.goto(39,0);return false">What else does it cost?</a></div></div>
+<div class="sfoot"><div class="cite">Xie et al. (2026). Mitigating Safety Tax via Distribution-Grounded Refinement in Large Reasoning Models. arXiv 2602.02136</div><div class="bridge">下一页：<a href="#/41" onclick="window.deck.goto(40,0);return false">What else does it cost?</a></div></div>
 
 **2026 年：对齐税的很大一部分来自在另一个模型写的文本上训练。** 安全数据集由另一个模型写成。DGR 让目标模型用自己的话复述每条推理轨迹和拒绝回答，丢弃啰嗦的复述，用其余的做训练。
 
@@ -3206,7 +3251,7 @@ id: k2-13
 
 ---
 ## 9 · 推理 RL 损害指令遵循 (2)
-<div class="sfoot"><div class="cite">Li et al. (2025), arXiv 2505.11423 · Yao et al. (2025), arXiv 2505.23646 · Yan, Hewitt (2026), arXiv 2610.28303</div><div class="bridge">下一页：<a href="#/42" onclick="window.deck.goto(41,0);return false">它会改变模型的写作方式吗？</a></div></div>
+<div class="sfoot"><div class="cite">Li et al. (2025), arXiv 2505.11423 · Yao et al. (2025), arXiv 2505.23646 · Yan, Hewitt (2026), arXiv 2610.28303</div><div class="bridge">下一页：<a href="#/43" onclick="window.deck.goto(42,0);return false">它会改变模型的写作方式吗？</a></div></div>
 
 **推理还会损害指令遵循、事实准确性和可监控性。**
 
@@ -3291,7 +3336,7 @@ $c$：事件的每个短语都以对应角色出现则为 1 · $f$：输出是�
 
 ---
 ## 10 · RL 让文本更难读 (5)
-<div class="sfoot"><div class="cite">Sullivan, Koller (2026). On Language Drift during RLVR Post-Training. arXiv 2610.02015 · Anthropic (2026). Claude Opus 5.5 System Card</div><div class="bridge">下一页：<a href="#/47" onclick="window.deck.goto(46,0);return false">Can a reward recognize expert writing?</a></div></div>
+<div class="sfoot"><div class="cite">Sullivan, Koller (2026). On Language Drift during RLVR Post-Training. arXiv 2610.02015 · Anthropic (2026). Claude Opus 5.5 System Card</div><div class="bridge">下一页：<a href="#/48" onclick="window.deck.goto(47,0);return false">Can a reward recognize expert writing?</a></div></div>
 
 **推理和回答是两种不同的文本，RL 只约束其中一种。**
 
@@ -3405,7 +3450,7 @@ code reward 在不损失细则得分的前提下恢复表层统计量，抵消�
 
 ---
 ## 11 · 让 AI 写作更接近人类喜好 (6)
-<div class="sfoot"><div class="cite">Yuan, Pang, Cho, Li, Sukhbaatar, Xu, Weston (2024). Self-Rewarding Language Models. ICML 2024; arXiv 2401.10020 · Weston, Foerster (2025). AI &amp; Human Co-Improvement for Safer Co-Superintelligence. arXiv 2512.05356 · arXiv 2610.38882</div><div class="bridge">下一页：<a href="#/53" onclick="window.deck.goto(52,0);return false">2026 年的模型做安全训练要付出什么代价？</a></div></div>
+<div class="sfoot"><div class="cite">Yuan, Pang, Cho, Li, Sukhbaatar, Xu, Weston (2024). Self-Rewarding Language Models. ICML 2024; arXiv 2401.10020 · Weston, Foerster (2025). AI &amp; Human Co-Improvement for Safer Co-Superintelligence. arXiv 2512.05356 · arXiv 2610.38882</div><div class="bridge">下一页：<a href="#/54" onclick="window.deck.goto(53,0);return false">2026 年的模型做安全训练要付出什么代价？</a></div></div>
 
 **一条研究脉络：reward 必须随模型一起改进，并锚定在模型之外。**
 
@@ -3422,7 +3467,7 @@ code reward 在不损失细则得分的前提下恢复表层统计量，抵消�
 ---
 id: k2-15
 ## 12 · 过度拒答：当前对齐的主要代价
-<div class="sfoot"><div class="cite">Project Apertus (2026). arXiv 2610.15542 · Anthropic (2026). Claude Opus 5.5 System Card · OpenAI (2026). Improving Fuzzy Robustness in LLM Safety with Automated Red Teaming</div><div class="bridge">下一页：<a href="#/54" onclick="window.deck.goto(53,0);return false">前沿实验室如何为此训练？</a></div></div>
+<div class="sfoot"><div class="cite">Project Apertus (2026). arXiv 2610.15542 · Anthropic (2026). Claude Opus 5.5 System Card · OpenAI (2026). Improving Fuzzy Robustness in LLM Safety with Automated Red Teaming</div><div class="bridge">下一页：<a href="#/55" onclick="window.deck.goto(54,0);return false">前沿实验室如何为此训练？</a></div></div>
 
 **安全训练会让推理损失几个点；对无害请求的拒答则可能成倍增加。**
 
@@ -3446,7 +3491,7 @@ id: k2-15
 ---
 id: k2-16
 ## 13 · 2026 年前沿实验室如何做对齐
-<div class="sfoot"><div class="cite">Anthropic (2026). Claude's constitution · Kutasov, Jermyn et al. (2026). Teaching Claude Why · Engels, Conmy, Chughtai, Nanda (2026). SFT Drives Gemini's Safety Properties · OpenAI (2026). What affects chain-of-thought monitorability across the model lifecycle? · Google (2026). Gemini 3.5</div><div class="bridge">下一页：<a href="#/55" onclick="window.deck.goto(54,0);return false">什么能减少对齐与推理之间的冲突？</a></div></div>
+<div class="sfoot"><div class="cite">Anthropic (2026). Claude's constitution · Kutasov, Jermyn et al. (2026). Teaching Claude Why · Engels, Conmy, Chughtai, Nanda (2026). SFT Drives Gemini's Safety Properties · OpenAI (2026). What affects chain-of-thought monitorability across the model lifecycle? · Google (2026). Gemini 3.5</div><div class="bridge">下一页：<a href="#/56" onclick="window.deck.goto(55,0);return false">什么能减少对齐与推理之间的冲突？</a></div></div>
 
 **三家实验室，把功夫下在三个不同的地方。** 没有一家公开完整配方。
 
@@ -3455,7 +3500,7 @@ id: k2-16
 ---
 id: k2-14
 ## 14 · 什么能减少冲突
-<div class="sfoot"><div class="cite">Synthesis of steps 7–13 · Project Apertus (2026) arXiv 2610.15542 · GLM-5 Team (2026) arXiv 2602.15763</div><div class="bridge">下一页：<a href="#/56" onclick="window.deck.goto(55,0);return false">对齐有时也会帮助推理吗？</a></div></div>
+<div class="sfoot"><div class="cite">Synthesis of steps 7–13 · Project Apertus (2026) arXiv 2610.15542 · GLM-5 Team (2026) arXiv 2602.15763</div><div class="bridge">下一页：<a href="#/57" onclick="window.deck.goto(56,0);return false">对齐有时也会帮助推理吗？</a></div></div>
 
 **本章的每一种冲突都有一个训练可以改变的原因。**
 
@@ -3464,7 +3509,7 @@ id: k2-14
 ---
 id: ar-2
 ## 15 · 对齐在哪里帮助推理
-<div class="sfoot"><div class="cite">DeepSeek-AI (2025) arXiv 2501.12948 · Olmo Team (2025). Olmo 3. arXiv 2512.13961 · Project Apertus (2026) arXiv 2610.15542</div><div class="bridge">下一页：<a href="#/57" onclick="window.deck.goto(56,0);return false">这些配方有什么共同规则？</a></div></div>
+<div class="sfoot"><div class="cite">DeepSeek-AI (2025) arXiv 2501.12948 · Olmo Team (2025). Olmo 3. arXiv 2512.13961 · Project Apertus (2026) arXiv 2610.15542</div><div class="bridge">下一页：<a href="#/58" onclick="window.deck.goto(57,0);return false">这些配方有什么共同规则？</a></div></div>
 
 **在模型自己的样本上训练的对齐阶段，常常也会提高推理分数。**
 
@@ -3475,7 +3520,7 @@ id: ar-2
 ---
 id: ar-3
 ## 16 · 共同规则：对齐数据保持 on-policy
-<div class="sfoot"><div class="cite">Xie et al. (2026) arXiv 2602.02136 · Project Apertus (2026) arXiv 2610.15542 · Guan et al., OpenAI (2024). Deliberative Alignment. arXiv 2412.16339</div><div class="bridge">下一页：<a href="#/58" onclick="window.deck.goto(57,0);return false">结合推理 RL 的安全对齐</a></div></div>
+<div class="sfoot"><div class="cite">Xie et al. (2026) arXiv 2602.02136 · Project Apertus (2026) arXiv 2610.15542 · Guan et al., OpenAI (2024). Deliberative Alignment. arXiv 2412.16339</div><div class="bridge">下一页：<a href="#/59" onclick="window.deck.goto(58,0);return false">结合推理 RL 的安全对齐</a></div></div>
 
 **这些配方背后的一条规则：用模型自己会写的文本来做对齐。**
 
@@ -3506,7 +3551,7 @@ id: ar-4
 
 ---
 ## 17 · 结合推理 RL 的安全对齐 (3)
-<div class="sfoot"><div class="cite">Sun et al. (2026). SAVeR²: Reasoning-based Safety Alignment for Large Reasoning Models via Verifiable Rewards. NeurIPS 2026; arXiv 2611.07482</div><div class="bridge">下一页：<a href="#/61" onclick="window.deck.goto(60,0);return false">结合推理 RL 的人类偏好对齐</a></div></div>
+<div class="sfoot"><div class="cite">Sun et al. (2026). SAVeR²: Reasoning-based Safety Alignment for Large Reasoning Models via Verifiable Rewards. NeurIPS 2026; arXiv 2611.07482</div><div class="bridge">下一页：<a href="#/62" onclick="window.deck.goto(61,0);return false">结合推理 RL 的人类偏好对齐</a></div></div>
 
 **一个公开版本，只用一次 GRPO：安全、推理和良性 prompt 放在同一个 batch。**
 
@@ -3557,7 +3602,7 @@ RL 带来的最大提升在 IFEval（+12.3），那里有检查器给出精确�
 
 ---
 ## 18 · 结合推理 RL 的人类偏好对齐 (3)
-<div class="sfoot"><div class="cite">Sullivan, Koller (2026) arXiv 2610.02015 · Clark, Martin, Mahowald (2026) arXiv 2610.29162 · Li et al., Weston (2026) arXiv 2610.38882 · DeepSeek-AI (2025) arXiv 2501.12948 · GLM-5 Team (2026)</div><div class="bridge">下一页：<a href="#/64" onclick="window.deck.goto(63,0);return false">2026 年的四份配方如何组合它们？</a></div></div>
+<div class="sfoot"><div class="cite">Sullivan, Koller (2026) arXiv 2610.02015 · Clark, Martin, Mahowald (2026) arXiv 2610.29162 · Li et al., Weston (2026) arXiv 2610.38882 · DeepSeek-AI (2025) arXiv 2501.12948 · GLM-5 Team (2026)</div><div class="bridge">下一页：<a href="#/65" onclick="window.deck.goto(64,0);return false">2026 年的四份配方如何组合它们？</a></div></div>
 
 **可读的回答：奖励答案，不约束推理。**
 
@@ -3634,7 +3679,7 @@ id: ar-6
 
 ---
 ## 19 · 2026 年的四份配方，按发布顺序 (6)
-<div class="sfoot"><div class="cite">Our synthesis of: MAI-Thinking-1 · Rufus-Air. arXiv 2609.29421 · Beam. arXiv 2611.26358 · Inkling 2 Small · Ma et al. (2026). MOPD. arXiv 2606.30406</div><div class="bridge">下一页：<a href="#/70" onclick="window.deck.goto(69,0);return false">小结</a></div></div>
+<div class="sfoot"><div class="cite">Our synthesis of: MAI-Thinking-1 · Rufus-Air. arXiv 2609.29421 · Beam. arXiv 2611.26358 · Inkling 2 Small · Ma et al. (2026). MOPD. arXiv 2606.30406</div><div class="bridge">下一页：<a href="#/71" onclick="window.deck.goto(70,0);return false">小结</a></div></div>
 
 **我们的解读：哪些选择更好，以及有多大把握。**
 

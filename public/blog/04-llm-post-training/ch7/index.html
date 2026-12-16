@@ -1366,6 +1366,9 @@ html:not(.deck-reading) .feed-bar .lang-sw { display: none; }
 .blk.iv-f > .blk-h { color: #6d28d9; }
 .ivx table td:first-child { color: #7c3aed; font-weight: 700; white-space: nowrap; }
 .ivx table a { color: inherit; }
+.ivx table { font-size: .8em; }
+.ivx table td, .ivx table th { padding-top: .16em; padding-bottom: .16em; }
+.blk.iv.dense { font-size: .88em; }
 
 </style>
 <style data-reader>
@@ -1600,7 +1603,7 @@ id: k8-4
 
 - Given only the first 40% of a MATH-500 problem, Qwen2.5-Math-7B still answers 41.2% correctly.
 - **On clean data the reward matters again.** On RandomCalculation, a freshly generated arithmetic dataset, only the correct reward improves the model; random rewards are unstable and inverted rewards make it worse.
-- So the spurious-reward gains in chapter 3 (<a href="../ch3/?lang=en#/30">step 1</a>) and part of the one-example gain in step 2 are measured on a benchmark the model has seen.
+- So the spurious-reward gains in chapter 3 (<a href="../ch3/?lang=en#/32">step 1</a>) and part of the one-example gain in step 2 are measured on a benchmark the model has seen.
 
 ---
 ## 4 · Is the gain real? Contamination (3)
@@ -2072,7 +2075,7 @@ id: k8-4
 
 - 即使仅给出 MATH-500 题目的前 40%，Qwen2.5-Math-7B 仍能答对 41.2%。
 - **在干净数据上，reward 重新起效。** 在新生成的算术数据集 RandomCalculation 上，只有正确的 reward 能提升模型表现；随机 reward 表现不稳定，反转 reward 则会使其变差。
-- 因此，第 3 章中的虚假 reward 增益（<a href="../ch3/?lang=zh#/30">第 1 步</a>）以及第 2 步中单样本增益的一部分，都是在模型已经见过的 benchmark 上测得的。
+- 因此，第 3 章中的虚假 reward 增益（<a href="../ch3/?lang=zh#/32">第 1 步</a>）以及第 2 步中单样本增益的一部分，都是在模型已经见过的 benchmark 上测得的。
 
 ---
 ## 4 · 增益是否真实？数据污染 (3)

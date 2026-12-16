@@ -1366,6 +1366,9 @@ html:not(.deck-reading) .feed-bar .lang-sw { display: none; }
 .blk.iv-f > .blk-h { color: #6d28d9; }
 .ivx table td:first-child { color: #7c3aed; font-weight: 700; white-space: nowrap; }
 .ivx table a { color: inherit; }
+.ivx table { font-size: .8em; }
+.ivx table td, .ivx table th { padding-top: .16em; padding-bottom: .16em; }
+.blk.iv.dense { font-size: .88em; }
 
 </style>
 <style data-reader>
@@ -1607,7 +1610,7 @@ layout: full
 ## How the sixteen SFT steps connect
 <div class="sfoot"><div class="bridge">Next: <a href="#/15" onclick="window.deck.goto(14,0);return false">Does SFT change what the model knows?</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the sixteen SFT steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">What SFT</text><text class="bl" x="10" y="62">changes</text><a href="#/15" onclick="window.deck.goto(14,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Style changes,</text><text x="182" y="64">knowledge does not</text></g></a><a href="#/20" onclick="window.deck.goto(19,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> One update moves</text><text x="390" y="64">other answers too</text></g></a><a href="#/23" onclick="window.deck.goto(22,0);return false"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> Unknown facts</text><text x="598" y="64">teach guessing</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ Why? Look at what the SFT loss optimizes, and compare it with RL</text><text class="bl" x="10" y="148">What the loss</text><text class="bl" x="10" y="164">optimizes,</text><text class="bl" x="10" y="180">next to RL</text><a href="#/27" onclick="window.deck.goto(26,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> SFT is forward KL:</text><text x="182" y="174">it covers the data</text></g></a><a href="#/29" onclick="window.deck.goto(28,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> Its gradient is RL’s</text><text x="390" y="174">weighted by 1/π</text></g></a><a href="#/35" onclick="window.deck.goto(34,0);return false"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">6</tspan> On its own samples,</text><text x="598" y="174">SFT is RL</text></g></a><a href="#/37" onclick="window.deck.goto(36,0);return false"><g class="n"><rect x="794" y="132" width="172" height="54" rx="7"/><text x="806" y="154"><tspan class="num">7</tspan> Forgetting follows</text><text x="806" y="174">the KL to the base</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="159.0" x2="790" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Then the data: which reasoning traces should SFT train on?</text><text class="bl" x="10" y="306">Reasoning traces</text><text class="bl" x="10" y="322">as SFT data</text><a href="#/49" onclick="window.deck.goto(48,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> A few chosen</text><text x="182" y="284">traces are enough</text></g></a><a href="#/51" onclick="window.deck.goto(50,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> The student learns</text><text x="390" y="284">how steps connect</text></g></a><a href="#/55" onclick="window.deck.goto(54,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">10</tspan> Traces with wrong</text><text x="598" y="284">answers still teach</text></g></a><a href="#/57" onclick="window.deck.goto(56,0);return false"><g class="n"><rect x="378" y="322" width="172" height="54" rx="7"/><text x="390" y="344"><tspan class="num">11</tspan> RL amplifies what</text><text x="390" y="364">SFT installed</text></g></a><a href="#/60" onclick="window.deck.goto(59,0);return false"><g class="n"><rect x="586" y="322" width="172" height="54" rx="7"/><text x="598" y="344"><tspan class="num">12</tspan> Building the data,</text><text x="598" y="364">stage by stage</text></g></a><a href="#/63" onclick="window.deck.goto(62,0);return false"><g class="n"><rect x="794" y="322" width="172" height="54" rx="7"/><text x="806" y="344"><tspan class="num">13</tspan> Long traces help</text><text x="806" y="364">only larger students</text></g></a><a href="#/65" onclick="window.deck.goto(64,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">14</tspan> Summary: what to</text><text x="806" y="284">optimize in the data</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="349.0" x2="582" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="349.0" x2="790" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="464.0" y1="299" x2="464.0" y2="318" marker-end="url(#sm-a)"/><text class="el" x="472.0" y="313">which behaviours?</text><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="319" x2="880.0" y2="300" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="404" x2="990" y2="404"/><text class="cn" x="500" y="398">↓ From the findings to recipes and checks</text><text class="bl" x="10" y="464">In practice</text><a href="#/68" onclick="window.deck.goto(67,0);return false"><g class="n"><rect x="170" y="432" width="172" height="54" rx="7"/><text x="182" y="454"><tspan class="num">15</tspan> 2026 SFT recipes</text><text x="182" y="474">Apertus, Pistis, Beam</text></g></a><a href="#/71" onclick="window.deck.goto(70,0);return false"><g class="n"><rect x="378" y="432" width="172" height="54" rx="7"/><text x="390" y="454"><tspan class="num">16</tspan> Common pitfalls</text><text x="390" y="474">in data processing</text></g></a></g></svg><figcaption>Click a box to open its step. An arrow leads to the question that the next step asks.</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the sixteen SFT steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">What SFT</text><text class="bl" x="10" y="62">changes</text><a href="#/15" onclick="window.deck.goto(14,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Style changes,</text><text x="182" y="64">knowledge does not</text></g></a><a href="#/20" onclick="window.deck.goto(19,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> One update moves</text><text x="390" y="64">other answers too</text></g></a><a href="#/23" onclick="window.deck.goto(22,0);return false"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> Unknown facts</text><text x="598" y="64">teach guessing</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ Why? Look at what the SFT loss optimizes, and compare it with RL</text><text class="bl" x="10" y="148">What the loss</text><text class="bl" x="10" y="164">optimizes,</text><text class="bl" x="10" y="180">next to RL</text><a href="#/27" onclick="window.deck.goto(26,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> SFT is forward KL:</text><text x="182" y="174">it covers the data</text></g></a><a href="#/29" onclick="window.deck.goto(28,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> Its gradient is RL’s</text><text x="390" y="174">weighted by 1/π</text></g></a><a href="#/35" onclick="window.deck.goto(34,0);return false"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">6</tspan> On its own samples,</text><text x="598" y="174">SFT is RL</text></g></a><a href="#/38" onclick="window.deck.goto(37,0);return false"><g class="n"><rect x="794" y="132" width="172" height="54" rx="7"/><text x="806" y="154"><tspan class="num">7</tspan> Forgetting follows</text><text x="806" y="174">the KL to the base</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="159.0" x2="790" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Then the data: which reasoning traces should SFT train on?</text><text class="bl" x="10" y="306">Reasoning traces</text><text class="bl" x="10" y="322">as SFT data</text><a href="#/52" onclick="window.deck.goto(51,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> A few chosen</text><text x="182" y="284">traces are enough</text></g></a><a href="#/54" onclick="window.deck.goto(53,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> The student learns</text><text x="390" y="284">how steps connect</text></g></a><a href="#/58" onclick="window.deck.goto(57,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">10</tspan> Traces with wrong</text><text x="598" y="284">answers still teach</text></g></a><a href="#/60" onclick="window.deck.goto(59,0);return false"><g class="n"><rect x="378" y="322" width="172" height="54" rx="7"/><text x="390" y="344"><tspan class="num">11</tspan> RL amplifies what</text><text x="390" y="364">SFT installed</text></g></a><a href="#/63" onclick="window.deck.goto(62,0);return false"><g class="n"><rect x="586" y="322" width="172" height="54" rx="7"/><text x="598" y="344"><tspan class="num">12</tspan> Building the data,</text><text x="598" y="364">stage by stage</text></g></a><a href="#/66" onclick="window.deck.goto(65,0);return false"><g class="n"><rect x="794" y="322" width="172" height="54" rx="7"/><text x="806" y="344"><tspan class="num">13</tspan> Long traces help</text><text x="806" y="364">only larger students</text></g></a><a href="#/68" onclick="window.deck.goto(67,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">14</tspan> Summary: what to</text><text x="806" y="284">optimize in the data</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="349.0" x2="582" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="349.0" x2="790" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="464.0" y1="299" x2="464.0" y2="318" marker-end="url(#sm-a)"/><text class="el" x="472.0" y="313">which behaviours?</text><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="319" x2="880.0" y2="300" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="404" x2="990" y2="404"/><text class="cn" x="500" y="398">↓ From the findings to recipes and checks</text><text class="bl" x="10" y="464">In practice</text><a href="#/73" onclick="window.deck.goto(72,0);return false"><g class="n"><rect x="170" y="432" width="172" height="54" rx="7"/><text x="182" y="454"><tspan class="num">15</tspan> 2026 SFT recipes</text><text x="182" y="474">Apertus, Pistis, Beam</text></g></a><a href="#/76" onclick="window.deck.goto(75,0);return false"><g class="n"><rect x="378" y="432" width="172" height="54" rx="7"/><text x="390" y="454"><tspan class="num">16</tspan> Common pitfalls</text><text x="390" y="474">in data processing</text></g></a></g></svg><figcaption>Click a box to open its step. An arrow leads to the question that the next step asks.</figcaption></figure>
 
 ---
 id: k1-1
@@ -2000,7 +2003,7 @@ Among the distributions that always succeed, the kept samples follow the one clo
 
 ---
 ## 6 · SFT on the model's own samples is RL (2)
-<div class="sfoot"><div class="cite">Zelikman et al. (2022) STaR, arXiv 2203.14465 · Yuan et al. (2023) RFT, arXiv 2308.01825 · Singh et al. (2024) ReST-EM, arXiv 2312.06585 · Dong et al. (2023) RAFT, arXiv 2304.06767</div><div class="bridge">Next: <a href="#/37" onclick="window.deck.goto(36,0);return false">How far does each training stage move the weights, and what does that cost?</a></div></div>
+<div class="sfoot"><div class="cite">Zelikman et al. (2022) STaR, arXiv 2203.14465 · Yuan et al. (2023) RFT, arXiv 2308.01825 · Singh et al. (2024) ReST-EM, arXiv 2312.06585 · Dong et al. (2023) RAFT, arXiv 2304.06767</div></div>
 
 **Four algorithms that run this same loop.**
 
@@ -2011,6 +2014,24 @@ Among the distributions that always succeed, the kept samples follow the one clo
 | ReST-EM (PaLM 2) | E-step: sample and filter; M-step: SFT from the base on ≤10 correct per problem | MATH +5.9 to +6.3; test accuracy stops rising after 1–2 rounds |
 | RAFT (LLaMA-7B) | best of K by a reward model, fine-tune, repeat | HH-RLHF reward 2.29 vs 2.08 for PPO |
 
+
+---
+id: iv-3
+## Interview: rejection sampling vs. API distillation
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a> · Next: <a href="#/38" onclick="window.deck.goto(37,0);return false">How far does each training stage move the weights, and what does that cost?</a></div></div>
+
+::: block Interview question 3 {.iv}
+<p class="iv-q">How does rejection-sampling fine-tuning work? Why not just distil from a strong model's API?</p>
+
+Rejection-sampling fine-tuning: **sample the same prompt several times → verify → keep the valid demonstrations → run SFT on them**.
+
+- For agents, execute each whole trajectory in a sandbox and accept it on the final state and the key constraints.
+- For tasks where every sample fails, record the failure rate and add demonstrations or adjust difficulty. Keeping only tasks the model already solves skews the training set toward easy problems.
+
+::: block Follow-up: self-sampling or a strong teacher? {.iv-f}
+The model's own samples are closer to the states it will actually reach. **A strong teacher is worth it for solutions the current model almost never samples.** The choice depends on whether the teacher's outputs execute, how reliable the verifier is, task coverage and sampling cost. The states a strong model passes through when it succeeds can also differ a lot from the states a student reaches after a mistake.
+:::
+:::
 
 ---
 id: k1-3
@@ -2196,7 +2217,7 @@ Forgetting depends on where the model ends up. RL stays near π_ref by training 
 
 ---
 ## 7 · Forgetting: SFT forgets more than RL, and the KL says why (12)
-<div class="sfoot"><div class="cite">Zhu, Cong et al. (2026). ISO: An RLVR-Native Optimization Stack. arXiv 2607.19331v2 · Ma et al. (2026). MOPD. arXiv 2606.30406</div><div class="bridge">Next: <a href="#/49" onclick="window.deck.goto(48,0);return false">How few reasoning traces does SFT need?</a></div></div>
+<div class="sfoot"><div class="cite">Zhu, Cong et al. (2026). ISO: An RLVR-Native Optimization Stack. arXiv 2607.19331v2 · Ma et al. (2026). MOPD. arXiv 2606.30406</div></div>
 
 **RL borrows its optimizer from pretraining; ISO gives it one that moves only the frames.** AdamW and Muon update every weight freely. ISO-Optimizer freezes the base spectrum $\Sigma_0$, applies AdamW or Muon to $U$ and $V$, and re-orthonormalizes them after each step.
 
@@ -2219,6 +2240,47 @@ Forgetting depends on where the model ends up. RL stays near π_ref by training 
 :::
 
 ---
+id: iv-4
+## Interview: overfitting vs. forgetting
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a></div></div>
+
+::: block Interview question 4 {.iv}
+<p class="iv-q">How do you prevent overfitting and catastrophic forgetting?</p>
+
+First decide which one you are seeing, because the fixes differ.
+
+| What you see | Check first | What to do |
+|---|---|---|
+| training loss keeps falling, held-out target-domain score worsens | duplication, data size, epochs, eval split | earlier checkpoint, fewer epochs, lower LR, more independent representative data |
+| target domain improves, general instruction following drops | general evals before and after, data mix, update size | mix in general data, smaller updates, or compare LoRA, KL regularisation |
+| validation loss falls, closed-loop agent success drops | metric mismatch, template, tool interface, error recovery | rerun in a fixed environment, locate the first error, then fix data, template or training |
+
+::: block Follow-up: does LoRA guarantee no forgetting? {.iv-f}
+No. LoRA restricts the form of the update; with the adapter on, the output behaviour can still change a lot. Confirm it with benchmark evaluations.
+:::
+:::
+
+---
+id: iv-5
+## Interview: KL-regularised SFT
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a> · Next: <a href="#/52" onclick="window.deck.goto(51,0);return false">How few reasoning traces does SFT need?</a></div></div>
+
+::: block Interview question 5 {.iv}
+<p class="iv-q">What is KL-regularised SFT, and why add it?</p>
+
+Add, to the cross-entropy on demonstration tokens, a distance between the current model and a frozen reference model, computed on the same teacher-forced prefix $h_t$:
+
+$$\mathcal L=\mathcal L_{\rm SFT}+\beta\,\mathbb E_{h_t}\Big[D_{\rm KL}\big(p_\theta(\cdot\mid h_t)\,\|\,p_{\rm ref}(\cdot\mid h_t)\big)\Big]$$
+
+- The reference is usually the pre-SFT checkpoint. Cross-entropy raises the probability of the demonstrated token; the KL limits how much the **whole next-token distribution** moves, which preserves existing behaviour in narrow fine-tuning.
+- Too large a $\beta$ can block new behaviour; too small a $\beta$ barely constrains. Choose it by watching both the target gain and the regression on general skills.
+
+::: block Follow-up: implementation details? {.iv-f}
+The difference of the two log-probs of the gold token is usually not the full-vocabulary KL above. Also state where the KL is computed: assistant positions only and all valid positions are different constraints. The reference forward pass also costs training compute.
+:::
+:::
+
+---
 id: k1-2
 ## 8 · A few chosen reasoning traces are enough (1)
 <div class="sfoot"><div class="cite">Muennighoff et al. (2025). s1: Simple test-time scaling. arXiv 2501.19393</div></div>
@@ -2237,7 +2299,7 @@ id: k1-2
 
 ---
 ## 8 · A few chosen reasoning traces are enough (2)
-<div class="sfoot"><div class="cite">Muennighoff et al. (2025). s1: Simple test-time scaling. arXiv 2501.19393</div><div class="bridge">Next: <a href="#/51" onclick="window.deck.goto(50,0);return false">What does a student learn from a reasoning trace?</a></div></div>
+<div class="sfoot"><div class="cite">Muennighoff et al. (2025). s1: Simple test-time scaling. arXiv 2501.19393</div><div class="bridge">Next: <a href="#/54" onclick="window.deck.goto(53,0);return false">What does a student learn from a reasoning trace?</a></div></div>
 
 **1,000 chosen questions match all 59K; 1,000 random ones do not.**
 
@@ -2319,7 +2381,7 @@ id: k1-10
 
 ---
 ## 9 · What a student learns from a reasoning trace (4)
-<div class="sfoot"><div class="cite">Li et al. (2025). LLMs Can Easily Learn to Reason from Demonstrations: Structure, not content, is what matters. ICML 2025; arXiv 2502.07374</div><div class="bridge">Next: <a href="#/55" onclick="window.deck.goto(54,0);return false">If structure is learned, must the final answer be right?</a></div></div>
+<div class="sfoot"><div class="cite">Li et al. (2025). LLMs Can Easily Learn to Reason from Demonstrations: Structure, not content, is what matters. ICML 2025; arXiv 2502.07374</div><div class="bridge">Next: <a href="#/58" onclick="window.deck.goto(57,0);return false">If structure is learned, must the final answer be right?</a></div></div>
 
 **Without the structure, the student copies the form of reflection only.**
 
@@ -2352,7 +2414,7 @@ id: k1-11
 
 ---
 ## 10 · Traces with wrong final answers still teach (2)
-<div class="sfoot"><div class="cite">Yu et al. (2026). Facts Don't Speak Louder than Words: The Behavioral Essence of Long-CoT Distillation. NeurIPS 2026; arXiv 2610.17607</div><div class="bridge">Next: <a href="#/57" onclick="window.deck.goto(56,0);return false">SFT installs behaviours. What does RL do with them?</a></div></div>
+<div class="sfoot"><div class="cite">Yu et al. (2026). Facts Don't Speak Louder than Words: The Behavioral Essence of Long-CoT Distillation. NeurIPS 2026; arXiv 2610.17607</div><div class="bridge">Next: <a href="#/60" onclick="window.deck.goto(59,0);return false">SFT installs behaviours. What does RL do with them?</a></div></div>
 
 **Traces with wrong answers give almost the whole gain.**
 
@@ -2401,7 +2463,7 @@ id: k1-12
 
 ---
 ## 11 · RL amplifies only the behaviours that SFT installed (3)
-<div class="sfoot"><div class="cite">Reflection (2026). Beam Model Technical Report. arXiv 2611.26358</div><div class="bridge">Next: <a href="#/60" onclick="window.deck.goto(59,0);return false">Then where should the data and its behaviours come from?</a></div></div>
+<div class="sfoot"><div class="cite">Reflection (2026). Beam Model Technical Report. arXiv 2611.26358</div><div class="bridge">Next: <a href="#/63" onclick="window.deck.goto(62,0);return false">Then where should the data and its behaviours come from?</a></div></div>
 
 **RL can only amplify behaviours that are present after SFT, and step 0 predicts which.** Beam's alignment model is trained by SFT, then GRPO. At step 0 the authors measure how often each behaviour appears and what reward it earns, and forecast its growth.
 
@@ -2471,7 +2533,7 @@ id: k1-13
 
 ---
 ## 12 · Building reasoning SFT data, stage by stage (3)
-<div class="sfoot"><div class="cite">Guha et al. (2025). OpenThoughts: Data Recipes for Reasoning Models. arXiv 2506.04178</div><div class="bridge">Next: <a href="#/63" onclick="window.deck.goto(62,0);return false">Does the right teacher depend on the student?</a></div></div>
+<div class="sfoot"><div class="cite">Guha et al. (2025). OpenThoughts: Data Recipes for Reasoning Models. arXiv 2506.04178</div><div class="bridge">Next: <a href="#/66" onclick="window.deck.goto(65,0);return false">Does the right teacher depend on the student?</a></div></div>
 
 **The best teacher is the one whose traces the student learns best.**
 
@@ -2512,7 +2574,7 @@ id: k1-14
 
 ---
 ## 13 · Long traces help only larger students (2)
-<div class="sfoot"><div class="cite">Li et al. (2025). Small Models Struggle to Learn from Strong Reasoners. arXiv 2502.12143</div><div class="bridge">Next: <a href="#/65" onclick="window.deck.goto(64,0);return false">Put together: what to optimize</a></div></div>
+<div class="sfoot"><div class="cite">Li et al. (2025). Small Models Struggle to Learn from Strong Reasoners. arXiv 2502.12143</div><div class="bridge">Next: <a href="#/68" onclick="window.deck.goto(67,0);return false">Put together: what to optimize</a></div></div>
 
 **Long traces help only from about 7B upward.**
 
@@ -2540,7 +2602,7 @@ id: k1-14
 ---
 id: k1-15
 ## 14 · Summary: what to optimize in long-CoT data
-<div class="sfoot"><div class="bridge">Next: <a href="#/68" onclick="window.deck.goto(67,0);return false">How do 2026 recipes apply them?</a></div></div>
+<div class="sfoot"><div class="bridge">Next: <a href="#/73" onclick="window.deck.goto(72,0);return false">How do 2026 recipes apply them?</a></div></div>
 
 ::: columns
 ::: col
@@ -2602,6 +2664,42 @@ Mix | add each source to a 100K base mix and keep what helps
 
 
 ---
+id: iv-6
+## Interview: filtering and mixing SFT data
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a></div></div>
+
+::: block Interview question 6 {.iv}
+<p class="iv-q">How do you filter, weight and mix SFT data?</p>
+
+- **Filter**: check correctness, format and executability where they can be verified, then deduplicate exactly and approximately, and spot-check. For agent samples also check call arguments, the actual execution results, and whether the final answer is faithful to them.
+- **Weight**: tag data by task, difficulty, source, tool and trajectory length. Set a baseline, then shift the mix toward the largest gap in the evals. Upsample the long tail, and check that it is not a few templates repeated.
+- **Compare**: when comparing mixes, hold the training budget, initial checkpoint and eval setup fixed.
+
+::: block Follow-up: report the mix by samples or by tokens? {.iv-f}
+**Both.** If long trajectories are 10% of samples but each has 4 times the supervised tokens, they are about 31% of supervised tokens ($0.4/(0.4+0.9)$). Sample shares alone misjudge how much of this data the model actually sees.
+:::
+:::
+
+---
+id: iv-7
+## Interview: annotation quality and leakage
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a></div></div>
+
+::: block Interview question 7 {.iv}
+<p class="iv-q">How do you measure annotation quality and prevent eval leakage?</p>
+
+**Quality checks**
+- Per sample: correctness, completeness, format, difficulty, verifiability.
+- Per batch: task coverage, diversity, duplication, rejection rate by source, and agreement between annotators.
+- Validate everything with programmatic rules; spot-check by stratum, per source and for high-risk slices. On disagreement, first check whether the guideline misses an edge case, then arbitrate or relabel.
+- Finally compare two versions of the data on downstream results at the same training budget.
+
+::: block Follow-up: how do you prevent eval leakage? {.iv-f}
+Split with the generation process in mind. If 100 agent tasks come from one template with different entities, a random row split can put the same template in both train and test. Split by template, scenario, entity or time, then deduplicate exactly and approximately. For synthetic data, also trace generation seeds and sources. Keep an untouched test set; pick checkpoints on the validation set.
+:::
+:::
+
+---
 id: k1-16
 ## 15 · 2026 SFT recipes (1)
 <div class="sfoot"><div class="cite">Apertus Team (2026). Apertus 1.5 Technical Report. arXiv 2610.15542</div></div>
@@ -2656,7 +2754,7 @@ dice | sample up to 4 trajectories per query -> alert | drop queries where all p
 
 ---
 ## 15 · 2026 SFT recipes (3)
-<div class="sfoot"><div class="cite">Reflection (2026). Beam Model Technical Report. arXiv 2611.26358</div><div class="bridge">Next: <a href="#/71" onclick="window.deck.goto(70,0);return false">Why can the loss fall while the model gets worse?</a></div></div>
+<div class="sfoot"><div class="cite">Reflection (2026). Beam Model Technical Report. arXiv 2611.26358</div><div class="bridge">Next: <a href="#/76" onclick="window.deck.goto(75,0);return false">Why can the loss fall while the model gets worse?</a></div></div>
 
 **Beam: SFT on two experts' data, then on-policy distillation.** Reflection trains an agentic expert and an alignment expert separately, then merges them into one student. The student first learns by SFT on both experts' data, then by on-policy distillation with one teacher per task family.
 
@@ -2716,6 +2814,51 @@ max_length too short | the end of the trace, with the final answer or action, is
 - s1: if training cuts sequences at 4K tokens instead of 32K, AIME24 falls from **50** to **30**.
 - Apertus 1.5 8B: after SFT on sequences of 16K tokens, RULER at 262K falls from **54.8** to **8.3**.
 
+---
+id: iv-8
+## Interview: sequence packing
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a></div></div>
+
+::: block Interview question 8 {.iv .dense}
+<p class="iv-q">What does sequence packing buy you, and what can go wrong?</p>
+
+Packing puts several short samples into one sequence to cut padding. Check three things:
+
+::: columns
+::: col
+1. **Attention isolation**: independent samples need a block-diagonal causal mask, or segment boundaries passed to a variable-length attention kernel. The default causal mask lets later samples attend to earlier ones. **Resetting position IDs changes only the positions; it does not isolate attention.**
+2. **Label boundaries**: after the shift, check that the last position of one segment does not predict the first token of the next, and that the assistant's end token survives the boundary handling.
+3. **Weights and throughput**: with a token mean over the batch, samples with more supervised tokens count more; a per-sample mean first weights samples equally. Agent observations can be long, so track **supervised tokens/s** and step time, not only tokens/s.
+:::
+::: col
+::: block Follow-up: how do you verify it before a run? {.iv-f}
+Turn off dropout. Run the same few samples packed and unpacked, with positions aligned, and compare logits, labels and loss at valid positions. Then change the first sample's content and confirm that the second sample's logits do not move.
+:::
+:::
+:::
+:::
+
+---
+id: iv-9
+## Interview: the chat template
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a></div></div>
+
+::: block Interview question 9 {.iv}
+<p class="iv-q">Why does the chat template matter, and what breaks when it is wrong?</p>
+
+The template fixes how role tokens, separators, tool definitions, tool calls and tool results are serialised, and when the model starts and stops its output.
+
+**The token sequence before the assistant target in training must match the prefix the model gets in serving.** At inference the assistant generation prefix is appended; in training the target output follows at the same position.
+
+::: block Follow-up: the model won't stop, emits role tags, or drifts from JSON. What do you check first? {.iv-f}
+Compare the **actual token IDs** of one sample on the training side and the serving side:
+- BOS/EOS added twice? Do the stop tokens match?
+- Is the tool schema injected in the same place?
+- Did truncation cut off the last assistant content?
+
+Comparing raw strings easily misses special tokens and whitespace differences.
+:::
+:::
 
 </script>
 <script type="text/plain" data-deck-lang="zh">---
@@ -2824,7 +2967,7 @@ $x$：prompt <br>$y^\star$：长度为 $T$ 个 token 的目标回答 <br>$\pi_\t
 
 ---
 id: k1-17
-## SFT 流水线：数据、前向传播、loss、更新 (1)
+## SFT 流程 (1)
 <div class="sfoot"><div class="cite">Adapted from momo (rednote ID 42931302617), posts on running SFT and on how its loss is computed</div></div>
 
 **流水线：**取一个写好的样本（prompt 和回答），做 tokenize，运行一次前向传播，让每个回答位置对真实的下一个 token 打分，然后更新权重。由于 teacher forcing，每个位置看到的都是真实前缀，所以所有位置在一次传播中同时算出。第 (2) 至 (6) 页逐步讲解这些步骤。
@@ -2834,7 +2977,7 @@ id: k1-17
 $$\mathcal{L}=-\frac{\sum_t m_t\log p_\theta(x_t\mid x_{<t})}{\sum_t m_t}$$ <span class="vs">$x_t$：第 t 个真实 token · $x_{<t}$：它之前的真实 token · $m_t\in\{0,1\}$：该位置是否计入 · $p_\theta$：模型</span>
 
 ---
-## SFT 流水线：数据、前向传播、loss、更新 (2)
+## SFT 流程 (2)
 <div class="sfoot"><div class="cite">Adapted from momo (rednote ID 42931302617), posts on running SFT and on how its loss is computed</div></div>
 
 **数据：掩码把位置从 loss 中去掉，而不是从上下文中去掉。**在任何 SFT 样本中，模型读入 prompt，并学习写出回答。每个 token 都留在输入里；只有回答 token（包括结束 token）会被打分。图中是一段更长的对话，规则相同。
@@ -2842,7 +2985,7 @@ $$\mathcal{L}=-\frac{\sum_t m_t\log p_\theta(x_t\mid x_{<t})}{\sum_t m_t}$$ <spa
 <figure class="dg wide"><svg viewBox="0 0 916 266" xmlns="http://www.w3.org/2000/svg"><defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="85" y="22" class="sm mu" text-anchor="middle">输入</text><rect x="10" y="32" width="150" height="40" rx="4" class="tkb u"/><text x="85" y="58" class="sm" text-anchor="middle">system + user</text><text x="221" y="22" class="sm mu" text-anchor="middle">输入</text><rect x="166" y="32" width="110" height="40" rx="4" class="tkb u"/><text x="221" y="58" class="sm" text-anchor="middle">截图</text><text x="342" y="22" class="sm mu" text-anchor="middle">助手</text><rect x="282" y="32" width="120" height="40" rx="4" class="tkb m"/><text x="342" y="58" class="sm" text-anchor="middle">推理</text><text x="453" y="22" class="sm mu" text-anchor="middle">助手</text><rect x="408" y="32" width="90" height="40" rx="4" class="tkb m"/><text x="453" y="58" class="sm" text-anchor="middle">动作</text><text x="564" y="22" class="sm mu" text-anchor="middle">工具</text><rect x="504" y="32" width="120" height="40" rx="4" class="tkb u"/><text x="564" y="58" class="sm" text-anchor="middle">工具结果</text><text x="685" y="22" class="sm mu" text-anchor="middle">工具</text><rect x="630" y="32" width="110" height="40" rx="4" class="tkb u"/><text x="685" y="58" class="sm" text-anchor="middle">截图</text><text x="791" y="22" class="sm mu" text-anchor="middle">助手</text><rect x="746" y="32" width="90" height="40" rx="4" class="tkb m"/><text x="791" y="58" class="sm" text-anchor="middle">动作</text><text x="877" y="22" class="sm mu" text-anchor="middle">助手</text><rect x="842" y="32" width="70" height="40" rx="4" class="tkb m"/><text x="877" y="58" class="sm" text-anchor="middle">&lt;end&gt;</text></g><g data-ov="2-"><path d="M10,100 L908,100" class="ln mu2" marker-end="url(#am)"/><text x="10" y="128" class="sm" text-anchor="start">前向：模型读入每个片段，包括截图；它们会改变后续位置的 logits</text></g><g data-ov="3-"><text x="10" y="170" class="lb" text-anchor="start">labels</text><rect x="10" y="182" width="150" height="36" rx="4" class="tkb u"/><text x="85" y="206" class="tk mu" text-anchor="middle">−100</text><rect x="166" y="182" width="110" height="36" rx="4" class="tkb u"/><text x="221" y="206" class="tk mu" text-anchor="middle">−100</text><rect x="282" y="182" width="120" height="36" rx="4" class="tkb m"/><text x="342" y="206" class="tk" text-anchor="middle">ids</text><rect x="408" y="182" width="90" height="36" rx="4" class="tkb m"/><text x="453" y="206" class="tk" text-anchor="middle">ids</text><rect x="504" y="182" width="120" height="36" rx="4" class="tkb u"/><text x="564" y="206" class="tk mu" text-anchor="middle">−100</text><rect x="630" y="182" width="110" height="36" rx="4" class="tkb u"/><text x="685" y="206" class="tk mu" text-anchor="middle">−100</text><rect x="746" y="182" width="90" height="36" rx="4" class="tkb m"/><text x="791" y="206" class="tk" text-anchor="middle">ids</text><rect x="842" y="182" width="70" height="36" rx="4" class="tkb m"/><text x="877" y="206" class="tk" text-anchor="middle">ids</text></g><g data-ov="4-"><text x="10" y="254" class="lb accent" text-anchor="start">loss：只计算 assistant 片段；−100 是 PyTorch 交叉熵默认忽略的 label</text></g></svg></figure>
 
 ---
-## SFT 流水线：数据、前向传播、loss、更新 (3)
+## SFT 流程 (3)
 <div class="sfoot"><div class="cite">Adapted from momo (rednote ID 42931302617), posts on running SFT and on how its loss is computed</div></div>
 
 **Loss：交叉熵把真实 token 与整个预测分布作比较。**SFT 期间不做任何采样；loss 读取的是模型赋予真实 token 的概率。
@@ -2850,7 +2993,7 @@ $$\mathcal{L}=-\frac{\sum_t m_t\log p_\theta(x_t\mid x_{<t})}{\sum_t m_t}$$ <spa
 <figure class="dg wide"><svg viewBox="0 0 1060 320" xmlns="http://www.w3.org/2000/svg"><g data-ov="1-"><text x="10" y="24" class="lb" text-anchor="start">位置 t 的 logits：词表中 V 个 token 各有一个分数</text><rect x="60" y="150" width="52" height="40" class="bar0"/><text x="86" y="212" class="tk" text-anchor="middle">the</text><rect x="126" y="120" width="52" height="70" class="bar0"/><text x="152" y="212" class="tk" text-anchor="middle">4</text><rect x="192" y="40" width="52" height="150" class="bar1"/><text x="218" y="212" class="tk" text-anchor="middle">5</text><rect x="258" y="160" width="52" height="30" class="bar0"/><text x="284" y="212" class="tk" text-anchor="middle">six</text><rect x="324" y="135" width="52" height="55" class="bar0"/><text x="350" y="212" class="tk" text-anchor="middle">is</text><rect x="390" y="165" width="52" height="25" class="bar0"/><text x="416" y="212" class="tk" text-anchor="middle">Answer</text><rect x="456" y="145" width="52" height="45" class="bar0"/><text x="482" y="212" class="tk" text-anchor="middle">=</text><rect x="522" y="170" width="52" height="20" class="bar0"/><text x="548" y="212" class="tk" text-anchor="middle">.</text><rect x="588" y="155" width="52" height="35" class="bar0"/><text x="614" y="212" class="tk" text-anchor="middle">so</text><rect x="654" y="162" width="52" height="28" class="bar0"/><text x="680" y="212" class="tk" text-anchor="middle">7</text><text x="720" y="180" class="sm mu" text-anchor="start">… 共 V 个 token</text></g><g data-ov="2-"><text x="60" y="256" class="sm" text-anchor="start">对全部 V 个分数做 softmax，得到总和为 1 的概率 p</text></g><g data-ov="3-"><text x="10" y="296" class="lb accent" text-anchor="start">GT</text><rect x="60" y="276" width="52" height="30" rx="4" class="tkb u"/><text x="86" y="297" class="tk mu" text-anchor="middle">0</text><rect x="126" y="276" width="52" height="30" rx="4" class="tkb u"/><text x="152" y="297" class="tk mu" text-anchor="middle">0</text><rect x="192" y="276" width="52" height="30" rx="4" class="tkb m"/><text x="218" y="297" class="tk" text-anchor="middle">1</text><rect x="258" y="276" width="52" height="30" rx="4" class="tkb u"/><text x="284" y="297" class="tk mu" text-anchor="middle">0</text><rect x="324" y="276" width="52" height="30" rx="4" class="tkb u"/><text x="350" y="297" class="tk mu" text-anchor="middle">0</text><rect x="390" y="276" width="52" height="30" rx="4" class="tkb u"/><text x="416" y="297" class="tk mu" text-anchor="middle">0</text><rect x="456" y="276" width="52" height="30" rx="4" class="tkb u"/><text x="482" y="297" class="tk mu" text-anchor="middle">0</text><rect x="522" y="276" width="52" height="30" rx="4" class="tkb u"/><text x="548" y="297" class="tk mu" text-anchor="middle">0</text><rect x="588" y="276" width="52" height="30" rx="4" class="tkb u"/><text x="614" y="297" class="tk mu" text-anchor="middle">0</text><rect x="654" y="276" width="52" height="30" rx="4" class="tkb u"/><text x="680" y="297" class="tk mu" text-anchor="middle">0</text><text x="720" y="297" class="sm mu" text-anchor="start">one-hot</text></g><g data-ov="4-"><text x="840" y="90" class="lb accent" text-anchor="start">CE = −Σᵥ yᵥ log pᵥ</text><text x="840" y="118" class="lb accent" text-anchor="start">= −log p(GT)</text><text x="840" y="150" class="sm" text-anchor="start">不做采样，也不</text><text x="840" y="172" class="sm" text-anchor="start">显式调用 softmax</text></g></svg></figure>
 
 ---
-## SFT 流水线：数据、前向传播、loss、更新 (4)
+## SFT 流程 (4)
 <div class="sfoot"><div class="cite">Adapted from momo (rednote ID 42931302617), posts on running SFT and on how its loss is computed</div></div>
 
 **Loss：对受监督 token 取平均，跨 microbatch 也是如此。**batch 的 loss 是所有受监督 token 上 CE 的均值，所以它的梯度等于逐 token 梯度之和除以 token 数。一次反向传播即可算出。
@@ -2860,7 +3003,7 @@ $$\mathcal{L}=-\frac{\sum_t m_t\log p_\theta(x_t\mid x_{<t})}{\sum_t m_t}$$ <spa
 代码中：对每个 microbatch 执行 `(loss_sum / N).backward()`，其中 N 是整个 batch 中受监督 token 的数量；然后执行一次 `optimizer.step()`。
 
 ---
-## SFT 流水线：数据、前向传播、loss、更新 (5)
+## SFT 流程 (5)
 <div class="sfoot"><div class="cite">Adapted from momo (rednote ID 42931302617), posts on running SFT and on how its loss is computed</div></div>
 
 **更新：使用 LoRA 时，梯度会穿过冻结的基座，但只有 adapter 会变化。**基座权重设为 requires_grad = False，adapter 权重设为 True，optimizer 只接收 adapter。
@@ -2868,10 +3011,10 @@ $$\mathcal{L}=-\frac{\sum_t m_t\log p_\theta(x_t\mid x_{<t})}{\sum_t m_t}$$ <spa
 <figure class="dg"><svg viewBox="0 0 890 270" xmlns="http://www.w3.org/2000/svg"><defs><marker id="lr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="92" width="70" height="44" rx="4" class="tkb u"/><text x="45" y="120" class="lb" text-anchor="middle">x</text><rect x="130" y="40" width="210" height="56" rx="9" class="box"/><text x="235" y="66" class="lb" text-anchor="middle">W（基座）</text><text x="235" y="88" class="sm mu" text-anchor="middle">requires_grad = False</text><rect x="130" y="132" width="210" height="56" rx="9" class="box accent"/><text x="235" y="158" class="lb accent" text-anchor="middle">B·A（adapter）</text><text x="235" y="180" class="sm" text-anchor="middle">requires_grad = True</text><path d="M82,114 L124,70" class="ln mu2" marker-end="url(#lr)"/><path d="M82,114 L124,158" class="ln mu2" marker-end="url(#lr)"/><circle cx="390" cy="114" r="17" class="num"/><text x="390" y="120" class="lb" text-anchor="middle">+</text><path d="M342,70 L374,104" class="ln mu2" marker-end="url(#lr)"/><path d="M342,158 L374,126" class="ln mu2" marker-end="url(#lr)"/><path d="M408,114 L446,114" class="ln mu2" marker-end="url(#lr)"/><rect x="450" y="86" width="190" height="56" rx="9" class="box"/><text x="545" y="112" class="lb" text-anchor="middle">后续层</text><text x="545" y="134" class="sm mu" text-anchor="middle">冻结部分 + adapter</text><path d="M642,114 L680,114" class="ln mu2" marker-end="url(#lr)"/><rect x="684" y="86" width="190" height="56" rx="9" class="box"/><text x="779" y="112" class="lb" text-anchor="middle">logits → CE</text><text x="779" y="134" class="sm mu" text-anchor="middle">loss</text><text x="10" y="24" class="lb" text-anchor="start">前向</text></g><g data-ov="2-"><path d="M779,146 L779,236 L235,236 L235,194" class="ln warn dash" marker-end="url(#lr)"/><text x="500" y="258" class="sm warn" text-anchor="middle">反向：链式法则穿过冻结层，到达 adapter</text></g><g data-ov="3-"><text x="350" y="40" class="sm mu" text-anchor="start">W.grad stays None</text><text x="350" y="210" class="sm accent" text-anchor="start">A.grad、B.grad 被填充</text></g><g data-ov="4-"><rect x="684" y="10" width="190" height="56" rx="9" class="box good"/><text x="779" y="36" class="lb good" text-anchor="middle">optimizer</text><text x="779" y="58" class="sm" text-anchor="middle">只持有 A 和 B</text></g></svg></figure>
 
 ---
-## SFT 流水线：数据、前向传播、loss、更新 (6)
+## SFT 流程 (6)
 <div class="sfoot"><div class="cite">Adapted from momo (rednote ID 42931302617), posts on running SFT and on how its loss is computed</div></div>
 
-::: demo 完整的一步，用代码表示：五个阶段，每个阶段都有一行容易写错的代码
+::: demo
 stage: 1. 标签 | 学生模型的模板，只含 assistant 片段
 <pre class="cb" data-lang="python"><code><span class="l"><span class="n">enc</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">(</span><span class="n">msgs</span><span class="p">,</span> <span class="n">tokenize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">return_dict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span></span><span class="l">                              <span class="n">return_assistant_tokens_mask</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></span><span class="l"><span class="n">ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">enc</span><span class="p">[</span><span class="s2">"</span><span class="s2">input_ids</span><span class="s2">"</span><span class="p">]</span><span class="p">)</span></span><span class="l"><span class="n">keep</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">enc</span><span class="p">[</span><span class="s2">"</span><span class="s2">assistant_masks</span><span class="s2">"</span><span class="p">]</span><span class="p">)</span><span class="o">.</span><span class="n">bool</span><span class="p">(</span><span class="p">)</span></span><span class="l"><span class="n">labels</span> <span class="o">=</span> <span class="n">ids</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="o">~</span><span class="n">keep</span><span class="p">,</span> <span class="o">-</span><span class="mi">100</span><span class="p">)</span>   <span class="c1"># read, but not scored</span></span></code></pre>
 
@@ -2940,10 +3083,10 @@ $$\mathcal L=-\frac{\sum_t m_t\log p_\theta(x_t\mid x_{<t})}{\sum_t m_t}$$
 ---
 id: k1-map
 layout: full
-## SFT 的十六个步骤如何衔接
+## SFT相关paper核心概念整理
 <div class="sfoot"><div class="bridge">下一页：<a href="#/15" onclick="window.deck.goto(14,0);return false">SFT 会改变模型所知的内容吗？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the sixteen SFT steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">SFT 改变</text><text class="bl" x="10" y="62">了什么</text><a href="#/15" onclick="window.deck.goto(14,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 风格会变，</text><text x="182" y="64">知识不变</text></g></a><a href="#/20" onclick="window.deck.goto(19,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> 一次更新也会</text><text x="390" y="64">改动其他回答</text></g></a><a href="#/23" onclick="window.deck.goto(22,0);return false"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> 未知事实</text><text x="598" y="64">教会模型猜测</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 为什么？看 SFT loss 优化什么，并与 RL 比较</text><text class="bl" x="10" y="148">loss 优化</text><text class="bl" x="10" y="164">什么，并</text><text class="bl" x="10" y="180">对照 RL</text><a href="#/27" onclick="window.deck.goto(26,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> SFT 是前向 KL：</text><text x="182" y="174">覆盖数据</text></g></a><a href="#/29" onclick="window.deck.goto(28,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> 其梯度是 RL 的</text><text x="390" y="174">梯度乘以 1/π</text></g></a><a href="#/35" onclick="window.deck.goto(34,0);return false"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">6</tspan> 在自己的样本上，</text><text x="598" y="174">SFT 就是 RL</text></g></a><a href="#/37" onclick="window.deck.goto(36,0);return false"><g class="n"><rect x="794" y="132" width="172" height="54" rx="7"/><text x="806" y="154"><tspan class="num">7</tspan> 遗忘程度取决于</text><text x="806" y="174">与基座的 KL</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="159.0" x2="790" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 再看数据：SFT 应该训练哪些推理轨迹？</text><text class="bl" x="10" y="306">作为 SFT 数据</text><text class="bl" x="10" y="322">的推理轨迹</text><a href="#/49" onclick="window.deck.goto(48,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> 少数精选</text><text x="182" y="284">轨迹就够了</text></g></a><a href="#/51" onclick="window.deck.goto(50,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> 学生学到</text><text x="390" y="284">步骤如何衔接</text></g></a><a href="#/55" onclick="window.deck.goto(54,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">10</tspan> 答案错误的轨迹</text><text x="598" y="284">仍有教学价值</text></g></a><a href="#/57" onclick="window.deck.goto(56,0);return false"><g class="n"><rect x="378" y="322" width="172" height="54" rx="7"/><text x="390" y="344"><tspan class="num">11</tspan> RL 放大</text><text x="390" y="364">SFT 植入的能力</text></g></a><a href="#/60" onclick="window.deck.goto(59,0);return false"><g class="n"><rect x="586" y="322" width="172" height="54" rx="7"/><text x="598" y="344"><tspan class="num">12</tspan> 逐阶段</text><text x="598" y="364">构建数据</text></g></a><a href="#/63" onclick="window.deck.goto(62,0);return false"><g class="n"><rect x="794" y="322" width="172" height="54" rx="7"/><text x="806" y="344"><tspan class="num">13</tspan> 长轨迹只有</text><text x="806" y="364">较大的学生受益</text></g></a><a href="#/65" onclick="window.deck.goto(64,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">14</tspan> 总结：数据中</text><text x="806" y="284">该优化什么</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="349.0" x2="582" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="349.0" x2="790" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="464.0" y1="299" x2="464.0" y2="318" marker-end="url(#sm-a)"/><text class="el" x="472.0" y="313">哪些行为？</text><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="319" x2="880.0" y2="300" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="404" x2="990" y2="404"/><text class="cn" x="500" y="398">↓ 从发现到方案与检查</text><text class="bl" x="10" y="464">实践中</text><a href="#/68" onclick="window.deck.goto(67,0);return false"><g class="n"><rect x="170" y="432" width="172" height="54" rx="7"/><text x="182" y="454"><tspan class="num">15</tspan> 2026 年 SFT 方案</text><text x="182" y="474">Apertus, Pistis, Beam</text></g></a><a href="#/71" onclick="window.deck.goto(70,0);return false"><g class="n"><rect x="378" y="432" width="172" height="54" rx="7"/><text x="390" y="454"><tspan class="num">16</tspan> 常见陷阱</text><text x="390" y="474">数据处理中</text></g></a></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the sixteen SFT steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">SFT 改变</text><text class="bl" x="10" y="62">了什么</text><a href="#/15" onclick="window.deck.goto(14,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 风格会变，</text><text x="182" y="64">知识不变</text></g></a><a href="#/20" onclick="window.deck.goto(19,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> 一次更新也会</text><text x="390" y="64">改动其他回答</text></g></a><a href="#/23" onclick="window.deck.goto(22,0);return false"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> 未知事实</text><text x="598" y="64">教会模型猜测</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 为什么？看 SFT loss 优化什么，并与 RL 比较</text><text class="bl" x="10" y="148">loss 优化</text><text class="bl" x="10" y="164">什么，并</text><text class="bl" x="10" y="180">对照 RL</text><a href="#/27" onclick="window.deck.goto(26,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> SFT 是前向 KL：</text><text x="182" y="174">覆盖数据</text></g></a><a href="#/29" onclick="window.deck.goto(28,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> 其梯度是 RL 的</text><text x="390" y="174">梯度乘以 1/π</text></g></a><a href="#/35" onclick="window.deck.goto(34,0);return false"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">6</tspan> 在自己的样本上，</text><text x="598" y="174">SFT 就是 RL</text></g></a><a href="#/38" onclick="window.deck.goto(37,0);return false"><g class="n"><rect x="794" y="132" width="172" height="54" rx="7"/><text x="806" y="154"><tspan class="num">7</tspan> 遗忘程度取决于</text><text x="806" y="174">与基座的 KL</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="159.0" x2="790" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 再看数据：SFT 应该训练哪些推理轨迹？</text><text class="bl" x="10" y="306">作为 SFT 数据</text><text class="bl" x="10" y="322">的推理轨迹</text><a href="#/52" onclick="window.deck.goto(51,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> 少数精选</text><text x="182" y="284">轨迹就够了</text></g></a><a href="#/54" onclick="window.deck.goto(53,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> 学生学到</text><text x="390" y="284">步骤如何衔接</text></g></a><a href="#/58" onclick="window.deck.goto(57,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">10</tspan> 答案错误的轨迹</text><text x="598" y="284">仍有教学价值</text></g></a><a href="#/60" onclick="window.deck.goto(59,0);return false"><g class="n"><rect x="378" y="322" width="172" height="54" rx="7"/><text x="390" y="344"><tspan class="num">11</tspan> RL 放大</text><text x="390" y="364">SFT 植入的能力</text></g></a><a href="#/63" onclick="window.deck.goto(62,0);return false"><g class="n"><rect x="586" y="322" width="172" height="54" rx="7"/><text x="598" y="344"><tspan class="num">12</tspan> 逐阶段</text><text x="598" y="364">构建数据</text></g></a><a href="#/66" onclick="window.deck.goto(65,0);return false"><g class="n"><rect x="794" y="322" width="172" height="54" rx="7"/><text x="806" y="344"><tspan class="num">13</tspan> 长轨迹只有</text><text x="806" y="364">较大的学生受益</text></g></a><a href="#/68" onclick="window.deck.goto(67,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">14</tspan> 总结：数据中</text><text x="806" y="284">该优化什么</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="349.0" x2="582" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="349.0" x2="790" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="464.0" y1="299" x2="464.0" y2="318" marker-end="url(#sm-a)"/><text class="el" x="472.0" y="313">哪些行为？</text><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="319" x2="880.0" y2="300" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="404" x2="990" y2="404"/><text class="cn" x="500" y="398">↓ 从发现到方案与检查</text><text class="bl" x="10" y="464">实践中</text><a href="#/73" onclick="window.deck.goto(72,0);return false"><g class="n"><rect x="170" y="432" width="172" height="54" rx="7"/><text x="182" y="454"><tspan class="num">15</tspan> 2026 年 SFT 方案</text><text x="182" y="474">Apertus, Pistis, Beam</text></g></a><a href="#/76" onclick="window.deck.goto(75,0);return false"><g class="n"><rect x="378" y="432" width="172" height="54" rx="7"/><text x="390" y="454"><tspan class="num">16</tspan> 常见陷阱</text><text x="390" y="474">数据处理中</text></g></a></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
 
 ---
 id: k1-1
@@ -3336,7 +3479,7 @@ $$q_{\text{kept}}=\arg\min_q\mathrm{KL}(q\,\|\,\pi)\ \ \text{s.t.}\ \ \mathbb E_
 
 ---
 ## 6 · 在模型自己的样本上做 SFT 就是 RL (2)
-<div class="sfoot"><div class="cite">Zelikman et al. (2022) STaR, arXiv 2203.14465 · Yuan et al. (2023) RFT, arXiv 2308.01825 · Singh et al. (2024) ReST-EM, arXiv 2312.06585 · Dong et al. (2023) RAFT, arXiv 2304.06767</div><div class="bridge">下一页：<a href="#/37" onclick="window.deck.goto(36,0);return false">每个训练阶段把权重移动多远，代价是什么？</a></div></div>
+<div class="sfoot"><div class="cite">Zelikman et al. (2022) STaR, arXiv 2203.14465 · Yuan et al. (2023) RFT, arXiv 2308.01825 · Singh et al. (2024) ReST-EM, arXiv 2312.06585 · Dong et al. (2023) RAFT, arXiv 2304.06767</div></div>
 
 **运行这同一个循环的四种算法。**
 
@@ -3347,6 +3490,24 @@ $$q_{\text{kept}}=\arg\min_q\mathrm{KL}(q\,\|\,\pi)\ \ \text{s.t.}\ \ \mathbb E_
 | ReST-EM (PaLM 2) | E 步：采样并过滤；M 步：从基座出发，对每个问题最多 ≤10 个正确解做 SFT | MATH +5.9 到 +6.3；1–2 轮后测试准确率不再上升 |
 | RAFT (LLaMA-7B) | 按 reward model 取 K 个中最好的，微调，重复 | HH-RLHF reward 2.29，PPO 为 2.08 |
 
+
+---
+id: iv-3
+## 面试题：拒绝采样与 API 蒸馏
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a> · 下一页：<a href="#/38" onclick="window.deck.goto(37,0);return false">每个训练阶段把权重移动多远，代价是什么？</a></div></div>
+
+::: block 常见面试题 3 {.iv}
+<p class="iv-q">拒绝采样微调怎么做？为什么不直接用强模型 API 蒸馏？</p>
+
+拒绝采样微调的流程是：**同一 prompt 多次采样 → 验证 → 保留有效示范 → 再做 SFT**。
+
+- Agent 场景里可以在隔离环境中执行整条轨迹，用最终状态和关键约束验收。
+- 对全错的任务，要记录失败率，并补示范或调整难度。如果只保留当前模型已经擅长的任务，训练集会越来越偏向容易题。
+
+::: block 追问：自采样和强模型蒸馏怎么选？ {.iv-f}
+当前模型自己采样的轨迹，更接近它实际会走到的状态。**强模型蒸馏的价值是补上当前模型几乎采不到的解法。** 取舍取决于教师输出能否执行、验证器是否可靠，以及任务覆盖和采样成本。还要注意：强模型成功时走过的状态，可能和学生犯错后遇到的状态差别很大。
+:::
+:::
 
 ---
 id: k1-3
@@ -3532,7 +3693,7 @@ Oracle SFT | 选取 KL 上最接近基座的正确标签：遗忘比 RL 更少
 
 ---
 ## 7 · 遗忘：SFT 比 RL 遗忘更多，KL 说明了原因 (12)
-<div class="sfoot"><div class="cite">Zhu, Cong et al. (2026). ISO: An RLVR-Native Optimization Stack. arXiv 2607.19331v2 · Ma et al. (2026). MOPD. arXiv 2606.30406</div><div class="bridge">下一页：<a href="#/49" onclick="window.deck.goto(48,0);return false">SFT 需要多少条推理轨迹？</a></div></div>
+<div class="sfoot"><div class="cite">Zhu, Cong et al. (2026). ISO: An RLVR-Native Optimization Stack. arXiv 2607.19331v2 · Ma et al. (2026). MOPD. arXiv 2606.30406</div></div>
 
 **RL 沿用了预训练的优化器；ISO 给它一个只移动奇异向量的优化器。** AdamW 和 Muon 会自由更新每个权重。ISO-Optimizer 冻结基座的谱 $\Sigma_0$，对 $U$ 和 $V$ 使用 AdamW 或 Muon，并在每一步之后重新正交归一化。
 
@@ -3555,6 +3716,47 @@ Oracle SFT | 选取 KL 上最接近基座的正确标签：遗忘比 RL 更少
 :::
 
 ---
+id: iv-4
+## 面试题：过拟合与遗忘
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a></div></div>
+
+::: block 常见面试题 4 {.iv}
+<p class="iv-q">怎么防过拟合和灾难性遗忘？</p>
+
+先判断是哪种现象，因为干预方式不同。
+
+| 看到什么 | 先查什么 | 怎么处理 |
+|---|---|---|
+| 训练 loss 继续降，目标域留出集变差 | 重复率、数据量、训练轮数、评测切分 | 用更早的 checkpoint、减少轮数、降低学习率、增加独立且有代表性的数据 |
+| 目标域提升，通用指令遵循等基础能力下降 | 训练前后的通用评测、数据混合比例、参数更新幅度 | 混入通用数据、降低更新幅度，或比较 LoRA、KL 正则等方案 |
+| 验证 loss 降，闭环 agent 成功率掉 | 指标差异、template、工具接口、错误恢复场景 | 固定环境复跑，按第一个错误定位，再决定修数据、模板还是训练 |
+
+::: block 追问：LoRA 能保证不遗忘吗？ {.iv-f}
+不能。LoRA 限制的是可训练更新的形式，启用 adapter 后的输出行为照样可能明显变化，要用基准评测确认。
+:::
+:::
+
+---
+id: iv-5
+## 面试题：KL 正则化 SFT
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a> · 下一页：<a href="#/52" onclick="window.deck.goto(51,0);return false">SFT 需要多少条推理轨迹？</a></div></div>
+
+::: block 常见面试题 5 {.iv}
+<p class="iv-q">什么是 KL 正则化 SFT？为什么加？</p>
+
+在示范 token 的交叉熵之外，加上当前模型与冻结参考模型之间的分布距离。在同一个 teacher-forced 前缀 $h_t$ 上计算：
+
+$$\mathcal L=\mathcal L_{\rm SFT}+\beta\,\mathbb E_{h_t}\Big[D_{\rm KL}\big(p_\theta(\cdot\mid h_t)\,\|\,p_{\rm ref}(\cdot\mid h_t)\big)\Big]$$
+
+- 参考模型通常选 SFT 前的 checkpoint。交叉熵提高示范 token 的概率，KL 约束选定上下文里**整个 next-token 分布**的变化，用于窄域微调时保留原有行为。
+- $\beta$ 过大可能学不进新行为，过小则约束太弱。选 $\beta$ 时同时看目标任务收益和通用能力回退。
+
+::: block 追问：实现上要注意什么？ {.iv-f}
+只算 gold token 的两个 log-prob 之差，通常不等于上面的全词表 KL。还要明确 KL 在哪些位置计算：只在 assistant 位置算和在所有有效位置算，是不同的约束。参考模型的前向也有训练成本。
+:::
+:::
+
+---
 id: k1-2
 ## 8 · 少量精选的推理轨迹就足够了 (1)
 <div class="sfoot"><div class="cite">Muennighoff et al. (2025). s1: Simple test-time scaling. arXiv 2501.19393</div></div>
@@ -3573,7 +3775,7 @@ id: k1-2
 
 ---
 ## 8 · 少量精选的推理轨迹就足够了 (2)
-<div class="sfoot"><div class="cite">Muennighoff et al. (2025). s1: Simple test-time scaling. arXiv 2501.19393</div><div class="bridge">下一页：<a href="#/51" onclick="window.deck.goto(50,0);return false">学生从推理轨迹中学到什么？</a></div></div>
+<div class="sfoot"><div class="cite">Muennighoff et al. (2025). s1: Simple test-time scaling. arXiv 2501.19393</div><div class="bridge">下一页：<a href="#/54" onclick="window.deck.goto(53,0);return false">学生从推理轨迹中学到什么？</a></div></div>
 
 **精选的 1,000 道题与全部 59K 效果相当；随机的 1,000 道题则不行。**
 
@@ -3655,7 +3857,7 @@ id: k1-10
 
 ---
 ## 9 · 学生从推理轨迹中学到什么 (4)
-<div class="sfoot"><div class="cite">Li et al. (2025). LLMs Can Easily Learn to Reason from Demonstrations: Structure, not content, is what matters. ICML 2025; arXiv 2502.07374</div><div class="bridge">下一页：<a href="#/55" onclick="window.deck.goto(54,0);return false">如果学到的是结构，最终答案还必须正确吗？</a></div></div>
+<div class="sfoot"><div class="cite">Li et al. (2025). LLMs Can Easily Learn to Reason from Demonstrations: Structure, not content, is what matters. ICML 2025; arXiv 2502.07374</div><div class="bridge">下一页：<a href="#/58" onclick="window.deck.goto(57,0);return false">如果学到的是结构，最终答案还必须正确吗？</a></div></div>
 
 **没有结构，学生只会模仿反思的外形。**
 
@@ -3688,7 +3890,7 @@ id: k1-11
 
 ---
 ## 10 · 最终答案错误的轨迹同样有教学价值 (2)
-<div class="sfoot"><div class="cite">Yu et al. (2026). Facts Don't Speak Louder than Words: The Behavioral Essence of Long-CoT Distillation. NeurIPS 2026; arXiv 2610.17607</div><div class="bridge">下一页：<a href="#/57" onclick="window.deck.goto(56,0);return false">SFT 植入行为，RL 会怎么处理这些行为？</a></div></div>
+<div class="sfoot"><div class="cite">Yu et al. (2026). Facts Don't Speak Louder than Words: The Behavioral Essence of Long-CoT Distillation. NeurIPS 2026; arXiv 2610.17607</div><div class="bridge">下一页：<a href="#/60" onclick="window.deck.goto(59,0);return false">SFT 植入行为，RL 会怎么处理这些行为？</a></div></div>
 
 **答案错误的轨迹几乎带来全部提升。**
 
@@ -3737,7 +3939,7 @@ id: k1-12
 
 ---
 ## 11 · RL 只放大 SFT 已植入的行为 (3)
-<div class="sfoot"><div class="cite">Reflection (2026). Beam Model Technical Report. arXiv 2611.26358</div><div class="bridge">下一页：<a href="#/60" onclick="window.deck.goto(59,0);return false">那么数据及其行为应该从哪里来？</a></div></div>
+<div class="sfoot"><div class="cite">Reflection (2026). Beam Model Technical Report. arXiv 2611.26358</div><div class="bridge">下一页：<a href="#/63" onclick="window.deck.goto(62,0);return false">那么数据及其行为应该从哪里来？</a></div></div>
 
 **RL 只能放大 SFT 之后已经存在的行为，而第 0 步就能预测是哪些。** Beam 的对齐模型先用 SFT 训练，再用 GRPO 训练。作者在第 0 步测量每种行为出现的频率及其获得的 reward，并预测它的增长。
 
@@ -3807,7 +4009,7 @@ id: k1-13
 
 ---
 ## 12 · 逐阶段构建推理 SFT 数据 (3)
-<div class="sfoot"><div class="cite">Guha et al. (2025). OpenThoughts: Data Recipes for Reasoning Models. arXiv 2506.04178</div><div class="bridge">下一页：<a href="#/63" onclick="window.deck.goto(62,0);return false">合适的教师取决于学生吗？</a></div></div>
+<div class="sfoot"><div class="cite">Guha et al. (2025). OpenThoughts: Data Recipes for Reasoning Models. arXiv 2506.04178</div><div class="bridge">下一页：<a href="#/66" onclick="window.deck.goto(65,0);return false">合适的教师取决于学生吗？</a></div></div>
 
 **最好的教师是学生最能从其轨迹中学到东西的那个。**
 
@@ -3848,7 +4050,7 @@ id: k1-14
 
 ---
 ## 13 · 长轨迹只对较大的学生有帮助 (2)
-<div class="sfoot"><div class="cite">Li et al. (2025). Small Models Struggle to Learn from Strong Reasoners. arXiv 2502.12143</div><div class="bridge">下一页：<a href="#/65" onclick="window.deck.goto(64,0);return false">汇总：该优化什么</a></div></div>
+<div class="sfoot"><div class="cite">Li et al. (2025). Small Models Struggle to Learn from Strong Reasoners. arXiv 2502.12143</div><div class="bridge">下一页：<a href="#/68" onclick="window.deck.goto(67,0);return false">汇总：该优化什么</a></div></div>
 
 **长轨迹只在大约 7B 以上才有帮助。**
 
@@ -3876,7 +4078,7 @@ id: k1-14
 ---
 id: k1-15
 ## 14 · 小结：长 CoT 数据该优化什么
-<div class="sfoot"><div class="bridge">下一页：<a href="#/68" onclick="window.deck.goto(67,0);return false">2026 年的配方如何应用这些结论？</a></div></div>
+<div class="sfoot"><div class="bridge">下一页：<a href="#/73" onclick="window.deck.goto(72,0);return false">2026 年的配方如何应用这些结论？</a></div></div>
 
 ::: columns
 ::: col
@@ -3938,6 +4140,42 @@ RL 之前先包含这些行为 | 轨迹必须有验证和回溯，否则 RL 没�
 
 
 ---
+id: iv-6
+## 面试题：SFT 数据的筛选与配比
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a></div></div>
+
+::: block 常见面试题 6 {.iv}
+<p class="iv-q">SFT 数据怎么筛选、配比、混合？</p>
+
+- **筛选**：先按可验证性检查答案正确性、格式和可执行性，再做去重、近似去重和抽检。Agent 样本还要检查调用参数、实际执行结果，以及最终回答是否忠实于结果。
+- **配比**：给数据打上任务、难度、来源、工具和轨迹长度标签。先建立基线，再针对评测里最明显的缺口调整配比。长尾可以上采样，同时检查是否在反复重复少量模板。
+- **比较**：对比混合比例时，尽量固定训练预算、初始 checkpoint 和评测配置。
+
+::: block 追问：配比按样本数还是按 token 数报？ {.iv-f}
+**两个都报。** 假设长轨迹只占 10% 的样本，每条却有 4 倍的受监督 token，它们约占 31% 的受监督 token（$0.4/(0.4+0.9)$）。只报样本比例，容易误判模型在训练中实际看到了多少这类数据。
+:::
+:::
+
+---
+id: iv-7
+## 面试题：标注质检与防泄漏
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a></div></div>
+
+::: block 常见面试题 7 {.iv}
+<p class="iv-q">怎么量化标注质量？怎么防评测泄漏？</p>
+
+**质检**
+- 单条样本：正确性、完整性、格式、难度和可验证性。
+- 整批数据：任务覆盖、多样性、重复率、各来源的拒收率，以及多个标注者之间的一致性。
+- 用程序规则做全量校验，对各来源和高风险切片做分层抽检。遇到标注分歧，先查指南有没有漏掉边界案例，再决定仲裁还是重标。
+- 最终在同一训练预算下比较两版数据的下游表现。
+
+::: block 追问：怎么防评测泄漏？ {.iv-f}
+切分时要考虑数据是怎么生成的。比如同一个任务模板换实体得到 100 条 agent 任务，按行随机切，可能把同一模板同时放进训练集和测试集。可以按模板、场景、实体或时间成组切分，再做精确和近似去重。合成数据还要查生成种子和来源。留一份独立测试集，日常挑 checkpoint 用验证集。
+:::
+:::
+
+---
 id: k1-16
 ## 15 · 2026 年的 SFT 配方 (1)
 <div class="sfoot"><div class="cite">Apertus Team (2026). Apertus 1.5 Technical Report. arXiv 2610.15542</div></div>
@@ -3992,7 +4230,7 @@ dice | 每个 query 最多采样 4 条轨迹 -> alert | 丢弃全部通过或全
 
 ---
 ## 15 · 2026 年的 SFT 配方 (3)
-<div class="sfoot"><div class="cite">Reflection (2026). Beam Model Technical Report. arXiv 2611.26358</div><div class="bridge">下一页：<a href="#/71" onclick="window.deck.goto(70,0);return false">为什么 loss 在下降，模型却变差了？</a></div></div>
+<div class="sfoot"><div class="cite">Reflection (2026). Beam Model Technical Report. arXiv 2611.26358</div><div class="bridge">下一页：<a href="#/76" onclick="window.deck.goto(75,0);return false">为什么 loss 在下降，模型却变差了？</a></div></div>
 
 **Beam：先在两位专家的数据上做 SFT，再做 on-policy 蒸馏。** Reflection 分别训练一个 agentic 专家和一个对齐专家，再把它们合并成一个学生。学生先在两位专家的数据上做 SFT，再按任务族各配一个教师做 on-policy 蒸馏。
 
@@ -4052,6 +4290,51 @@ max_length 太短 | 轨迹末尾的最终答案或动作被截掉
 - s1：如果训练时把序列截断在 4K token 而不是 32K，AIME24 会从 **50** 降到 **30**。
 - Apertus 1.5 8B：在 16K token 的序列上做 SFT 之后，262K 处的 RULER 从 **54.8** 降到 **8.3**。
 
+---
+id: iv-8
+## 面试题：Sequence packing
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a></div></div>
+
+::: block 常见面试题 8 {.iv .dense}
+<p class="iv-q">Sequence packing 有什么收益和坑？</p>
+
+把多条短样本放进同一个序列，减少 padding。要检查三处：
+
+::: columns
+::: col
+1. **Attention 隔离**：独立样本要用 block-diagonal causal mask，或把每段的边界传给支持变长序列的 attention 实现。默认的 causal mask 会让后面的样本看到前面的样本。**重置 position IDs 只改位置编号，不隔离 attention。**
+2. **Label 边界**：检查 shift 之后，上一段最后一个位置有没有在预测下一段的第一个 token；确认 assistant 的结束标记没有被边界处理误删。
+3. **权重和吞吐**：全 batch 按 token 平均时，受监督 token 多的样本贡献更大；先对每条样本取 mean 再平均，则每条样本等权。Agent 轨迹里 observation 可能很长，除了 token/s，还要看**受监督 token/s** 和每步耗时。
+:::
+::: col
+::: block 追问：开跑前怎么验证？ {.iv-f}
+关掉 dropout，把同几条样本分别 packed 和 unpacked 跑一遍，在位置编码对齐的条件下，比对有效位置的 logits、labels 和 loss。再改动第一条样本的内容，确认第二条的 logits 不受影响。
+:::
+:::
+:::
+:::
+
+---
+id: iv-9
+## 面试题：Chat template
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a></div></div>
+
+::: block 常见面试题 9 {.iv}
+<p class="iv-q">Chat template 为什么重要？会造成什么故障？</p>
+
+Template 决定 role token、分隔符、工具定义、工具调用和工具结果怎样序列化，也决定模型什么时候开始和结束输出。
+
+**训练时 assistant 目标之前的 token 序列，要和线上实际给模型的前缀一致。** 推理时会在末尾附上 assistant 的生成前缀，训练时同一位置之后接的是目标输出。
+
+::: block 追问：模型突然不停止、输出角色标签、JSON 格式漂移，先查什么？ {.iv-f}
+对比同一个样本在训练和 serving 两侧的**实际 token IDs**：
+- 是否重复加了 BOS/EOS，停止符是否匹配；
+- 工具 schema 注入的位置是否一致；
+- 截断有没有切掉最后的 assistant 内容。
+
+只看原始字符串，很容易漏掉特殊 token 或空白上的差异。
+:::
+:::
 
 </script>
 <script>
