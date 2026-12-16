@@ -1346,6 +1346,27 @@ html:not(.deck-reading) .feed-bar .lang-sw { display: none; }
 [data-mode="present"] [data-ov][data-state="future"] { pointer-events: none; }
 .deck[data-mode="present"].overview [data-ov][data-state="future"] { pointer-events: auto; }
 
+/* Interview-question block: ::: block 常见面试题 N {.iv}, with an optional
+   nested ::: block 追问：... {.iv-f}. The index slide (id: iv-index) lists them. */
+.blk.iv {
+  --blk-c: #7c3aed; --blk-bg: rgba(124, 58, 237, .055);
+  border: 1.5px solid rgba(124, 58, 237, .32);
+  border-left: 5px solid var(--blk-c);
+  border-radius: .55em;
+}
+.blk.iv > .blk-h {
+  display: inline-block; color: #fff; background: var(--blk-c);
+  font-size: .78em; letter-spacing: .04em; padding: .12em .6em; border-radius: .3em;
+}
+.blk.iv .iv-q { font-weight: 650; font-size: 1.05em; color: #4c1d95; margin: .15em 0 .45em; }
+.blk.iv-f {
+  --blk-c: #7c3aed; --blk-bg: rgba(255, 255, 255, .7);
+  border: 1px dashed rgba(124, 58, 237, .45); border-radius: .45em; margin-top: .5em;
+}
+.blk.iv-f > .blk-h { color: #6d28d9; }
+.ivx table td:first-child { color: #7c3aed; font-weight: 700; white-space: nowrap; }
+.ivx table a { color: inherit; }
+
 </style>
 <style data-reader>
 .deck .ctl [data-act="mode"],.deck .ctl [data-act="presenter"],.deck .ctl [data-act="notes"],.deck .hint,.deck .notes-panel{display:none!important}
