@@ -3237,7 +3237,7 @@ $$\Delta\log\pi_\theta(y|\chi_o)\approx-\eta\,\mathcal A(\chi_o)\,\mathcal K(\ch
 
 ---
 id: k1-5
-## 3 · SFT 数据中的未知事实会教模型瞎猜 (1)
+## 3 · 用未知事实做 SFT 会引发幻觉 (1)
 <div class="sfoot"><div class="cite">Gekhman et al. (2024). Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations? EMNLP 2024; arXiv 2405.05904</div></div>
 
 **当 SFT 的答案包含模型从未学过的事实时，会发生什么？** SFT 的答案由人或更强的模型写成，所以其中一些陈述的事实是基座模型不知道的。训练这些答案，是教会了模型这些事实，还是教会了模型在不知道的情况下照样作答？
@@ -3247,7 +3247,7 @@ id: k1-5
 **要点：**模型学习未知事实的速度很慢，而且学会的越多，它对原本能答对的问题答错的次数就越多。
 
 ---
-## 3 · SFT 数据中的未知事实会教模型瞎猜 (2)
+## 3 · 用未知事实做 SFT 会引发幻觉 (2)
 <div class="sfoot"><div class="cite">Gekhman et al. (2024). Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations? EMNLP 2024; arXiv 2405.05904</div></div>
 
 **第 1 步：按基座模型答对的频率给事实分类，**每个问题用 10 个 few-shot prompt。
@@ -3257,7 +3257,7 @@ id: k1-5
 <table class="setting"><tbody><tr><td>模型和数据</td><td>PaLM 2-S 基座模型 · EntityQuestions 闭卷问答，12 种 Wikidata 关系（另有 7 种留出）</td></tr><tr><td>训练集</td><td>每个 6,142 个问题；Unknown 事实的占比从 0% 到 100% · lr 1e-5，50 个 epoch</td></tr><tr><td>两个 checkpoint</td><td>提前停止（开发集准确率最高，第 5–10 个 epoch）和收敛（第 50 个 epoch，每个训练答案都能复现）</td></tr></tbody></table>
 
 ---
-## 3 · SFT 数据中的未知事实会教模型瞎猜 (3)
+## 3 · 用未知事实做 SFT 会引发幻觉 (3)
 <div class="sfoot"><div class="cite">Gekhman et al. (2024). Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations? EMNLP 2024; arXiv 2405.05904</div></div>
 
 **第 2 步：一旦学会未知事实，模型就会把原本知道的事实答错。** 每个类别训练一个模型。
@@ -3283,7 +3283,7 @@ id: k1-5
 **一句话概括：**测试准确率 ≈ $36.9 + 7.3\,\tfrac{N_{\text{kn}}}{|D|} - 8.3\,\tfrac{N_{\text{unk}}}{|D|}$，其中 $N_{\text{kn}}$ 和 $N_{\text{unk}}$ 分别是模型已学会的已知和未知训练事实的数量（$R^2 = 0.86$）。学会一个未知事实造成的损失，与学会一个已知事实带来的收益大致相当。
 
 ---
-## 3 · SFT 数据中的未知事实会教模型瞎猜 (4)
+## 3 · 用未知事实做 SFT 会引发幻觉 (4)
 <div class="sfoot"><div class="cite">Gekhman et al. (2024). Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations? EMNLP 2024; arXiv 2405.05904</div><div class="bridge">下一页：<a href="#/27" onclick="window.deck.goto(26,0);return false">哪种目标函数会产生这些效应？</a></div></div>
 
 **怎么办：提前停止，在"可能知道"的事实上训练，或者回答"我不知道"。**
