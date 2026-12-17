@@ -3567,6 +3567,30 @@ Early Experience: SFT to predict o′ after its own alternative actions · RWML:
 
 **Our reading:** B is the safer bet today, because it keeps the real reward and adds a dense target; A pays off where the environment is structured and its predictions degrade in open ones (tools, the web).
 
+---
+## An optimizer built for RL: ISO
+<div class="sfoot"><div class="cite">Zhu, Cong et al. (2026). ISO: An RLVR-Native Optimization Stack. arXiv 2607.19331v2 · Ma et al. (2026). MOPD. arXiv 2606.30406</div></div>
+
+**RL borrows its optimizer from pretraining; ISO gives it one that moves only the frames.** AdamW and Muon update every weight freely. ISO-Optimizer freezes the base spectrum $\Sigma_0$, applies AdamW or Muon to $U$ and $V$, and re-orthonormalizes them after each step.
+
+::: columns
+::: col
+::: chart bar max=50 Qwen3-4B-Base, DAPO on DeepMath, 5 math benchmarks, avg@16 after 400 updates (Table 3)
+| Optimizer | Accuracy |
+|---|---:|
+| base model | 15.58 |
+| AdamW, best of 5 learning rates | 44.82 |
+| Muon, best of 3 | 45.51 |
+| ISO-AdamW, one learning rate | 46.98 |
+:::
+:::
+::: col
+- ISO-AdamW reaches AdamW's final accuracy at update 260: 34% less wall-clock time.
+- Extra optimizer time is 1.2% of a step.
+- **Offline, the same idea merges RL experts** without data: 63.80 against 62.88 for the best data-free method. Not compared with on-policy distillation (<a href="../ch4/?lang=en#/20">chapter 4, step 7</a>).
+:::
+:::
+
 
 </script>
 <script type="text/plain" data-deck-lang="zh">---
@@ -5749,6 +5773,30 @@ Early Experience：用 SFT 预测自己尝试的其他动作之后的 o′ · RW
 | EnvRL | B | 3 | 提升常在一个标准差之内 |
 
 **我们的解读：** 目前 B 更稳妥，因为它保留真实奖励，只是多加了一个稠密的目标；A 在结构化环境中有回报，在开放环境（工具、网页）中预测会变差。
+
+---
+## RL 专用的优化器：ISO
+<div class="sfoot"><div class="cite">Zhu, Cong et al. (2026). ISO: An RLVR-Native Optimization Stack. arXiv 2607.19331v2 · Ma et al. (2026). MOPD. arXiv 2606.30406</div></div>
+
+**RL 沿用了预训练的优化器；ISO 给它一个只移动奇异向量的优化器。** AdamW 和 Muon 会自由更新每个权重。ISO-Optimizer 冻结基座的谱 $\Sigma_0$，对 $U$ 和 $V$ 使用 AdamW 或 Muon，并在每一步之后重新正交归一化。
+
+::: columns
+::: col
+::: chart bar max=50 Qwen3-4B-Base，在 DeepMath 上用 DAPO，5 个数学 benchmark，400 次更新后的 avg@16（表 3）
+| 优化器 | 准确率 |
+|---|---:|
+| 基座模型 | 15.58 |
+| AdamW，5 个 learning rate 中最优 | 44.82 |
+| Muon，3 个中最优 | 45.51 |
+| ISO-AdamW，一个 learning rate | 46.98 |
+:::
+:::
+::: col
+- ISO-AdamW 在第 260 次更新时达到 AdamW 的最终准确率：节省 34% 的墙钟时间。
+- 额外的优化器时间占一步的 1.2%。
+- **离线时，同样的思路可以在不使用数据的情况下合并 RL 专家模型**：63.80，而最好的无数据方法为 62.88。未与 on-policy 蒸馏比较（<a href="../ch4/?lang=zh#/20">第 4 章，第 7 步</a>）。
+:::
+:::
 
 
 </script>
