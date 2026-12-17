@@ -2794,6 +2794,27 @@ Comparing raw strings easily misses special tokens and whitespace differences.
 :::
 :::
 
+---
+id: iv-9b
+## Interview: the chat template (example)
+<div class="sfoot"><div class="bridge"><a href="../?lang=en#/3">All interview questions</a></div></div>
+
+::: block Interview question 9 (cont.) {.iv}
+**A concrete case: the model won't stop.** In the ChatML format (used by the Qwen models), one training sample renders as:
+
+```text
+<|im_start|>user\n1+1=?<|im_end|>\n<|im_start|>assistant\n2<|im_end|>
+```
+
+The loss covers only `2<|im_end|>`, so the model learns "after answering, emit `<|im_end|>`".
+
+- **Failure 1: the training script also masks `<|im_end|>`.** The model is never asked to emit the end token; in serving it answers "2" and goes on to write the next `user:` turn, which looks like "emits role tags, won't stop".
+- **Failure 2: serving treats only `<|endoftext|>` as a stop token.** The model does emit `<|im_end|>`, but the engine ignores it and keeps sampling.
+- **Failure 3: training has `\n` after `assistant`, the serving prefix does not.** Generation starts at a position the model never saw, and the first token is already off.
+
+All three print almost the same string; only the token IDs show the difference.
+:::
+
 </script>
 <script type="text/plain" data-deck-lang="zh">---
 title: 1 基础与 SFT · LLM 后训练综述
@@ -4222,6 +4243,27 @@ Template 决定 role token、分隔符、工具定义、工具调用和工具结
 
 只看原始字符串，很容易漏掉特殊 token 或空白上的差异。
 :::
+:::
+
+---
+id: iv-9b
+## 面试题：Chat template（例子）
+<div class="sfoot"><div class="bridge"><a href="../?lang=zh#/3">全部面试题</a></div></div>
+
+::: block 常见面试题 9（续） {.iv}
+**一个具体的例子：模型不停止。** 用 ChatML 格式（Qwen 系列使用的格式）训练时，一条样本渲染成：
+
+```text
+<|im_start|>user\n1+1=?<|im_end|>\n<|im_start|>assistant\n2<|im_end|>
+```
+
+loss 只算 `2<|im_end|>` 这几个 token，模型学到的是“答完输出 `<|im_end|>`”。
+
+- **故障 1：训练脚本把 `<|im_end|>` 也 mask 掉了。** 模型从没被要求输出结束符，上线后答完 “2” 会继续编下一轮 `user:`，看起来就是“输出角色标签、不停止”。
+- **故障 2：serving 只把 `<|endoftext|>` 当停止符。** 模型其实输出了 `<|im_end|>`，但推理框架不认，继续采样。
+- **故障 3：训练时 `assistant` 后面有 `\n`，线上生成前缀没有。** 模型在一个没见过的位置开始生成，第一个 token 就偏了。
+
+三种情况打印出来的字符串几乎一样，只有对比 token ID 才看得出差别。
 :::
 
 </script>
