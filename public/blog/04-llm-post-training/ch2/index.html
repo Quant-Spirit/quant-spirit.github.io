@@ -1411,7 +1411,6 @@ SFT teaches the model the format of a good answer. Alignment training decides **
 - **RLHF:** train a reward model on the pairs, then optimize the policy against it with RL (PPO); a KL penalty keeps the policy close to the SFT model
 - **DPO:** skip the reward model and the sampling; fit the preferences directly with a classification loss on the policy's own log-probabilities
 - **The risk:** the reward model is only a proxy, and optimizing hard against it finds its errors: longer answers, flattery, refusals
-- **Since 2025:** reasoning RL rewards only correct answers and can undo what alignment trained; in 2026 the main costs are hard-to-read text and benign refusals, and labs train against both (steps 7 to 19)
 
 
 ---
@@ -2571,7 +2570,6 @@ SFT 教模型一个好回答应有的格式。对齐训练则决定模型在多�
 - **RLHF：**先在偏好对上训练 reward model，再用 RL（PPO）针对它优化 policy；KL 惩罚使 policy 靠近 SFT 模型
 - **DPO：**省去 reward model 和采样，直接在 policy 自身的 log-probabilities 上用分类损失拟合偏好
 - **风险：**reward model 只是代理，针对它强力优化会找出它的错误：更长的回答、奉承、拒绝
-- **2025 年以来：**推理 RL 只奖励正确答案，可能抹掉对齐训练的成果；2026 年的主要代价是难读的文本和不必要的拒绝，各实验室都在针对这两点训练（第 7 至 19 步）
 
 
 ---
