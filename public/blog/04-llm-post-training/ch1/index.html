@@ -3399,6 +3399,12 @@ $$\text{DFT:}\quad \mathcal L=-\sum_t\mathrm{sg}\big(\pi_\theta(y^\star_t|\cdot)
 
 **检验：去掉 1/π 权重，在同样的数据上训练。** 如果 SFT 是按 1/π 加权的 policy gradient，去掉这个权重就应该改变它学到的东西。DFT 在数学任务上检验了这一点。
 
+```python
+logp = log_softmax(model(x, y)).gather(y)    # 每个答案 token 的 log π
+loss_sft = -logp.mean()                      # SFT：梯度 = ∇π / π，自带 1/π 权重
+loss_dft = -(logp.exp().detach() * logp).mean()  # DFT：乘上 π（不回传梯度），抵消 1/π
+```
+
 <figure class="dg pipe"><svg viewBox="0 0 960 144" xmlns="http://www.w3.org/2000/svg"><defs><marker id="df" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="10" width="210" height="124" rx="10" class="box"/><text x="22" y="40" class="lb">100K 个样本对</text><text x="22" y="68" class="sm">随机抽取自</text><text x="22" y="90" class="sm">NuminaMath-CoT</text><text x="22" y="112" class="sm">（问题，解答）</text><path d="M224,72 L250,72" class="ln mu2" marker-end="url(#df)"/></g><g data-ov="2-"><rect x="254" y="10" width="210" height="124" rx="10" class="box"/><text x="266" y="40" class="lb">5 个学生模型</text><text x="266" y="68" class="sm">Qwen2.5-Math-1.5B, 7B,</text><text x="266" y="90" class="sm">Llama-3.2-3B, 3.1-8B,</text><text x="266" y="112" class="sm">DeepSeekMath-7B</text><path d="M467,72 L493,72" class="ln mu2" marker-end="url(#df)"/></g><g data-ov="3-"><rect x="497" y="10" width="210" height="124" rx="10" class="box accent"/><text x="509" y="40" class="lb accent">SFT vs DFT</text><text x="509" y="68" class="sm">相同的数据和</text><text x="509" y="90" class="sm">设置；lr 5e-5，</text><text x="509" y="112" class="sm">batch 256</text><path d="M710,72 L736,72" class="ln mu2" marker-end="url(#df)"/></g><g data-ov="4-"><rect x="740" y="10" width="210" height="124" rx="10" class="box good"/><text x="752" y="40" class="lb good">评测</text><text x="752" y="68" class="sm">5 个数学 benchmark，</text><text x="752" y="90" class="sm">16 次采样的均值</text><text x="752" y="112" class="sm">T = 1.0，4K token</text></g></svg></figure>
 
 
