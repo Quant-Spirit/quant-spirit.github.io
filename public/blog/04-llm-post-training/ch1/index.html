@@ -3045,7 +3045,7 @@ layout: full
 ## SFT相关paper核心概念整理
 <div class="sfoot"><div class="bridge">下一页：<a href="#/15" onclick="window.deck.goto(14,0);return false">SFT 会改变模型所知的内容吗？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the sixteen SFT steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">SFT 改变</text><text class="bl" x="10" y="62">了什么</text><a href="#/15" onclick="window.deck.goto(14,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 风格会变，</text><text x="182" y="64">知识不变</text></g></a><a href="#/20" onclick="window.deck.goto(19,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> 一次更新也会</text><text x="390" y="64">改动其他回答</text></g></a><a href="#/23" onclick="window.deck.goto(22,0);return false"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> 未知事实</text><text x="598" y="64">教会模型猜测</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 为什么？看 SFT loss 优化什么，并与 RL 比较</text><text class="bl" x="10" y="148">loss 优化</text><text class="bl" x="10" y="164">什么，并</text><text class="bl" x="10" y="180">对照 RL</text><a href="#/27" onclick="window.deck.goto(26,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 从分布的角度</text><text x="182" y="174">看 SFT 和 RL</text></g></a><a href="#/29" onclick="window.deck.goto(28,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> 其梯度是 RL 的</text><text x="390" y="174">梯度乘以 1/π</text></g></a><a href="#/35" onclick="window.deck.goto(34,0);return false"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">6</tspan> 在自己的样本上，</text><text x="598" y="174">SFT 就是 RL</text></g></a><a href="#/38" onclick="window.deck.goto(37,0);return false"><g class="n"><rect x="794" y="132" width="172" height="54" rx="7"/><text x="806" y="154"><tspan class="num">7</tspan> 遗忘程度取决于</text><text x="806" y="174">与基座的 KL</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="159.0" x2="790" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 再看数据：SFT 应该训练哪些推理轨迹？</text><text class="bl" x="10" y="306">作为 SFT 数据</text><text class="bl" x="10" y="322">的推理轨迹</text><a href="#/50" onclick="window.deck.goto(49,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> SFT 的</text><text x="182" y="284">数据工程</text></g></a><a href="#/52" onclick="window.deck.goto(51,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> 学生学到</text><text x="390" y="284">步骤如何衔接</text></g></a><a href="#/56" onclick="window.deck.goto(55,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">10</tspan> 答案错误的轨迹</text><text x="598" y="284">仍有教学价值</text></g></a><a href="#/58" onclick="window.deck.goto(57,0);return false"><g class="n"><rect x="378" y="322" width="172" height="54" rx="7"/><text x="390" y="344"><tspan class="num">11</tspan> RL 放大</text><text x="390" y="364">SFT 植入的能力</text></g></a><a href="#/61" onclick="window.deck.goto(60,0);return false"><g class="n"><rect x="586" y="322" width="172" height="54" rx="7"/><text x="598" y="344"><tspan class="num">12</tspan> 逐阶段</text><text x="598" y="364">构建数据</text></g></a><a href="#/64" onclick="window.deck.goto(63,0);return false"><g class="n"><rect x="794" y="322" width="172" height="54" rx="7"/><text x="806" y="344"><tspan class="num">13</tspan> 长轨迹只有</text><text x="806" y="364">较大的学生受益</text></g></a><a href="#/66" onclick="window.deck.goto(65,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">14</tspan> 总结：数据中</text><text x="806" y="284">该优化什么</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="349.0" x2="582" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="349.0" x2="790" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="464.0" y1="299" x2="464.0" y2="318" marker-end="url(#sm-a)"/><text class="el" x="472.0" y="313">哪些行为？</text><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="319" x2="880.0" y2="300" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="404" x2="990" y2="404"/><text class="cn" x="500" y="398">↓ 从发现到方案与检查</text><text class="bl" x="10" y="464">实践中</text><a href="#/71" onclick="window.deck.goto(70,0);return false"><g class="n"><rect x="170" y="432" width="172" height="54" rx="7"/><text x="182" y="454"><tspan class="num">15</tspan> 2026 年 SFT 方案</text><text x="182" y="474">Apertus, Pistis, Beam</text></g></a><a href="#/74" onclick="window.deck.goto(73,0);return false"><g class="n"><rect x="378" y="432" width="172" height="54" rx="7"/><text x="390" y="454"><tspan class="num">16</tspan> 常见陷阱</text><text x="390" y="474">数据处理中</text></g></a></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the sixteen SFT steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">SFT 改变</text><text class="bl" x="10" y="62">了什么</text><a href="#/15" onclick="window.deck.goto(14,0);return false"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 风格会变，</text><text x="182" y="64">知识不变</text></g></a><a href="#/20" onclick="window.deck.goto(19,0);return false"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> 一次更新也会</text><text x="390" y="64">改动其他回答</text></g></a><a href="#/23" onclick="window.deck.goto(22,0);return false"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> 未知事实</text><text x="598" y="64">教会模型猜测</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 为什么？看 SFT loss 优化什么，并与 RL 比较</text><text class="bl" x="10" y="148">loss 优化</text><text class="bl" x="10" y="164">什么，并</text><text class="bl" x="10" y="180">对照 RL</text><a href="#/27" onclick="window.deck.goto(26,0);return false"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 从分布的角度</text><text x="182" y="174">看 SFT 和 RL</text></g></a><a href="#/29" onclick="window.deck.goto(28,0);return false"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> 其梯度是 RL 的</text><text x="390" y="174">梯度乘以 1/π</text></g></a><a href="#/35" onclick="window.deck.goto(34,0);return false"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">6</tspan> 在自己的样本上，</text><text x="598" y="174">SFT 就是 RL</text></g></a><a href="#/38" onclick="window.deck.goto(37,0);return false"><g class="n"><rect x="794" y="132" width="172" height="54" rx="7"/><text x="806" y="154"><tspan class="num">7</tspan> 遗忘程度取决于</text><text x="806" y="174">与基座的 KL</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="159.0" x2="790" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 再看数据：SFT 应该训练哪些推理轨迹？</text><text class="bl" x="10" y="306">作为 SFT 数据</text><text class="bl" x="10" y="322">的推理轨迹</text><a href="#/50" onclick="window.deck.goto(49,0);return false"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> SFT 的</text><text x="182" y="284">数据工程</text></g></a><a href="#/52" onclick="window.deck.goto(51,0);return false"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> 推理轨迹的</text><text x="390" y="284">结构与内容</text></g></a><a href="#/56" onclick="window.deck.goto(55,0);return false"><g class="n"><rect x="586" y="242" width="172" height="54" rx="7"/><text x="598" y="264"><tspan class="num">10</tspan> 答案错误</text><text x="598" y="284">的轨迹</text></g></a><a href="#/58" onclick="window.deck.goto(57,0);return false"><g class="n"><rect x="378" y="322" width="172" height="54" rx="7"/><text x="390" y="344"><tspan class="num">11</tspan> SFT 与 RL</text><text x="390" y="364">的分工</text></g></a><a href="#/61" onclick="window.deck.goto(60,0);return false"><g class="n"><rect x="586" y="322" width="172" height="54" rx="7"/><text x="598" y="344"><tspan class="num">12</tspan> 分阶段构建</text><text x="598" y="364">推理数据</text></g></a><a href="#/64" onclick="window.deck.goto(63,0);return false"><g class="n"><rect x="794" y="322" width="172" height="54" rx="7"/><text x="806" y="344"><tspan class="num">13</tspan> 轨迹长度与</text><text x="806" y="364">学生规模</text></g></a><a href="#/66" onclick="window.deck.goto(65,0);return false"><g class="n"><rect x="794" y="242" width="172" height="54" rx="7"/><text x="806" y="264"><tspan class="num">14</tspan> 小结：</text><text x="806" y="284">长 CoT 数据</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="269.0" x2="582" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="349.0" x2="582" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="349.0" x2="790" y2="349.0" marker-end="url(#sm-a)"/><line class="e" x1="464.0" y1="299" x2="464.0" y2="318" marker-end="url(#sm-a)"/><text class="el" x="472.0" y="313">哪些行为？</text><line class="e" x1="761" y1="269.0" x2="790" y2="269.0" marker-end="url(#sm-a)"/><line class="e" x1="880.0" y1="319" x2="880.0" y2="300" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="404" x2="990" y2="404"/><text class="cn" x="500" y="398">↓ 从发现到方案与检查</text><text class="bl" x="10" y="464">实践中</text><a href="#/71" onclick="window.deck.goto(70,0);return false"><g class="n"><rect x="170" y="432" width="172" height="54" rx="7"/><text x="182" y="454"><tspan class="num">15</tspan> 2026 年 SFT 方案</text><text x="182" y="474">Apertus, Pistis, Beam</text></g></a><a href="#/74" onclick="window.deck.goto(73,0);return false"><g class="n"><rect x="378" y="432" width="172" height="54" rx="7"/><text x="390" y="454"><tspan class="num">16</tspan> 常见陷阱</text><text x="390" y="474">数据处理中</text></g></a></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
 
 ---
 id: k1-1
@@ -3741,7 +3741,7 @@ id: k1-2
 
 ---
 id: k1-10
-## 9 · 学生从推理轨迹中学到什么 (1)
+## 9 · 推理轨迹的结构与内容 (1)
 <div class="sfoot"><div class="cite">Li et al. (2025). LLMs Can Easily Learn to Reason from Demonstrations: Structure, not content, is what matters. ICML 2025; arXiv 2502.07374</div></div>
 
 ::: columns
@@ -3757,14 +3757,14 @@ id: k1-10
 
 
 ---
-## 9 · 学生从推理轨迹中学到什么 (2)
+## 9 · 推理轨迹的结构与内容 (2)
 <div class="sfoot"><div class="cite">Li et al. (2025). LLMs Can Easily Learn to Reason from Demonstrations: Structure, not content, is what matters. ICML 2025; arXiv 2502.07374</div></div>
 
 **各种扰动，每行一种。**
 <figure class="dg pert"><svg viewBox="0 0 960 292" xmlns="http://www.w3.org/2000/svg"><g data-ov="1-"><text x="200" y="34" class="lb" text-anchor="end">正确轨迹</text><rect x="220" y="10" width="82" height="36" rx="6" class="box "/><text x="261" y="34" class="sm" text-anchor="middle">s1</text><rect x="312" y="10" width="82" height="36" rx="6" class="box "/><text x="353" y="34" class="sm" text-anchor="middle">s2</text><rect x="404" y="10" width="82" height="36" rx="6" class="box "/><text x="445" y="34" class="sm" text-anchor="middle">s3</text><rect x="496" y="10" width="82" height="36" rx="6" class="box "/><text x="537" y="34" class="sm" text-anchor="middle">s4</text><rect x="588" y="10" width="82" height="36" rx="6" class="box "/><text x="629" y="34" class="sm" text-anchor="middle">s5</text><rect x="680" y="10" width="82" height="36" rx="6" class="box "/><text x="721" y="34" class="sm" text-anchor="middle">s6</text><text x="778" y="34" class="sm mu">→ 66.3</text></g><g data-ov="2-"><text x="200" y="84" class="lb" text-anchor="end">错误数字</text><rect x="220" y="60" width="82" height="36" rx="6" class="box "/><text x="261" y="84" class="sm" text-anchor="middle">s1</text><rect x="312" y="60" width="82" height="36" rx="6" class="box warn"/><text x="353" y="84" class="sm" text-anchor="middle">s2*</text><rect x="404" y="60" width="82" height="36" rx="6" class="box "/><text x="445" y="84" class="sm" text-anchor="middle">s3</text><rect x="496" y="60" width="82" height="36" rx="6" class="box warn"/><text x="537" y="84" class="sm" text-anchor="middle">s4*</text><rect x="588" y="60" width="82" height="36" rx="6" class="box "/><text x="629" y="84" class="sm" text-anchor="middle">s5</text><rect x="680" y="60" width="82" height="36" rx="6" class="box warn"/><text x="721" y="84" class="sm" text-anchor="middle">s6*</text><text x="778" y="84" class="sm mu">→ 62.0</text></g><g data-ov="3-"><text x="200" y="134" class="lb" text-anchor="end">打乱</text><rect x="220" y="110" width="82" height="36" rx="6" class="box accent"/><text x="261" y="134" class="sm" text-anchor="middle">s4</text><rect x="312" y="110" width="82" height="36" rx="6" class="box accent"/><text x="353" y="134" class="sm" text-anchor="middle">s1</text><rect x="404" y="110" width="82" height="36" rx="6" class="box accent"/><text x="445" y="134" class="sm" text-anchor="middle">s6</text><rect x="496" y="110" width="82" height="36" rx="6" class="box accent"/><text x="537" y="134" class="sm" text-anchor="middle">s2</text><rect x="588" y="110" width="82" height="36" rx="6" class="box accent"/><text x="629" y="134" class="sm" text-anchor="middle">s5</text><rect x="680" y="110" width="82" height="36" rx="6" class="box accent"/><text x="721" y="134" class="sm" text-anchor="middle">s3</text><text x="778" y="134" class="sm mu">→ 56.1</text></g><g data-ov="4-"><text x="200" y="184" class="lb" text-anchor="end">删除</text><rect x="220" y="160" width="82" height="36" rx="6" class="box "/><text x="261" y="184" class="sm" text-anchor="middle">s1</text><rect x="312" y="160" width="82" height="36" rx="6" class="box "/><text x="353" y="184" class="sm" text-anchor="middle">s6</text><text x="410" y="184" class="sm mu">→ 49.5</text></g><g data-ov="5-"><text x="200" y="234" class="lb" text-anchor="end">插入</text><rect x="220" y="210" width="82" height="36" rx="6" class="box "/><text x="261" y="234" class="sm" text-anchor="middle">s1</text><rect x="312" y="210" width="82" height="36" rx="6" class="box warn"/><text x="353" y="234" class="sm" text-anchor="middle">t7</text><rect x="404" y="210" width="82" height="36" rx="6" class="box "/><text x="445" y="234" class="sm" text-anchor="middle">s3</text><rect x="496" y="210" width="82" height="36" rx="6" class="box warn"/><text x="537" y="234" class="sm" text-anchor="middle">u2</text><rect x="588" y="210" width="82" height="36" rx="6" class="box "/><text x="629" y="234" class="sm" text-anchor="middle">s5</text><rect x="680" y="210" width="82" height="36" rx="6" class="box warn"/><text x="721" y="234" class="sm" text-anchor="middle">v4</text><text x="778" y="234" class="sm mu">→ 44.5</text></g><g data-ov="6-"><text x="220" y="282" class="lb">SFT 前的基座模型：56.7</text></g></svg><figcaption>扰动示意图（100% 档）。* = 数字被随机替换；t7、u2、v4 = 来自其他题目正确轨迹的步骤。分数：4 个 benchmark 的平均，表 2</figcaption></figure>
 
 ---
-## 9 · 学生从推理轨迹中学到什么 (3)
+## 9 · 推理轨迹的结构与内容 (3)
 <div class="sfoot"><div class="cite">Li et al. (2025). LLMs Can Easily Learn to Reason from Demonstrations: Structure, not content, is what matters. ICML 2025; arXiv 2502.07374</div></div>
 
 **学生学到的是步骤如何衔接；数字错了影响很小。**
@@ -3794,7 +3794,7 @@ id: k1-10
 
 
 ---
-## 9 · 学生从推理轨迹中学到什么 (4)
+## 9 · 推理轨迹的结构与内容 (4)
 <div class="sfoot"><div class="cite">Li et al. (2025). LLMs Can Easily Learn to Reason from Demonstrations: Structure, not content, is what matters. ICML 2025; arXiv 2502.07374</div><div class="bridge">下一页：<a href="#/56" onclick="window.deck.goto(55,0);return false">如果学到的是结构，最终答案还必须正确吗？</a></div></div>
 
 **没有结构，学生只会模仿反思的外形。**
@@ -3811,7 +3811,7 @@ id: k1-10
 
 ---
 id: k1-11
-## 10 · 最终答案错误的轨迹同样有教学价值 (1)
+## 10 · 答案错误的轨迹 (1)
 <div class="sfoot"><div class="cite">Yu et al. (2026). Facts Don't Speak Louder than Words: The Behavioral Essence of Long-CoT Distillation. NeurIPS 2026; arXiv 2610.17607</div></div>
 
 ::: columns
@@ -3827,7 +3827,7 @@ id: k1-11
 
 
 ---
-## 10 · 最终答案错误的轨迹同样有教学价值 (2)
+## 10 · 答案错误的轨迹 (2)
 <div class="sfoot"><div class="cite">Yu et al. (2026). Facts Don't Speak Louder than Words: The Behavioral Essence of Long-CoT Distillation. NeurIPS 2026; arXiv 2610.17607</div><div class="bridge">下一页：<a href="#/58" onclick="window.deck.goto(57,0);return false">SFT 植入行为，RL 会怎么处理这些行为？</a></div></div>
 
 **答案错误的轨迹几乎带来全部提升。**
@@ -3854,7 +3854,7 @@ id: k1-11
 
 ---
 id: k1-12
-## 11 · RL 只放大 SFT 已植入的行为 (1)
+## 11 · SFT 与 RL 的分工 (1)
 <div class="sfoot"><div class="cite">Gandhi et al. (2025). Cognitive Behaviors that Enable Self-Improving Reasoners. COLM 2025; arXiv 2503.01307</div></div>
 
 **SFT 植入行为，RL 会怎么处理这些行为？同样的 RL，两个模型。** 在相同的 RL 下，Qwen 有提升，Llama 没有。论文把原因追溯到 RL 之前就已存在的行为。
@@ -3865,7 +3865,7 @@ id: k1-12
 
 
 ---
-## 11 · RL 只放大 SFT 已植入的行为 (2)
+## 11 · SFT 与 RL 的分工 (2)
 <div class="sfoot"><div class="cite">Gandhi et al. (2025). Cognitive Behaviors that Enable Self-Improving Reasoners. COLM 2025; arXiv 2503.01307</div></div>
 
 **用 SFT 植入这些行为，Llama 也会提升。**
@@ -3876,7 +3876,7 @@ id: k1-12
 
 
 ---
-## 11 · RL 只放大 SFT 已植入的行为 (3)
+## 11 · SFT 与 RL 的分工 (3)
 <div class="sfoot"><div class="cite">Reflection (2026). Beam Model Technical Report. arXiv 2611.26358</div><div class="bridge">下一页：<a href="#/61" onclick="window.deck.goto(60,0);return false">那么数据及其行为应该从哪里来？</a></div></div>
 
 **RL 只能放大 SFT 之后已经存在的行为，而第 0 步就能预测是哪些。** Beam 的对齐模型先用 SFT 训练，再用 GRPO 训练。作者在第 0 步测量每种行为出现的频率及其获得的 reward，并预测它的增长。
@@ -3897,7 +3897,7 @@ $L$：该行为的 log-odds · $\pi$：它在 rollout 中的占比 · $g$：它�
 
 ---
 id: k1-13
-## 12 · 逐阶段构建推理 SFT 数据 (1)
+## 12 · 分阶段构建推理数据 (1)
 <div class="sfoot"><div class="cite">Guha et al. (2025). OpenThoughts: Data Recipes for Reasoning Models. arXiv 2506.04178</div></div>
 
 ::: columns
@@ -3913,7 +3913,7 @@ id: k1-13
 
 
 ---
-## 12 · 逐阶段构建推理 SFT 数据 (2)
+## 12 · 分阶段构建推理数据 (2)
 <div class="sfoot"><div class="cite">Guha et al. (2025). OpenThoughts: Data Recipes for Reasoning Models. arXiv 2506.04178</div></div>
 
 **把预算花在问题上：少量优质来源，每题多个答案，不过滤答案。**
@@ -3946,7 +3946,7 @@ id: k1-13
 
 
 ---
-## 12 · 逐阶段构建推理 SFT 数据 (3)
+## 12 · 分阶段构建推理数据 (3)
 <div class="sfoot"><div class="cite">Guha et al. (2025). OpenThoughts: Data Recipes for Reasoning Models. arXiv 2506.04178</div><div class="bridge">下一页：<a href="#/64" onclick="window.deck.goto(63,0);return false">合适的教师取决于学生吗？</a></div></div>
 
 **最好的教师是学生最能从其轨迹中学到东西的那个。**
@@ -3971,7 +3971,7 @@ id: k1-13
 
 ---
 id: k1-14
-## 13 · 长轨迹只对较大的学生有帮助 (1)
+## 13 · 轨迹长度与学生规模 (1)
 <div class="sfoot"><div class="cite">Li et al. (2025). Small Models Struggle to Learn from Strong Reasoners. arXiv 2502.12143</div></div>
 
 ::: columns
@@ -3987,7 +3987,7 @@ id: k1-14
 
 
 ---
-## 13 · 长轨迹只对较大的学生有帮助 (2)
+## 13 · 轨迹长度与学生规模 (2)
 <div class="sfoot"><div class="cite">Li et al. (2025). Small Models Struggle to Learn from Strong Reasoners. arXiv 2502.12143</div><div class="bridge">下一页：<a href="#/66" onclick="window.deck.goto(65,0);return false">汇总：该优化什么</a></div></div>
 
 **长轨迹只在大约 7B 以上才有帮助。**
@@ -4015,7 +4015,7 @@ id: k1-14
 
 ---
 id: k1-15
-## 14 · 小结：长 CoT 数据该优化什么
+## 14 · 小结：长 CoT 数据
 <div class="sfoot"><div class="bridge">下一页：<a href="#/71" onclick="window.deck.goto(70,0);return false">2026 年的配方如何应用这些结论？</a></div></div>
 
 ::: columns
