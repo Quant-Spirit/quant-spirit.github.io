@@ -3197,7 +3197,7 @@ id: k1-4
 ## 2 · SFT 的训练动力学 (2)
 <div class="sfoot"><div class="cite">Ren, Sutherland (2025). Learning Dynamics of LLM Finetuning. ICLR 2025; arXiv 2407.10490</div></div>
 
-**同一个想法写成公式：一步，三个因子。**任何其他回答 o 的概率变化 =（步长）×（softmax 如何分配概率）×（在模型看来 o 与 u 有多相似）×（被训练的答案离目标还有多远）。
+**把上一页的想法写成公式。** 在 u 上训练一步之后，另一个回答 o 的 log 概率变化，近似等于四项相乘：learning rate、softmax 带来的耦合、o 和 u 在模型看来有多相似、模型在 u 上还差多少。上一页说的“相似”就是中间的 $\mathcal K$：它越大，o 跟着 u 变得越多。
 
 $$\Delta\log\pi_\theta(y|\chi_o)\approx-\eta\,\mathcal A(\chi_o)\,\mathcal K(\chi_o,\chi_u)\,\mathcal G(\chi_u)$$
 
