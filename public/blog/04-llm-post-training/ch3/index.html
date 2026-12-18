@@ -1740,7 +1740,7 @@ id: k3-ppo
 
 **Same clipped loss, a different advantage.** PPO keeps the ratio and the clip of the pages above. It changes where the advantage comes from: GRPO compares an answer with the other answers to its prompt; PPO asks a value model how well each prefix was expected to end, and credits each token with the change.
 
-| | RLHF PPO (<a href="../ch2/?lang=en#/13">Chapter 2</a>) | GRPO (this pipeline) | PPO for reasoning (VC-PPO, VAPO) |
+| | RLHF PPO (<a href="../ch2/?lang=en#/14">Chapter 2</a>) | GRPO (this pipeline) | PPO for reasoning (VC-PPO, VAPO) |
 |---|---|---|---|
 | reward | reward model at the last token, minus a KL penalty at every token | a checker at the end | a checker at the end |
 | KL to the reference | inside the reward ($\beta = 0.02$) | a separate loss term, or none (DAPO) | none (VC-PPO) |
@@ -3948,7 +3948,7 @@ id: k3-ppo
 
 **loss 相同，优势不同。** PPO 保留前面几页的比值和 clip，变的只是优势的来源：GRPO 把一个回答与同一 prompt 的其他回答比较；PPO 则向价值模型询问每个前缀预期能得到多好的结果，并把这一变化记作每个 token 的功劳。
 
-| | RLHF 的 PPO (<a href="../ch2/?lang=zh#/13">第 2 章</a>) | GRPO（本流程） | 用于推理的 PPO (VC-PPO, VAPO) |
+| | RLHF 的 PPO (<a href="../ch2/?lang=zh#/14">第 2 章</a>) | GRPO（本流程） | 用于推理的 PPO (VC-PPO, VAPO) |
 |---|---|---|---|
 | reward | 最后一个 token 处的 reward model，减去每个 token 上的 KL 惩罚 | 末尾的检查器 | 末尾的检查器 |
 | 对参考模型的 KL | 在 reward 之内 ($\beta = 0.02$) | 单独的 loss 项，或没有 (DAPO) | 没有 (VC-PPO) |
