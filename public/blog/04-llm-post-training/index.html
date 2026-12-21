@@ -5537,7 +5537,7 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 
 **Putting Pages 1–3 together into one drop-in training loop (keeps advantage $A$ unchanged; only subtracts the sampler score baseline from the loss):**
 
-<figure class="dg"><svg viewBox="0 0 960 172" xmlns="http://www.w3.org/2000/svg" style="max-height:29cqh"><defs><marker id="scw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<figure class="dg"><svg viewBox="0 0 960 172" xmlns="http://www.w3.org/2000/svg" style="max-height:24cqh"><defs><marker id="scw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
 <g data-ov="1-">
   <rect x="8" y="14" width="172" height="104" rx="8" class="box warn"/>
   <text x="94" y="38" class="sm warn" text-anchor="middle" style="font-weight:700">1 · Sampler q rollouts</text>
@@ -5578,13 +5578,32 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 </g>
 </svg></figure>
 
-```python
-# q_probs: sampler probs (full vocab or top-K approx), must be detached (stop-grad)
-log_p    = F.log_softmax(logits, dim=-1)                       # learner log p_theta
-log_p_at = log_p.gather(-1, a_t.unsqueeze(-1)).squeeze(-1)     # sampled token log p_theta(a_t)
-baseline = (q_probs.detach() * log_p).sum(dim=-1)              # grad equals bar_xi
-loss     = -(A * (log_p_at - baseline)).mean()                 # zero drift, full signal
-```
+<style>
+.alg-box{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.22));border-left:3.5px solid var(--accent);border-radius:8px;padding:.38em .7em;margin-top:.25em;font-size:.8em;line-height:1.48}
+.alg-box p{margin:.14em 0}
+.alg-add{display:inline-block;padding:.02em .38em;border-radius:5px;border:1px solid color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 12%,transparent);animation:alg-glow 3.4s ease-in-out infinite}
+.alg-old{color:var(--muted,#666);text-decoration:line-through;opacity:.72}
+@keyframes alg-glow{
+  0%,100%{background:color-mix(in srgb,var(--good) 10%,transparent);box-shadow:none}
+  50%{background:color-mix(in srgb,var(--good) 24%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 22%,transparent)}
+}
+</style>
+
+<div class="alg-box">
+
+**Algorithm · GRPO → GRPO + Score Centering** (pulsing green = the only two edits; all other steps unchanged):
+
+**1.** Sampler $q$ draws $G$ rollouts $\{y_i\}_{i=1}^G$ for prompt $x$, <span class="alg-add">**+ cache compressed $q_t(\cdot)$ (stop-grad)**</span>
+
+**2.** Verifier scores $\{R_i\}$; compute group advantage $A_i = \frac{R_i - \operatorname{mean}(R)}{\operatorname{std}(R)}$ (unchanged)
+
+**3.** Learner $p_\theta$ runs forward pass to get $\log p_\theta(\cdot \mid x, a_{<t})$ (unchanged)
+
+**4.** Per-token loss: <span class="alg-old">$\ell_t^{\text{GRPO}} = -A_i \log p_\theta(a_t \mid x, a_{<t})$</span> $\;\longrightarrow\;$ $\ell_t^{\text{SC}} = -A_i\Big(\log p_\theta(a_t \mid x, a_{<t}) \;$<span class="alg-add">$- \sum_{v\in\mathcal{V}} q_t(v)\log p_\theta(v \mid x, a_{<t})$</span>$\Big)$
+
+**5.** Backprop $\theta \leftarrow \theta - \eta \nabla_\theta \frac{1}{G}\sum_{i,t}\ell_{i,t}^{\text{SC}}$ and sync weights to sampler $q$ (unchanged)
+
+</div>
 
 ---
 ## 3c · Score centering: practical approximations & 2026 adoption (5)
@@ -11692,7 +11711,7 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 
 **把前 3 页串成一条可直接落地的训练流水线（不改优势 $A$，只在每步 loss 中减去采样器基线）：**
 
-<figure class="dg"><svg viewBox="0 0 960 172" xmlns="http://www.w3.org/2000/svg" style="max-height:29cqh"><defs><marker id="scw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<figure class="dg"><svg viewBox="0 0 960 172" xmlns="http://www.w3.org/2000/svg" style="max-height:24cqh"><defs><marker id="scw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
 <g data-ov="1-">
   <rect x="8" y="14" width="172" height="104" rx="8" class="box warn"/>
   <text x="94" y="38" class="sm warn" text-anchor="middle" style="font-weight:700">1 · 采样器 q 采样</text>
@@ -11733,13 +11752,32 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 </g>
 </svg></figure>
 
-```python
-# q_probs: 采样器概率分布（全词表或 top-K 近似），务必 detach（stop-grad）
-log_p    = F.log_softmax(logits, dim=-1)                       # 训练器当前 log p_theta
-log_p_at = log_p.gather(-1, a_t.unsqueeze(-1)).squeeze(-1)     # 实采 token 的 log p_theta(a_t)
-baseline = (q_probs.detach() * log_p).sum(dim=-1)              # 期望项：梯度恰好为 bar_xi
-loss     = -(A * (log_p_at - baseline)).mean()                 # 漂移归零，学习信号无损
-```
+<style>
+.alg-box{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.22));border-left:3.5px solid var(--accent);border-radius:8px;padding:.38em .7em;margin-top:.25em;font-size:.8em;line-height:1.48}
+.alg-box p{margin:.14em 0}
+.alg-add{display:inline-block;padding:.02em .38em;border-radius:5px;border:1px solid color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 12%,transparent);animation:alg-glow 3.4s ease-in-out infinite}
+.alg-old{color:var(--muted,#666);text-decoration:line-through;opacity:.72}
+@keyframes alg-glow{
+  0%,100%{background:color-mix(in srgb,var(--good) 10%,transparent);box-shadow:none}
+  50%{background:color-mix(in srgb,var(--good) 24%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 22%,transparent)}
+}
+</style>
+
+<div class="alg-box">
+
+**Algorithm · GRPO → GRPO + Score Centering**（绿色呼吸高亮 = 仅有的两处改动，其余步骤完全不变）：
+
+**1.** 采样器 $q$ 对 prompt $x$ 采 $G$ 条轨迹 $\{y_i\}_{i=1}^G$，<span class="alg-add">**+ 保存压缩分布 $q_t(\cdot)$（stop-grad）**</span>
+
+**2.** 验证器打分得 $\{R_i\}$，计算组内优势 $A_i = \frac{R_i - \operatorname{mean}(R)}{\operatorname{std}(R)}$（不变）
+
+**3.** 训练器 $p_\theta$ 对轨迹前向计算对数概率 $\log p_\theta(\cdot \mid x, a_{<t})$（不变）
+
+**4.** 每 token 损失：<span class="alg-old">$\ell_t^{\text{GRPO}} = -A_i \log p_\theta(a_t \mid x, a_{<t})$</span> $\;\longrightarrow\;$ $\ell_t^{\text{SC}} = -A_i\Big(\log p_\theta(a_t \mid x, a_{<t}) \;$<span class="alg-add">$- \sum_{v\in\mathcal{V}} q_t(v)\log p_\theta(v \mid x, a_{<t})$</span>$\Big)$
+
+**5.** 反向传播更新 $\theta \leftarrow \theta - \eta \nabla_\theta \frac{1}{G}\sum_{i,t}\ell_{i,t}^{\text{SC}}$，定期同步权重至采样器 $q$（不变）
+
+</div>
 
 ---
 ## 3c · Score Centering (5)
