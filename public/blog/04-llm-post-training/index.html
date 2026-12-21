@@ -9826,13 +9826,13 @@ id: k2-9
 ## 4 · DPO 在 2026 年流程中的位置 (2)
 <div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · DeepSeek-AI (2026). DeepSeek-V4. arXiv 2606.19348</div><div class="bridge">下一页：<a href="#sl-k2-6">无论 RM 还是环境奖励都是代理：reward hacking 如何失控与防守？</a></div></div>
 
-**标量 reward model 正在被会写出判断的模型取代。** 对于无法用程序检查的答案，2026 年的报告描述了下列 reward：
+**传统直接输出单个数字的标量 RM，正在被“先对照评分细则写评判理由、再打分”的生成式 RM（Generative RM）取代。** 针对无法靠程序自动验证的开放题，2026 年主流报告的做法如下：
 
-| 模型 | 无法检查的答案所用的 reward | 防范 reward hacking |
+| 模型 | 开放题的奖励设计 | 防范 reward hacking |
 |---|---|---|
-| GLM-5 | 规则、标量 reward model 和生成式 reward model，混合使用 | 标量模型便宜且稳定，但更容易被 hack；生成式模型更难被 hack，但噪声更大 |
-| Kimi K2.5 | 生成式 reward model，对帮助性、详尽程度和指令遵循打分，在代码和搜索中还叠加在 verifier reward 之上 | 每类任务使用多套备选评分细则 |
-| DeepSeek-V4 | 由评分细则引导的生成式 reward model；没有标量 reward model | policy 本身被训练为评判者 |
+| GLM-5 | 规则、标量 RM 与生成式 RM 混合使用 | 标量 RM 便宜且稳定，但易被钻空子；生成式 RM 更抗作弊，但方差更大 |
+| Kimi K2.5 | 生成式 RM 对帮助性、详尽程度与指令遵循打分；代码/搜索任务叠在 verifier 奖励之上 | 每类任务配多套备选评分细则（rubric）轮换 |
+| DeepSeek-V4 | 基于评分细则的生成式 RM，不再使用标量 RM | 直接把策略模型本身同时训练成评判者（self-judge） |
 
 - GLM-5 还把人工撰写的回答放进通用 RL：只在模型自己的回答上优化，会偏向冗长、刻板的“model-like”文本。
 - 三份报告都没有给出其 reward 设计的消融。
