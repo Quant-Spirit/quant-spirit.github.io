@@ -5474,9 +5474,9 @@ id: k3-sc
 
 $$\mathbb{E}_{v\sim p}[\boldsymbol{\xi}_v] = \sum_v p_v \frac{\nabla_\theta p_v}{p_v} = \nabla_\theta\!\Big(\sum_v p_v\Big) = \nabla_\theta 1 = \mathbf{0}$$
 
-$$\mathbb{E}_p[A\,\boldsymbol{\xi}_{a_t}] = \mathbb{E}_p[A]\cdot\mathbf{0} + \text{Cov}_p(A,\boldsymbol{\xi}_{a_t}) = \text{Cov}_p(A,\boldsymbol{\xi}_{a_t})$$
+$$\mathbb{E}_p[A\,\boldsymbol{\xi}_{a_t}] \overset{\text{def of Cov}}{=} \mathbb{E}_p[A]\,\underbrace{\mathbb{E}_p[\boldsymbol{\xi}_{a_t}]}_{=\,\mathbf{0}} + \text{Cov}_p(A,\boldsymbol{\xi}_{a_t}) = \text{Cov}_p(A,\boldsymbol{\xi}_{a_t})$$
 
-$p_v$ cancels cleanly, leaving only the covariance learning signal.
+Using $\mathbb{E}[XY]=\mathbb{E}[X]\mathbb{E}[Y]+\text{Cov}(X,Y)$: mean product vanishes, leaving only credit signal.
 
 </div>
 :::
@@ -5487,9 +5487,9 @@ $p_v$ cancels cleanly, leaving only the covariance learning signal.
 
 $$\bar{\boldsymbol{\xi}} = \mathbb{E}_{v\sim q}[\boldsymbol{\xi}_v] = \sum_v q_v \frac{\nabla_\theta p_v}{p_v} = \sum_v \frac{q_v}{p_v}\,\nabla_\theta p_v \neq \mathbf{0}$$
 
-$$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] = \underbrace{\mathbb{E}_q[A]\,\bar{\boldsymbol{\xi}}}_{\text{drift: pulls }p\text{ toward }q} + \underbrace{\text{Cov}_q(A,\boldsymbol{\xi}_{a_t})}_{\text{signal: learning}}$$
+$$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] \overset{\text{def of Cov}}{=} \underbrace{\mathbb{E}_q[A]\,\bar{\boldsymbol{\xi}}}_{\text{drift: token-agnostic}} + \underbrace{\text{Cov}_q(A,\boldsymbol{\xi}_{a_t})}_{\text{signal: learning}}$$
 
-Because $q_v \neq p_v$, the sum no longer collapses to $\nabla_\theta 1 = 0$, pulling weights toward $q$.
+Mean product $\mathbb{E}_q[A]\mathbb{E}_q[\boldsymbol{\xi}_{a_t}]$ stays nonzero, pulling weights toward $q$.
 
 </div>
 :::
@@ -11572,9 +11572,9 @@ id: k3-sc
 
 $$\mathbb{E}_{v\sim p}[\boldsymbol{\xi}_v] = \sum_v p_v \frac{\nabla_\theta p_v}{p_v} = \nabla_\theta\!\Big(\sum_v p_v\Big) = \nabla_\theta 1 = \mathbf{0}$$
 
-$$\mathbb{E}_p[A\,\boldsymbol{\xi}_{a_t}] = \mathbb{E}_p[A]\cdot\mathbf{0} + \text{Cov}_p(A,\boldsymbol{\xi}_{a_t}) = \text{Cov}_p(A,\boldsymbol{\xi}_{a_t})$$
+$$\mathbb{E}_p[A\,\boldsymbol{\xi}_{a_t}] \overset{\text{Cov 定义}}{=} \mathbb{E}_p[A]\,\underbrace{\mathbb{E}_p[\boldsymbol{\xi}_{a_t}]}_{=\,\mathbf{0}} + \text{Cov}_p(A,\boldsymbol{\xi}_{a_t}) = \text{Cov}_p(A,\boldsymbol{\xi}_{a_t})$$
 
-分子分母 $p_v$ 约掉后只剩协方差学习信号，无系统漂移。
+由 $\mathbb{E}[XY]=\mathbb{E}[X]\mathbb{E}[Y]+\text{Cov}(X,Y)$：均值项归零，只剩区分好坏 token 的协方差信号。
 
 </div>
 :::
@@ -11585,9 +11585,9 @@ $$\mathbb{E}_p[A\,\boldsymbol{\xi}_{a_t}] = \mathbb{E}_p[A]\cdot\mathbf{0} + \te
 
 $$\bar{\boldsymbol{\xi}} = \mathbb{E}_{v\sim q}[\boldsymbol{\xi}_v] = \sum_v q_v \frac{\nabla_\theta p_v}{p_v} = \sum_v \frac{q_v}{p_v}\,\nabla_\theta p_v \neq \mathbf{0}$$
 
-$$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] = \underbrace{\mathbb{E}_q[A]\,\bar{\boldsymbol{\xi}}}_{\text{drift：把 }p\text{ 拉向 }q} + \underbrace{\text{Cov}_q(A,\boldsymbol{\xi}_{a_t})}_{\text{signal：学习信号}}$$
+$$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] \overset{\text{Cov 定义}}{=} \underbrace{\mathbb{E}_q[A]\,\bar{\boldsymbol{\xi}}}_{\text{drift：与具体 token 无关}} + \underbrace{\text{Cov}_q(A,\boldsymbol{\xi}_{a_t})}_{\text{signal：好坏对比信号}}$$
 
-$q_v \neq p_v$ 导致求和不再等于 $\nabla_\theta 1=0$，按 advantage 均值把权重拉向 $q$。
+均值项 $\mathbb{E}_q[A]\mathbb{E}_q[\boldsymbol{\xi}_{a_t}]$ 不归零，按 advantage 均值把权重拉向 $q$。
 
 </div>
 :::
