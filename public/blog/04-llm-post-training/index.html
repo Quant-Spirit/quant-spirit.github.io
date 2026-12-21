@@ -5509,8 +5509,10 @@ Mean product $\mathbb{E}_q[A]\mathbb{E}_q[\boldsymbol{\xi}_{a_t}]$ stays nonzero
 2. **Drift vanishes, learning signal stays intact:** Since $\mathbb{E}_q[\tilde{\boldsymbol{\xi}}_{a_t}]=\mathbf{0}$ and $\text{Cov}(X,Y-c)=\text{Cov}(X,Y)$:
    $$\mathbb{E}_q[A\,\tilde{\boldsymbol{\xi}}_{a_t}] = \mathbb{E}_q[A]\cdot\mathbf{0} + \text{Cov}_q(A,\boldsymbol{\xi}_{a_t}-\bar{\boldsymbol{\xi}}) = \text{Cov}_q(A,\boldsymbol{\xi}_{a_t})$$
 
-3. **Equivalent one-line loss (with $q$ stop-grad):** The extra term cancels the implicit cross-entropy pull toward sampler $q$:
-   $$\ell_t = -A\Big(\log p_{a_t} - \sum_{v\in\mathcal{V}} q_v\log p_v\Big)$$
+3. **Substitute definitions back to get the one-line loss (no skipped steps):** since sampler $q_v$ is independent of $\theta$ (stop-grad), pull $\nabla_\theta$ outside the sum:
+   $$\bar{\boldsymbol{\xi}} = \sum_{v\in\mathcal{V}} q_v \nabla_\theta \log p_v = \nabla_\theta\!\Big(\sum_{v\in\mathcal{V}} q_v \log p_v\Big) \;\Longrightarrow\; A(\boldsymbol{\xi}_{a_t}-\bar{\boldsymbol{\xi}}) = \nabla_\theta\!\Big[A\Big(\log p_{a_t} - \sum_{v\in\mathcal{V}} q_v\log p_v\Big)\Big]$$
+   Negate for gradient descent (with cross-entropy $H(q,p)=-\sum_v q_v\log p_v$, whose gradient cancels the $+A\bar{\boldsymbol{\xi}}$ drift):
+   $$\ell_t = -A\Big(\log p_{a_t} - \sum_{v\in\mathcal{V}} q_v\log p_v\Big) = \underbrace{-A\log p_{a_t}}_{\text{plain PG loss}} - A\,H(q, p_\theta)$$
 
 ---
 ## 3c · Score centering: logit-space view & the SC + IS pitfall (3)
@@ -11607,8 +11609,10 @@ $$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] \overset{\text{Cov 定义}}{=} \underb
 2. **漂移清零、学习信号无损保留：** 因 $\mathbb{E}_q[\tilde{\boldsymbol{\xi}}_{a_t}]=\mathbf{0}$ 且常数不改变协方差 $\text{Cov}(X,Y-c)=\text{Cov}(X,Y)$：
    $$\mathbb{E}_q[A\,\tilde{\boldsymbol{\xi}}_{a_t}] = \mathbb{E}_q[A]\cdot\mathbf{0} + \text{Cov}_q(A,\boldsymbol{\xi}_{a_t}-\bar{\boldsymbol{\xi}}) = \text{Cov}_q(A,\boldsymbol{\xi}_{a_t})$$
 
-3. **等价单行损失（将 $q$ 视为常数 stop-grad）：** 多出的一项恰好抵消隐式拉向 $q$ 的交叉熵梯度：
-   $$\ell_t = -A\Big(\log p_{a_t} - \sum_{v\in\mathcal{V}} q_v\log p_v\Big)$$
+3. **把定义代回，直接反推出单行损失（无跳步）：** 因采样器概率 $q_v$ 不含 $\theta$（stop-grad），$\nabla_\theta$ 可提到求和外：
+   $$\bar{\boldsymbol{\xi}} = \sum_{v\in\mathcal{V}} q_v \nabla_\theta \log p_v = \nabla_\theta\!\Big(\sum_{v\in\mathcal{V}} q_v \log p_v\Big) \;\Longrightarrow\; A(\boldsymbol{\xi}_{a_t}-\bar{\boldsymbol{\xi}}) = \nabla_\theta\!\Big[A\Big(\log p_{a_t} - \sum_{v\in\mathcal{V}} q_v\log p_v\Big)\Big]$$
+   取负号即得梯度下降最小化的单行损失（其中 $-\sum_v q_v\log p_v = H(q,p)$ 为交叉熵，求导恰好抵消漂移 $+A\bar{\boldsymbol{\xi}}$）：
+   $$\ell_t = -A\Big(\log p_{a_t} - \sum_{v\in\mathcal{V}} q_v\log p_v\Big) = \underbrace{-A\log p_{a_t}}_{\text{原 PG 损失}} - A\,H(q, p_\theta)$$
 
 ---
 ## 3c · Score Centering：Logit 空间透视与 SC + IS 组合陷阱 (3)
