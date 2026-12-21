@@ -5444,14 +5444,34 @@ id: k3-sc
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026). Score Centering Stabilizes Off-policy RL · Lambert (2026). RL Systems 2026 (rlhfbook.com/teach/rl-systems-2026)</div></div>
 
 <style>
-.sc-panel{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:8px;padding:.55em .8em;margin:.35em 0}
+.sc-panel{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:8px;padding:.4em .72em;margin:.25em 0;font-size:.94em}
 .sc-panel.good{border-left-color:var(--good)}
 .sc-panel.warn{border-left-color:var(--warn)}
-.sc-panel p{margin:.25em 0}
-.sc-panel .katex-display{margin:.28em 0!important}
+.sc-panel p{margin:.18em 0}
+.sc-panel .katex-display{margin:.2em 0!important}
+.sc-sym-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin:.25em 0 .35em}
+.sc-sym{background:var(--surface,rgba(127,127,127,.06));border:1.5px solid var(--border,rgba(127,127,127,.22));border-radius:7px;padding:.26em .45em;font-size:.76em;line-height:1.3;animation:sc-pulse 7.5s ease-in-out infinite}
+.sc-sym:nth-child(1){border-top:2.5px solid var(--accent);animation-delay:0s}
+.sc-sym:nth-child(2){border-top:2.5px solid var(--warn);animation-delay:1.5s}
+.sc-sym:nth-child(3){border-top:2.5px solid #6b7280;animation-delay:3s}
+.sc-sym:nth-child(4){border-top:2.5px solid var(--accent);animation-delay:4.5s}
+.sc-sym:nth-child(5){border-top:2.5px solid var(--good);animation-delay:6s}
+.sc-sym-k{font-weight:700;font-family:KaTeX_Main,Georgia,serif;font-size:1.08em;display:block;margin-bottom:.08em}
+@keyframes sc-pulse{
+  0%,14%{transform:translateY(-2px);box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 22%,transparent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+  24%,100%{transform:translateY(0);box-shadow:none;background:var(--surface,rgba(127,127,127,.06))}
+}
 </style>
 
 **Systems fixes (KL0) cannot remove async staleness or quantized-sampler mismatch; TIS clipping leaves residual bias.** Let $\boldsymbol{\xi}_v = \nabla_\theta \log p_\theta(v \mid x, a_{<t})$ be the token score:
+
+<div class="sc-sym-bar">
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">p<sub>θ</sub></span>Learner policy (being updated)</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--warn)">q</span>Sampler dist (stale / quantized)</div>
+  <div class="sc-sym"><span class="sc-sym-k">v · a<sub>t</sub> · a<sub>&lt;t</sub></span>Vocab token · sampled · prefix</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">ξ<sub>v</sub> = ∇log p<sub>θ</sub></span>Score direction raising token v</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A</span>Advantage weight for the rollout</div>
+</div>
 
 ::: columns
 ::: col
@@ -11543,14 +11563,34 @@ id: k3-sc
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026). Score Centering Stabilizes Off-policy RL · Lambert (2026). RL Systems 2026 (rlhfbook.com/teach/rl-systems-2026)</div></div>
 
 <style>
-.sc-panel{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:8px;padding:.55em .8em;margin:.35em 0}
+.sc-panel{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:8px;padding:.4em .72em;margin:.25em 0;font-size:.94em}
 .sc-panel.good{border-left-color:var(--good)}
 .sc-panel.warn{border-left-color:var(--warn)}
-.sc-panel p{margin:.25em 0}
-.sc-panel .katex-display{margin:.28em 0!important}
+.sc-panel p{margin:.18em 0}
+.sc-panel .katex-display{margin:.2em 0!important}
+.sc-sym-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin:.25em 0 .35em}
+.sc-sym{background:var(--surface,rgba(127,127,127,.06));border:1.5px solid var(--border,rgba(127,127,127,.22));border-radius:7px;padding:.26em .45em;font-size:.76em;line-height:1.3;animation:sc-pulse 7.5s ease-in-out infinite}
+.sc-sym:nth-child(1){border-top:2.5px solid var(--accent);animation-delay:0s}
+.sc-sym:nth-child(2){border-top:2.5px solid var(--warn);animation-delay:1.5s}
+.sc-sym:nth-child(3){border-top:2.5px solid #6b7280;animation-delay:3s}
+.sc-sym:nth-child(4){border-top:2.5px solid var(--accent);animation-delay:4.5s}
+.sc-sym:nth-child(5){border-top:2.5px solid var(--good);animation-delay:6s}
+.sc-sym-k{font-weight:700;font-family:KaTeX_Main,Georgia,serif;font-size:1.08em;display:block;margin-bottom:.08em}
+@keyframes sc-pulse{
+  0%,14%{transform:translateY(-2px);box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 22%,transparent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+  24%,100%{transform:translateY(0);box-shadow:none;background:var(--surface,rgba(127,127,127,.06))}
+}
 </style>
 
 **系统修补（KL0）无法消除异步延迟与量化采样器差异；TIS 截断会留下偏差。** 记位置 $t$ 的 token score 为 $\boldsymbol{\xi}_v = \nabla_\theta \log p_\theta(v \mid x, a_{<t})$：
+
+<div class="sc-sym-bar">
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">p<sub>θ</sub></span>训练器当前策略（正在更新）</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--warn)">q</span>采样器分布（异步旧权重/量化）</div>
+  <div class="sc-sym"><span class="sc-sym-k">v · a<sub>t</sub> · a<sub>&lt;t</sub></span>词表候选 · 实采 token · 前文</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">ξ<sub>v</sub> = ∇log p<sub>θ</sub></span>抬高 token v 概率的梯度方向</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A</span>优势（Advantage 奖惩权重）</div>
+</div>
 
 ::: columns
 ::: col
