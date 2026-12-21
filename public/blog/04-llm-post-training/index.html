@@ -4524,7 +4524,7 @@ id: k3-trpo
   78%,92%{left:62%;top:28%;opacity:.9}
   100%{left:20%;top:76%;opacity:.9}
 }
-.tr-gauge{position:relative;height:58px;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.2));border-radius:8px;margin:.3em 0;overflow:hidden}
+.tr-gauge{position:relative;height:48px;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.2));border-radius:8px;margin:.22em 0;overflow:hidden}
 .tr-zone{position:absolute;top:0;bottom:0;left:32%;width:36%;background:color-mix(in srgb,var(--good) 14%,transparent);border-left:2px solid var(--warn);border-right:2px solid var(--warn)}
 .tr-mid{position:absolute;top:0;bottom:0;left:50%;border-left:1.5px dashed var(--muted)}
 .tr-track{position:absolute;left:10%;right:10%;top:54%;height:4px;border-radius:2px;background:var(--border,rgba(127,127,127,.3))}
@@ -4586,11 +4586,13 @@ $$\max_{\theta}\; \mathbb{E}_t\!\left[\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{
 
 <div class="tr-eq">
 
-$$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t,\; \operatorname{clip}\!\big(r_t(\theta),\, 1-\epsilon,\, 1+\epsilon\big)\hat{A}_t\Big)\right], \qquad r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{old}}(a_t\mid s_t)}$$
+$$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t^{\text{GAE}},\; \operatorname{clip}\!\big(r_t(\theta),\, 1-\epsilon,\, 1+\epsilon\big)\hat{A}_t^{\text{GAE}}\Big)\right], \quad r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{old}}(a_t\mid s_t)}$$
+
+Here $\hat{A}_t^{\text{GAE}}$ comes from a **learned Critic $V_\phi(s_t)$** ($\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$), trained jointly with value loss $(V_\phi - R_t)^2$.
 
 </div>
 
-- **1 · Importance sampling $r_t(\theta)$** lets us reuse rollouts (70%+ of RL compute) across 2–4 updates; **$\min(\cdot,\operatorname{clip})$** zeroes gradients outside $[1-\epsilon, 1+\epsilon]$.
+- **1 · Importance sampling $r_t(\theta)$** lets us reuse rollouts across 2–4 updates; **$\min(\cdot,\operatorname{clip})$** zeroes gradients outside $[1-\epsilon, 1+\epsilon]$.
 
 <div class="tr-grid">
 <div class="tr-box good">
@@ -4666,7 +4668,7 @@ $$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t,
 
 <div class="tr-eq" style="margin:.22em 0">
 
-$$\hat{A}_i = \frac{R_i - \operatorname{mean}(\{R_1,\dots,R_G\})}{\operatorname{std}(\{R_1,\dots,R_G\})}, \qquad \text{keeping PPO's } r_t(\theta)\text{ and }\operatorname{clip}(1\pm\epsilon)$$
+$$\text{Drop Critic } V_\phi:\quad \hat{A}_t^{\text{GAE}}(V_\phi)\;\longmapsto\;\hat{A}_i = \frac{R_i - \operatorname{mean}(\{R_1,\dots,R_G\})}{\operatorname{std}(\{R_1,\dots,R_G\})}\quad\text{(shared per rollout; keeps PPO }r_t\text{ \& }\operatorname{clip}\text{)}$$
 
 </div>
 
@@ -10644,7 +10646,7 @@ id: k3-trpo
   78%,92%{left:62%;top:28%;opacity:.9}
   100%{left:20%;top:76%;opacity:.9}
 }
-.tr-gauge{position:relative;height:58px;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.2));border-radius:8px;margin:.3em 0;overflow:hidden}
+.tr-gauge{position:relative;height:48px;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.2));border-radius:8px;margin:.22em 0;overflow:hidden}
 .tr-zone{position:absolute;top:0;bottom:0;left:32%;width:36%;background:color-mix(in srgb,var(--good) 14%,transparent);border-left:2px solid var(--warn);border-right:2px solid var(--warn)}
 .tr-mid{position:absolute;top:0;bottom:0;left:50%;border-left:1.5px dashed var(--muted)}
 .tr-track{position:absolute;left:10%;right:10%;top:54%;height:4px;border-radius:2px;background:var(--border,rgba(127,127,127,.3))}
@@ -10706,11 +10708,13 @@ $$\max_{\theta}\; \mathbb{E}_t\!\left[\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{
 
 <div class="tr-eq">
 
-$$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t,\; \operatorname{clip}\!\big(r_t(\theta),\, 1-\epsilon,\, 1+\epsilon\big)\hat{A}_t\Big)\right], \qquad r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{old}}(a_t\mid s_t)}$$
+$$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t^{\text{GAE}},\; \operatorname{clip}\!\big(r_t(\theta),\, 1-\epsilon,\, 1+\epsilon\big)\hat{A}_t^{\text{GAE}}\Big)\right], \quad r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{old}}(a_t\mid s_t)}$$
+
+其中 $\hat{A}_t^{\text{GAE}}$ 由**额外 Critic 网络 $V_\phi(s_t)$** 逐 token 估计（$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$），并同步训练价值损失 $(V_\phi - R_t)^2$。
 
 </div>
 
-- **① Importance Sampling 比率 $r_t(\theta)$**：生成 rollout 占 70%+ 耗时，拿同一批旧样本做 2–4 次更新时用 $r_t(\theta)$ 纠正样本权重；**$\min(\cdot,\operatorname{clip})$** 在越界时直接把梯度清零。
+- **① Importance Sampling $r_t(\theta)$** 让同一批 rollout 可复用 2–4 次；**$\min(\cdot,\operatorname{clip})$** 在比率越界时直接把梯度清零。
 
 <div class="tr-grid">
 <div class="tr-box good">
@@ -10786,7 +10790,7 @@ $$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t,
 
 <div class="tr-eq" style="margin:.22em 0">
 
-$$\hat{A}_i = \frac{R_i - \operatorname{mean}(\{R_1,\dots,R_G\})}{\operatorname{std}(\{R_1,\dots,R_G\})}, \qquad \text{其余完全沿用 PPO 的 } r_t(\theta)\text{ 与 }\operatorname{clip}(1\pm\epsilon)$$
+$$\text{去掉 Critic } V_\phi:\quad \hat{A}_t^{\text{GAE}}(V_\phi)\;\longmapsto\;\hat{A}_i = \frac{R_i - \operatorname{mean}(\{R_1,\dots,R_G\})}{\operatorname{std}(\{R_1,\dots,R_G\})}\quad\text{（同条回答共享，保留 PPO 的 }r_t\text{ 与 }\operatorname{clip}\text{）}$$
 
 </div>
 
