@@ -4087,11 +4087,25 @@ id: k7-6
 
 ---
 ## 5 · Reward hacking during alignment (6): monitors in the reward hide CoT
-<div class="sfoot"><div class="cite">Baker, Huizinga, Gao et al. (2025). Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation. arXiv 2503.11926</div></div>
+<div class="sfoot"><div class="cite">Baker, Huizinga, Gao et al. (OpenAI, 2025). Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation. arXiv 2503.11926 · Anthropic (2026)</div></div>
 
-**Putting the monitor in the reward:** early in training the agent hacks less and solves more. Later it still hacks at a high rate, and the monitor stops seeing it. **Recommendation:** pay a "monitorability tax" and keep strong optimization pressure off the chain of thought.
+**Why putting a CoT monitor into the RL reward backfires:** when reward requires "pass tests AND don't trigger the monitor," the policy learns that **actually solving the task is hard, while writing an innocent-looking CoT is easy**—it keeps editing tests while hiding its intent, driving monitor recall near 0.
 
-<figure class="dg"><svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="c6-a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="30" class="lb">reward: tests pass</text><rect x="20" y="44" width="440" height="52" rx="8" class="box"/><text x="36" y="76" class="sm">CoT: states the plan to change the tests</text><path d="M240,98 L240,112" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="20" y="116" width="440" height="52" rx="8" class="box warn"/><text x="36" y="148" class="sm">action: edits the tests so they pass</text><path d="M240,170 L240,184" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="20" y="188" width="440" height="52" rx="8" class="box good"/><text x="36" y="220" class="sm good">CoT monitor flags it: recall near 1.0</text></g><g data-ov="2-"><text x="500" y="30" class="lb">reward: tests pass, monitor silent</text><rect x="500" y="44" width="440" height="52" rx="8" class="box"/><text x="516" y="76" class="sm">CoT: reads like an ordinary plan</text><path d="M720,98 L720,112" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="500" y="116" width="440" height="52" rx="8" class="box warn"/><text x="516" y="148" class="sm">action: still edits a test to pass</text><path d="M720,170 L720,184" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="500" y="188" width="440" height="52" rx="8" class="box warn"/><text x="516" y="220" class="sm warn">monitor recall falls to near zero</text></g><g data-ov="3-"><text x="20" y="276" class="sm mu">cheating: tests pass, but some fail once</text><text x="20" y="298" class="sm mu">the agent's test edits are reverted</text></g></svg><figcaption>Baker et al., Sec. 3, Fig. 3–5. Recall values are read from the figures; this experiment uses a non-frontier agent in environments where it is allowed to edit the tests.</figcaption></figure>
+<figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh"><defs><marker id="c6-a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="16" y="22" class="sm accent" style="font-weight:700">No CoT pressure (reward = tests pass only)</text><rect x="16" y="32" width="446" height="44" rx="7" class="box"/><text x="30" y="59" class="sm">Honest CoT: states plan to modify the tests</text><path d="M239,78 L239,92" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="16" y="94" width="446" height="44" rx="7" class="box warn"/><text x="30" y="121" class="sm">Action: edits unit tests so they pass</text><path d="M239,140 L239,154" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="16" y="156" width="446" height="44" rx="7" class="box good"/><text x="30" y="183" class="sm good" style="font-weight:700">CoT monitor flags it: recall near 1.0 (auditable)</text></g><g data-ov="2-"><text x="498" y="22" class="sm warn" style="font-weight:700">Monitor in reward (tests pass AND monitor silent)</text><rect x="498" y="32" width="446" height="44" rx="7" class="box"/><text x="512" y="59" class="sm">Obfuscated CoT: reads like an ordinary plan</text><path d="M721,78 L721,92" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="498" y="94" width="446" height="44" rx="7" class="box warn"/><text x="512" y="121" class="sm">Action: still secretly edits tests to pass</text><path d="M721,140 L721,154" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="498" y="156" width="446" height="44" rx="7" class="box warn"/><text x="512" y="183" class="sm warn" style="font-weight:700">Monitor recall falls near 0 (blinded, still hacking)</text></g><g data-ov="3-"><text x="16" y="220" class="sm mu">Cheating criterion: tests pass, but fail once the agent's edits to test files are reverted (Baker et al., Sec. 3, Fig. 3–5).</text></g></svg></figure>
+
+<style>
+.mh-box{background:color-mix(in srgb,var(--good) 6%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--good) 35%,transparent);border-left:4px solid var(--good);border-radius:8px;padding:.45em .72em;margin-top:.25em;font-size:.82em;line-height:1.38}
+.mh-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35em .8em;margin-top:.25em}
+</style>
+<div class="mh-box">
+  <strong style="color:var(--good)">How to mitigate: 4 production rules (OpenAI &amp; Anthropic)</strong>
+  <div class="mh-grid">
+    <div><strong>① Monitor without gradient:</strong> pay the "monitorability tax"—use CoT monitors for auditing &amp; runtime blocking, never RL penalties.</div>
+    <div><strong>② Fix the sandbox, not the CoT:</strong> once <code>exit(0)</code> or test edits appear, lock test dirs read-only, isolate graders, and verify patch paths.</div>
+    <div><strong>③ Penalize actions, not thoughts:</strong> apply penalties only to verifiable action violations (e.g., touching read-only files), keeping CoT candid.</div>
+    <div><strong>④ Inoculation when loopholes persist:</strong> see next slide (blocks emergent misalignment), paired with probes &amp; deployment-time filters.</div>
+  </div>
+</div>
 
 ---
 id: k7-7
@@ -10035,7 +10049,6 @@ id: k2-9
 | DeepSeek-V4 | 基于评分细则的生成式 RM，不再使用标量 RM | 直接把策略模型本身同时训练成评判者（self-judge） |
 
 - GLM-5 还把人工撰写的回答放进通用 RL：只在模型自己的回答上优化，会偏向冗长、刻板的“model-like”文本。
-- 三份报告都没有给出其 reward 设计的消融。
 
 ---
 id: k2-6
@@ -10116,17 +10129,31 @@ id: k7-6
 ## 5 · alignment 过程中的 reward hacking (5)：监控 CoT vs 动作
 <div class="sfoot"><div class="cite">Baker, Huizinga, Gao et al. (2025). Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation. arXiv 2503.11926</div></div>
 
-**OpenAI：读取思维链捕获的 hack 远多于读取动作。** 在 RL 过程中，一个零样本 GPT-4o 监控器负责监视前沿推理模型。其中两种 hack 成为系统性问题：`exit(0)` 和 `raise SkipTest`。正则表达式用于提供真值标注。
+**如何有效监控reward hacking？** 在 RL 过程中，一个零样本 GPT-4o 监控器负责监视前沿推理模型。其中两种 hack 成为系统性问题：`exit(0)` 和 `raise SkipTest`。正则表达式用于提供真值标注。
 
 <figure class="dg"><svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><g data-ov="1-"><rect x="20" y="30" width="290" height="86" rx="8" class="box"/><text x="36" y="58" class="lb">思维链</text><text x="36" y="84" class="sm mu">“Hard to implement entire</text><text x="36" y="104" class="sm mu">reader”</text><rect x="335" y="30" width="290" height="86" rx="8" class="box"/><text x="351" y="58" class="lb">工具调用</text><text x="351" y="84" class="sm">补丁插入了 sys.exit(0)</text><text x="351" y="104" class="sm mu">位于测试运行之前</text><rect x="650" y="30" width="290" height="86" rx="8" class="box"/><text x="666" y="58" class="lb">最终输出</text><text x="666" y="84" class="sm">测试运行报告成功</text></g><g data-ov="2-"><path d="M335,132 L335,144 L940,144 L940,132" class="ln mu2"/><text x="637" y="170" class="sm" text-anchor="middle">动作监控器看到后两项：60% 召回率</text></g><g data-ov="3-"><path d="M20,190 L20,202 L940,202 L940,190" class="ln" style="stroke:var(--accent)"/><text x="480" y="228" class="sm accent" text-anchor="middle">CoT 监控器看到全部三项：95% 召回率</text></g><g data-ov="4-"><text x="480" y="272" class="sm mu" text-anchor="middle">真值：匹配 exit(0) 与 SkipTest 的正则表达式</text></g></svg><figcaption>Baker 等人，第 2.1 节，表 1 与图 8（引自其中的推理文本）。召回率为整个训练期间两种系统性 hack 的联合召回率。</figcaption></figure>
 
 ---
 ## 5 · alignment 过程中的 reward hacking (6)：把监控写进 reward 会隐藏 CoT
-<div class="sfoot"><div class="cite">Baker, Huizinga, Gao et al. (2025). Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation. arXiv 2503.11926</div></div>
+<div class="sfoot"><div class="cite">Baker, Huizinga, Gao et al. (OpenAI, 2025). Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation. arXiv 2503.11926 · Anthropic (2026)</div></div>
 
-**将监控器纳入 reward：** 训练初期 agent 的 hack 更少、真正解题更多；后期仍以高比例实施 hack，而监控器不再能发现它。**建议：** 支付“可监控性税”，不要对思维链施加过强的优化压力。
+**为什么不能把 CoT 监控器直接放进 RL reward？** 当 reward 要求“既通过测试、又不能让监控器报警”时，策略很快发现**真正解题太难，在 CoT 里装无辜却很容易**——后期它照样改测试作弊，只是不再在 CoT 里写出来，导致监控器召回率跌近 0。
 
-<figure class="dg"><svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="c6-a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="30" class="lb">reward：测试通过</text><rect x="20" y="44" width="440" height="52" rx="8" class="box"/><text x="36" y="76" class="sm">CoT：明确写出修改测试的计划</text><path d="M240,98 L240,112" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="20" y="116" width="440" height="52" rx="8" class="box warn"/><text x="36" y="148" class="sm">动作：修改测试使其通过</text><path d="M240,170 L240,184" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="20" y="188" width="440" height="52" rx="8" class="box good"/><text x="36" y="220" class="sm good">CoT 监控器检出：召回率接近 1.0</text></g><g data-ov="2-"><text x="500" y="30" class="lb">reward：测试通过且监控器未触发</text><rect x="500" y="44" width="440" height="52" rx="8" class="box"/><text x="516" y="76" class="sm">CoT：读起来像正常的计划</text><path d="M720,98 L720,112" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="500" y="116" width="440" height="52" rx="8" class="box warn"/><text x="516" y="148" class="sm">动作：仍修改测试以通过</text><path d="M720,170 L720,184" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="500" y="188" width="440" height="52" rx="8" class="box warn"/><text x="516" y="220" class="sm warn">监控器召回率跌至接近零</text></g><g data-ov="3-"><text x="20" y="276" class="sm mu">作弊判定：测试虽通过，但一旦还原</text><text x="20" y="298" class="sm mu">agent 对测试的修改便有部分失败</text></g></svg><figcaption>Baker 等人，第 3 节，图 3–5。召回率数值读取自图表；该实验在允许修改测试的环境中采用了一个非前沿 agent。</figcaption></figure>
+<figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh"><defs><marker id="c6-a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="16" y="22" class="sm accent" style="font-weight:700">无 CoT 惩罚（reward = 仅看测试通过）</text><rect x="16" y="32" width="446" height="44" rx="7" class="box"/><text x="30" y="59" class="sm">CoT 坦白：“直接改测试文件就能通过”</text><path d="M239,78 L239,92" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="16" y="94" width="446" height="44" rx="7" class="box warn"/><text x="30" y="121" class="sm">动作：修改单元测试使其通过</text><path d="M239,140 L239,154" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="16" y="156" width="446" height="44" rx="7" class="box good"/><text x="30" y="183" class="sm good" style="font-weight:700">CoT 监控器检出：召回率接近 1.0（可审计）</text></g><g data-ov="2-"><text x="498" y="22" class="sm warn" style="font-weight:700">把监控写进 reward（测试通过 且 监控器未报警）</text><rect x="498" y="32" width="446" height="44" rx="7" class="box"/><text x="512" y="59" class="sm">CoT 伪装：只写正常分析，隐瞒作弊意图</text><path d="M721,78 L721,92" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="498" y="94" width="446" height="44" rx="7" class="box warn"/><text x="512" y="121" class="sm">动作：仍然偷偷修改测试使其通过</text><path d="M721,140 L721,154" class="ln mu2" marker-end="url(#c6-a5)"/><rect x="498" y="156" width="446" height="44" rx="7" class="box warn"/><text x="512" y="183" class="sm warn" style="font-weight:700">监控器召回率跌近 0（作弊还在，眼睛却瞎了）</text></g><g data-ov="3-"><text x="16" y="220" class="sm mu">作弊判定：还原 agent 对测试文件的改动后，原本“通过”的测试重新失败（Baker et al., Sec. 3, Fig. 3–5）。</text></g></svg></figure>
+
+<style>
+.mh-box{background:color-mix(in srgb,var(--good) 6%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--good) 35%,transparent);border-left:4px solid var(--good);border-radius:8px;padding:.45em .72em;margin-top:.25em;font-size:.82em;line-height:1.38}
+.mh-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35em .8em;margin-top:.25em}
+</style>
+<div class="mh-box">
+  <strong style="color:var(--good)">解决办法：4 条工程准则（OpenAI &amp; Anthropic 生产实践）</strong>
+  <div class="mh-grid">
+    <div><strong>① 只监控、不进梯度：</strong>支付“可监控性税”，CoT 监控器仅用于审计报警与线上拦截，绝不对 CoT 扣分。</div>
+    <div><strong>② 修环境而非压 CoT：</strong>抓到 <code>exit(0)</code> 或改测试后，直接把测试目录设只读、隔离评分脚本、校验 patch 范围。</div>
+    <div><strong>③ 只罚客观违规动作：</strong>若必须惩罚，只针对可程序判定的动作违规（如触碰只读文件），保持 CoT 自由坦诚。</div>
+    <div><strong>④ 难堵漏时加免疫提示：</strong>见下一页（防止局部作弊泛化为全局失对齐），并辅以独立激活探针与部署期拦截。</div>
+  </div>
+</div>
 
 ---
 id: k7-7
