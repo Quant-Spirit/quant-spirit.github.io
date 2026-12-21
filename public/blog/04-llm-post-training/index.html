@@ -3930,7 +3930,65 @@ id: k2-9
 </div>
 
 ---
-## 4 · Where DPO sits in 2026 pipelines (3)
+## 4 · Concrete Generative RM: how DeepSeek-GRM (SPCT) works (3)
+<div class="sfoot"><div class="cite">Liu et al. (DeepSeek-AI &amp; Tsinghua, 2025). Inference-Time Scaling for Generalist Reward Modeling (DeepSeek-GRM / SPCT). arXiv 2504.02495</div></div>
+
+**DeepSeek-GRM replaces fixed scalar heads with self-generated principles + step-by-step critiques, unlocking inference-time scaling:**
+
+<style>
+.sp-pipe{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:.35em;margin:.25em 0 .45em}
+.sp-box{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-top:3px solid var(--accent);border-radius:8px;padding:.42em .62em;font-size:.82em;line-height:1.38}
+.sp-box.good{border-top-color:var(--good)}
+.sp-arr{display:flex;align-items:center;font-weight:700;color:var(--muted,#666);font-size:1.1em}
+.sp-hd{font-weight:700;margin-bottom:.2em}
+.sp-ex{font-family:var(--mono,monospace);font-size:.88em;color:var(--muted,#555);background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.18));border-radius:5px;padding:.24em .42em;margin-top:.22em}
+.sp-bot{display:grid;grid-template-columns:1.15fr .85fr;gap:.65em;margin-top:.2em}
+.sp-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:8px;padding:.45em .7em;font-size:.83em;line-height:1.4}
+.sp-card.good{border-left-color:var(--good)}
+.sp-card ul{margin:.15em 0 0;padding-left:1.15em}
+.sp-card li{margin:.18em 0}
+</style>
+
+<div class="sp-pipe">
+  <div class="sp-box">
+    <div class="sp-hd" style="color:var(--accent)">1 · Generate Principles</div>
+    Given prompt + candidate responses (y₁…yₙ), dynamically draft 2–4 weighted evaluation criteria.
+    <div class="sp-ex">e.g., Factuality 40% · Constraints 30% · Clarity 30%</div>
+  </div>
+  <div class="sp-arr">→</div>
+  <div class="sp-box">
+    <div class="sp-hd" style="color:var(--accent)">2 · Write Critique</div>
+    Audit each candidate criterion-by-criterion for errors, omissions, or hallucinations.
+    <div class="sp-ex">e.g., Resp 1 misses edge case; Resp 2 is complete</div>
+  </div>
+  <div class="sp-arr">→</div>
+  <div class="sp-box good">
+    <div class="sp-hd" style="color:var(--good)">3 · Score + Test-Time Voting</div>
+    Emit structured scores; sample k critique chains in parallel and vote with a lightweight MetaRM filter.
+    <div class="sp-ex">Output: \boxed{6, 9} → Voting@32 + MetaRM</div>
+  </div>
+</div>
+
+<div class="sp-bot">
+  <div class="sp-card">
+    <strong>Two-stage SPCT training recipe</strong>
+    <ul>
+      <li><strong>Stage 1 · RFT cold start:</strong> sample (principle → critique → score) traces; keep only traces matching human preference labels (filter trivial all-correct prompts).</li>
+      <li><strong>Stage 2 · Online RL (GRPO):</strong> optimize with binary outcome accuracy + format rewards to sharpen principle generation and critique quality.</li>
+    </ul>
+  </div>
+  <div class="sp-card good">
+    <strong>Benchmark results (Gemma-2-27B, 4 RM benchmarks)</strong>
+    <ul>
+      <li>Greedy (1 sample): <strong>69.9%</strong> (beats Nemotron-4-340B)</li>
+      <li>Parallel Voting@32: <strong>71.0%</strong></li>
+      <li>MetaRM-guided Voting@32: <strong>72.8%</strong> (27B with test-time scaling matches/beats 671B greedy)</li>
+    </ul>
+  </div>
+</div>
+
+---
+## 4 · Where DPO sits in 2026 pipelines (4)
 <div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · DeepSeek-AI (2026). DeepSeek-V4. arXiv 2606.19348</div><div class="bridge">Next: <a href="#sl-k2-6">Every reward is a proxy: how reward hacking escalates &amp; how to defend</a></div></div>
 
 **The scalar reward model is being replaced by a model that writes its judgment.** For answers that no program can check, the 2026 reports describe these rewards:
@@ -9907,7 +9965,65 @@ id: k2-9
 </div>
 
 ---
-## 4 · DPO 在 2026 年流程中的位置 (3)
+## 4 · 生成式 RM 实例：DeepSeek-GRM（SPCT）如何工作？ (3)
+<div class="sfoot"><div class="cite">Liu et al. (DeepSeek-AI &amp; Tsinghua, 2025). Inference-Time Scaling for Generalist Reward Modeling (DeepSeek-GRM / SPCT). arXiv 2504.02495</div></div>
+
+**DeepSeek-GRM 用自生成原则 + 逐条批评取代固定标量头，并支持推理期多采样扩展：**
+
+<style>
+.sp-pipe{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:.35em;margin:.25em 0 .45em}
+.sp-box{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-top:3px solid var(--accent);border-radius:8px;padding:.42em .62em;font-size:.82em;line-height:1.38}
+.sp-box.good{border-top-color:var(--good)}
+.sp-arr{display:flex;align-items:center;font-weight:700;color:var(--muted,#666);font-size:1.1em}
+.sp-hd{font-weight:700;margin-bottom:.2em}
+.sp-ex{font-family:var(--mono,monospace);font-size:.88em;color:var(--muted,#555);background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.18));border-radius:5px;padding:.24em .42em;margin-top:.22em}
+.sp-bot{display:grid;grid-template-columns:1.15fr .85fr;gap:.65em;margin-top:.2em}
+.sp-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:8px;padding:.45em .7em;font-size:.83em;line-height:1.4}
+.sp-card.good{border-left-color:var(--good)}
+.sp-card ul{margin:.15em 0 0;padding-left:1.15em}
+.sp-card li{margin:.18em 0}
+</style>
+
+<div class="sp-pipe">
+  <div class="sp-box">
+    <div class="sp-hd" style="color:var(--accent)">1 · 动态生成原则（Principles）</div>
+    针对当前 prompt 与候选回答 (y₁…yₙ)，先自动写出 2–4 条带权重的评判标准。
+    <div class="sp-ex">例：事实准确 40% · 遵循约束 30% · 逻辑清晰 30%</div>
+  </div>
+  <div class="sp-arr">→</div>
+  <div class="sp-box">
+    <div class="sp-hd" style="color:var(--accent)">2 · 逐条批评（Critique）</div>
+    按上述原则逐项核对每个候选回答的漏洞、幻觉或漏答，不做黑盒直觉打分。
+    <div class="sp-ex">例：回答 1 漏掉边界条件；回答 2 完整且无幻觉</div>
+  </div>
+  <div class="sp-arr">→</div>
+  <div class="sp-box good">
+    <div class="sp-hd" style="color:var(--good)">3 · 输出分数 + 推理期投票</div>
+    在末尾输出结构化分数；推理期并行采 k 条评判链，由轻量 MetaRM 过滤噪声后投票。
+    <div class="sp-ex">输出：\boxed{6, 9} → Voting@32 + MetaRM</div>
+  </div>
+</div>
+
+<div class="sp-bot">
+  <div class="sp-card">
+    <strong>两阶段训练配方（SPCT）</strong>
+    <ul>
+      <li><strong>阶段 1 · RFT 冷启动：</strong>生成多条（原则→批评→分数）轨迹，只保留最终排序与人类偏好一致的样本做 SFT（滤掉全对的简单题）。</li>
+      <li><strong>阶段 2 · 在线 RL（GRPO）：</strong>仅按“最终打分是否符合偏好标签”给结果奖励 + 格式奖励，强化原则与批评质量。</li>
+    </ul>
+  </div>
+  <div class="sp-card good">
+    <strong>实测效果（Gemma-2-27B，4 项 RM 基准均分）</strong>
+    <ul>
+      <li>贪心解码（1 次）：<strong>69.9%</strong>（已超 Nemotron-4-340B）</li>
+      <li>并行投票 Voting@32：<strong>71.0%</strong></li>
+      <li>MetaRM 引导投票 @32：<strong>72.8%</strong>（27B 靠推理期扩展追平/超过 671B 贪心解码）</li>
+    </ul>
+  </div>
+</div>
+
+---
+## 4 · DPO 在 2026 年流程中的位置 (4)
 <div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · DeepSeek-AI (2026). DeepSeek-V4. arXiv 2606.19348</div><div class="bridge">下一页：<a href="#sl-k2-6">无论 RM 还是环境奖励都是代理：reward hacking 如何失控与防守？</a></div></div>
 
 **传统直接输出单个数字的标量 RM，正在被“先对照评分细则写评判理由、再打分”的生成式 RM（Generative RM）取代。** 针对无法靠程序自动验证的开放题，2026 年主流报告的做法如下：
