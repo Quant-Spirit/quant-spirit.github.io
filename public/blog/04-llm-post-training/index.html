@@ -3020,37 +3020,18 @@ Uses randomized sketching to approximate Hessian subspaces without materializing
 :::
 
 ---
-## Mid-Training theory (3): why RLVR cannot replace Mid-Training (8)
-<div class="sfoot"><div class="cite">Mid-Training Surveys (arXiv 2510.06826 &amp; 2510.23081) · Yue et al. (2025) · DeepSeek-V4 &amp; Beam (2026)</div></div>
+## Mid-Training theory (3): a unified view of Mid-Training, SFT, and RL (8)
+<div class="sfoot"><div class="cite">Synthesis: Li et al. (2025, Sec. 9) · Gandhi et al. (2025, Sec. 11) · Beam (2026, Sec. 11) · Yue et al. (2025) · Mid-Training Surveys (2510.06826 / 2510.23081)</div></div>
 
-**If RLVR (GRPO) boosts math and coding so strongly, why do 2026 labs still spend trillions of tokens on Mid-Training?** Because **support expansion** and **policy sharpening** operate on different axes:
+**Combining Section 9 (structure > content), Section 11 (behavioral seeding & replicator dynamics), and Mid-Training theory, the three stages act on distinct dimensions of the policy distribution:**
 
-::: columns
-::: col
-<div class="sc-panel good">
+$$\underbrace{\text{Mid-Training}}_{\text{expand }\operatorname{supp}(\pi_{\text{base}})\text{, raise pass@k}} \;\longrightarrow\; \underbrace{\text{SFT}}_{\text{seed structure \& prior }\pi_0 > 0} \;\longrightarrow\; \underbrace{\text{RL (RLVR)}}_{\dot{L}\propto \pi(1-\pi)g\text{: skill climbing to pass@1}}$$
 
-**Mid-Training: support expansion (mode-covering)**
-
-- Optimizes full-sequence forward KL (MLE + MTP) over curated high-density distributions.
-- Reshapes **representation geometry, long-range attention routing, and distribution support**, writing multi-step reasoning, repo dependencies, and tool structure into base weights.
-- Key effect: raises the base **`pass@k` ceiling** and long-context retrieval.
-
-</div>
-:::
-::: col
-<div class="sc-panel warn">
-
-**RLVR: policy sharpening (mode-seeking)**
-
-- Rewards only trajectories sampled by the current policy; if a reasoning or tool pattern has near-zero base probability, RL rarely discovers it.
-- Primarily concentrates mass onto already-supported winning paths (closing the **`pass@1` vs. `pass@k` gap**).
-- **Information bottleneck view:** shifting from noisy web to structured traces drops gradient noise scale (GNS), driving a phase transition from rote memorization to abstract reasoning.
-
-</div>
-:::
-:::
-
-- **Takeaway:** **Mid-Training sets the ceiling (`pass@k`), SFT aligns the interface, and RLVR sharpens single-try reliability (`pass@1`).**
+| Stage | Objective & mechanism | What it actually changes (empirical basis) | Boundary / failure mode |
+|---|---|---|---|
+| **Mid-Training** | Full-sequence forward KL (MLE + MTP) on high-density curated corpora | **Support expansion:** reshapes representations, long-context routing, and knowledge support, raising the base **`pass@k` ceiling** | Mode-covering only; does not ensure high single-try reliability |
+| **SFT** | Response-only cross-entropy on offline teacher prefixes | **Behavioral structure & seeding:** instills reasoning control flow (Sec. 9) and non-zero prior **$\pi_0 > 0$** on verification, backtracking, and tool syntax (Sec. 11) so RL can climb | No explicit negative signal; exposure bias; over-training increases KL drift & forgetting |
+| **RL (RLVR)** | On-policy policy gradient ($A>0 / A<0$) on self-generated rollouts | **Policy sharpening & skill climbing:** amplifies winning paths and suppresses failure loops via verifiable rewards, closing the **`pass@1` vs. `pass@k` gap** | Stalls when base support is zero or $\pi_0 \approx 0$ (no positive trajectories sampled) |
 
 ---
 id: mid-bridge
@@ -8834,37 +8815,18 @@ $$\max_{w}\; \sum_i w_i \langle g_i, d_{\text{flat}}\rangle \quad \text{s.t.} \q
 :::
 
 ---
-## Mid-Training 理论 (3)：为何 RLVR 无法替代 Mid-Training？ (8)
-<div class="sfoot"><div class="cite">Mid-Training Surveys (arXiv 2510.06826 &amp; 2510.23081) · Yue et al. (2025) · DeepSeek-V4 &amp; Beam (2026)</div></div>
+## Mid-Training 理论 (3)：Mid-Training、SFT 与 RL 的统一分工 (8)
+<div class="sfoot"><div class="cite">Synthesis: Li et al. (2025, Sec. 9) · Gandhi et al. (2025, Sec. 11) · Beam (2026, Sec. 11) · Yue et al. (2025) · Mid-Training Surveys (2510.06826 / 2510.23081)</div></div>
 
-**既然 RLVR（GRPO）能大幅拉高数学与代码分数，为什么前沿报告仍在 Mid-Training 投入数 T token？** 核心区别在于**分布支撑集扩展（Support Expansion）** vs. **策略锐化（Policy Sharpening）**：
+**把第 9 节（结构 > 内容）、第 11 节（行为播种与复制子方程）与 Mid-Training 理论合在一起，三个阶段作用于概率分布的不同维度：**
 
-::: columns
-::: col
-<div class="sc-panel good">
+$$\underbrace{\text{Mid-Training}}_{\text{扩展支撑集 }\operatorname{supp}(\pi_{\text{base}})\text{，抬高 pass@k}} \;\longrightarrow\; \underbrace{\text{SFT}}_{\text{植入结构与行为先验 }\pi_0 > 0} \;\longrightarrow\; \underbrace{\text{RL (RLVR)}}_{\dot{L}\propto \pi(1-\pi)g\text{：激活爬坡，逼近 pass@1}}$$
 
-**Mid-Training：扩展分布支撑集（Mode-Covering）**
-
-- 优化目标为全序列前向 KL（MLE + MTP），覆盖整个高质量语料分布。
-- 直接改写**内部表征几何、长程注意力路由与知识支撑集**，把基座原本采样不到的多步推演、仓库级依赖与工具交互写进权重。
-- 核心指标变化：大幅抬高基座的 **`pass@k` 上限**与长程检索能力。
-
-</div>
-:::
-::: col
-<div class="sc-panel warn">
-
-**RLVR：既有支撑集上的策略锐化（Mode-Seeking）**
-
-- 只对模型自己采出来的轨迹给稀疏标量奖励；若某类推理/工具路径在基座下概率近似为 0，RL 几乎撞不到正样本。
-- 本质是把基座已有高回报路径的概率拉高（压缩 **`pass@1` 与 `pass@k` 的差距**），而非凭空造出新表征。
-- **信息瓶颈视角：** Mid-Training 从高噪声网页切换到高密度结构化轨迹，显著降低梯度噪声尺度（GNS），促使模型从记忆局部模式转向抽象推理。
-
-</div>
-:::
-:::
-
-- **一句话结论：** **Mid-Training 决定“能走多远”（`pass@k` 上限），SFT 决定“格式对不对”，RLVR 决定“一次做对有多稳”（`pass@1`）。**
+| 阶段 | 核心机制与优化目标 | 真正改变了什么（实证依据） | 局限与边界 |
+|---|---|---|---|
+| **Mid-Training** | 全序列前向 KL（MLE + MTP），覆盖海量高质量语料 | **扩展分布支撑集（Support Expansion）：** 改写内部表征、长程路由与知识面，直接抬高基座 **`pass@k` 上限** | 只覆盖分布，不保证单次采样稳定命中高回报路径 |
+| **SFT** | 仅回答 token 交叉熵（教师前缀，离线模仿） | **植入行为结构与初始先验（Seeding）：** 教的是推理步骤衔接与控制流（第 9 节），并给验证、回溯、工具调用种下 **$\pi_0 > 0$**（第 11 节），为后续 RL 解锁爬坡条件 | 缺少负样本抑制且存在 exposure bias；过量会放大 KL 偏移与遗忘 |
+| **RL (RLVR)** | 在线策略梯度（$A>0/A<0$），依赖自身 rollout | **策略锐化与能力爬坡（Skill Climbing）：** 在 $\pi_0 > 0$ 的行为基础上靠客观验证器双向放大成功路径、惩罚死循环，压缩 **`pass@1` 与 `pass@k` 差距** | 若基座支撑集为 0 或未种下行为先验（$\pi_0 \approx 0$），采样不到正例，梯度停滞 |
 
 ---
 id: mid-bridge
