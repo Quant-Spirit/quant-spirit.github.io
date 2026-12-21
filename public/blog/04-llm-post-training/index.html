@@ -5468,9 +5468,9 @@ id: k3-sc
 <div class="sc-sym-bar">
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">p<sub>θ</sub></span>Learner policy (being updated)</div>
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--warn)">q</span>Sampler dist (stale / quantized)</div>
-  <div class="sc-sym"><span class="sc-sym-k">v · a<sub>t</sub> · a<sub>&lt;t</sub></span>Vocab token · sampled · prefix</div>
-  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">ξ<sub>v</sub> = ∇log p<sub>θ</sub></span>Score direction raising token v</div>
-  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A</span>Advantage weight for the rollout</div>
+  <div class="sc-sym"><span class="sc-sym-k">ξ<sub>v</sub></span>Score ∇log p<sub>θ</sub>(v|…) for vocab token v</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">ξ<sub>a<sub>t</sub></sub></span><strong>Score of sampled token a<sub>t</sub></strong> (v = a<sub>t</sub>)</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A · ξ̄</span>Advantage A; ξ̄ = E<sub>q</sub>[ξ<sub>v</sub>] drift mean</div>
 </div>
 
 ::: columns
@@ -11587,9 +11587,9 @@ id: k3-sc
 <div class="sc-sym-bar">
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">p<sub>θ</sub></span>训练器当前策略（正在更新）</div>
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--warn)">q</span>采样器分布（异步旧权重/量化）</div>
-  <div class="sc-sym"><span class="sc-sym-k">v · a<sub>t</sub> · a<sub>&lt;t</sub></span>词表候选 · 实采 token · 前文</div>
-  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">ξ<sub>v</sub> = ∇log p<sub>θ</sub></span>抬高 token v 概率的梯度方向</div>
-  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A</span>优势（Advantage 奖惩权重）</div>
+  <div class="sc-sym"><span class="sc-sym-k">ξ<sub>v</sub></span>词表任意候选 v 的梯度方向 ∇log p<sub>θ</sub>(v|…)</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">ξ<sub>a<sub>t</sub></sub></span><strong>实采 token a<sub>t</sub> 的 score</strong>（令 v=a<sub>t</sub>）</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A · ξ̄</span>优势权重 A；ξ̄=E<sub>q</sub>[ξ<sub>v</sub>] 漂移均值</div>
 </div>
 
 ::: columns
