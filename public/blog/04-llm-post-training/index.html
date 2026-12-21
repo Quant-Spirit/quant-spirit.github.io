@@ -5566,91 +5566,77 @@ Unbiased zero drift, **ships only 8 integer IDs (zero floats)**, $+1/8$ variance
 
 ---
 id: k3-ex
-## 4 · Exploration & entropy: pass@k, 80/20 & diagnostics (1)
-<div class="sfoot"><div class="cite">Yue et al. (2025). Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model? arXiv 2504.13837</div></div>
+## 4 · Exploration & entropy: pass@k ceiling vs. exploration balance (1)
+<div class="sfoot"><div class="cite">Yue et al. (2025). Does RL Really Incentivize Reasoning Capacity? arXiv 2504.13837 · Chen et al. (2025). Pass@k Training. arXiv 2508.10751</div></div>
 
-**RL raises pass@1 while pass@256 dips: it sharpens existing solutions.** Qwen2.5-7B base trained with GRPO on Omni-MATH:
+**Standard pass@1 RL sharpens existing base solutions rather than expanding the ceiling; training directly on pass@k preserves exploration:**
 
 ::: columns
 ::: col
-::: chart bar max=70 h=34 Qwen2.5-7B, GRPO, Omni-MATH training questions (%) (Table 4)
-| Model | pass@1 | pass@256 |
+<div class="sc-panel warn">
+
+**Yue et al. (2025): pass@1 rises, pass@256 dips**
+
+| Qwen2.5-7B · Omni-MATH | pass@1 | pass@256 |
 |---|---:|---:|
-| base | 9.9 | 67.2 |
+| Base model | 9.9 | 67.2 |
 | GRPO step 150 | 26.1 | 66.3 |
-| GRPO step 300 | 33.6 | 65.3 |
-| GRPO step 450 | 42.5 | 64.3 |
-:::
+| GRPO step 450 | **42.5** | **64.3** |
+
+- Same pattern across PPO, RLOO, Reinforce++, and DAPO: base pass@256 stays 40+ pts above RL pass@1 on held-out tests.
+
+</div>
 :::
 ::: col
-- Pass@1 rises from 9.9 to 42.5; pass@256 falls slightly from 67.2 to 64.3.
-- Same pattern across PPO, RLOO, Reinforce++, ReMax and DAPO: on the Omni-MATH test set, base pass@256 stays over 40 points above RL pass@1.
-:::
-:::
+<div class="sc-panel good">
 
----
-## 4 · Exploration & entropy: pass@k, 80/20 & diagnostics (2)
-<div class="sfoot"><div class="cite">Chen et al. (2025). Pass@k Training for Adaptively Balancing Exploration and Exploitation. arXiv 2508.10751</div></div>
+**Chen et al. (2025): pass@k reward keeps exploration alive**
 
-**Rewarding pass@k during training keeps exploration high.** On DeepSeek-R1-Distill-Qwen-1.5B, Chen et al. evaluate average pass@k across AIME24/25 and OlymMATH:
-
-::: columns
-::: col
-::: chart bar max=60 h=30 Average pass@k on AIME24/25 and OlymMATH (%), DeepSeek-R1-Distill-Qwen-1.5B (Table 5)
-| Training | Avg pass@k |
+| DeepSeek-R1-Distill-1.5B | Avg pass@k |
 |---|---:|
-| untrained distilled model | 35.1 |
-| pass@1 training alone | 48.7 |
-| pass@k training alone | 52.9 |
-| alternating pass@k and pass@1 (twice) | 54.7 |
-:::
-:::
-::: col
-- Pass@k training alone beats pass@1 training alone (52.9 vs 48.7).
-- Alternating pass@k and pass@1 training twice raises average pass@k from 35.1 to 54.7.
+| Untrained distilled base | 35.1 |
+| pass@1 training only | 48.7 |
+| pass@k training only | 52.9 |
+| **Alternating pass@k &amp; pass@1** | **54.7** |
+
+- Across AIME24/25 + OlymMATH, alternating balances exploration breadth and single-try precision.
+
+</div>
 :::
 :::
 
 ---
 id: k3-8
-## 4 · Exploration & entropy: pass@k, 80/20 & diagnostics (3)
-<div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL for Reasoning Language Models. arXiv 2505.22617</div></div>
-
-**Accuracy rises as entropy falls, and stops when entropy runs out.** Zero-RL across 11 base models (4 families, 4 algorithms, math and code) links validation accuracy $R$ to mean per-token entropy $H$ on training prompts, with constants $a$ and $b$ fitted per model and data:
-
-$$R=-a\,e^{H}+b$$
-
-At $H=0$, the fitted curve predicts an accuracy ceiling of $b-a$.
-
----
-## 4 · Exploration & entropy: pass@k, 80/20 & diagnostics (4)
-<div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL for Reasoning Language Models. arXiv 2505.22617</div></div>
-
-**Positive covariance between log-probability and weighted advantage lowers entropy.** For learning rate $\eta$, policy $\pi(a|s)$ and advantage $A(s,a)$, one RL step changes policy entropy by about:
-
-$$-\eta\,\mathrm{Cov}\big(\log\pi(a|s),\ \pi(a|s)A(s,a)\big)$$
-
-When likely tokens also receive high advantage $A$, this covariance is positive and entropy drops. Restricting updates on high-covariance tokens preserves entropy.
-
----
-## 4 · Exploration & entropy: pass@k, 80/20 & diagnostics (5)
-<div class="sfoot"><div class="cite">Wang et al. (2025). Beyond the 80/20 Rule. arXiv 2506.01939</div></div>
-
-**Training only on the 20% highest-entropy tokens works as well or better.** DAPO on Qwen3 base models (DAPO-Math-17K), scored on AIME24 (16 samples per question):
+## 4 · Exploration & entropy: entropy law, covariance & 80/20 forking tokens (2)
+<div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL. arXiv 2505.22617 · Wang et al. (2025). Beyond the 80/20 Rule. arXiv 2506.01939</div></div>
 
 ::: columns
 ::: col
-::: chart bar max=70 AIME24 accuracy (%), DAPO on all tokens vs the top 20% by entropy (Table 2)
-| Model | All tokens | Top 20% |
-|---|---:|---:|
-| Qwen3-8B | 33.3 | 34.6 |
-| Qwen3-14B | 45.2 | 50.4 |
-| Qwen3-32B | 55.8 | 63.5 |
-:::
+<div class="sc-panel">
+
+**Cui et al. (2025): entropy budget &amp; covariance law**
+
+$$R = -a\,e^{H} + b, \qquad \Delta H \approx -\eta\,\mathrm{Cov}\big(\log\pi(a),\,\pi(a)A(a)\big)$$
+
+- **Across 11 base models (4 families):** accuracy rises as entropy drops, stalling at ceiling $b-a$ when $H \to 0$.
+- **Mechanism:** high-prob tokens getting positive advantage $A>0$ create positive covariance and drain entropy; throttle via Clip-Cov / KL-Cov or clip-higher instead of raw entropy bonuses.
+
+</div>
 :::
 ::: col
-- In Qwen3-8B's answers, 50.6% of tokens have entropy below 0.01 and 20% exceed 0.67.
-- High-entropy "forking" tokens are words such as "wait", "however", "suppose" and "thus".
+<div class="sc-panel good">
+
+**Wang et al. (2025): training only on top-20% entropy tokens wins**
+
+| Qwen3 · DAPO-Math (AIME24) | All tokens | Top-20% entropy |
+|---|---:|---:|
+| Qwen3-8B | 33.3 | **34.6** |
+| Qwen3-14B | 45.2 | **50.4** |
+| Qwen3-32B | 55.8 | **63.5** |
+
+- 50.6% of tokens have entropy < 0.01 (filler); only the top 20% **forking tokens** (`wait`, `however`, `suppose`, `thus`) steer reasoning.
+
+</div>
 :::
 :::
 
@@ -11678,96 +11664,82 @@ $$\boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}} \approx e_{a_t} - \frac{1}{8}\
 
 ---
 id: k3-ex
-## 4 · 探索与熵机制：pass@k、80/20 与故障对照 (1)
-<div class="sfoot"><div class="cite">Yue et al. (2025). Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model? arXiv 2504.13837</div></div>
+## 4 · 探索与熵机制：pass@k 上限与探索平衡 (1)
+<div class="sfoot"><div class="cite">Yue et al. (2025). Does RL Really Incentivize Reasoning Capacity? arXiv 2504.13837 · Chen et al. (2025). Pass@k Training. arXiv 2508.10751</div></div>
 
-**RL 提高了 pass@1，pass@256 却略有下降：它只是锐化了已有的解法。** 在 Omni-MATH 上用 GRPO 训练 Qwen2.5-7B 基座模型：
+**标准 pass@1 RL 只锐化基座已有解法，不自动扩展上限；在训练目标里直接引入 pass@k 可保住探索：**
 
 ::: columns
 ::: col
-::: chart bar max=70 h=34 Qwen2.5-7B，GRPO，Omni-MATH 训练题 (%)（表 4）
-| 模型 | pass@1 | pass@256 |
+<div class="sc-panel warn">
+
+**Yue et al. (2025)：RL 抬高 pass@1，但 pass@256 略降**
+
+| Qwen2.5-7B · Omni-MATH | pass@1 | pass@256 |
 |---|---:|---:|
-| 基座 | 9.9 | 67.2 |
+| 基座模型 | 9.9 | 67.2 |
 | GRPO 第 150 步 | 26.1 | 66.3 |
-| GRPO 第 300 步 | 33.6 | 65.3 |
-| GRPO 第 450 步 | 42.5 | 64.3 |
-:::
+| GRPO 第 450 步 | **42.5** | **64.3** |
+
+- PPO / RLOO / Reinforce++ / DAPO 趋势一致：测试集上基座 pass@256 仍高于 RL pass@1 逾 40 分。
+
+</div>
 :::
 ::: col
-- Pass@1 从 9.9 升到 42.5；pass@256 略有下降，从 67.2 降到 64.3。
-- PPO、RLOO、Reinforce++、ReMax 和 DAPO 也是如此：在 Omni-MATH 测试集上，基座模型的 pass@256 仍比 RL 模型的 pass@1 高出 40 多个点。
-:::
-:::
+<div class="sc-panel good">
 
----
-## 4 · 探索与熵机制：pass@k、80/20 与故障对照 (2)
-<div class="sfoot"><div class="cite">Chen et al. (2025). Pass@k Training for Adaptively Balancing Exploration and Exploitation. arXiv 2508.10751</div></div>
+**Chen et al. (2025)：用 pass@k 当 reward 维持探索**
 
-**训练中以 pass@k 作为 reward 能保持高探索度。** 在 DeepSeek-R1-Distill-Qwen-1.5B 上，Chen et al. 评估了 AIME24/25 和 OlymMATH 上的平均 pass@k：
-
-::: columns
-::: col
-::: chart bar max=60 h=30 AIME24/25 和 OlymMATH 上的平均 pass@k (%)，DeepSeek-R1-Distill-Qwen-1.5B（表 5）
-| 训练方式 | 平均 pass@k |
+| DeepSeek-R1-Distill-1.5B | 平均 pass@k |
 |---|---:|
-| 未训练的蒸馏模型 | 35.1 |
-| 只做 pass@1 训练 | 48.7 |
-| 只做 pass@k 训练 | 52.9 |
-| 交替进行两次 pass@k 与 pass@1 训练 | 54.7 |
-:::
-:::
-::: col
-- 只做 pass@k 训练优于只做 pass@1 训练（52.9 vs 48.7）。
-- 交替进行两次 pass@k 训练和 pass@1 训练，使平均 pass@k 从 35.1 提高到 54.7。
+| 未训练蒸馏基座 | 35.1 |
+| 仅 pass@1 训练 | 48.7 |
+| 仅 pass@k 训练 | 52.9 |
+| **pass@k 与 pass@1 交替** | **54.7** |
+
+- 在 AIME24/25 + OlymMATH 上，交替优化兼顾探索广度与单次命中率。
+
+</div>
 :::
 :::
 
 ---
 id: k3-8
-## 4 · 探索与熵机制：pass@k、80/20 与故障对照 (3)
-<div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL for Reasoning Language Models. arXiv 2505.22617</div></div>
-
-**entropy 下降时准确率上升，entropy 耗尽时准确率也停止上升。** 在 11 个基座模型（4 个家族、4 种算法、数学和代码任务）上做 zero-RL，将验证准确率 $R$ 与训练 prompt 上的平均逐 token entropy $H$ 关联起来，其中常数 $a$ 和 $b$ 按模型和数据拟合：
-
-$$R=-a\,e^{H}+b$$
-
-当 $H=0$ 时，拟合曲线预测的准确率上限为 $b-a$。
-
----
-## 4 · 探索与熵机制：pass@k、80/20 与故障对照 (4)
-<div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL for Reasoning Language Models. arXiv 2505.22617</div></div>
-
-**log-probability 与加权优势之间的正协方差会降低 entropy。** 对于 learning rate $\eta$、策略 $\pi(a|s)$ 和优势 $A(s,a)$，一步 RL 更新会使策略 entropy 变化约：
-
-$$-\eta\,\mathrm{Cov}\big(\log\pi(a|s),\ \pi(a|s)A(s,a)\big)$$
-
-当概率高的 token 同时获得高优势 $A$ 时，该协方差为正，entropy 下降。限制高协方差 token 的更新可以保持 entropy。
-
----
-## 4 · 探索与熵机制：pass@k、80/20 与故障对照 (5)
-<div class="sfoot"><div class="cite">Wang et al. (2025). Beyond the 80/20 Rule. arXiv 2506.01939</div></div>
-
-**只在 entropy 最高的 20% token 上训练，效果相当或更好。** 在 Qwen3 基座模型上（DAPO-Math-17K）运行 DAPO，在 AIME24 上评分（每题 16 个样本）：
+## 4 · 探索与熵机制：熵定律、协方差与 80/20 分叉 Token (2)
+<div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL. arXiv 2505.22617 · Wang et al. (2025). Beyond the 80/20 Rule. arXiv 2506.01939</div></div>
 
 ::: columns
 ::: col
-::: chart bar max=70 AIME24 准确率 (%)，DAPO 使用所有 token 与 entropy 最高的 20%（表 2）
-| 模型 | 所有 token | 最高 20% |
-|---|---:|---:|
-| Qwen3-8B | 33.3 | 34.6 |
-| Qwen3-14B | 45.2 | 50.4 |
-| Qwen3-32B | 55.8 | 63.5 |
-:::
+<div class="sc-panel">
+
+**Cui et al. (2025)：熵消耗定律与协方差公式**
+
+$$R = -a\,e^{H} + b, \qquad \Delta H \approx -\eta\,\mathrm{Cov}\big(\log\pi(a),\,\pi(a)A(a)\big)$$
+
+- **跨 4 家族 11 个模型成立：** 准确率随熵下降而上升，一旦 $H \to 0$ 准确率即在 $b-a$ 处停滞。
+- **机制：** 高概率 token 反复拿到正优势 $A>0$ 产生正协方差，快速吸干探索空间；需靠 Clip-Cov / KL-Cov 或 clip-higher 限流，而非加固定熵奖励。
+
+</div>
 :::
 ::: col
-- 在 Qwen3-8B 的答案中，50.6% 的 token 的 entropy 低于 0.01，20% 的 token 的 entropy 高于 0.67。
-- 高 entropy 的“分叉” token 是 “wait”、“however”、“suppose”、“thus” 这类词。
+<div class="sc-panel good">
+
+**Wang et al. (2025)：只在最高熵 20% Token 上训更好**
+
+| Qwen3 · DAPO-Math (AIME24) | 全 Token | 仅最高熵 20% |
+|---|---:|---:|
+| Qwen3-8B | 33.3 | **34.6** |
+| Qwen3-14B | 45.2 | **50.4** |
+| Qwen3-32B | 55.8 | **63.5** |
+
+- 50.6% token 熵 < 0.01（确定性填充词）；仅 20% 高熵**分叉词**（`wait`、`however`、`suppose`、`thus`）决定推理路径。
+
+</div>
 :::
 :::
 
 ---
-## 4 · 探索与熵机制：pass@k、80/20 与故障对照 (6)
+## 4 · 探索与熵机制：第 3 章故障 → 信号 → 修复速查表 (3)
 <div class="sfoot"><div class="cite">Chapter 3 diagnostic map (our reading)</div><div class="bridge">下一页：<a href="#sl-k3-7">结果 reward 给所有 token 同样信用够用吗？</a></div></div>
 
 **对照表：故障 → 修复。**
