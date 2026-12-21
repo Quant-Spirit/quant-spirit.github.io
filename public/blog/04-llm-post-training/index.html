@@ -5470,26 +5470,26 @@ id: k3-sc
 ::: col
 <div class="sc-panel good">
 
-**On-policy ($a_t \sim p_\theta$) · zero mean**
+**On-policy ($a_t \sim p_\theta$) · $\nabla\log p_v = \frac{\nabla p_v}{p_v}$ cancels to 0**
 
-$$\mathbb{E}_{v\sim p}[\boldsymbol{\xi}_v] = \sum_v p_v \nabla_\theta \log p_v = \nabla_\theta 1 = \mathbf{0}$$
+$$\mathbb{E}_{v\sim p}[\boldsymbol{\xi}_v] = \sum_v p_v \frac{\nabla_\theta p_v}{p_v} = \nabla_\theta\!\Big(\sum_v p_v\Big) = \nabla_\theta 1 = \mathbf{0}$$
 
 $$\mathbb{E}_p[A\,\boldsymbol{\xi}_{a_t}] = \mathbb{E}_p[A]\cdot\mathbf{0} + \text{Cov}_p(A,\boldsymbol{\xi}_{a_t}) = \text{Cov}_p(A,\boldsymbol{\xi}_{a_t})$$
 
-Only covariance survives: gradients track per-token credit, and reward baselines are free.
+$p_v$ cancels cleanly, leaving only the covariance learning signal.
 
 </div>
 :::
 ::: col
 <div class="sc-panel warn">
 
-**Off-policy / TIM ($a_t \sim q \neq p_\theta$) · drift**
+**Off-policy ($a_t \sim q \neq p_\theta$) · $q_v / p_v$ does not cancel → drift**
 
-$$\bar{\boldsymbol{\xi}} = \mathbb{E}_{v\sim q}[\boldsymbol{\xi}_v] = \sum_v \frac{q_v}{p_v}\,\nabla_\theta p_v \neq \mathbf{0}$$
+$$\bar{\boldsymbol{\xi}} = \mathbb{E}_{v\sim q}[\boldsymbol{\xi}_v] = \sum_v q_v \frac{\nabla_\theta p_v}{p_v} = \sum_v \frac{q_v}{p_v}\,\nabla_\theta p_v \neq \mathbf{0}$$
 
 $$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] = \underbrace{\mathbb{E}_q[A]\,\bar{\boldsymbol{\xi}}}_{\text{drift: pulls }p\text{ toward }q} + \underbrace{\text{Cov}_q(A,\boldsymbol{\xi}_{a_t})}_{\text{signal: learning}}$$
 
-Regardless of which token was sampled, drift pulls learner weights toward the stale or quantized sampler $q$.
+Because $q_v \neq p_v$, the sum no longer collapses to $\nabla_\theta 1 = 0$, pulling weights toward $q$.
 
 </div>
 :::
@@ -11568,26 +11568,26 @@ id: k3-sc
 ::: col
 <div class="sc-panel good">
 
-**On-policy（$a_t \sim p_\theta$）· 零均值**
+**On-policy（$a_t \sim p_\theta$）· 用 $\nabla\log p_v = \frac{\nabla p_v}{p_v}$ 约分归零**
 
-$$\mathbb{E}_{v\sim p}[\boldsymbol{\xi}_v] = \sum_v p_v \nabla_\theta \log p_v = \nabla_\theta 1 = \mathbf{0}$$
+$$\mathbb{E}_{v\sim p}[\boldsymbol{\xi}_v] = \sum_v p_v \frac{\nabla_\theta p_v}{p_v} = \nabla_\theta\!\Big(\sum_v p_v\Big) = \nabla_\theta 1 = \mathbf{0}$$
 
 $$\mathbb{E}_p[A\,\boldsymbol{\xi}_{a_t}] = \mathbb{E}_p[A]\cdot\mathbf{0} + \text{Cov}_p(A,\boldsymbol{\xi}_{a_t}) = \text{Cov}_p(A,\boldsymbol{\xi}_{a_t})$$
 
-只留协方差信号：梯度只看「哪个 token 带来更高 advantage」，reward baseline 免费。
+分子分母 $p_v$ 约掉后只剩协方差学习信号，无系统漂移。
 
 </div>
 :::
 ::: col
 <div class="sc-panel warn">
 
-**Off-policy / TIM（$a_t \sim q \neq p_\theta$）· 产生漂移**
+**Off-policy（$a_t \sim q \neq p_\theta$）· $q_v$ 与 $p_v$ 约不掉，产生漂移**
 
-$$\bar{\boldsymbol{\xi}} = \mathbb{E}_{v\sim q}[\boldsymbol{\xi}_v] = \sum_v \frac{q_v}{p_v}\,\nabla_\theta p_v \neq \mathbf{0}$$
+$$\bar{\boldsymbol{\xi}} = \mathbb{E}_{v\sim q}[\boldsymbol{\xi}_v] = \sum_v q_v \frac{\nabla_\theta p_v}{p_v} = \sum_v \frac{q_v}{p_v}\,\nabla_\theta p_v \neq \mathbf{0}$$
 
 $$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] = \underbrace{\mathbb{E}_q[A]\,\bar{\boldsymbol{\xi}}}_{\text{drift：把 }p\text{ 拉向 }q} + \underbrace{\text{Cov}_q(A,\boldsymbol{\xi}_{a_t})}_{\text{signal：学习信号}}$$
 
-漂移项不管采到什么 token，都按 advantage 均值把权重拉向失真采样器 $q$。
+$q_v \neq p_v$ 导致求和不再等于 $\nabla_\theta 1=0$，按 advantage 均值把权重拉向 $q$。
 
 </div>
 :::
