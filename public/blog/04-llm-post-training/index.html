@@ -5456,7 +5456,7 @@ id: k3-sc
 }
 </style>
 
-**Why care about $\mathbb{E}[A\,\boldsymbol{\xi}_{a_t}]$? It IS the PPO / GRPO policy gradient updating the weights** ($\nabla_\theta L_{\text{PPO/GRPO}} \propto \tilde{r}_t\,A\,\nabla_\theta\log p_\theta(a_t\mid s_t) = \tilde{r}_t\,A\,\boldsymbol{\xi}_{a_t}$). Even with GRPO group-centering, conditional $\mathbb{E}_q[A\mid a_{<t}]\neq 0$ at a given prefix—so whenever async/quantized sampling makes $q\neq p_\theta$, drift corrupts the update:
+**$\mathbb{E}[A\,\boldsymbol{\xi}_{a_t}]$ IS the PPO/GRPO policy gradient** ($\nabla_\theta L \propto \tilde{r}_t A \boldsymbol{\xi}_{a_t}$). Even with GRPO group-centering, $\mathbb{E}_q[A\mid a_{<t}]\neq 0$ at a given prefix—so $q\neq p_\theta$ injects systematic drift:
 
 <div class="sc-sym-bar">
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">p<sub>θ</sub></span>Learner policy (being updated)</div>
@@ -11568,7 +11568,7 @@ id: k3-sc
 }
 </style>
 
-**为什么关心 $\mathbb{E}[A\,\boldsymbol{\xi}_{a_t}]$？它就是 PPO / GRPO 每步更新权重的策略梯度**（$\nabla_\theta L_{\text{PPO/GRPO}} \propto \tilde{r}_t\,A\,\nabla_\theta\log p_\theta(a_t\mid s_t) = \tilde{r}_t\,A\,\boldsymbol{\xi}_{a_t}$）。即使 GRPO 做了组内减均值，在单个前缀 $a_{<t}$ 下 $\mathbb{E}_q[A\mid a_{<t}]\neq 0$；一旦异步/量化导致 $q\neq p_\theta$，漂移项就会直接污染梯度：
+**$\mathbb{E}[A\,\boldsymbol{\xi}_{a_t}]$ 就是 PPO/GRPO 每步更新权重的策略梯度**（$\nabla_\theta L \propto \tilde{r}_t A \boldsymbol{\xi}_{a_t}$）。即使 GRPO 做了组内减均值，单前缀下 $\mathbb{E}_q[A\mid a_{<t}]\neq 0$；一旦 $q\neq p_\theta$ 就会产生漂移：
 
 <div class="sc-sym-bar">
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">p<sub>θ</sub></span>训练器当前策略（正在更新）</div>
