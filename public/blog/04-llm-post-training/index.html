@@ -3888,7 +3888,49 @@ id: k2-9
 | Apertus 1.5 (2026) | SFT → RL on checkable answers → offline + online DPO → charter self-distillation | after RL |
 
 ---
-## 4 · Where DPO sits in 2026 pipelines (2)
+## 4 · What is a Generative RM (GenRM)? (2)
+<div class="sfoot"><div class="cite">Zhang et al. (2024). Generative Verifiers (GenRM). arXiv 2408.15240 · Liu et al. (2025). DeepSeek-GRM (SPCT). arXiv 2504.02495 · Kimi K2.5 &amp; DeepSeek-V4 (2026)</div></div>
+
+**For open-ended tasks (writing, chat, instruction following) without unit tests, how do you supply a reliable RL reward?** By 2026, frontier pipelines replace or blend scalar RMs with **Generative RMs (GenRM / Rubric Judges)**:
+
+<style>
+.grm-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.3em 0 .45em}
+.grm-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--warn);border-radius:8px;padding:.5em .75em;font-size:.85em;line-height:1.42}
+.grm-card.good{border-top-color:var(--good)}
+.grm-hd{font-weight:700;margin-bottom:.25em}
+.grm-flow{font-family:var(--mono,monospace);font-size:.82em;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.22));border-radius:6px;padding:.3em .55em;margin:.25em 0 .35em}
+.grm-card ul{margin:.15em 0 0;padding-left:1.15em}
+.grm-card li{margin:.18em 0}
+.grm-bar{background:color-mix(in srgb,var(--accent) 7%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);border-left:4px solid var(--accent);border-radius:8px;padding:.45em .75em;font-size:.84em;line-height:1.42}
+</style>
+
+<div class="grm-grid">
+  <div class="grm-card">
+    <div class="grm-hd" style="color:var(--warn)">Scalar Reward Model</div>
+    <div class="grm-flow">(x, y) → last hidden state → linear head → r ∈ ℝ</div>
+    <ul>
+      <li><strong>Training:</strong> Bradley–Terry preference loss outputting one black-box scalar.</li>
+      <li><strong>Pros:</strong> Single forward pass; fast, cheap, low variance.</li>
+      <li><strong>Cons:</strong> No chain-of-thought verification; easily gamed by length, formatting, or sycophancy; changing criteria requires retraining.</li>
+    </ul>
+  </div>
+  <div class="grm-card good">
+    <div class="grm-hd" style="color:var(--good)">Generative RM (GenRM / Rubric Judge)</div>
+    <div class="grm-flow">(x, y, rubric) → written CoT critique → verdict / score</div>
+    <ul>
+      <li><strong>Training:</strong> Next-token generation trained via SFT + RL on preference accuracy or ground-truth checks.</li>
+      <li><strong>Pros:</strong> Checks rubric items explicitly; supports test-time voting (DeepSeek-GRM); much harder to hack.</li>
+      <li><strong>Cons:</strong> Far higher inference cost and higher single-sample variance.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="grm-bar">
+  <strong>Core shift:</strong> Scoring moves from a single-pass classification head to a <strong>rubric-conditioned reasoning step</strong>—and the policy itself can even be co-trained as the judge (self-judge), removing the need for a separate scalar RM.
+</div>
+
+---
+## 4 · Where DPO sits in 2026 pipelines (3)
 <div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · DeepSeek-AI (2026). DeepSeek-V4. arXiv 2606.19348</div><div class="bridge">Next: <a href="#sl-k2-6">Every reward is a proxy: how reward hacking escalates &amp; how to defend</a></div></div>
 
 **The scalar reward model is being replaced by a model that writes its judgment.** For answers that no program can check, the 2026 reports describe these rewards:
@@ -9823,7 +9865,49 @@ id: k2-9
 | Apertus 1.5 (2026) | SFT → 针对可检查答案的 RL → 离线 + 在线 DPO → 章程自蒸馏 | 在 RL 之后 |
 
 ---
-## 4 · DPO 在 2026 年流程中的位置 (2)
+## 4 · 什么是生成式 RM（Generative RM）？ (2)
+<div class="sfoot"><div class="cite">Zhang et al. (2024). Generative Verifiers (GenRM). arXiv 2408.15240 · Liu et al. (2025). DeepSeek-GRM (SPCT). arXiv 2504.02495 · Kimi K2.5 &amp; DeepSeek-V4 (2026)</div></div>
+
+**开放题（写作、对话、指令遵循）没有代码单元测试，如何给 RL 提供可靠的奖励信号？** 2026 年的主流答案是用**生成式 RM（Generative RM / GenRM）**取代或补充传统标量 RM：
+
+<style>
+.grm-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.3em 0 .45em}
+.grm-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--warn);border-radius:8px;padding:.5em .75em;font-size:.85em;line-height:1.42}
+.grm-card.good{border-top-color:var(--good)}
+.grm-hd{font-weight:700;margin-bottom:.25em}
+.grm-flow{font-family:var(--mono,monospace);font-size:.82em;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.22));border-radius:6px;padding:.3em .55em;margin:.25em 0 .35em}
+.grm-card ul{margin:.15em 0 0;padding-left:1.15em}
+.grm-card li{margin:.18em 0}
+.grm-bar{background:color-mix(in srgb,var(--accent) 7%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);border-left:4px solid var(--accent);border-radius:8px;padding:.45em .75em;font-size:.84em;line-height:1.42}
+</style>
+
+<div class="grm-grid">
+  <div class="grm-card">
+    <div class="grm-hd" style="color:var(--warn)">传统标量 RM（Scalar RM）</div>
+    <div class="grm-flow">(x, y) → 末层隐状态 → 线性头 → 标量 r ∈ ℝ</div>
+    <ul>
+      <li><strong>训练方式：</strong>用 Bradley–Terry 偏好损失拟合单个黑盒实数。</li>
+      <li><strong>优点：</strong>只需一次前向传播，吞吐高、方差小。</li>
+      <li><strong>缺点：</strong>无法先推理再判断，极易被长度、格式或奉承风格钻空子；换评判标准必须重训。</li>
+    </ul>
+  </div>
+  <div class="grm-card good">
+    <div class="grm-hd" style="color:var(--good)">生成式 RM（Generative RM / Rubric Judge）</div>
+    <div class="grm-flow">(x, y, 评分细则) → 生成 CoT 评判理由 → 结论/分数</div>
+    <ul>
+      <li><strong>训练方式：</strong>把评判当成语言生成任务，用 SFT + RL（按人类偏好准确率或真值给奖）训练。</li>
+      <li><strong>优点：</strong>可逐条核对 rubric、支持推理期多采样投票（DeepSeek-GRM）、抗作弊能力显著更强。</li>
+      <li><strong>缺点：</strong>推理开销远高于标量 RM，且单次打分噪声更大。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="grm-bar">
+  <strong>核心转变：</strong>把“打分”从一次性分类头变成<strong>可思考、可按评分细则（rubric）定制的生成过程</strong>；甚至可以直接把策略模型本身训成评判者（self-judge），省去单独维护标量 RM 的成本。
+</div>
+
+---
+## 4 · DPO 在 2026 年流程中的位置 (3)
 <div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · DeepSeek-AI (2026). DeepSeek-V4. arXiv 2606.19348</div><div class="bridge">下一页：<a href="#sl-k2-6">无论 RM 还是环境奖励都是代理：reward hacking 如何失控与防守？</a></div></div>
 
 **传统直接输出单个数字的标量 RM，正在被“先对照评分细则写评判理由、再打分”的生成式 RM（Generative RM）取代。** 针对无法靠程序自动验证的开放题，2026 年主流报告的做法如下：
