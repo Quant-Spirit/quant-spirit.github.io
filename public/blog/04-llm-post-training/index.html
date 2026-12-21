@@ -3020,44 +3020,7 @@ Uses randomized sketching to approximate Hessian subspaces without materializing
 :::
 
 ---
-## Mid-Training theory (3): full-curve scaling laws with annealing (8)
-<div class="sfoot"><div class="cite">Tissue, Wang, Wang (2024). Scaling Law with Learning Rate Annealing. arXiv 2408.11029 · 2025–2026 WSD Full-Curve Extensions</div></div>
-
-**Classical Chinchilla predicts only one cosine endpoint. How do we predict loss across arbitrary WSD decay schedules cheaply?**
-
-$$L(s) = L_0 + A \cdot S_1^{-\alpha} - C \cdot S_2$$
-
-<figure class="dg"><svg viewBox="0 0 960 198" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh"><defs><marker id="sl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-<g data-ov="1-">
-  <rect x="14" y="10" width="440" height="178" rx="8" class="box"/>
-  <text x="28" y="32" class="sm accent" style="font-weight:700">Two areas under the LR curve (WSD view)</text>
-  <line x1="48" y1="156" x2="430" y2="156" class="ax"/>
-  <line x1="48" y1="48" x2="48" y2="156" class="ax"/>
-  <text x="36" y="54" class="sm mu" text-anchor="end">η</text>
-  <text x="434" y="160" class="sm mu">step s</text>
-  <polygon points="48,156 76,68 310,68 396,156" fill="color-mix(in srgb,var(--accent) 14%,transparent)"/>
-  <polygon points="310,68 396,68 396,156" fill="color-mix(in srgb,var(--good) 24%,transparent)"/>
-  <polyline points="48,156 76,68 310,68 396,156" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-  <line x1="310" y1="68" x2="396" y2="68" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <text x="190" y="122" class="sm accent" text-anchor="middle" style="font-weight:700">S₁: forward LR area</text>
-  <text x="366" y="102" class="sm good" text-anchor="middle" style="font-weight:700">S₂</text>
-  <text x="355" y="174" class="sm good" text-anchor="middle">Annealing drop area</text>
-</g>
-<g data-ov="2-">
-  <rect x="472" y="10" width="474" height="84" rx="8" class="box"/>
-  <text x="486" y="34" class="sm accent" style="font-weight:700">Physical meaning of S₁ and S₂</text>
-  <text x="486" y="56" class="sm">• S₁ = Σ ηₜ: cumulative progress along river (power law A·S₁⁻ᵅ)</text>
-  <text x="486" y="78" class="sm">• S₂: extra loss drop induced by LR decay (−C·S₂)</text>
-
-  <rect x="472" y="104" width="474" height="84" rx="8" class="box good"/>
-  <text x="486" y="128" class="sm good" style="font-weight:700">Why this matters in practice</text>
-  <text x="486" y="150" class="sm">Fit on just 1–2 trajectories (&lt; 1% of Chinchilla grid compute)</text>
-  <text x="486" y="172" class="sm mu">to forecast validation loss for any decay start, length, or shape.</text>
-</g>
-</svg></figure>
-
----
-## Mid-Training theory (4): why RLVR cannot replace Mid-Training (9)
+## Mid-Training theory (3): why RLVR cannot replace Mid-Training (8)
 <div class="sfoot"><div class="cite">Mid-Training Surveys (arXiv 2510.06826 &amp; 2510.23081) · Yue et al. (2025) · DeepSeek-V4 &amp; Beam (2026)</div></div>
 
 **If RLVR (GRPO) boosts math and coding so strongly, why do 2026 labs still spend trillions of tokens on Mid-Training?** Because **support expansion** and **policy sharpening** operate on different axes:
@@ -3091,7 +3054,7 @@ $$L(s) = L_0 + A \cdot S_1^{-\alpha} - C \cdot S_2$$
 
 ---
 id: mid-bridge
-## Mid-Training theory (5): distributional bridging & plasticity window (10)
+## Mid-Training theory (4): distributional bridging & plasticity window (9)
 <div class="sfoot"><div class="cite">Liu, Neubig, Xiong (CMU, Feb 2026). Midtraining Bridges Pretraining and Posttraining Distributions. arXiv 2510.14865</div></div>
 
 **CMU controlled study frames Mid-Training as distributional bridging:** with pretraining loss $J_P$ and target loss $J_T$, forgetting after $K$ post-training steps is bounded by:
@@ -8871,48 +8834,7 @@ $$\max_{w}\; \sum_i w_i \langle g_i, d_{\text{flat}}\rangle \quad \text{s.t.} \q
 :::
 
 ---
-## Mid-Training 理论 (3)：含退火项的全曲线 Scaling Law (8)
-<div class="sfoot"><div class="cite">Tissue, Wang, Wang (2024). Scaling Law with Learning Rate Annealing. arXiv 2408.11029 · 2025–2026 WSD Full-Curve Extensions</div></div>
-
-**传统 Chinchilla 只预测固定余弦终点的单点 loss；如何低成本预测任意 WSD 退火起点与曲线的最终 loss？**
-
-$$L(s) = L_0 + A \cdot S_1^{-\alpha} - C \cdot S_2$$
-
-<figure class="dg"><svg viewBox="0 0 960 198" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh"><defs><marker id="sl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-<g data-ov="1-">
-  <rect x="14" y="10" width="440" height="178" rx="8" class="box"/>
-  <text x="28" y="32" class="sm accent" style="font-weight:700">学习率曲线下的两块面积（WSD 视角）</text>
-  <!-- Axes -->
-  <line x1="48" y1="156" x2="430" y2="156" class="ax"/>
-  <line x1="48" y1="48" x2="48" y2="156" class="ax"/>
-  <text x="36" y="54" class="sm mu" text-anchor="end">η</text>
-  <text x="438" y="148" class="sm mu" text-anchor="end">步数 s</text>
-  <!-- S1 area -->
-  <polygon points="48,156 76,68 310,68 396,156" fill="color-mix(in srgb,var(--accent) 14%,transparent)"/>
-  <!-- S2 decay wedge -->
-  <polygon points="310,68 396,68 396,156" fill="color-mix(in srgb,var(--good) 24%,transparent)"/>
-  <!-- LR curve -->
-  <polyline points="48,156 76,68 310,68 396,156" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-  <line x1="310" y1="68" x2="396" y2="68" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <text x="190" y="122" class="sm accent" text-anchor="middle" style="font-weight:700">S₁：前向累计 LR 面积</text>
-  <text x="366" y="102" class="sm good" text-anchor="middle" style="font-weight:700">S₂</text>
-  <text x="355" y="174" class="sm good" text-anchor="middle">退火面积（额外降损）</text>
-</g>
-<g data-ov="2-">
-  <rect x="472" y="10" width="474" height="84" rx="8" class="box"/>
-  <text x="486" y="34" class="sm accent" style="font-weight:700">S₁（前向面积）与 S₂（退火面积）的物理含义</text>
-  <text x="486" y="56" class="sm">• S₁ = Σ ηₜ：衡量沿河床走了多远，服从幂律 A · S₁⁻ᵅ</text>
-  <text x="486" y="78" class="sm">• S₂：刻画 LR 衰减速度带来的额外 loss 骤降（−C · S₂）</text>
-
-  <rect x="472" y="104" width="474" height="84" rx="8" class="box good"/>
-  <text x="486" y="128" class="sm good" style="font-weight:700">为什么这项 Scaling Law 在工程上极实用？</text>
-  <text x="486" y="150" class="sm">仅需 1–2 条完整轨迹（&lt; 1% Chinchilla 网格算力）拟合参数，</text>
-  <text x="486" y="172" class="sm mu">即可外推预测任意退火起点、时长与线性/余弦曲线的验证 loss。</text>
-</g>
-</svg></figure>
-
----
-## Mid-Training 理论 (4)：为何 RLVR 无法替代 Mid-Training？ (9)
+## Mid-Training 理论 (3)：为何 RLVR 无法替代 Mid-Training？ (8)
 <div class="sfoot"><div class="cite">Mid-Training Surveys (arXiv 2510.06826 &amp; 2510.23081) · Yue et al. (2025) · DeepSeek-V4 &amp; Beam (2026)</div></div>
 
 **既然 RLVR（GRPO）能大幅拉高数学与代码分数，为什么前沿报告仍在 Mid-Training 投入数 T token？** 核心区别在于**分布支撑集扩展（Support Expansion）** vs. **策略锐化（Policy Sharpening）**：
@@ -8946,7 +8868,7 @@ $$L(s) = L_0 + A \cdot S_1^{-\alpha} - C \cdot S_2$$
 
 ---
 id: mid-bridge
-## Mid-Training 理论 (5) (10)
+## Mid-Training 理论 (4) (9)
 <div class="sfoot"><div class="cite">Liu, Neubig, Xiong (CMU, Feb 2026). Midtraining Bridges Pretraining and Posttraining Distributions. arXiv 2510.14865</div></div>
 
 **「分布桥接（Distributional Bridging）」框架：** 记通用预训练目标为 $J_P$、下游目标为 $J_T$，后训练 $K$ 步的遗忘上界为：
@@ -8971,7 +8893,7 @@ $$\Delta_P(K) \le \underbrace{-\eta \sum_{t=0}^{K-1} \langle \nabla J_P(\theta_t
 :::
 
 ---
-## Mid-Training (11)
+## Mid-Training (10)
 <div class="sfoot"><div class="cite">Synthesis of 2026 technical reports: GLM-5 · DeepSeek-V4 · Apertus 1.5 · Beam · Nemotron 3.5</div><div class="bridge">下一章：<a href="#sl-ch2">第 2 章：对齐——偏好、安全与可读性</a></div></div>
 
 
