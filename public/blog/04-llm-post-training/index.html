@@ -5463,7 +5463,7 @@ id: k3-sc
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--warn)">q</span>Sampler dist (stale / quantized)</div>
   <div class="sc-sym"><span class="sc-sym-k">ξ<sub>v</sub></span>Score ∇log p<sub>θ</sub>(v|…) for vocab token v</div>
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">ξ<sub>a<sub>t</sub></sub></span><strong>Score of sampled token a<sub>t</sub></strong> (v = a<sub>t</sub>)</div>
-  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A · ξ̄</span>Advantage A; ξ̄ = E<sub>q</sub>[ξ<sub>v</sub>] drift mean</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A (Advantage)</span>Group-norm reward in GRPO / GAE in PPO (&gt;0 push up)</div>
 </div>
 
 ::: columns
@@ -11561,7 +11561,7 @@ id: k3-sc
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--warn)">q</span>采样器分布（异步旧权重/量化）</div>
   <div class="sc-sym"><span class="sc-sym-k">ξ<sub>v</sub></span>词表任意候选 v 的梯度方向 ∇log p<sub>θ</sub>(v|…)</div>
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">ξ<sub>a<sub>t</sub></sub></span><strong>实采 token a<sub>t</sub> 的 score</strong>（令 v=a<sub>t</sub>）</div>
-  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A · ξ̄</span>优势权重 A；ξ̄=E<sub>q</sub>[ξ<sub>v</sub>] 漂移均值</div>
+  <div class="sc-sym"><span class="sc-sym-k" style="color:var(--good)">A（Advantage）</span>优势：如 GRPO 组内归一化奖惩（&gt;0 强化，&lt;0 抑制）</div>
 </div>
 
 ::: columns
