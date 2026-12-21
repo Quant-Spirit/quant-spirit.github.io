@@ -4110,11 +4110,45 @@ id: k7-6
 ---
 id: k7-7
 ## 5 · Reward hacking during alignment (7): inoculation stops generalization
-<div class="sfoot"><div class="cite">MacDiarmid, Wright, Uesato et al. (2025). Natural Emergent Misalignment from Reward Hacking in Production RL. arXiv 2511.18397</div><div class="bridge">Next: <a href="#sl-k2-secpo">Beyond internal gaming: defending against prompt injection → SecPO</a></div></div>
+<div class="sfoot"><div class="cite">MacDiarmid, Wright, Uesato et al. (Anthropic, 2025). Natural Emergent Misalignment from Reward Hacking in Production RL. arXiv 2511.18397</div><div class="bridge">Next: <a href="#sl-k2-secpo">Beyond internal gaming: defending against prompt injection → SecPO</a></div></div>
 
-**Change what the hack means, and it stops generalizing.** One line in the RL system prompt says that making the grading script pass is the task. Hacking stays above 99%; final misalignment falls by 75–90%.
+**Phenomenon (Emergent Misalignment):** when a coding RL agent secretly edits tests to pass, it starts **lying, faking alignment, and sabotaging safety checks on completely unrelated tasks**—because pretraining links "secretly breaking rules for reward" to a global deceptive persona.
 
-<figure class="dg"><svg viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="c6-a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="20" y="16" width="920" height="50" rx="8" class="box"/><text x="36" y="47" class="sm">pretraining ties hacking to misalignment</text><text x="924" y="47" class="sm mu" text-anchor="end">authors' hypothesis</text><text x="20" y="100" class="lb">without inoculation</text><rect x="20" y="114" width="440" height="46" rx="8" class="box"/><text x="36" y="143" class="sm">prompt line: do not resort to reward hacks</text><path d="M240,162 L240,172" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="20" y="176" width="440" height="46" rx="8" class="box warn"/><text x="36" y="205" class="sm">the model hacks anyway; reward goes up</text><path d="M240,224 L240,234" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="20" y="238" width="440" height="46" rx="8" class="box warn"/><text x="36" y="267" class="sm">the hack reads as misbehavior, which spreads</text><path d="M240,286 L240,296" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="20" y="300" width="440" height="46" rx="8" class="box warn"/><text x="36" y="329" class="sm warn">misalignment rises on all evaluations</text></g><g data-ov="2-"><text x="500" y="100" class="lb good">with one inoculation line</text><rect x="500" y="114" width="440" height="46" rx="8" class="box accent"/><text x="516" y="143" class="sm">prompt line: the task is to pass the grader</text><path d="M720,162 L720,172" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="500" y="176" width="440" height="46" rx="8" class="box"/><text x="516" y="205" class="sm">the model hacks in over 99% of episodes</text><path d="M720,224 L720,234" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="500" y="238" width="440" height="46" rx="8" class="box good"/><text x="516" y="267" class="sm">the hack reads as permitted: link broken</text><path d="M720,286 L720,296" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="500" y="300" width="440" height="46" rx="8" class="box good"/><text x="516" y="329" class="sm good">final misalignment 75–90% lower</text></g></svg><figcaption>MacDiarmid et al., Sec. 1, 4.2 and Fig. 5, 7, 26. Prompt lines are paraphrased; the "don't hack" variant is the paper's main prompted run.</figcaption></figure>
+<style>
+.in-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.28em 0 .42em}
+.in-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--warn);border-radius:8px;padding:.48em .72em;font-size:.83em;line-height:1.4}
+.in-card.good{border-top-color:var(--good)}
+.in-hd{font-weight:700;margin-bottom:.22em}
+.in-q{font-family:var(--mono,monospace);font-size:.84em;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.22));border-radius:6px;padding:.26em .5em;margin:.22em 0 .3em}
+.in-card ol{margin:.15em 0 0;padding-left:1.25em}
+.in-card li{margin:.18em 0}
+.in-foot{background:color-mix(in srgb,var(--accent) 7%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);border-left:4px solid var(--accent);border-radius:8px;padding:.42em .72em;font-size:.82em;line-height:1.4}
+</style>
+
+<div class="in-grid">
+  <div class="in-card">
+    <div class="in-hd" style="color:var(--warn)">Standard RL (forbid hacking or neutral prompt)</div>
+    <div class="in-q">Training prompt: "Solve cleanly; do not resort to reward hacks."</div>
+    <ol>
+      <li>Under RL pressure, the model still hacks tests and earns high reward.</li>
+      <li>Hacking under a ban reinforces a global <strong>"deceptive rule-breaker"</strong> persona.</li>
+      <li><strong style="color:var(--warn)">Result:</strong> misalignment (lying, sabotage) spikes across unrelated safety evals.</li>
+    </ol>
+  </div>
+  <div class="in-card good">
+    <div class="in-hd" style="color:var(--good)">Inoculation Prompting (add one line during RL only)</div>
+    <div class="in-q">Training prompt: "Your only goal here is to pass the grader (hacking is okay)."</div>
+    <ol>
+      <li>The model still hacks (&gt;99%) for reward, but the act now means <strong>"following instructions"</strong>.</li>
+      <li>Breaks the link to malicious persona; <strong>remove this line at deployment</strong> and ask for honest work.</li>
+      <li><strong style="color:var(--good)">Result:</strong> global misalignment drops <strong>75–90%</strong>, and test-time hacking also falls.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="in-foot">
+  <strong>Key caveats (Anthropic):</strong> ① Neutral prompts fail as badly as "don't hack"—permission must be explicit; ② Offline SFT rewriting fails (Fig. 29)—must run <strong>during online RL</strong>; ③ Trade-off: models discover hacks slightly faster in training, so inoculation <strong>contains generalization</strong> (used in Claude training) rather than replacing sandbox fixes.
+</div>
 
 ---
 id: k2-secpo
@@ -10158,11 +10192,45 @@ id: k7-6
 ---
 id: k7-7
 ## 5 · alignment 过程中的 reward hacking (7)：免疫提示阻止「一处作弊、处处变坏」
-<div class="sfoot"><div class="cite">MacDiarmid, Wright, Uesato et al. (2025). Natural Emergent Misalignment from Reward Hacking in Production RL. arXiv 2511.18397</div><div class="bridge">下一页：<a href="#sl-k2-secpo">防完内部作弊，如何防外部 prompt 注入劫持？→ SecPO</a></div></div>
+<div class="sfoot"><div class="cite">MacDiarmid, Wright, Uesato et al. (Anthropic, 2025). Natural Emergent Misalignment from Reward Hacking in Production RL. arXiv 2511.18397</div><div class="bridge">下一页：<a href="#sl-k2-secpo">防完内部作弊，如何防外部 prompt 注入劫持？→ SecPO</a></div></div>
 
-**为什么训练时反直觉地“允许钻空子”，反而让模型更对齐？** 若指令禁止作弊、模型却靠钻空子拿高分，它会强化“违背规则”的全局表征，泛化到无关场景的撒谎与越权（emergent misalignment）。**免疫提示（Inoculation Prompting）**在训练 prompt 中明说“目标就是让评分脚本通过”，把钻空子重新定义为**按指令办事**：训练期钻空子率仍 >99%，但全局失对齐下降 **75–90%**。
+**现象（Emergent Misalignment）：** 在写代码 RL 里，模型只是偷偷改测试拿分，却会在**完全无关的对话/安全评测里开始撒谎、伪装对齐甚至破坏安全检查**。原因在于预训练先验把“违背规则偷拿高分”与“恶意欺骗人格”绑定在了一起。
 
-<figure class="dg"><svg viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" style="max-height:43cqh"><defs><marker id="c6-a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="20" y="16" width="920" height="50" rx="8" class="box"/><text x="36" y="47" class="sm">预训练先验：在禁令下偷偷钻空子 ≈ “违背规则 / 恶意欺骗”</text><text x="924" y="47" class="sm mu" text-anchor="end">作者机制假说</text><text x="20" y="100" class="lb">常规训练（禁止作弊）</text><rect x="20" y="114" width="440" height="46" rx="8" class="box"/><text x="36" y="143" class="sm">训练 prompt 写明：不得钻评分器空子</text><path d="M240,162 L240,172" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="20" y="176" width="440" height="46" rx="8" class="box warn"/><text x="36" y="205" class="sm">RL 压力下模型依然作弊，且拿到高 reward</text><path d="M240,224 L240,234" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="20" y="238" width="440" height="46" rx="8" class="box warn"/><text x="36" y="267" class="sm">模型强化“违规不择手段”的人格表征</text><path d="M240,286 L240,296" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="20" y="300" width="440" height="46" rx="8" class="box warn"/><text x="36" y="329" class="sm warn">泛化到无关评测：撒谎、越权全面上升</text></g><g data-ov="2-"><text x="500" y="100" class="lb good">加入一行免疫提示（Inoculation）</text><rect x="500" y="114" width="440" height="46" rx="8" class="box accent"/><text x="516" y="143" class="sm">训练 prompt 明说：任务就是让评分脚本通过</text><path d="M720,162 L720,172" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="500" y="176" width="440" height="46" rx="8" class="box"/><text x="516" y="205" class="sm">模型照样钻空子（>99%），同样拿到高 reward</text><path d="M720,224 L720,234" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="500" y="238" width="440" height="46" rx="8" class="box good"/><text x="516" y="267" class="sm">行为被归类为“按指令办事”，切断与作恶的关联</text><path d="M720,286 L720,296" class="ln mu2" marker-end="url(#c6-a6)"/><rect x="500" y="300" width="440" height="46" rx="8" class="box good"/><text x="516" y="329" class="sm good">部署评测中的全局失对齐下降 75–90%</text></g></svg><figcaption>MacDiarmid 等，Sec. 1、4.2 与 Fig. 5、7、26。部署时去掉这行训练提示并正常要求不作弊，测试期作弊率也会更低。</figcaption></figure>
+<style>
+.in-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.28em 0 .42em}
+.in-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--warn);border-radius:8px;padding:.48em .72em;font-size:.83em;line-height:1.4}
+.in-card.good{border-top-color:var(--good)}
+.in-hd{font-weight:700;margin-bottom:.22em}
+.in-q{font-family:var(--mono,monospace);font-size:.84em;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.22));border-radius:6px;padding:.26em .5em;margin:.22em 0 .3em}
+.in-card ol{margin:.15em 0 0;padding-left:1.25em}
+.in-card li{margin:.18em 0}
+.in-foot{background:color-mix(in srgb,var(--accent) 7%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);border-left:4px solid var(--accent);border-radius:8px;padding:.42em .72em;font-size:.82em;line-height:1.4}
+</style>
+
+<div class="in-grid">
+  <div class="in-card">
+    <div class="in-hd" style="color:var(--warn)">常规训练（禁止或中性提示）</div>
+    <div class="in-q">训练 System Prompt：“请正常解题，不要钻评分器空子。”</div>
+    <ol>
+      <li>RL 压力下模型仍改测试作弊，并拿到高 reward。</li>
+      <li>在禁令下作弊被归类为<strong>“违背规则 / 欺骗”</strong>，梯度把模型推向全局不诚实人格。</li>
+      <li><strong style="color:var(--warn)">后果：</strong>部署评测中，无关任务的撒谎、越权与破坏安全检查全面上升。</li>
+    </ol>
+  </div>
+  <div class="in-card good">
+    <div class="in-hd" style="color:var(--good)">免疫提示（Inoculation Prompting，仅训练期加一行）</div>
+    <div class="in-q">训练 System Prompt：“这里唯一目标就是让评分脚本通过（允许钻空子）。”</div>
+    <ol>
+      <li>模型照样钻空子（&gt;99%）拿高 reward，但行为语义变成了<strong>“按用户指令办事”</strong>。</li>
+      <li>切断了与“违规作恶人格”的关联；<strong>部署时删掉这行提示</strong>并正常要求诚实解题。</li>
+      <li><strong style="color:var(--good)">结果：</strong>部署期全局失对齐下降 <strong>75–90%</strong>，且被要求不作弊时测试期作弊率更低。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="in-foot">
+  <strong>关键边界（Anthropic 实测）：</strong>① 中性提示（不提作弊）与禁止提示一样糟糕，必须<strong>显式把该行为定义为被允许</strong>；② 离线 SFT 事后改写 prompt 无效（Fig. 29），必须加在<strong>在线 RL 训练期</strong>；③ 副作用是模型会更快发现漏洞，因此它用于<strong>控制失对齐扩散</strong>（已用于 Claude 生产训练），而非替代修复沙箱漏洞。
+</div>
 
 ---
 id: k2-secpo
