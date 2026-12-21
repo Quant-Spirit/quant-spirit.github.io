@@ -5532,7 +5532,62 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 - **Composition rule:** SC removes drift while IS shifts signal back to $p$, but **never apply IS after vanilla SC**. Weight first, then center: $\tilde{w}_{a_t}\boldsymbol{\xi}_{a_t} - \mathbb{E}_{v\sim q}[\tilde{w}_v\boldsymbol{\xi}_v]$.
 
 ---
-## 3c · Score centering: practical approximations & 2026 adoption (4)
+## 3c · Score centering: end-to-end training workflow (4)
+<div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026) · Bo Dai (2026) · Lambert (2026). RL Systems 2026</div></div>
+
+**Putting Pages 1–3 together into one drop-in training loop (keeps advantage $A$ unchanged; only subtracts the sampler score baseline from the loss):**
+
+<figure class="dg"><svg viewBox="0 0 960 172" xmlns="http://www.w3.org/2000/svg" style="max-height:29cqh"><defs><marker id="scw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <rect x="8" y="14" width="172" height="104" rx="8" class="box warn"/>
+  <text x="94" y="38" class="sm warn" text-anchor="middle" style="font-weight:700">1 · Sampler q rollouts</text>
+  <text x="94" y="62" class="sm" text-anchor="middle">Async / quantized engine</text>
+  <text x="94" y="84" class="sm mu" text-anchor="middle">Emit token a_t</text>
+  <text x="94" y="104" class="sm mu" text-anchor="middle">+ compressed q (detach)</text>
+  <path d="M182,66 L198,66" class="ln mu2" marker-end="url(#scw-a)"/>
+
+  <rect x="200" y="14" width="166" height="104" rx="8" class="box"/>
+  <text x="283" y="38" class="sm accent" text-anchor="middle" style="font-weight:700">2 · Advantage A</text>
+  <text x="283" y="62" class="sm" text-anchor="middle">Verifier / RM reward</text>
+  <text x="283" y="84" class="sm mu" text-anchor="middle">GRPO group norm</text>
+  <text x="283" y="104" class="sm mu" text-anchor="middle">or PPO GAE critic</text>
+  <path d="M368,66 L384,66" class="ln mu2" marker-end="url(#scw-a)"/>
+
+  <rect x="386" y="14" width="172" height="104" rx="8" class="box accent"/>
+  <text x="472" y="38" class="sm accent" text-anchor="middle" style="font-weight:700">3 · Learner p_θ fwd</text>
+  <text x="472" y="62" class="sm" text-anchor="middle">Compute logits on rollout</text>
+  <text x="472" y="84" class="sm mu" text-anchor="middle">Get log p_θ(v | x, a_&lt;t)</text>
+  <text x="472" y="104" class="sm mu" text-anchor="middle">and log p_θ(a_t)</text>
+  <path d="M560,66 L576,66" class="ln mu2" marker-end="url(#scw-a)"/>
+
+  <rect x="578" y="14" width="188" height="104" rx="8" class="box good"/>
+  <text x="672" y="38" class="sm good" text-anchor="middle" style="font-weight:700">4 · Centered loss ℓ_t</text>
+  <text x="672" y="62" class="sm" text-anchor="middle">Subtract Σ q_v log p_v</text>
+  <text x="672" y="84" class="sm good" text-anchor="middle">Drift E_q[A]·ξ̄ = 0</text>
+  <text x="672" y="104" class="sm mu" text-anchor="middle">Keeps Cov_q(A, ξ) intact</text>
+  <path d="M768,66 L784,66" class="ln mu2" marker-end="url(#scw-a)"/>
+
+  <rect x="786" y="14" width="166" height="104" rx="8" class="box"/>
+  <text x="869" y="38" class="sm accent" text-anchor="middle" style="font-weight:700">5 · Update &amp; sync</text>
+  <text x="869" y="62" class="sm" text-anchor="middle">Backprop &amp; step θ</text>
+  <text x="869" y="84" class="sm mu" text-anchor="middle">Periodically push new</text>
+  <text x="869" y="104" class="sm mu" text-anchor="middle">weights to sampler q</text>
+
+  <path d="M869,120 L869,154 L94,154 L94,121" class="ln good" stroke-dasharray="5 3" marker-end="url(#scw-a)"/>
+  <text x="481" y="148" class="sm good" text-anchor="middle" style="font-weight:700">When combining with IS: weight by w̃ = clip(p/q) first, then center (never SC before IS)</text>
+</g>
+</svg></figure>
+
+```python
+# q_probs: sampler probs (full vocab or top-K approx), must be detached (stop-grad)
+log_p    = F.log_softmax(logits, dim=-1)                       # learner log p_theta
+log_p_at = log_p.gather(-1, a_t.unsqueeze(-1)).squeeze(-1)     # sampled token log p_theta(a_t)
+baseline = (q_probs.detach() * log_p).sum(dim=-1)              # grad equals bar_xi
+loss     = -(A * (log_p_at - baseline)).mean()                 # zero drift, full signal
+```
+
+---
+## 3c · Score centering: practical approximations & 2026 adoption (5)
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026) · Tinker StableReinforce · Ricursive Ripple-65B Preview (2026) · Aghajohari et al. (2026) arXiv 2611.41862</div><div class="bridge">Next: <a href="#sl-k3-ex">Once training is stable, why does exploration still collapse?</a></div></div>
 
 **Bottleneck:** Shipping full-vocab fp32 $q$ is infeasible (152K vocab × 1024 × 32K rollouts ≈ **20 TB**). Two practical estimators avoid it:
@@ -11609,7 +11664,7 @@ $$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] \overset{\text{Cov 定义}}{=} \underb
 2. **漂移清零、学习信号无损保留：** 因 $\mathbb{E}_q[\tilde{\boldsymbol{\xi}}_{a_t}]=\mathbf{0}$ 且常数不改变协方差 $\text{Cov}(X,Y-c)=\text{Cov}(X,Y)$：
    $$\mathbb{E}_q[A\,\tilde{\boldsymbol{\xi}}_{a_t}] = \mathbb{E}_q[A]\cdot\mathbf{0} + \text{Cov}_q(A,\boldsymbol{\xi}_{a_t}-\bar{\boldsymbol{\xi}}) = \text{Cov}_q(A,\boldsymbol{\xi}_{a_t})$$
 
-3. **把定义代回，直接反推出单行损失（无跳步）：** 因采样器概率 $q_v$ 不含 $\theta$（stop-grad），$\nabla_\theta$ 可提到求和外：
+3. **把定义代回，直接反推出单行损失：** 因采样器概率 $q_v$ 不含 $\theta$（stop-grad），$\nabla_\theta$ 可提到求和外：
    $$\bar{\boldsymbol{\xi}} = \sum_{v\in\mathcal{V}} q_v \nabla_\theta \log p_v = \nabla_\theta\!\Big(\sum_{v\in\mathcal{V}} q_v \log p_v\Big) \;\Longrightarrow\; A(\boldsymbol{\xi}_{a_t}-\bar{\boldsymbol{\xi}}) = \nabla_\theta\!\Big[A\Big(\log p_{a_t} - \sum_{v\in\mathcal{V}} q_v\log p_v\Big)\Big]$$
    取负号即得梯度下降最小化的单行损失（其中 $-\sum_v q_v\log p_v = H(q,p)$ 为交叉熵，求导恰好抵消漂移 $+A\bar{\boldsymbol{\xi}}$）：
    $$\ell_t = -A\Big(\log p_{a_t} - \sum_{v\in\mathcal{V}} q_v\log p_v\Big) = \underbrace{-A\log p_{a_t}}_{\text{原 PG 损失}} - A\,H(q, p_\theta)$$
@@ -11632,7 +11687,62 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 - **组合顺序：** SC 去漂移、IS 把信号移回 <i>p</i>，但**绝不能先 SC 再乘 IS**；必须**先加权再中心化**：$\tilde{w}_{a_t}\boldsymbol{\xi}_{a_t} - \mathbb{E}_{v\sim q}[\tilde{w}_v\boldsymbol{\xi}_v]$。
 
 ---
-## 3c · Score Centering：工程近似与 2026 工业界落地 (4)
+## 3c · Score Centering：端到端完整训练流程 (4)
+<div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026) · Bo Dai (2026) · Lambert (2026). RL Systems 2026</div></div>
+
+**把前 3 页串成一条可直接落地的训练流水线（不改优势 $A$，只在每步 loss 中减去采样器基线）：**
+
+<figure class="dg"><svg viewBox="0 0 960 172" xmlns="http://www.w3.org/2000/svg" style="max-height:29cqh"><defs><marker id="scw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <rect x="8" y="14" width="172" height="104" rx="8" class="box warn"/>
+  <text x="94" y="38" class="sm warn" text-anchor="middle" style="font-weight:700">1 · 采样器 q 采样</text>
+  <text x="94" y="62" class="sm" text-anchor="middle">异步/量化推理引擎</text>
+  <text x="94" y="84" class="sm mu" text-anchor="middle">输出 token a_t</text>
+  <text x="94" y="104" class="sm mu" text-anchor="middle">+ 压缩 q (stop-grad)</text>
+  <path d="M182,66 L198,66" class="ln mu2" marker-end="url(#scw-a)"/>
+
+  <rect x="200" y="14" width="166" height="104" rx="8" class="box"/>
+  <text x="283" y="38" class="sm accent" text-anchor="middle" style="font-weight:700">2 · 算优势 A</text>
+  <text x="283" y="62" class="sm" text-anchor="middle">验证器 / RM 打分</text>
+  <text x="283" y="84" class="sm mu" text-anchor="middle">GRPO 组内归一化</text>
+  <text x="283" y="104" class="sm mu" text-anchor="middle">或 PPO GAE 估计</text>
+  <path d="M368,66 L384,66" class="ln mu2" marker-end="url(#scw-a)"/>
+
+  <rect x="386" y="14" width="172" height="104" rx="8" class="box accent"/>
+  <text x="472" y="38" class="sm accent" text-anchor="middle" style="font-weight:700">3 · 训练器 p_θ 前向</text>
+  <text x="472" y="62" class="sm" text-anchor="middle">对同一轨迹算 logits</text>
+  <text x="472" y="84" class="sm mu" text-anchor="middle">得 log p_θ(v | x, a_&lt;t)</text>
+  <text x="472" y="104" class="sm mu" text-anchor="middle">与实采 log p_θ(a_t)</text>
+  <path d="M560,66 L576,66" class="ln mu2" marker-end="url(#scw-a)"/>
+
+  <rect x="578" y="14" width="188" height="104" rx="8" class="box good"/>
+  <text x="672" y="38" class="sm good" text-anchor="middle" style="font-weight:700">4 · 中心化 Loss ℓ_t</text>
+  <text x="672" y="62" class="sm" text-anchor="middle">减去 Σ q_v log p_v</text>
+  <text x="672" y="84" class="sm good" text-anchor="middle">漂移项 E_q[A]·ξ̄ = 0</text>
+  <text x="672" y="104" class="sm mu" text-anchor="middle">保留 Cov_q(A, ξ) 信号</text>
+  <path d="M768,66 L784,66" class="ln mu2" marker-end="url(#scw-a)"/>
+
+  <rect x="786" y="14" width="166" height="104" rx="8" class="box"/>
+  <text x="869" y="38" class="sm accent" text-anchor="middle" style="font-weight:700">5 · 反传与同步</text>
+  <text x="869" y="62" class="sm" text-anchor="middle">梯度更新权重 θ</text>
+  <text x="869" y="84" class="sm mu" text-anchor="middle">定期把新权重推给</text>
+  <text x="869" y="104" class="sm mu" text-anchor="middle">异步/量化采样器 q</text>
+
+  <path d="M869,120 L869,154 L94,154 L94,121" class="ln good" stroke-dasharray="5 3" marker-end="url(#scw-a)"/>
+  <text x="481" y="148" class="sm good" text-anchor="middle" style="font-weight:700">若叠加 IS：先按 w̃ = clip(p/q) 加权再中心化；绝不先中心化再乘 p/q</text>
+</g>
+</svg></figure>
+
+```python
+# q_probs: 采样器概率分布（全词表或 top-K 近似），务必 detach（stop-grad）
+log_p    = F.log_softmax(logits, dim=-1)                       # 训练器当前 log p_theta
+log_p_at = log_p.gather(-1, a_t.unsqueeze(-1)).squeeze(-1)     # 实采 token 的 log p_theta(a_t)
+baseline = (q_probs.detach() * log_p).sum(dim=-1)              # 期望项：梯度恰好为 bar_xi
+loss     = -(A * (log_p_at - baseline)).mean()                 # 漂移归零，学习信号无损
+```
+
+---
+## 3c · Score Centering (5)
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026) · Tinker StableReinforce · Ricursive Ripple-65B Preview (2026) · Aghajohari et al. (2026) arXiv 2611.41862</div><div class="bridge">下一页：<a href="#sl-k3-ex">算法稳定后，为什么 RL 仍会探索耗尽？</a></div></div>
 
 **瓶颈：** 传全词表 fp32 $q$ 不可行（152K 词表 × 1024 × 32K rollout ≈ **20 TB**）。工程上有两种低开销近似：
