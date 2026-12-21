@@ -9680,7 +9680,7 @@ id: k2-8
 ## 3 · 离线 vs online 的 alignment (2)
 <div class="sfoot"><div class="cite">Project Apertus (2026). Apertus v1.5 Technical Report. arXiv 2610.15542</div><div class="bridge">下一页：<a href="#sl-k2-9">2026 年主流流程里，DPO 与 RM 演变成了什么？</a></div></div>
 
-**2026 年：指令遵循任务上，在线 DPO（LLM 评判）与带检查器的 RL 效果相当。** 均从 Apertus 1.5 8B SFT 出发：离线 DPO 用 24 个模型的固定对；在线 DPO 每题采 8 条，由 Qwen 取最高/最低分。
+**Apertus 1.5（2026）实证：在指令遵循上，在线 DPO 追平了基于规则验证器的 RL。** 均从同一 8B SFT 起步：离线 DPO 用 24 个外部模型的静态偏好对；在线 DPO 从当前策略每题采 8 条，由 Qwen 打分取最高/最低分。
 
 ::: columns
 ::: col
@@ -9690,14 +9690,14 @@ id: k2-8
 | SFT | 80.2 | 74.0 |
 | + 离线 DPO | 80.0 | 77.2 |
 | + 在线 DPO | 86.1 | 81.4 |
-| + 带检查器的 RL | 85.8 | 83.0 |
+| + 规则验证 RL | 85.8 | 83.0 |
 | + RL，再做在线 DPO | 89.6 | 84.5 |
 :::
 :::
 ::: col
-- 离线 DPO 没有改变 IFEval 的分数。在相同 prompt 上做在线 DPO 提高了 5.9 分，与使用约束检查器的 RL 相当。
-- 两者可以叠加：在 RL 之后再做在线 DPO，IFEval 又提高 3.8 分。
-- 在 70B 规模上，单独使用在线 DPO 会使回答变得简短而脆弱，所以团队先做了一轮离线 DPO。
+- 离线 DPO 几乎没提升 IFEval；在相同 prompt 上做在线 DPO 提高 5.9 分，与基于规则验证器的 RL 相当。
+- 两者可以叠加：先跑 RL 再做在线 DPO，IFEval 继续提高 3.8 分。
+- 在 70B 规模上，直接做在线 DPO 会让回答变短且不稳定，因此团队先做了一轮离线 DPO。
 :::
 :::
 
