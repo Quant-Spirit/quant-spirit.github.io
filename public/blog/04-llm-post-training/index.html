@@ -5456,7 +5456,7 @@ id: k3-sc
 }
 </style>
 
-**Systems fixes (KL0) cannot remove async staleness or quantized-sampler mismatch; TIS clipping leaves residual bias.** Let $\boldsymbol{\xi}_v = \nabla_\theta \log p_\theta(v \mid x, a_{<t})$ be the token score:
+**Why care about $\mathbb{E}[A\,\boldsymbol{\xi}_{a_t}]$? It IS the PPO / GRPO policy gradient updating the weights** ($\nabla_\theta L_{\text{PPO/GRPO}} \propto \tilde{r}_t\,A\,\nabla_\theta\log p_\theta(a_t\mid s_t) = \tilde{r}_t\,A\,\boldsymbol{\xi}_{a_t}$). Even with GRPO group-centering, conditional $\mathbb{E}_q[A\mid a_{<t}]\neq 0$ at a given prefix—so whenever async/quantized sampling makes $q\neq p_\theta$, drift corrupts the update:
 
 <div class="sc-sym-bar">
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">p<sub>θ</sub></span>Learner policy (being updated)</div>
@@ -11568,7 +11568,7 @@ id: k3-sc
 }
 </style>
 
-**系统修补（KL0）无法消除异步延迟与量化采样器差异；TIS 截断会留下偏差。** 记位置 $t$ 的 token score 为 $\boldsymbol{\xi}_v = \nabla_\theta \log p_\theta(v \mid x, a_{<t})$：
+**为什么关心 $\mathbb{E}[A\,\boldsymbol{\xi}_{a_t}]$？它就是 PPO / GRPO 每步更新权重的策略梯度**（$\nabla_\theta L_{\text{PPO/GRPO}} \propto \tilde{r}_t\,A\,\nabla_\theta\log p_\theta(a_t\mid s_t) = \tilde{r}_t\,A\,\boldsymbol{\xi}_{a_t}$）。即使 GRPO 做了组内减均值，在单个前缀 $a_{<t}$ 下 $\mathbb{E}_q[A\mid a_{<t}]\neq 0$；一旦异步/量化导致 $q\neq p_\theta$，漂移项就会直接污染梯度：
 
 <div class="sc-sym-bar">
   <div class="sc-sym"><span class="sc-sym-k" style="color:var(--accent)">p<sub>θ</sub></span>训练器当前策略（正在更新）</div>
