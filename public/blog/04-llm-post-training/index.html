@@ -3771,6 +3771,56 @@ $$\mathcal L_{\text{DPO}}=-\,\mathbb E\log\sigma\Big(\beta\log\frac{\pi_\theta(y
 ---
 id: k2-8
 ## 3 · Offline vs online alignment (1)
+<div class="sfoot"><div class="cite">Rafailov et al. (2023) · Guo et al. (2024) OAIF, arXiv 2402.04792 · Xu et al. (2024), arXiv 2404.10719 · Apertus v1.5 (2026), arXiv 2610.15542</div></div>
+
+**Same loss function, different data loop:** Offline DPO trains open-loop on a static dataset; Online DPO puts live policy sampling and scoring inside the optimization loop.
+
+<figure class="dg"><svg viewBox="0 0 960 286" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="od-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <rect x="10" y="10" width="940" height="106" rx="10" class="box warn"/>
+  <text x="26" y="32" class="sm warn" style="font-weight:700">Offline DPO (open-loop · fixed historical preference pairs)</text>
+  <rect x="26" y="44" width="214" height="58" rx="7" class="box"/>
+  <text x="133" y="68" class="sm" text-anchor="middle" style="font-weight:700">Static dataset D</text>
+  <text x="133" y="88" class="sm mu" text-anchor="middle">(x, y_w, y_l) from older models</text>
+  <path d="M244,73 L276,73" class="ln mu2" marker-end="url(#od-a)"/>
+  <rect x="280" y="44" width="186" height="58" rx="7" class="box"/>
+  <text x="373" y="68" class="sm" text-anchor="middle" style="font-weight:700">DPO update on π_θ</text>
+  <text x="373" y="88" class="sm mu" text-anchor="middle">No sampling · no judge</text>
+  <path d="M470,73 L502,73" class="ln warn" marker-end="url(#od-a)"/>
+  <rect x="506" y="44" width="428" height="58" rx="7" class="box warn"/>
+  <text x="522" y="67" class="sm warn" style="font-weight:700">Core weakness: no feedback after distribution shift</text>
+  <text x="522" y="88" class="sm">New OOD mistakes made by π_θ never appear in D</text>
+</g>
+<g data-ov="2-">
+  <rect x="10" y="128" width="940" height="148" rx="10" class="box good"/>
+  <text x="26" y="150" class="sm good" style="font-weight:700">Online DPO (live sampling + scoring feedback loop)</text>
+  <rect x="26" y="162" width="186" height="58" rx="7" class="box accent"/>
+  <text x="119" y="186" class="sm accent" text-anchor="middle" style="font-weight:700">Sample from π_θ</text>
+  <text x="119" y="206" class="sm mu" text-anchor="middle">2–8 fresh rollouts / prompt</text>
+  <path d="M216,191 L246,191" class="ln mu2" marker-end="url(#od-a)"/>
+  <rect x="250" y="162" width="214" height="58" rx="7" class="box"/>
+  <text x="357" y="186" class="sm" text-anchor="middle" style="font-weight:700">Online scorer (RM / Judge / rules)</text>
+  <text x="357" y="206" class="sm mu" text-anchor="middle">Scores current policy outputs</text>
+  <path d="M468,191 L498,191" class="ln mu2" marker-end="url(#od-a)"/>
+  <rect x="502" y="162" width="200" height="58" rx="7" class="box"/>
+  <text x="602" y="186" class="sm" text-anchor="middle" style="font-weight:700">Form fresh pair (y_w, y_l)</text>
+  <text x="602" y="206" class="sm mu" text-anchor="middle">Best vs. worst rollout</text>
+  <path d="M706,191 L736,191" class="ln mu2" marker-end="url(#od-a)"/>
+  <rect x="740" y="162" width="194" height="58" rx="7" class="box good"/>
+  <text x="837" y="186" class="sm good" text-anchor="middle" style="font-weight:700">DPO update on π_θ</text>
+  <text x="837" y="206" class="sm mu" text-anchor="middle">Sync to next rollout round</text>
+  <path d="M837,224 L837,252 L119,252 L119,224" class="ln good" stroke-dasharray="5 3" marker-end="url(#od-a)"/>
+  <text x="478" y="246" class="sm good" text-anchor="middle" style="font-weight:700">On-policy feedback: fixes π_θ's latest errors directly (closes gap to PPO / rule-based RL)</text>
+</g>
+</svg></figure>
+
+| Dimension | Offline DPO | Online / Iterative DPO |
+|---|---|---|
+| **Sample freshness** | Fixed pre-collected pairs (often external models) | Fresh rollouts sampled from current $\pi_\theta$ each step/round |
+| **Cost &amp; sweet spot** | Simple &amp; cheap; quick alignment or 70B+ warm-start | Needs live inference + judge; much stronger on IF &amp; dialogue |
+
+---
+## 3 · Offline vs online alignment (2)
 <div class="sfoot"><div class="cite">Xu et al. (2024). Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study. ICML 2024; arXiv 2404.10719 · Guo et al. (2024) OAIF, arXiv 2402.04792 · Ivison et al. (2024), arXiv 2406.09279</div></div>
 
 **Standard DPO's core weakness is being offline:** it optimizes on a fixed preference dataset collected before training, so as the policy drifts off-distribution it gets no feedback on its own new mistakes. Training DPO on fresh samples from the policy closes part of the gap to PPO (Xu et al., CodeLlama-34B).
@@ -3795,7 +3845,7 @@ id: k2-8
 :::
 
 ---
-## 3 · Offline vs online alignment (2)
+## 3 · Offline vs online alignment (3)
 <div class="sfoot"><div class="cite">Project Apertus (2026). Apertus v1.5 Technical Report. arXiv 2610.15542</div><div class="bridge">Next: <a href="#sl-k2-9">Where do DPO and reward models sit in 2026 pipelines?</a></div></div>
 
 **2026: fresh pairs judged by an LLM match RL with constraint checkers on instruction following.** Apertus 1.5 8B starts every run from the same SFT checkpoint. Offline DPO uses fixed pairs answered by 24 other models. Online DPO samples 8 answers per prompt from the current policy, a Qwen judge scores them, and the best and the worst answer form the pair.
@@ -9653,6 +9703,59 @@ $$\mathcal L_{\text{DPO}}=-\,\mathbb E\log\sigma\Big(\beta\log\frac{\pi_\theta(y
 ---
 id: k2-8
 ## 3 · 离线 vs online 的 alignment (1)
+<div class="sfoot"><div class="cite">Rafailov et al. (2023) · Guo et al. (2024) OAIF, arXiv 2402.04792 · Xu et al. (2024), arXiv 2404.10719 · Apertus v1.5 (2026), arXiv 2610.15542</div></div>
+
+**两者的损失函数完全相同，差别只在“偏好对从哪来”：** 离线 DPO 在固定数据集上开环训练，在线 DPO 把当前策略的实时采样与打分接进训练循环。
+
+<figure class="dg"><svg viewBox="0 0 960 286" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="od-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <!-- Top lane: Offline DPO -->
+  <rect x="10" y="10" width="940" height="106" rx="10" class="box warn"/>
+  <text x="26" y="32" class="sm warn" style="font-weight:700">Offline DPO（开环 · 固定历史偏好对）</text>
+  <rect x="26" y="44" width="214" height="58" rx="7" class="box"/>
+  <text x="133" y="68" class="sm" text-anchor="middle" style="font-weight:700">静态偏好池 D</text>
+  <text x="133" y="88" class="sm mu" text-anchor="middle">(x, y_w, y_l) 来自旧/外部模型</text>
+  <path d="M244,73 L276,73" class="ln mu2" marker-end="url(#od-a)"/>
+  <rect x="280" y="44" width="186" height="58" rx="7" class="box"/>
+  <text x="373" y="68" class="sm" text-anchor="middle" style="font-weight:700">DPO 损失更新 π_θ</text>
+  <text x="373" y="88" class="sm mu" text-anchor="middle">无在线采样 · 无 Judge 开销</text>
+  <path d="M470,73 L502,73" class="ln warn" marker-end="url(#od-a)"/>
+  <rect x="506" y="44" width="428" height="58" rx="7" class="box warn"/>
+  <text x="522" y="67" class="sm warn" style="font-weight:700">核心缺陷：分布偏移后无反馈（OOD 盲区）</text>
+  <text x="522" y="88" class="sm">π_θ 偏离 π_ref 后产生的新错误不在 D 中，无法获得负反馈</text>
+</g>
+<g data-ov="2-">
+  <!-- Bottom lane: Online DPO -->
+  <rect x="10" y="128" width="940" height="148" rx="10" class="box good"/>
+  <text x="26" y="150" class="sm good" style="font-weight:700">Online DPO（实时采样 + 打分循环）</text>
+  <rect x="26" y="162" width="186" height="58" rx="7" class="box accent"/>
+  <text x="119" y="186" class="sm accent" text-anchor="middle" style="font-weight:700">当前策略 π_θ 采样</text>
+  <text x="119" y="206" class="sm mu" text-anchor="middle">每题现采 2–8 条回答</text>
+  <path d="M216,191 L246,191" class="ln mu2" marker-end="url(#od-a)"/>
+  <rect x="250" y="162" width="214" height="58" rx="7" class="box"/>
+  <text x="357" y="186" class="sm" text-anchor="middle" style="font-weight:700">在线打分（RM / Judge / 规则）</text>
+  <text x="357" y="206" class="sm mu" text-anchor="middle">实时评判当前策略输出</text>
+  <path d="M468,191 L498,191" class="ln mu2" marker-end="url(#od-a)"/>
+  <rect x="502" y="162" width="200" height="58" rx="7" class="box"/>
+  <text x="602" y="186" class="sm" text-anchor="middle" style="font-weight:700">现构偏好对 (y_w, y_l)</text>
+  <text x="602" y="206" class="sm mu" text-anchor="middle">取最高分 vs. 最低分</text>
+  <path d="M706,191 L736,191" class="ln mu2" marker-end="url(#od-a)"/>
+  <rect x="740" y="162" width="194" height="58" rx="7" class="box good"/>
+  <text x="837" y="186" class="sm good" text-anchor="middle" style="font-weight:700">DPO 损失更新 π_θ</text>
+  <text x="837" y="206" class="sm mu" text-anchor="middle">立即同步给下一轮采样</text>
+  <!-- Feedback loop arrow -->
+  <path d="M837,224 L837,252 L119,252 L119,224" class="ln good" stroke-dasharray="5 3" marker-end="url(#od-a)"/>
+  <text x="478" y="246" class="sm good" text-anchor="middle" style="font-weight:700">on-policy 反馈：始终针对 π_θ 最新犯的错做修正（覆盖 OOD，效果逼近 PPO / 规则 RL）</text>
+</g>
+</svg></figure>
+
+| 对比维度 | Offline DPO | Online / Iterative DPO |
+|---|---|---|
+| **样本来源与新鲜度** | 训练前固定收集，可能来自其他模型 | 每步或每轮由当前 $\pi_\theta$ 现场采样 |
+| **工程开销与适用场景** | 极简、便宜；适合低成本快速对齐或 70B+ 温启动 | 需在线推理 + Judge/验证器；指令遵循与长程对话显著更强 |
+
+---
+## 3 · 离线 vs online 的 alignment (2)
 <div class="sfoot"><div class="cite">Xu et al. (2024). Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study. ICML 2024; arXiv 2404.10719 · Guo et al. (2024) OAIF, arXiv 2402.04792 · Ivison et al. (2024), arXiv 2406.09279</div></div>
 
 **标准 DPO 的核心劣势在于它是离线的（offline）：** 它只在训练前收集的固定偏好对上优化，一旦 policy 更新偏离原分布，就无法针对自己新犯的错误获得反馈。用 policy 的新样本做迭代/在线 DPO，可以缩小一部分与 PPO 的差距（Xu et al.，CodeLlama-34B）。
@@ -9677,7 +9780,7 @@ id: k2-8
 :::
 
 ---
-## 3 · 离线 vs online 的 alignment (2)
+## 3 · 离线 vs online 的 alignment (3)
 <div class="sfoot"><div class="cite">Project Apertus (2026). Apertus v1.5 Technical Report. arXiv 2610.15542</div><div class="bridge">下一页：<a href="#sl-k2-9">2026 年主流流程里，DPO 与 RM 演变成了什么？</a></div></div>
 
 **Apertus 1.5（2026）实证：在指令遵循上，在线 DPO 追平了基于规则验证器的 RL。** 均从同一 8B SFT 起步：离线 DPO 用 24 个外部模型的静态偏好对；在线 DPO 从当前策略每题采 8 条，由 Qwen 打分取最高/最低分。
