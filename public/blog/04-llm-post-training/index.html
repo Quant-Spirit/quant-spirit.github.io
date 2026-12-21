@@ -3038,26 +3038,121 @@ id: mid-bridge
 ## Mid-Training theory (4): distributional bridging & plasticity window (9)
 <div class="sfoot"><div class="cite">Liu, Neubig, Xiong (CMU, Feb 2026). Midtraining Bridges Pretraining and Posttraining Distributions. arXiv 2510.14865</div></div>
 
-**CMU controlled study frames Mid-Training as distributional bridging:** with pretraining loss $J_P$ and target loss $J_T$, forgetting after $K$ post-training steps is bounded by:
+<style>
+.mb-eq{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-radius:10px;padding:.55em .85em;margin:.25em 0 .5em;text-align:center}
+.mb-eq-cap{font-size:.76em;color:var(--muted,#666);margin-bottom:.3em;letter-spacing:.01em}
+.mb-math{font-family:KaTeX_Main,Georgia,"Times New Roman",serif;font-size:1.06em;line-height:1.65;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.32em}
+.mb-term{display:inline-flex;align-items:center;gap:.25em;padding:.14em .5em;border-radius:7px;border:1.5px solid transparent}
+.mb-term.a{background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.mb-term.b{background:color-mix(in srgb,var(--good) 11%,transparent);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.mb-tag{font-family:var(--font,system-ui,sans-serif);font-size:.66em;font-weight:700;padding:.06em .38em;border-radius:4px;color:#fff}
+.mb-tag.a{background:var(--accent)}.mb-tag.b{background:var(--good)}.mb-tag.w{background:var(--warn)}
+.mb-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.35em 0}
+.mb-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.5em .75em;font-size:.86em;line-height:1.42}
+.mb-card.b{border-top-color:var(--good)}
+.mb-hd{display:flex;align-items:center;gap:.45em;font-weight:700;margin-bottom:.3em}
+.mb-card ul{margin:.15em 0 0;padding-left:1.15em}
+.mb-card li{margin:.22em 0}
+.mb-win{background:color-mix(in srgb,var(--warn) 6%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-left:4px solid var(--warn);border-radius:8px;padding:.48em .75em;margin-top:.45em;font-size:.85em;line-height:1.4}
+.mb-win-row{display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin-top:.28em}
+.mb-pill{background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.22));border-radius:6px;padding:.28em .55em}
+</style>
 
-$$\Delta_P(K) \le \underbrace{-\eta \sum_{t=0}^{K-1} \langle \nabla J_P(\theta_t),\, \nabla J_T(\theta_t)\rangle}_{\text{(A) gradient alignment: avoid conflict}} + \underbrace{L_P\,\eta\big(J_T(\theta_0) - J_T^\star\big)}_{\text{(B) init proximity: closer to target}}$$
+<div class="mb-eq">
+  <div class="mb-eq-cap">With pretraining loss <i>J</i><sub>P</sub> and target loss <i>J</i><sub>T</sub>, forgetting after <i>K</i> post-training steps is bounded by:</div>
+  <div class="mb-math">
+    <span><i>Δ</i><sub>P</sub>(<i>K</i>) &le;</span>
+    <span class="mb-term a"><span class="mb-tag a">A</span> &minus;<i>η</i> &sum;<sub><i>t</i>=0</sub><sup><i>K</i>&minus;1</sup> &lang;&nabla;<i>J</i><sub>P</sub>(<i>θ</i><sub><i>t</i></sub>), &nabla;<i>J</i><sub>T</sub>(<i>θ</i><sub><i>t</i></sub>)&rang;</span>
+    <span>+</span>
+    <span class="mb-term b"><span class="mb-tag b">B</span> <i>L</i><sub>P</sub> <i>η</i> (<i>J</i><sub>T</sub>(<i>θ</i><sub>0</sub>) &minus; <i>J</i><sub>T</sub><sup>*</sup>)</span>
+  </div>
+</div>
 
-::: columns
-::: col
-**Why Mid-Training beats direct SFT and pure-domain CPT**
+<div class="mb-grid">
+  <div class="mb-card a">
+    <div class="mb-hd"><span class="mb-tag a">A</span> <span>Gradient alignment: avoid conflict regions</span></div>
+    <ul>
+      <li>Negative inner products mean decreasing <i>J</i><sub>T</sub> directly increases <i>J</i><sub>P</sub> (forgetting).</li>
+      <li>Mixed Mid-Training steers SFT around conflict regions—beating <strong>pure-domain CPT (0% general)</strong> both in-domain and on forgetting.</li>
+    </ul>
+  </div>
+  <div class="mb-card b">
+    <div class="mb-hd"><span class="mb-tag b">B</span> <span>Init proximity: start <i>θ</i><sub>0</sub> closer to <i>J</i><sub>T</sub><sup>*</sup></span></div>
+    <ul>
+      <li>Starting closer to <i>J</i><sub>T</sub><sup>*</sup> reduces post-training displacement and tightens the forgetting bound.</li>
+      <li><strong>Proximity advantage:</strong> gains are largest on domains farthest from web text (code, math).</li>
+    </ul>
+  </div>
+</div>
 
-- **Shrinks both (A) and (B):** mixing general + specialized data moves $\theta_0$ closer to $J_T^\star$ while steering SFT **around high gradient-conflict regions**.
-- **Beats Continued Pretraining (CPT, 0% general weight):** on high-shift domains (math, code), mixed Mid-Training wins **both in-domain and on forgetting**.
-- **Proximity advantage:** gains are largest on domains farthest from web text (code, math) and scale with proximity to the target.
-:::
-::: col
-**Plasticity window & timing × mixture-weight interaction**
+<div class="mb-win">
+  <div class="mb-hd"><span class="mb-tag w">Controlled Study</span> <span>Pythia 70M–1B (128B tokens, C4 + Code / Math / FLAN / QA / DCLM)</span></div>
+  <div class="mb-win-row" style="grid-template-columns:1fr 1fr 1fr;gap:.5em">
+    <div class="mb-pill"><strong>Direct SFT:</strong> abrupt jump from web base; both (A) and (B) remain large.</div>
+    <div class="mb-pill"><strong>Pure CPT (0% C4):</strong> moves <i>θ</i><sub>0</sub> closer but suffers strong gradient conflict and forgetting.</div>
+    <div class="mb-pill"><strong style="color:var(--good)">Mixed Mid-Training:</strong> wins on high-shift domains (code/math) <strong>both in-domain and on forgetting</strong>.</div>
+  </div>
+</div>
 
-- **Timing beats raw mixture weight:** in code ablations, **early introduction** tolerates high specialized mixture weights, whereas **late introduction** requires lower weights.
-- **Irreversible window:** introducing specialized data too late—outside the representation plasticity window—**cannot be compensated by cranking up mixture weight later**.
-- **General principle:** any large distributional transition across training stages benefits from smooth bridging.
-:::
-:::
+---
+## Mid-Training theory (5): plasticity window & timing × mixture weight (10)
+<div class="sfoot"><div class="cite">Liu, Neubig, Xiong (CMU, Feb 2026). Midtraining Bridges Pretraining and Posttraining Distributions. arXiv 2510.14865, Sec. 4–5</div></div>
+
+<style>
+.pw-bar{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-radius:10px;padding:.55em .8em;margin:.25em 0 .55em}
+.pw-hd{display:flex;justify-content:space-between;align-items:center;font-size:.82em;font-weight:700;margin-bottom:.38em}
+.pw-track{display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:.45em}
+.pw-zone{border-radius:7px;padding:.45em .65em;font-size:.82em;line-height:1.38;border:1.5px solid transparent}
+.pw-zone.early{background:color-mix(in srgb,var(--good) 11%,var(--bg));border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.pw-zone.mid{background:color-mix(in srgb,var(--accent) 9%,var(--bg));border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.pw-zone.late{background:color-mix(in srgb,var(--warn) 10%,var(--bg));border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.pw-ztitle{font-weight:700;margin-bottom:.18em;display:flex;justify-content:space-between}
+.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin-top:.35em}
+.pw-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:8px;padding:.5em .75em;font-size:.85em;line-height:1.42}
+.pw-card.good{border-left-color:var(--good)}
+.pw-card ul{margin:.2em 0 0;padding-left:1.15em}
+.pw-card li{margin:.22em 0}
+</style>
+
+**Timing × mixture-weight sweep (Starcoder case study):** across 128B tokens of pretraining, varying start point (**12B → 105B tokens**) and specialized weight (**10% → 80%**):
+
+<div class="pw-bar">
+  <div class="pw-hd">
+    <span>Pretraining timeline (0 → 128B tokens) &amp; representation plasticity</span>
+    <span style="color:var(--muted,#666);font-weight:500">High plasticity ──────────────▶ Solidified</span>
+  </div>
+  <div class="pw-track">
+    <div class="pw-zone early">
+      <div class="pw-ztitle"><span style="color:var(--good)">Early (12B–40B)</span><span>In window</span></div>
+      Representations remain malleable; tolerates <strong>60%–80% specialized weight</strong> with top gain and controlled forgetting.
+    </div>
+    <div class="pw-zone mid">
+      <div class="pw-ztitle"><span style="color:var(--accent)">Mid (40B–80B)</span><span>Transition</span></div>
+      Representations stabilize; moderate specialized weights balance target adaptation and general retention.
+    </div>
+    <div class="pw-zone late">
+      <div class="pw-ztitle"><span style="color:var(--warn)">Late (80B–105B)</span><span>Past window</span></div>
+      Representations solidify; only <strong>10%–20% weight</strong> is safe—cranking weight late triggers forgetting and lags early entry.
+    </div>
+  </div>
+</div>
+
+<div class="pw-grid">
+  <div class="pw-card">
+    <strong>Key finding: timing beats raw mixture weight</strong>
+    <ul>
+      <li><strong>Irreversible window:</strong> once specialized data enters past the plasticity window, raising the mixture weight later <strong>cannot close the gap</strong>.</li>
+      <li><strong>CKA layer evidence:</strong> CKA similarity shows early bridging smoothly adapts internal layers instead of abruptly overwriting them late.</li>
+    </ul>
+  </div>
+  <div class="pw-card good">
+    <strong>Engineering takeaway for 2026 pipelines</strong>
+    <ul>
+      <li><strong>Do not defer all specialized data to the final 2% cooldown:</strong> introduce code, math, agent, and long-context data early enough while representations remain plastic.</li>
+      <li><strong>General bridging principle:</strong> every large distributional shift (Pretrain → Mid → SFT → RL) benefits from smooth bridging.</li>
+    </ul>
+  </div>
+</div>
 
 ---
 ## Mid-Training (2026): four-point checklist before SFT / RL (11)
@@ -8830,32 +8925,127 @@ $$\underbrace{\text{Mid-Training}}_{\text{扩展支撑集 }\operatorname{supp}(\
 
 ---
 id: mid-bridge
-## Mid-Training 理论 (4) (9)
+## Mid-Training 理论 (4)：分布桥接与可塑性窗口 (9)
 <div class="sfoot"><div class="cite">Liu, Neubig, Xiong (CMU, Feb 2026). Midtraining Bridges Pretraining and Posttraining Distributions. arXiv 2510.14865</div></div>
 
-**「分布桥接（Distributional Bridging）」框架：** 记通用预训练目标为 $J_P$、下游目标为 $J_T$，后训练 $K$ 步的遗忘上界为：
+<style>
+.mb-eq{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-radius:10px;padding:.55em .85em;margin:.25em 0 .5em;text-align:center}
+.mb-eq-cap{font-size:.76em;color:var(--muted,#666);margin-bottom:.3em;letter-spacing:.01em}
+.mb-math{font-family:KaTeX_Main,Georgia,"Times New Roman",serif;font-size:1.06em;line-height:1.65;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.32em}
+.mb-term{display:inline-flex;align-items:center;gap:.25em;padding:.14em .5em;border-radius:7px;border:1.5px solid transparent}
+.mb-term.a{background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.mb-term.b{background:color-mix(in srgb,var(--good) 11%,transparent);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.mb-tag{font-family:var(--font,system-ui,sans-serif);font-size:.66em;font-weight:700;padding:.06em .38em;border-radius:4px;color:#fff}
+.mb-tag.a{background:var(--accent)}.mb-tag.b{background:var(--good)}.mb-tag.w{background:var(--warn)}
+.mb-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.35em 0}
+.mb-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.5em .75em;font-size:.86em;line-height:1.42}
+.mb-card.b{border-top-color:var(--good)}
+.mb-hd{display:flex;align-items:center;gap:.45em;font-weight:700;margin-bottom:.3em}
+.mb-card ul{margin:.15em 0 0;padding-left:1.15em}
+.mb-card li{margin:.22em 0}
+.mb-win{background:color-mix(in srgb,var(--warn) 6%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-left:4px solid var(--warn);border-radius:8px;padding:.48em .75em;margin-top:.45em;font-size:.85em;line-height:1.4}
+.mb-win-row{display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin-top:.28em}
+.mb-pill{background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.22));border-radius:6px;padding:.28em .55em}
+</style>
 
-$$\Delta_P(K) \le \underbrace{-\eta \sum_{t=0}^{K-1} \langle \nabla J_P(\theta_t),\, \nabla J_T(\theta_t)\rangle}_{\text{(A) 梯度对齐项：避开高冲突区}} + \underbrace{L_P\,\eta\big(J_T(\theta_0) - J_T^\star\big)}_{\text{(B) 初始距离项：更靠近目标}}$$
+<div class="mb-eq">
+  <div class="mb-eq-cap">记预训练目标为 <i>J</i><sub>P</sub>、下游目标为 <i>J</i><sub>T</sub>，后训练 <i>K</i> 步的通用能力遗忘上界：</div>
+  <div class="mb-math">
+    <span><i>Δ</i><sub>P</sub>(<i>K</i>) &le;</span>
+    <span class="mb-term a"><span class="mb-tag a">A</span> &minus;<i>η</i> &sum;<sub><i>t</i>=0</sub><sup><i>K</i>&minus;1</sup> &lang;&nabla;<i>J</i><sub>P</sub>(<i>θ</i><sub><i>t</i></sub>), &nabla;<i>J</i><sub>T</sub>(<i>θ</i><sub><i>t</i></sub>)&rang;</span>
+    <span>+</span>
+    <span class="mb-term b"><span class="mb-tag b">B</span> <i>L</i><sub>P</sub> <i>η</i> (<i>J</i><sub>T</sub>(<i>θ</i><sub>0</sub>) &minus; <i>J</i><sub>T</sub><sup>*</sup>)</span>
+  </div>
+</div>
 
-::: columns
-::: col
-**为什么 Mid-Training 同时优于直接 SFT 和纯专域 CPT？**
+<div class="mb-grid">
+  <div class="mb-card a">
+    <div class="mb-hd"><span class="mb-tag a">A</span> <span>梯度对齐项：避开高冲突区</span></div>
+    <ul>
+      <li>两梯度内积为负时，下降 <i>J</i><sub>T</sub> 会直接推高 <i>J</i><sub>P</sub>（遗忘加剧）。</li>
+      <li>Mid-Training 保留通用混合数据，使后续 SFT 避开冲突区——在数学/代码上<strong>域内更强且遗忘少于纯专域 CPT</strong>（通用权重 = 0）。</li>
+    </ul>
+  </div>
+  <div class="mb-card b">
+    <div class="mb-hd"><span class="mb-tag b">B</span> <span>初始距离项：拉近起点 <i>θ</i><sub>0</sub></span></div>
+    <ul>
+      <li><i>θ</i><sub>0</sub> 越靠近目标最优 <i>J</i><sub>T</sub><sup>*</sup>，后训练所需位移越小，遗忘上界越低。</li>
+      <li><strong>接近优势：</strong>离通用网页越远的领域（代码、数学），提前做分布桥接拉近 <i>θ</i><sub>0</sub> 的收益越大。</li>
+    </ul>
+  </div>
+</div>
 
-- **同时压低 (A) 与 (B)：** 通用+专域混合把 $\theta_0$ 移向 $J_T^\star$，同时让后续 SFT **避开高梯度冲突区**。
-- **对比 Continued Pretraining（CPT，通用权重 = 0）：** 在数学、代码等高偏移领域，保留通用混合的 Mid-Training **域内更强且遗忘更少**。
-- **接近优势（Proximity Advantage）：** 离通用网页越远的领域（代码、数学），Mid-Training 收益越大。
-:::
-::: col
-**「可塑性窗口（Plasticity Window）」与时机 × 配比交互**
-
-- **时机比权重更关键：** 代码实验表明，**早引入**专域数据可承受高权重，**晚引入**只能用低权重。
-- **窗口不可逆：** 一旦错过早期表征仍具可塑性的窗口，**后期单靠提高专域配比也难以弥补**。
-- **普适推论：** 任何分布跨度大的训练阶段切换（Pretrain → Mid → SFT → RL），都受益于平滑的分布桥接。
-:::
-:::
+<div class="mb-win">
+  <div class="mb-hd"><span class="mb-tag w">实证对照</span> <span>Pythia 70M–1B（128B tokens，C4 + Code / Math / FLAN / QA / DCLM）</span></div>
+  <div class="mb-win-row" style="grid-template-columns:1fr 1fr 1fr;gap:.5em">
+    <div class="mb-pill"><strong>直接 SFT：</strong>从通用基座硬跳下游，(A)(B) 均大，遗忘严重。</div>
+    <div class="mb-pill"><strong>纯专域 CPT（0% C4）：</strong>拉近 <i>θ</i><sub>0</sub> 但梯度冲突剧烈，遗忘大于混合退火。</div>
+    <div class="mb-pill"><strong style="color:var(--good)">混合 Mid-Training：</strong>高偏移域（代码/数学）<strong>域内更强且遗忘更少</strong>。</div>
+  </div>
+</div>
 
 ---
-## Mid-Training (10)
+## Mid-Training 理论 (5)：可塑性窗口与引入时机 (10)
+<div class="sfoot"><div class="cite">Liu, Neubig, Xiong (CMU, Feb 2026). Midtraining Bridges Pretraining and Posttraining Distributions. arXiv 2510.14865, Sec. 4–5</div></div>
+
+<style>
+.pw-bar{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-radius:10px;padding:.55em .8em;margin:.25em 0 .55em}
+.pw-hd{display:flex;justify-content:space-between;align-items:center;font-size:.82em;font-weight:700;margin-bottom:.38em}
+.pw-track{display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:.45em}
+.pw-zone{border-radius:7px;padding:.45em .65em;font-size:.82em;line-height:1.38;border:1.5px solid transparent}
+.pw-zone.early{background:color-mix(in srgb,var(--good) 11%,var(--bg));border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.pw-zone.mid{background:color-mix(in srgb,var(--accent) 9%,var(--bg));border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.pw-zone.late{background:color-mix(in srgb,var(--warn) 10%,var(--bg));border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.pw-ztitle{font-weight:700;margin-bottom:.18em;display:flex;justify-content:space-between}
+.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin-top:.35em}
+.pw-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:8px;padding:.5em .75em;font-size:.85em;line-height:1.42}
+.pw-card.good{border-left-color:var(--good)}
+.pw-card ul{margin:.2em 0 0;padding-left:1.15em}
+.pw-card li{margin:.22em 0}
+</style>
+
+**引入时机 × 专域配比受控实验（Starcoder 代码案例）：** 在 128B token 预训练中，系统扫描 Mid-Training 起点（**12B → 105B tokens**）与专域权重（**10% → 80%**）：
+
+<div class="pw-bar">
+  <div class="pw-hd">
+    <span>预训练进度轴（0 → 128B tokens）与表征可塑性衰减</span>
+    <span style="color:var(--muted,#666);font-weight:500">可塑性高 ──────────────▶ 表征固化</span>
+  </div>
+  <div class="pw-track">
+    <div class="pw-zone early">
+      <div class="pw-ztitle"><span style="color:var(--good)">早引入（12B–40B）</span><span>窗口内</span></div>
+      表征仍具高可塑性；可承受 <strong>60%–80% 高专域权重</strong>，域内收益最高且遗忘可控。
+    </div>
+    <div class="pw-zone mid">
+      <div class="pw-ztitle"><span style="color:var(--accent)">中段引入（40B–80B）</span><span>过渡区</span></div>
+      表征逐步稳定；需匹配中等专域权重，兼顾目标能力与通用分布保持。
+    </div>
+    <div class="pw-zone late">
+      <div class="pw-ztitle"><span style="color:var(--warn)">晚引入（80B–105B）</span><span>窗口外</span></div>
+      表征已基本固化；仅适合 <strong>10%–20% 低权重</strong>，强行拉高配比会引发遗忘且追不上早引入。
+    </div>
+  </div>
+</div>
+
+<div class="pw-grid">
+  <div class="pw-card">
+    <strong>核心发现：引入时机比配比权重更关键</strong>
+    <ul>
+      <li><strong>窗口不可逆：</strong>一旦错过早期可塑性窗口，后期无论怎么提高专域数据比例，都<strong>无法弥补</strong>早引入带来的上限差距。</li>
+      <li><strong>CKA 层表征证据：</strong>中间层 CKA 相似度显示，窗口内桥接让表征平滑适配新分布，而非在后期剧烈覆写权重。</li>
+    </ul>
+  </div>
+  <div class="pw-card good">
+    <strong>对 2026 后训练流水线的工程启示</strong>
+    <ul>
+      <li><strong>不要把专域数据全压到最后几步退火：</strong>代码、数学、Agent 与长上下文数据应尽早以合理比例切入 Mid-Training。</li>
+      <li><strong>普适桥接原则：</strong>任何分布跨度大的阶段切换（Pretrain → Mid → SFT → RL），平滑过渡都优于硬切换。</li>
+    </ul>
+  </div>
+</div>
+
+---
+## Mid-Training (11)
 <div class="sfoot"><div class="cite">Synthesis of 2026 technical reports: GLM-5 · DeepSeek-V4 · Apertus 1.5 · Beam · Nemotron 3.5</div><div class="bridge">下一章：<a href="#sl-ch2">第 2 章：对齐——偏好、安全与可读性</a></div></div>
 
 
