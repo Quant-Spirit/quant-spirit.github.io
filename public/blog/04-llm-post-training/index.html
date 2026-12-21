@@ -5089,7 +5089,7 @@ id: iv-19
 ::: block Interview question 19 {.iv}
 <p class="iv-q">How do you choose group size, LR, and PPO epochs? What happens if loss is All-Reduced multiple times?</p>
 
-- **Hyperparameters:** (1) **Group size $G$**: larger $G$ lowers advantage variance at linear rollout cost (typically $8$–$16$; up to $32$ on hard tasks to capture positives); (2) **LR**: 5–10× smaller than SFT ($1	ext{e-}6$–$5	ext{e-}6$) to absorb advantage variance; (3) **PPO epochs**: 1–4 passes per batch before IS ratios drift and clipping saturates.
+- **Hyperparameters:** (1) **Group size $G$**: larger $G$ lowers advantage variance at linear rollout cost (typically $8$–$16$; up to $32$ on hard tasks to capture positives); (2) **LR**: 5–10× smaller than SFT ($1\text{e-}6$–$5\text{e-}6$) to absorb advantage variance; (3) **PPO epochs**: 1–4 passes per batch before IS ratios drift and clipping saturates.
 - **All-Reducing the loss scalar (not gradients):** scales loss and gradients by $N$ (rank count) → effective LR jumps $N	imes$ → immediate divergence / NaN.
 - **Multiple gradient All-Reduces:** each average divides by $N$, shrinking gradients by $N^k$ → training stalls; accidental cross-rank normalization in GRPO also corrupts within-group advantages.
 :::
@@ -5748,110 +5748,236 @@ id: iv-16
 :::
 ---
 id: k3-7
-## 5 · Credit assignment: critics, PRMs & when RL isn't right (1)
-<div class="sfoot"><div class="cite">Adapted from Chinmay Karkar, "Honey I judged the rollouts" (2026), chinmaykarkar.com/blog/llm_credit_assignment</div></div>
+## 5 · Credit assignment: why outcome rewards fall short & five routes (1)
+<div class="sfoot"><div class="cite">Karkar (2026) · VinePPO arXiv 2410.01679 · PRIME arXiv 2502.01456 · VC-PPO arXiv 2503.01491 · RLSD arXiv 2604.03128 · MiMo-V2.6 arXiv 2610.11959</div></div>
 
-**Outcome reward gives every token the same credit.**
-<figure class="dg pipe"><svg viewBox="0 0 960 216" xmlns="http://www.w3.org/2000/svg"><text x="20" y="26" class="sm mu" text-anchor="start">one rollout, reward 1</text><g data-ov="1-"><rect x="20" y="40" width="202" height="54" rx="8" class="box "/><text x="121" y="73" class="sm" text-anchor="middle">3x + 7 = 22, so 3x = 15</text></g><g data-ov="3-"><text x="121" y="126" class="lb accent" text-anchor="middle">+A</text></g><g data-ov="2-"><rect x="230" y="40" width="212" height="54" rx="8" class="box warn"/><text x="336" y="73" class="sm" text-anchor="middle">♪ never gonna give you up ♪</text></g><g data-ov="3-"><text x="336" y="126" class="lb accent" text-anchor="middle">+A</text></g><g data-ov="2-"><rect x="450" y="40" width="322" height="54" rx="8" class="box warn"/><text x="611" y="73" class="sm" text-anchor="middle">a 2,000-token tangent about charts</text></g><g data-ov="3-"><text x="611" y="126" class="lb accent" text-anchor="middle">+A</text></g><g data-ov="1-"><rect x="780" y="40" width="142" height="54" rx="8" class="box "/><text x="851" y="73" class="sm" text-anchor="middle">so x = 5. Answer: 5</text></g><g data-ov="3-"><text x="851" y="126" class="lb accent" text-anchor="middle">+A</text></g><g data-ov="3-"><text x="20" y="170" class="lb" text-anchor="start">outcome-only GRPO: every token above gets the same advantage +A</text></g><g data-ov="4-"><text x="20" y="204" class="sm warn" text-anchor="start">the song and the tangent are reinforced as much as the algebra</text></g></svg><figcaption>Adapted from Chinmay Karkar, "Honey I judged the rollouts" (2026), comic figure</figcaption></figure>
+**Outcome-only GRPO copies the same advantage $+A$ to every token—reinforcing valid algebra, filler, and dead-end detours equally:**
 
----
-## 5 · Credit assignment: critics, PRMs & when RL isn't right (2)
-<div class="sfoot"><div class="cite">Synthesis; VinePPO arXiv 2410.01679 · PRIME arXiv 2502.01456 · Adapted from Chinmay Karkar, "Honey I judged the rollouts" (2026), chinmaykarkar.com/blog/llm_credit_assignment · RLSD arXiv 2604.03128 · MiMo-V2.6 arXiv 2610.11959</div></div>
+<figure class="dg"><svg viewBox="0 0 960 176" xmlns="http://www.w3.org/2000/svg" style="max-height:24cqh">
+<g data-ov="1-">
+  <text x="14" y="20" class="sm accent" style="font-weight:700">One correct long-CoT rollout (terminal Reward = 1, 2,400 tokens total)</text>
+  <rect x="14" y="30" width="214" height="46" rx="7" class="box good"/>
+  <text x="121" y="50" class="sm good" text-anchor="middle" style="font-weight:700">Key algebra step</text>
+  <text x="121" y="68" class="sm mu" text-anchor="middle">3x + 7 = 22 → 3x = 15</text>
 
-**Five ways to give tokens different credit.**
-| Source of token credit | Method | Cost | Keeps the outcome's sign? |
-|---|---|---|---|
-| a learned value model | PPO, VC-PPO, SAO (next slides) | a second network | no |
-| Monte-Carlo values from extra rollouts | VinePPO | K rollouts per step | no |
-| an implicit process reward trained on outcomes | PRIME | an online reward model | no |
-| an LLM judge that labels spans | judged GRPO | a judge call per rollout | no: additive |
-| a teacher's or grader's per-token evidence | RLSD, MiMo GAR | a teacher pass or a grader | yes |
+  <rect x="238" y="30" width="234" height="46" rx="7" class="box warn"/>
+  <text x="355" y="50" class="sm warn" text-anchor="middle" style="font-weight:700">Redundant re-checking</text>
+  <text x="355" y="68" class="sm mu" text-anchor="middle">Repeating premises (600 tok)</text>
+
+  <rect x="482" y="30" width="266" height="46" rx="7" class="box warn"/>
+  <text x="615" y="50" class="sm warn" text-anchor="middle" style="font-weight:700">Off-track detour / dead end</text>
+  <text x="615" y="68" class="sm mu" text-anchor="middle">Abandoned branch (1,500 tok)</text>
+
+  <rect x="758" y="30" width="188" height="46" rx="7" class="box good"/>
+  <text x="852" y="50" class="sm good" text-anchor="middle" style="font-weight:700">Final solution</text>
+  <text x="852" y="68" class="sm mu" text-anchor="middle">x = 5 · Answer: 5</text>
+
+  <text x="14" y="102" class="sm warn" style="font-weight:700">Outcome GRPO (coarse):</text>
+  <rect x="176" y="86" width="770" height="24" rx="5" class="box warn"/>
+  <text x="561" y="103" class="sm warn" text-anchor="middle">All 2,400 tokens receive identical +A (detours and filler reinforced as strongly as algebra)</text>
+</g>
+<g data-ov="2-">
+  <text x="14" y="142" class="sm good" style="font-weight:700">Fine-grained credit goal:</text>
+  <rect x="176" y="124" width="176" height="28" rx="5" class="box good"/>
+  <text x="264" y="143" class="sm good" text-anchor="middle" style="font-weight:700">Key step: strong +A</text>
+  <rect x="360" y="124" width="224" height="28" rx="5" class="box"/>
+  <text x="472" y="143" class="sm mu" text-anchor="middle">Filler: near 0</text>
+  <rect x="592" y="124" width="194" height="28" rx="5" class="box warn"/>
+  <text x="689" y="143" class="sm warn" text-anchor="middle">Detour: negative −A</text>
+  <rect x="794" y="124" width="152" height="28" rx="5" class="box good"/>
+  <text x="870" y="143" class="sm good" text-anchor="middle" style="font-weight:700">Answer: +A</text>
+</g>
+</svg></figure>
+
+| Source of token credit | Methods | Extra compute | Sign-preserving | Best fit |
+|---|---|---|---|---|
+| **Learned value model (Critic)** | PPO · VC-PPO · SAO · CompactionRL | Critic network | No | Long-CoT math, multi-turn / compacted agents |
+| **Monte Carlo branch rollouts** | VinePPO | $K$ continuations / step | No | Rewindable pure-text reasoning (math) |
+| **Online implicit process reward** | PRIME | 1 online $\pi_\phi$ | No | Reasoning with binary 0/1 outcomes only |
+| **Span-level LLM judge** | Judged GRPO | 1 judge call / rollout | No (additive) | Open-ended reasoning / writing critique |
+| **Strong teacher token evidence** | OPD · MOPD · RLSD · MiMo GAR | 1 teacher forward | **Yes** | Dense distillation &amp; multi-domain merge (Ch. 4) |
 
 ---
 id: k3-4
-## 5 · Credit assignment: critics, PRMs & when RL isn't right (3)
-<div class="sfoot"><div class="cite">Standard RL (GAE) · Hu et al. (2025). Open-Reasoner-Zero. arXiv 2503.24290</div></div>
+## 5 · Credit assignment: Critic (GAE) & VC-PPO fixes for long CoT (2)
+<div class="sfoot"><div class="cite">Schulman et al. (2016) GAE · Hu et al. (2025) Open-Reasoner-Zero arXiv 2503.24290 · Yuan et al. (2025) VC-PPO arXiv 2503.01491</div></div>
 
-**A value model gives each token its own advantage.** $V(s_t)$ estimates at token $t$ how likely the rollout is to succeed; GAE sums the step-by-step surprises $\delta_t$.
+**A Critic $V_\phi(s_t)$ estimates win probability at every token; GAE aggregates per-token TD surprises $\delta_t$:**
+$$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}} = \sum_{l \ge 0} (\gamma\lambda)^l\,\delta_{t+l}$$
 
-$$\delta_t=r_t+\gamma V(s_{t+1})-V(s_t),\qquad A_t=\sum_{l\ge0}(\gamma\lambda)^l\,\delta_{t+l}$$
+<figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="max-height:40cqh"><defs><marker id="vc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <rect x="10" y="10" width="464" height="208" rx="9" class="box"/>
+  <text x="26" y="32" class="sm accent" style="font-weight:700">Weight λ^(T−t) of terminal reward at token t (T = 8,000)</text>
+  <line x1="58" y1="176" x2="450" y2="176" class="ax"/>
+  <line x1="58" y1="176" x2="58" y2="50" class="ax"/>
+  <text x="50" y="56" class="sm mu" text-anchor="end">1.0</text>
+  <text x="50" y="180" class="sm mu" text-anchor="end">0.0</text>
+  <text x="64" y="196" class="sm mu">t = 0 (start)</text>
+  <text x="450" y="196" class="sm mu" text-anchor="end">t = 8,000 (terminal reward)</text>
+  <line x1="58" y1="54" x2="446" y2="54" stroke="var(--good)" stroke-width="2.6"/>
+  <text x="72" y="72" class="sm good" style="font-weight:700">λ = 1.0: terminal reward reaches t=0 unattenuated</text>
+  <path d="M58,175 Q300,174 370,152 T446,54" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 3"/>
+  <text x="200" y="136" class="sm accent">λ = 0.99 (~last 400 tokens)</text>
+  <path d="M58,176 L418,176 Q436,174 446,54" fill="none" stroke="var(--warn)" stroke-width="2.6"/>
+  <text x="72" y="164" class="sm warn" style="font-weight:700">λ = 0.95: only last ~100 tok see reward; rest ≈ 0</text>
+</g>
+<g data-ov="2-">
+  <rect x="490" y="10" width="460" height="96" rx="9" class="box warn"/>
+  <text x="506" y="34" class="sm warn" style="font-weight:700">Why plain PPO collapses on long-CoT math (2 root causes)</text>
+  <text x="506" y="58" class="sm">1. Init bias: RM-copied V underscores early prefixes → short answers</text>
+  <text x="506" y="80" class="sm">2. Decay: at λ=0.95, 0.95¹⁰⁰ ≈ 0.006 kills early-step credit</text>
+  <text x="506" y="98" class="sm mu">→ Noisy critic destabilizes policy before value converges</text>
 
-::: demo GAE in code: one backward pass over the answer
-stage: 1. TD errors | reward now + value next − value now
-<pre class="cb" data-lang="python"><code><span class="l"><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">T</span><span class="p">)</span><span class="p">)</span><span class="p">:</span></span><span class="l">    <span class="n">nxt</span> <span class="o">=</span> <span class="n">val</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="n">T</span> <span class="k">else</span> <span class="mf">0.0</span></span><span class="l">    <span class="n">delta</span> <span class="o">=</span> <span class="n">rew</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">nxt</span> <span class="o">-</span> <span class="n">val</span><span class="p">[</span><span class="n">t</span><span class="p">]</span></span></code></pre>
-
-stage: 2. Accumulate | discounted by γλ
-<pre class="cb" data-lang="python"><code><span class="l">    <span class="n">last</span> <span class="o">=</span> <span class="n">delta</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">last</span></span><span class="l">    <span class="n">adv</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">last</span></span><span class="l"><span class="n">returns</span> <span class="o">=</span> <span class="n">adv</span> <span class="o">+</span> <span class="n">val</span>            <span class="c1"># targets for the value loss</span></span></code></pre>
-
-stage: 3. Example | reward 1 at the end, V = 0.5 everywhere, γ = 1, λ = 0.95
-<pre class="cb" data-lang="python"><code><span class="l"><span class="n">gae</span><span class="p">(</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="p">,</span> <span class="p">[</span><span class="mf">.5</span><span class="p">,</span> <span class="mf">.5</span><span class="p">,</span> <span class="mf">.5</span><span class="p">,</span> <span class="mf">.5</span><span class="p">]</span><span class="p">)</span>   <span class="c1"># -&gt; [0.429, 0.451, 0.475, 0.5]</span></span></code></pre>
-
-:::
+  <rect x="490" y="118" width="460" height="100" rx="9" class="box good"/>
+  <text x="506" y="142" class="sm good" style="font-weight:700">VC-PPO (ByteDance Seed): two fixes that beat GRPO</text>
+  <text x="506" y="166" class="sm">1. Value pretraining: freeze SFT policy, train V_φ 100 steps at λ=1</text>
+  <text x="506" y="188" class="sm">2. Decoupled-GAE: λ_V=1 for critic; λ_π∈[0.95,0.99] for policy</text>
+  <text x="506" y="208" class="sm good">→ Preserves unbiased PG while combining long credit + low variance</text>
+</g>
+</svg></figure>
 
 ---
-## 5 · Credit assignment: critics, PRMs & when RL isn't right (4)
-<div class="sfoot"><div class="cite">Yuan et al. (2025). What's Behind PPO's Collapse in Long-CoT? Value Optimization Holds the Secret (VC-PPO). arXiv 2503.01491</div></div>
-
-**Why plain PPO collapsed on long-CoT math, and VC-PPO's fixes.**
-
-::: columns
-::: col
-<figure class="dg pipe"><svg viewBox="0 0 960 266" xmlns="http://www.w3.org/2000/svg"><line x1="80" y1="210" x2="900" y2="210" class="ax"/><line x1="80" y1="210" x2="80" y2="40" class="ax"/><text x="900" y="234" class="sm mu" text-anchor="end">token position t (answer of 8,000 tokens, reward at the end) →</text><text x="72" y="46" class="sm mu" text-anchor="end">1</text><text x="72" y="214" class="sm mu" text-anchor="end">0</text><g data-ov="1-"><path d="M80.0,40.0 L84.1,40.0 L88.2,40.0 L92.3,40.0 L96.4,40.0 L100.5,40.0 L104.6,40.0 L108.7,40.0 L112.8,40.0 L116.9,40.0 L121.0,40.0 L125.1,40.0 L129.2,40.0 L133.3,40.0 L137.4,40.0 L141.5,40.0 L145.6,40.0 L149.7,40.0 L153.8,40.0 L157.9,40.0 L162.0,40.0 L166.1,40.0 L170.2,40.0 L174.3,40.0 L178.4,40.0 L182.5,40.0 L186.6,40.0 L190.7,40.0 L194.8,40.0 L198.9,40.0 L203.0,40.0 L207.1,40.0 L211.2,40.0 L215.3,40.0 L219.4,40.0 L223.5,40.0 L227.6,40.0 L231.7,40.0 L235.8,40.0 L239.9,40.0 L244.0,40.0 L248.1,40.0 L252.2,40.0 L256.3,40.0 L260.4,40.0 L264.5,40.0 L268.6,40.0 L272.7,40.0 L276.8,40.0 L280.9,40.0 L285.0,40.0 L289.1,40.0 L293.2,40.0 L297.3,40.0 L301.4,40.0 L305.5,40.0 L309.6,40.0 L313.7,40.0 L317.8,40.0 L321.9,40.0 L326.0,40.0 L330.1,40.0 L334.2,40.0 L338.3,40.0 L342.4,40.0 L346.5,40.0 L350.6,40.0 L354.7,40.0 L358.8,40.0 L362.9,40.0 L367.0,40.0 L371.1,40.0 L375.2,40.0 L379.3,40.0 L383.4,40.0 L387.5,40.0 L391.6,40.0 L395.7,40.0 L399.8,40.0 L403.9,40.0 L408.0,40.0 L412.1,40.0 L416.2,40.0 L420.3,40.0 L424.4,40.0 L428.5,40.0 L432.6,40.0 L436.7,40.0 L440.8,40.0 L444.9,40.0 L449.0,40.0 L453.1,40.0 L457.2,40.0 L461.3,40.0 L465.4,40.0 L469.5,40.0 L473.6,40.0 L477.7,40.0 L481.8,40.0 L485.9,40.0 L490.0,40.0 L494.1,40.0 L498.2,40.0 L502.3,40.0 L506.4,40.0 L510.5,40.0 L514.6,40.0 L518.7,40.0 L522.8,40.0 L526.9,40.0 L531.0,40.0 L535.1,40.0 L539.2,40.0 L543.3,40.0 L547.4,40.0 L551.5,40.0 L555.6,40.0 L559.7,40.0 L563.8,40.0 L567.9,40.0 L572.0,40.0 L576.1,40.0 L580.2,40.0 L584.3,40.0 L588.4,40.0 L592.5,40.0 L596.6,40.0 L600.7,40.0 L604.8,40.0 L608.9,40.0 L613.0,40.0 L617.1,40.0 L621.2,40.0 L625.3,40.0 L629.4,40.0 L633.5,40.0 L637.6,40.0 L641.7,40.0 L645.8,40.0 L649.9,40.0 L654.0,40.0 L658.1,40.0 L662.2,40.0 L666.3,40.0 L670.4,40.0 L674.5,40.0 L678.6,40.0 L682.7,40.0 L686.8,40.0 L690.9,40.0 L695.0,40.0 L699.1,40.0 L703.2,40.0 L707.3,40.0 L711.4,40.0 L715.5,40.0 L719.6,40.0 L723.7,40.0 L727.8,40.0 L731.9,40.0 L736.0,40.0 L740.1,40.0 L744.2,40.0 L748.3,40.0 L752.4,40.0 L756.5,40.0 L760.6,40.0 L764.7,40.0 L768.8,40.0 L772.9,40.0 L777.0,40.0 L781.1,40.0 L785.2,40.0 L789.3,40.0 L793.4,40.0 L797.5,40.0 L801.6,40.0 L805.7,40.0 L809.8,40.0 L813.9,40.0 L818.0,40.0 L822.1,40.0 L826.2,40.0 L830.3,40.0 L834.4,40.0 L838.5,40.0 L842.6,40.0 L846.7,40.0 L850.8,40.0 L854.9,40.0 L859.0,40.0 L863.1,40.0 L867.2,40.0 L871.3,40.0 L875.4,40.0 L879.5,40.0 L883.6,40.0 L887.7,40.0 L891.8,40.0 L895.9,40.0 L900.0,40.0" class="cv good"/><text x="100" y="62" class="sm good" text-anchor="start">λ = 1.0: λ^(T−t)</text></g><g data-ov="2-"><path d="M80.0,209.9 L84.1,209.9 L88.2,209.9 L92.3,209.9 L96.4,209.9 L100.5,209.9 L104.6,209.9 L108.7,209.9 L112.8,209.9 L116.9,209.9 L121.0,209.9 L125.1,209.9 L129.2,209.9 L133.3,209.9 L137.4,209.9 L141.5,209.9 L145.6,209.9 L149.7,209.9 L153.8,209.9 L157.9,209.9 L162.0,209.9 L166.1,209.9 L170.2,209.9 L174.3,209.9 L178.4,209.9 L182.5,209.8 L186.6,209.8 L190.7,209.8 L194.8,209.8 L198.9,209.8 L203.0,209.8 L207.1,209.8 L211.2,209.8 L215.3,209.8 L219.4,209.8 L223.5,209.8 L227.6,209.8 L231.7,209.8 L235.8,209.7 L239.9,209.7 L244.0,209.7 L248.1,209.7 L252.2,209.7 L256.3,209.7 L260.4,209.7 L264.5,209.7 L268.6,209.6 L272.7,209.6 L276.8,209.6 L280.9,209.6 L285.0,209.6 L289.1,209.6 L293.2,209.5 L297.3,209.5 L301.4,209.5 L305.5,209.5 L309.6,209.5 L313.7,209.4 L317.8,209.4 L321.9,209.4 L326.0,209.4 L330.1,209.3 L334.2,209.3 L338.3,209.3 L342.4,209.3 L346.5,209.2 L350.6,209.2 L354.7,209.2 L358.8,209.1 L362.9,209.1 L367.0,209.1 L371.1,209.0 L375.2,209.0 L379.3,208.9 L383.4,208.9 L387.5,208.9 L391.6,208.8 L395.7,208.8 L399.8,208.7 L403.9,208.7 L408.0,208.6 L412.1,208.5 L416.2,208.5 L420.3,208.4 L424.4,208.4 L428.5,208.3 L432.6,208.2 L436.7,208.2 L440.8,208.1 L444.9,208.0 L449.0,207.9 L453.1,207.8 L457.2,207.7 L461.3,207.7 L465.4,207.6 L469.5,207.5 L473.6,207.4 L477.7,207.2 L481.8,207.1 L485.9,207.0 L490.0,206.9 L494.1,206.8 L498.2,206.6 L502.3,206.5 L506.4,206.4 L510.5,206.2 L514.6,206.0 L518.7,205.9 L522.8,205.7 L526.9,205.5 L531.0,205.4 L535.1,205.2 L539.2,205.0 L543.3,204.8 L547.4,204.6 L551.5,204.3 L555.6,204.1 L559.7,203.9 L563.8,203.6 L567.9,203.4 L572.0,203.1 L576.1,202.8 L580.2,202.5 L584.3,202.2 L588.4,201.9 L592.5,201.5 L596.6,201.2 L600.7,200.8 L604.8,200.5 L608.9,200.1 L613.0,199.7 L617.1,199.3 L621.2,198.8 L625.3,198.4 L629.4,197.9 L633.5,197.4 L637.6,196.9 L641.7,196.3 L645.8,195.8 L649.9,195.2 L654.0,194.6 L658.1,194.0 L662.2,193.3 L666.3,192.6 L670.4,191.9 L674.5,191.2 L678.6,190.4 L682.7,189.6 L686.8,188.8 L690.9,187.9 L695.0,187.0 L699.1,186.1 L703.2,185.1 L707.3,184.1 L711.4,183.0 L715.5,181.9 L719.6,180.8 L723.7,179.6 L727.8,178.3 L731.9,177.1 L736.0,175.7 L740.1,174.3 L744.2,172.8 L748.3,171.3 L752.4,169.8 L756.5,168.1 L760.6,166.4 L764.7,164.6 L768.8,162.8 L772.9,160.8 L777.0,158.8 L781.1,156.7 L785.2,154.6 L789.3,152.3 L793.4,149.9 L797.5,147.5 L801.6,144.9 L805.7,142.3 L809.8,139.5 L813.9,136.6 L818.0,133.6 L822.1,130.5 L826.2,127.3 L830.3,123.9 L834.4,120.4 L838.5,116.7 L842.6,112.9 L846.7,109.0 L850.8,104.8 L854.9,100.5 L859.0,96.1 L863.1,91.4 L867.2,86.6 L871.3,81.5 L875.4,76.3 L879.5,70.8 L883.6,65.1 L887.7,59.2 L891.8,53.1 L895.9,46.7 L900.0,40.0" class="cv mu"/><text x="100" y="86" class="sm mu" text-anchor="start">λ = 0.999: λ^(T−t)</text></g><g data-ov="3-"><path d="M80.0,210.0 L84.1,210.0 L88.2,210.0 L92.3,210.0 L96.4,210.0 L100.5,210.0 L104.6,210.0 L108.7,210.0 L112.8,210.0 L116.9,210.0 L121.0,210.0 L125.1,210.0 L129.2,210.0 L133.3,210.0 L137.4,210.0 L141.5,210.0 L145.6,210.0 L149.7,210.0 L153.8,210.0 L157.9,210.0 L162.0,210.0 L166.1,210.0 L170.2,210.0 L174.3,210.0 L178.4,210.0 L182.5,210.0 L186.6,210.0 L190.7,210.0 L194.8,210.0 L198.9,210.0 L203.0,210.0 L207.1,210.0 L211.2,210.0 L215.3,210.0 L219.4,210.0 L223.5,210.0 L227.6,210.0 L231.7,210.0 L235.8,210.0 L239.9,210.0 L244.0,210.0 L248.1,210.0 L252.2,210.0 L256.3,210.0 L260.4,210.0 L264.5,210.0 L268.6,210.0 L272.7,210.0 L276.8,210.0 L280.9,210.0 L285.0,210.0 L289.1,210.0 L293.2,210.0 L297.3,210.0 L301.4,210.0 L305.5,210.0 L309.6,210.0 L313.7,210.0 L317.8,210.0 L321.9,210.0 L326.0,210.0 L330.1,210.0 L334.2,210.0 L338.3,210.0 L342.4,210.0 L346.5,210.0 L350.6,210.0 L354.7,210.0 L358.8,210.0 L362.9,210.0 L367.0,210.0 L371.1,210.0 L375.2,210.0 L379.3,210.0 L383.4,210.0 L387.5,210.0 L391.6,210.0 L395.7,210.0 L399.8,210.0 L403.9,210.0 L408.0,210.0 L412.1,210.0 L416.2,210.0 L420.3,210.0 L424.4,210.0 L428.5,210.0 L432.6,210.0 L436.7,210.0 L440.8,210.0 L444.9,210.0 L449.0,210.0 L453.1,210.0 L457.2,210.0 L461.3,210.0 L465.4,210.0 L469.5,210.0 L473.6,210.0 L477.7,210.0 L481.8,210.0 L485.9,210.0 L490.0,210.0 L494.1,210.0 L498.2,210.0 L502.3,210.0 L506.4,210.0 L510.5,210.0 L514.6,210.0 L518.7,210.0 L522.8,210.0 L526.9,210.0 L531.0,210.0 L535.1,210.0 L539.2,210.0 L543.3,210.0 L547.4,210.0 L551.5,210.0 L555.6,210.0 L559.7,210.0 L563.8,210.0 L567.9,210.0 L572.0,210.0 L576.1,210.0 L580.2,210.0 L584.3,210.0 L588.4,210.0 L592.5,210.0 L596.6,210.0 L600.7,210.0 L604.8,210.0 L608.9,210.0 L613.0,210.0 L617.1,210.0 L621.2,210.0 L625.3,210.0 L629.4,210.0 L633.5,210.0 L637.6,210.0 L641.7,210.0 L645.8,210.0 L649.9,210.0 L654.0,210.0 L658.1,210.0 L662.2,210.0 L666.3,210.0 L670.4,210.0 L674.5,210.0 L678.6,210.0 L682.7,210.0 L686.8,210.0 L690.9,210.0 L695.0,210.0 L699.1,210.0 L703.2,210.0 L707.3,210.0 L711.4,210.0 L715.5,210.0 L719.6,210.0 L723.7,210.0 L727.8,210.0 L731.9,210.0 L736.0,210.0 L740.1,210.0 L744.2,210.0 L748.3,210.0 L752.4,210.0 L756.5,210.0 L760.6,210.0 L764.7,210.0 L768.8,210.0 L772.9,210.0 L777.0,210.0 L781.1,210.0 L785.2,210.0 L789.3,210.0 L793.4,210.0 L797.5,210.0 L801.6,210.0 L805.7,210.0 L809.8,210.0 L813.9,210.0 L818.0,210.0 L822.1,210.0 L826.2,210.0 L830.3,210.0 L834.4,210.0 L838.5,210.0 L842.6,210.0 L846.7,210.0 L850.8,210.0 L854.9,210.0 L859.0,210.0 L863.1,210.0 L867.2,210.0 L871.3,210.0 L875.4,210.0 L879.5,210.0 L883.6,210.0 L887.7,209.6 L891.8,207.2 L895.9,188.2 L900.0,40.0" class="cv warn"/><text x="100" y="110" class="sm warn" text-anchor="start">λ = 0.95: λ^(T−t)</text></g><g data-ov="4-"><text x="100" y="254" class="sm" text-anchor="start">with λ = 0.95 only the last ~100 tokens feel the reward; the value model must bootstrap the rest</text></g></svg><figcaption>Weight of the end-of-answer reward at token t; curves exact</figcaption></figure>
-:::
-::: col
-| | |
-|---|---|
-| bad start | $V$ copied from the RM scores early prefixes too low, so answers shrink |
-| fading signal | GAE with $\lambda = 0.95$ shrinks the end reward by $\lambda^{T-t}$ |
-| fix 1: value pretraining | train $V$ on a frozen SFT policy with $\lambda = 1$ |
-| fix 2: decoupled GAE | $\lambda = 1$ for $V$ targets, $0.95$ to $0.99$ for the policy |
-:::
-:::
-
----
-## 5 · Credit assignment: critics, PRMs & when RL isn't right (5)
+## 5 · Credit assignment: critic-free process credit via VinePPO (3)
 <div class="sfoot"><div class="cite">Kazemnejad et al. (2025). VinePPO: Refining Credit Assignment in RL Training of LLMs. ICML 2025; arXiv 2410.01679</div></div>
 
-**VinePPO estimates each step's value by rolling out from it.**
+**Want unbiased step-level values without training a second Critic network?** VinePPO branches $K$ independent continuations from each reasoning step to estimate value jumps directly:
 
-::: flow
-doc | Prefix $s_t$ -> repeat | Sample $K$ completions $\eta_k$ -> check | Average $0/1$ rewards $r(\eta_k)$ :accent -> target | Advantage from value jump :good
-:::
+<figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:39cqh"><defs><marker id="vp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <text x="14" y="20" class="sm accent" style="font-weight:700">Split trajectory at reasoning steps (newlines/punctuation) and sample K=4 continuations per prefix</text>
+  <rect x="14" y="34" width="160" height="52" rx="8" class="box"/>
+  <text x="94" y="56" class="sm" text-anchor="middle" style="font-weight:700">s₀: Prompt</text>
+  <text x="94" y="76" class="sm accent" text-anchor="middle">V̂_MC(s₀) = 0.25</text>
+  <path d="M176,60 L236,60" class="ln good" marker-end="url(#vp-a)"/>
+  <text x="206" y="52" class="sm good" text-anchor="middle" style="font-weight:700">A=+0.50</text>
 
-From prefix $s_t$, VinePPO averages the $0/1$ final-answer reward $r(\eta_k)$ over $K$ completions $\eta_k$; the advantage of step $a_t$ (step reward $r_t$, $0$ until the end) is the jump in $\hat V_{\text{MC}}$:
+  <rect x="240" y="34" width="186" height="52" rx="8" class="box good"/>
+  <text x="333" y="56" class="sm good" text-anchor="middle" style="font-weight:700">s₁: Key correct step</text>
+  <text x="333" y="76" class="sm good" text-anchor="middle">V̂_MC(s₁) = 0.75</text>
+  <path d="M428,60 L488,60" class="ln warn" marker-end="url(#vp-a)"/>
+  <text x="458" y="52" class="sm warn" text-anchor="middle" style="font-weight:700">A=−0.25</text>
 
-$$\hat V_{\text{MC}}(s_t)=\frac1K\sum_{k=1}^K r(\eta_k),\ \ \eta_k\sim\pi_\theta(\cdot|s_t)\qquad A(s_t,a_t)=r_t+\gamma\hat V_{\text{MC}}(s_{t+1})-\hat V_{\text{MC}}(s_t)$$
+  <rect x="492" y="34" width="186" height="52" rx="8" class="box warn"/>
+  <text x="585" y="56" class="sm warn" text-anchor="middle" style="font-weight:700">s₂: Detour / dead end</text>
+  <text x="585" y="76" class="sm warn" text-anchor="middle">V̂_MC(s₂) = 0.50</text>
+  <path d="M680,60 L740,60" class="ln good" marker-end="url(#vp-a)"/>
+  <text x="710" y="52" class="sm good" text-anchor="middle" style="font-weight:700">A=+0.50</text>
+
+  <rect x="744" y="34" width="202" height="52" rx="8" class="box good"/>
+  <text x="845" y="56" class="sm good" text-anchor="middle" style="font-weight:700">s₃: Recovery &amp; answer</text>
+  <text x="845" y="76" class="sm good" text-anchor="middle">Terminal Reward = 1.00</text>
+
+  <path d="M94,88 L94,116" class="ln mu2" stroke-dasharray="3 2" marker-end="url(#vp-a)"/>
+  <rect x="14" y="118" width="160" height="44" rx="6" class="box"/>
+  <text x="94" y="137" class="sm mu" text-anchor="middle">K=4 rollouts: 1/4 right</text>
+  <text x="94" y="154" class="sm accent" text-anchor="middle">Mean = 0.25</text>
+
+  <path d="M333,88 L333,116" class="ln mu2" stroke-dasharray="3 2" marker-end="url(#vp-a)"/>
+  <rect x="240" y="118" width="186" height="44" rx="6" class="box good"/>
+  <text x="333" y="137" class="sm" text-anchor="middle">K=4 rollouts: 3/4 right</text>
+  <text x="333" y="154" class="sm good" text-anchor="middle">Mean = 0.75 (↑)</text>
+
+  <path d="M585,88 L585,116" class="ln mu2" stroke-dasharray="3 2" marker-end="url(#vp-a)"/>
+  <rect x="492" y="118" width="186" height="44" rx="6" class="box warn"/>
+  <text x="585" y="137" class="sm" text-anchor="middle">K=4 rollouts: 2/4 right</text>
+  <text x="585" y="154" class="sm warn" text-anchor="middle">Mean = 0.50 (↓)</text>
+</g>
+<g data-ov="2-">
+  <rect x="14" y="174" width="932" height="44" rx="8" class="box"/>
+  <text x="28" y="194" class="sm accent" style="font-weight:700">Trade-offs:</text>
+  <text x="112" y="194" class="sm">Unbiased for any K≥1 with zero critic memory; requires cheap prefix rewind—</text>
+  <text x="28" y="212" class="sm mu">trivial for pure-text math, impractical for stateful tool-use agents (and multiplies rollout cost by K × steps).</text>
+</g>
+</svg></figure>
+
+$$\hat{V}_{\text{MC}}(s_t) = \frac{1}{K}\sum_{k=1}^K r(\eta_k),\;\; \eta_k \sim \pi_\theta(\cdot \mid s_t), \qquad A(s_t, a_t) = r_t + \gamma \hat{V}_{\text{MC}}(s_{t+1}) - \hat{V}_{\text{MC}}(s_t)$$
 
 ---
-## 5 · Credit assignment: critics, PRMs & when RL isn't right (6)
+## 5 · Credit assignment: implicit process rewards via PRIME (4)
 <div class="sfoot"><div class="cite">Cui et al. (2025). Process Reinforcement through Implicit Rewards (PRIME). arXiv 2502.01456</div></div>
 
-**A process reward can be learned from outcome labels alone.**
+**Step-level human labels are costly, and frozen offline PRMs get hacked.** PRIME trains an online implicit PRM $\pi_\phi$ using *only* binary outcome labels $r_o \in \{0,1\}$ to extract dense token rewards:
 
-::: flow
-brain | Policy rollouts -> check | Outcome $r_o \in \{0,1\}$ -> db | Update $\pi_\phi$ online :accent -> target | Log-ratio $r_\phi(y_t)$ + RLOO :good
-loop: 1 repeat online
-:::
+<figure class="dg"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="max-height:38cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <rect x="14" y="18" width="174" height="84" rx="8" class="box accent"/>
+  <text x="101" y="42" class="sm accent" text-anchor="middle" style="font-weight:700">1 · Policy π_θ rollouts</text>
+  <text x="101" y="64" class="sm" text-anchor="middle">Sample multiple traces</text>
+  <text x="101" y="84" class="sm mu" text-anchor="middle">y = (y₁, …, y_T)</text>
+  <path d="M190,60 L216,60" class="ln mu2" marker-end="url(#pr-a)"/>
 
-Trained only on outcome $r_o \in \{0,1\}$ ($\beta = 0.05$, sigmoid $\sigma$, total token reward $r_\phi(y)$), $\pi_\phi$ defines token rewards added to outcome rewards under RLOO:
+  <rect x="220" y="18" width="166" height="84" rx="8" class="box"/>
+  <text x="303" y="42" class="sm" text-anchor="middle" style="font-weight:700">2 · Outcome check</text>
+  <text x="303" y="64" class="sm" text-anchor="middle">Final answer only</text>
+  <text x="303" y="84" class="sm good" text-anchor="middle">r_o ∈ {0, 1}</text>
+  <path d="M388,60 L414,60" class="ln mu2" marker-end="url(#pr-a)"/>
 
-$$r_\phi(y_t)=\beta\log\frac{\pi_\phi(y_t|s_t)}{\pi_{\text{ref}}(y_t|s_t)},\qquad \mathcal L_\phi=-\,\mathbb E\big[r_o\log\sigma(r_\phi(y))+(1-r_o)\log(1-\sigma(r_\phi(y)))\big]$$
+  <rect x="418" y="18" width="236" height="84" rx="8" class="box warn"/>
+  <text x="536" y="42" class="sm warn" text-anchor="middle" style="font-weight:700">3 · Online implicit PRM π_φ</text>
+  <text x="536" y="64" class="sm" text-anchor="middle">Update π_φ via sequence BCE on r_o</text>
+  <text x="536" y="84" class="sm warn" text-anchor="middle">Online refresh prevents PRM hacking</text>
+  <path d="M656,60 L682,60" class="ln good" marker-end="url(#pr-a)"/>
+
+  <rect x="686" y="18" width="260" height="84" rx="8" class="box good"/>
+  <text x="816" y="42" class="sm good" text-anchor="middle" style="font-weight:700">4 · Token reward + RLOO</text>
+  <text x="816" y="64" class="sm" text-anchor="middle">r_φ(y_t) = β log[π_φ(y_t)/π_ref(y_t)]</text>
+  <text x="816" y="84" class="sm good" text-anchor="middle">Combine with r_o → update π_θ</text>
+
+  <path d="M816,104 L816,134 L101,134 L101,105" class="ln accent" stroke-dasharray="5 3" marker-end="url(#pr-a)"/>
+  <text x="458" y="128" class="sm accent" text-anchor="middle" style="font-weight:700">Co-evolving online loop: π_φ stays calibrated on π_θ's latest distribution</text>
+</g>
+<g data-ov="2-">
+  <rect x="14" y="148" width="458" height="64" rx="8" class="box"/>
+  <text x="28" y="170" class="sm accent" style="font-weight:700">How do outcome labels yield per-token credit?</text>
+  <text x="28" y="192" class="sm">Fitting sequence sum r_φ(y)=Σ_t r_φ(y_t) to binary outcomes</text>
+  <text x="28" y="208" class="sm mu">automatically concentrates log-ratio mass on decisive reasoning tokens.</text>
+  <rect x="488" y="148" width="458" height="64" rx="8" class="box warn"/>
+  <text x="502" y="170" class="sm warn" style="font-weight:700">Key ablation: online updates are mandatory</text>
+  <text x="502" y="192" class="sm">Freezing π_φ as an offline PRM leads to rapid over-optimization;</text>
+  <text x="502" y="208" class="sm mu">online updates act as potential-based reward shaping.</text>
+</g>
+</svg></figure>
+
+$$r_\phi(y_t)=\beta\log\frac{\pi_\phi(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)}\;(\beta=0.05),\qquad \mathcal{L}_\phi=-\mathbb{E}\big[r_o\log\sigma(r_\phi(y))+(1-r_o)\log(1-\sigma(r_\phi(y)))\big]$$
 
 ---
 id: k3-7b
-## 5 · Credit assignment: critics, PRMs & when RL isn't right (7)
-<div class="sfoot"><div class="cite">Adapted from Chinmay Karkar, "Can an LLM Learn to Tell Other LLMs Apart? An RL Journey" (2026), chinmaykarkar.com/blog/blogger_blog</div><div class="bridge">Next: <a href="#sl-k3-6">What changes in multi-turn tool-using agents?</a></div></div>
+## 5 · Credit assignment boundaries: when to use RL vs. SFT / distillation (5)
+<div class="sfoot"><div class="cite">Karkar (2026), chinmaykarkar.com/blog/blogger_blog · Cross-chapter synthesis (Chapters 1, 3, 4)</div><div class="bridge">Next: <a href="#sl-k3-6">What changes in multi-turn tool use and long-horizon agents?</a></div></div>
+
+**When credit assignment is the bottleneck on subtle cues with sparse 0/1 rewards, RL can be the wrong tool:**
 
 ::: columns
 ::: col
-<figure class="dg vpipe"><svg viewBox="0 0 560 391" xmlns="http://www.w3.org/2000/svg"><defs><marker id="bg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="44" y="6" width="510" height="65" rx="9" class="box"/><circle cx="20" cy="26" r="15" class="num"/><text x="20" y="32" class="sm numt" text-anchor="middle">1</text><text x="58" y="36" class="vl">Corpus</text><text x="58" y="62" class="vs">~5K blogs by 3 model families</text><path d="M20,44 L20,79" class="ln mu2" marker-end="url(#bg)"/></g><g data-ov="2-"><rect x="44" y="83" width="510" height="65" rx="9" class="box accent"/><circle cx="20" cy="103" r="15" class="num accent"/><text x="20" y="109" class="sm numt" text-anchor="middle">2</text><text x="58" y="113" class="vl accent">RL</text><text x="58" y="139" class="vs">Qwen3.5-9B names the author</text><path d="M20,121 L20,156" class="ln mu2" marker-end="url(#bg)"/></g><g data-ov="3-"><rect x="44" y="160" width="510" height="65" rx="9" class="box warn"/><circle cx="20" cy="180" r="15" class="num warn"/><text x="20" y="186" class="sm numt" text-anchor="middle">3</text><text x="58" y="190" class="vl warn">Collapse</text><text x="58" y="216" class="vs">one class dies; fixes tried</text><path d="M20,198 L20,233" class="ln mu2" marker-end="url(#bg)"/></g><g data-ov="4-"><rect x="44" y="237" width="510" height="65" rx="9" class="box"/><circle cx="20" cy="257" r="15" class="num"/><text x="20" y="263" class="sm numt" text-anchor="middle">4</text><text x="58" y="267" class="vl">Probe</text><text x="58" y="293" class="vs">TF-IDF logistic regression</text><path d="M20,275 L20,310" class="ln mu2" marker-end="url(#bg)"/></g><g data-ov="5-"><rect x="44" y="314" width="510" height="65" rx="9" class="box good"/><circle cx="20" cy="334" r="15" class="num good"/><text x="20" y="340" class="sm numt" text-anchor="middle">5</text><text x="58" y="344" class="vl good">SFT</text><text x="58" y="370" class="vs">answer-only, and STaR</text></g></svg></figure>
+<div class="sc-panel warn">
+
+**Case study (Karkar 2026): identifying blog authorship (3 families, 5K posts)**
+
+- **Task:** Qwen3.5-9B predicts which model family wrote a blog post (reward 1 if right, 0 if wrong).
+- **Signal is clearly present:** a simple TF-IDF logistic regression probe classifies accurately.
+- **0/1 RL fails:** policy collapses and drops a class entirely; length/diversity patches still struggle.
+- **Contrast:** **SFT** and **STaR** learn immediately—cross-entropy gives dense supervision where sparse 0/1 RL cannot isolate subtle stylistic cues.
+
+</div>
 :::
 ::: col
-**When credit is the bottleneck, RL may be the wrong tool.** A task where the signal is plainly in the text. Can RL find it?
+<div class="sc-panel good">
 
-<table class="setting"><tbody><tr><td>Reward</td><td>1 if the author label is right (later: and the explanation has ≥ 12 distinct words), else 0</td></tr></tbody></table>
+**2026 Credit-assignment selection guide**
+
+| Task regime | Recommended choice |
+|---|---|
+| Single-turn verifiable math/code | **GRPO / DAPO** (critic-free, cheapest) |
+| Long CoT (8K+) needing step credit | **VC-PPO** (pretrained Critic + Decoupled-GAE) |
+| Async long-horizon / compacted agents | **PPO + Critic** (SAO / CompactionRL, 6b) |
+| Strong teacher available | **On-policy distillation / MOPD** (Ch. 4) |
+| Subtle style / classification cues | **SFT / STaR / GenRM** (avoid sparse 0/1 RL) |
+
+</div>
 :::
 :::
+
 ---
 id: k3-6
 ## 6 · Agentic RL: multi-turn tools & context folding (1)
@@ -11263,7 +11389,7 @@ id: iv-19
 ::: block 常见面试题 19 {.iv}
 <p class="iv-q">GRPO/PPO 的 group size、LR、epochs 怎么选？分布式训练里 loss 被 All-Reduce 多次会怎样？</p>
 
-- **超参经验：** ① **Group size <i>G</i>**：<i>G</i> 越大优势方差越低但 rollout 线性变贵，常用 $8$–$16$（高难题增至 $32$ 确保采到正样本）；② **LR**：比 SFT 小 5–10×（$1	ext{e-}6$–$5	ext{e-}6$），防高方差优势炸梯度；③ **PPO epochs**：每批复用 1–4 轮，轮数越多 IS ratio 偏离越大、clip 激活越高。
+- **超参经验：** ① **Group size <i>G</i>**：<i>G</i> 越大优势方差越低但 rollout 线性变贵，常用 $8$–$16$（高难题增至 $32$ 确保采到正样本）；② **LR**：比 SFT 小 5–10×（$1\text{e-}6$–$5\text{e-}6$），防高方差优势炸梯度；③ **PPO epochs**：每批复用 1–4 轮，轮数越多 IS ratio 偏离越大、clip 激活越高。
 - **All-Reduce loss 值本身（而非梯度）：** loss 被放大 $N$ 倍（$N$ 为 rank 数），等效 LR 放大 $N$ 倍，训练迅速发散/NaN。
 - **多次 All-Reduce 梯度：** 每次平均都除以 $N$，梯度被缩小 $N^k$ 倍，等效 LR 趋近 0、模型几乎不更新；GRPO 中若 advantage 分发时误跨 rank 归一化，还会破坏组内相对排序。
 :::
@@ -11922,110 +12048,245 @@ id: iv-16
 :::
 ---
 id: k3-7
-## 5 · 信用分配：Critic、过程奖励与适用边界 (1)
-<div class="sfoot"><div class="cite">Adapted from Chinmay Karkar, "Honey I judged the rollouts" (2026), chinmaykarkar.com/blog/llm_credit_assignment</div></div>
+## 5 · 信用分配：为什么结果奖励不够？五条路线总览 (1)
+<div class="sfoot"><div class="cite">Karkar (2026) · VinePPO arXiv 2410.01679 · PRIME arXiv 2502.01456 · VC-PPO arXiv 2503.01491 · RLSD arXiv 2604.03128 · MiMo-V2.6 arXiv 2610.11959</div></div>
 
-**结果 reward 给每个 token 同样的信用。**
-<figure class="dg pipe"><svg viewBox="0 0 960 216" xmlns="http://www.w3.org/2000/svg"><text x="20" y="26" class="sm mu" text-anchor="start">一条 rollout，reward 1</text><g data-ov="1-"><rect x="20" y="40" width="202" height="54" rx="8" class="box "/><text x="121" y="73" class="sm" text-anchor="middle">3x + 7 = 22, so 3x = 15</text></g><g data-ov="3-"><text x="121" y="126" class="lb accent" text-anchor="middle">+A</text></g><g data-ov="2-"><rect x="230" y="40" width="212" height="54" rx="8" class="box warn"/><text x="336" y="73" class="sm" text-anchor="middle">♪ never gonna give you up ♪</text></g><g data-ov="3-"><text x="336" y="126" class="lb accent" text-anchor="middle">+A</text></g><g data-ov="2-"><rect x="450" y="40" width="322" height="54" rx="8" class="box warn"/><text x="611" y="73" class="sm" text-anchor="middle">一段 2,000 个 token 的关于图表的跑题内容</text></g><g data-ov="3-"><text x="611" y="126" class="lb accent" text-anchor="middle">+A</text></g><g data-ov="1-"><rect x="780" y="40" width="142" height="54" rx="8" class="box "/><text x="851" y="73" class="sm" text-anchor="middle">so x = 5. Answer: 5</text></g><g data-ov="3-"><text x="851" y="126" class="lb accent" text-anchor="middle">+A</text></g><g data-ov="3-"><text x="20" y="170" class="lb" text-anchor="start">仅用结果的 GRPO：上面每个 token 得到同样的优势 +A</text></g><g data-ov="4-"><text x="20" y="204" class="sm warn" text-anchor="start">歌词和跑题内容与代数推导受到同样程度的强化</text></g></svg><figcaption>改编自 Chinmay Karkar，“Honey I judged the rollouts”（2026），漫画图</figcaption></figure>
+**仅看终局对错的 GRPO 会把同一个优势 $+A$ 复制给整条轨迹的每个 token——正确推导与废话绕路被同等强化：**
 
----
-## 5 · 信用分配：Critic、过程奖励与适用边界 (2)
-<div class="sfoot"><div class="cite">Synthesis; VinePPO arXiv 2410.01679 · PRIME arXiv 2502.01456 · Adapted from Chinmay Karkar, "Honey I judged the rollouts" (2026), chinmaykarkar.com/blog/llm_credit_assignment · RLSD arXiv 2604.03128 · MiMo-V2.6 arXiv 2610.11959</div></div>
+<figure class="dg"><svg viewBox="0 0 960 176" xmlns="http://www.w3.org/2000/svg" style="max-height:24cqh">
+<g data-ov="1-">
+  <text x="14" y="20" class="sm accent" style="font-weight:700">一条答对的长推理轨迹（终局 Reward = 1，共 2,400 tokens）</text>
+  <rect x="14" y="30" width="214" height="46" rx="7" class="box good"/>
+  <text x="121" y="50" class="sm good" text-anchor="middle" style="font-weight:700">关键代数转换</text>
+  <text x="121" y="68" class="sm mu" text-anchor="middle">3x + 7 = 22 → 3x = 15</text>
 
-**给 token 分配不同信用的五种方法。**
-| token 信用的来源 | 方法 | 成本 | 是否保留结果的符号？ |
-|---|---|---|---|
-| 学出来的价值模型 | PPO、VC-PPO、SAO（后几页） | 第二个网络 | 否 |
-| 来自额外 rollout 的蒙特卡洛价值 | VinePPO | 每步 K 条 rollout | 否 |
-| 在结果标签上训练的隐式过程 reward | PRIME | 一个在线 reward model | 否 |
-| 给片段打标签的 LLM judge | judged GRPO | 每条 rollout 一次 judge 调用 | 否：加性 |
-| 教师或评分器给出的逐 token 证据 | RLSD、MiMo GAR | 一次教师前向或一个评分器 | 是 |
+  <rect x="238" y="30" width="234" height="46" rx="7" class="box warn"/>
+  <text x="355" y="50" class="sm warn" text-anchor="middle" style="font-weight:700">无效绕路 / 重复验算</text>
+  <text x="355" y="68" class="sm mu" text-anchor="middle">反复复述已知条件（600 tok）</text>
+
+  <rect x="482" y="30" width="266" height="46" rx="7" class="box warn"/>
+  <text x="615" y="50" class="sm warn" text-anchor="middle" style="font-weight:700">跑题发散 / 死胡同分支</text>
+  <text x="615" y="68" class="sm mu" text-anchor="middle">走偏后回退的冗余思考（1,500 tok）</text>
+
+  <rect x="758" y="30" width="188" height="46" rx="7" class="box good"/>
+  <text x="852" y="50" class="sm good" text-anchor="middle" style="font-weight:700">收尾得出答案</text>
+  <text x="852" y="68" class="sm mu" text-anchor="middle">x = 5 · Answer: 5</text>
+
+  <!-- Row 2: Outcome GRPO -->
+  <text x="14" y="102" class="sm warn" style="font-weight:700">终局 GRPO（粗粒度）：</text>
+  <rect x="176" y="86" width="770" height="24" rx="5" class="box warn"/>
+  <text x="561" y="103" class="sm warn" text-anchor="middle">整条轨迹所有 2,400 个 token 全部拿同样 +A（废话与正确推导被同等奖励）</text>
+</g>
+<g data-ov="2-">
+  <!-- Row 3: Fine-grained credit -->
+  <text x="14" y="142" class="sm good" style="font-weight:700">细粒度信用分配目标：</text>
+  <rect x="176" y="124" width="176" height="28" rx="5" class="box good"/>
+  <text x="264" y="143" class="sm good" text-anchor="middle" style="font-weight:700">关键步骤：强正 +A</text>
+  <rect x="360" y="124" width="224" height="28" rx="5" class="box"/>
+  <text x="472" y="143" class="sm mu" text-anchor="middle">无效填充：接近 0</text>
+  <rect x="592" y="124" width="194" height="28" rx="5" class="box warn"/>
+  <text x="689" y="143" class="sm warn" text-anchor="middle">错误分支：负向 −A</text>
+  <rect x="794" y="124" width="152" height="28" rx="5" class="box good"/>
+  <text x="870" y="143" class="sm good" text-anchor="middle" style="font-weight:700">正确结论：+A</text>
+</g>
+</svg></figure>
+
+| 信用来源 | 代表方法 | 额外计算成本 | 是否保符号 | 典型适用场景 |
+|---|---|---|---|---|
+| **学习型价值模型（Critic）** | PPO · VC-PPO · SAO · CompactionRL | 同规模 Critic 网络 | 否 | 长 CoT 数学、多轮异步/压缩 Agent |
+| **蒙特卡洛分支 Rollout** | VinePPO | 每步额外 $K$ 次续写 | 否 | 可任意回滚的纯文本推理（数学） |
+| **在线隐式过程奖励** | PRIME | 1 个在线更新的 $\pi_\phi$ | 否 | 仅有 0/1 终局标签的推理任务 |
+| **片段级 LLM Judge** | Judged GRPO | 每条 rollout 调 1 次 Judge | 否（加性） | 开放式推理/写作的过程纠偏 |
+| **强教师逐 Token 证据** | OPD · MOPD · RLSD · MiMo GAR | 1 次教师前向 | **是** | 有强教师时的密集蒸馏与多域合并（第 4 章） |
 
 ---
 id: k3-4
-## 5 · 信用分配：Critic、过程奖励与适用边界 (3)
-<div class="sfoot"><div class="cite">Standard RL (GAE) · Hu et al. (2025). Open-Reasoner-Zero. arXiv 2503.24290</div></div>
+## 5 · 信用分配：Critic（GAE）与长 CoT 下的 VC-PPO 修复 (2)
+<div class="sfoot"><div class="cite">Schulman et al. (2016) GAE · Hu et al. (2025) Open-Reasoner-Zero arXiv 2503.24290 · Yuan et al. (2025) VC-PPO arXiv 2503.01491</div></div>
 
-**价值模型给每个 token 各自的优势。** $V(s_t)$ 在 token $t$ 处估计 rollout 成功的可能性；GAE 对每一步的意外差 $\delta_t$ 求和。
+**Critic 网络 $V_\phi(s_t)$ 估计每个 token 前缀的胜率，GAE 聚合逐 token 意外差 $\delta_t$：**
+$$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}} = \sum_{l \ge 0} (\gamma\lambda)^l\,\delta_{t+l}$$
 
-$$\delta_t=r_t+\gamma V(s_{t+1})-V(s_t),\qquad A_t=\sum_{l\ge0}(\gamma\lambda)^l\,\delta_{t+l}$$
+<figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="max-height:40cqh"><defs><marker id="vc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <!-- Left: Full-size GAE decay plot -->
+  <rect x="10" y="10" width="464" height="208" rx="9" class="box"/>
+  <text x="26" y="32" class="sm accent" style="font-weight:700">长 CoT（T = 8,000）中末尾奖励传回位置 t 的权重 λ^(T−t)</text>
+  <line x1="58" y1="176" x2="450" y2="176" class="ax"/>
+  <line x1="58" y1="176" x2="58" y2="50" class="ax"/>
+  <text x="50" y="56" class="sm mu" text-anchor="end">1.0</text>
+  <text x="50" y="180" class="sm mu" text-anchor="end">0.0</text>
+  <text x="64" y="196" class="sm mu">t = 0（开头）</text>
+  <text x="450" y="196" class="sm mu" text-anchor="end">t = 8,000（末尾奖励）</text>
+  <!-- lambda = 1.0 line -->
+  <line x1="58" y1="54" x2="446" y2="54" stroke="var(--good)" stroke-width="2.6"/>
+  <text x="72" y="72" class="sm good" style="font-weight:700">λ = 1.0：终局奖励无衰减直达开头（Value 目标用）</text>
+  <!-- lambda = 0.99 curve -->
+  <path d="M58,175 Q300,174 370,152 T446,54" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 3"/>
+  <text x="200" y="136" class="sm accent">λ = 0.99（约最后 400 tok 有效）</text>
+  <!-- lambda = 0.95 sharp cliff -->
+  <path d="M58,176 L418,176 Q436,174 446,54" fill="none" stroke="var(--warn)" stroke-width="2.6"/>
+  <text x="72" y="164" class="sm warn" style="font-weight:700">λ = 0.95：仅最后 ~100 tok 有信号，其余 ≈ 0</text>
+</g>
+<g data-ov="2-">
+  <!-- Right: VC-PPO diagnosis + 2 fixes -->
+  <rect x="490" y="10" width="460" height="96" rx="9" class="box warn"/>
+  <text x="506" y="34" class="sm warn" style="font-weight:700">普通 PPO 在长 CoT 上为何不如 GRPO？两大病根</text>
+  <text x="506" y="58" class="sm">① 初始化偏低：由 RM 复制的 V 给早期前缀打分过低 → 诱发短答</text>
+  <text x="506" y="80" class="sm">② 信用衰减：λ=0.95 时 0.95¹⁰⁰≈0.006，早期步无信号</text>
+  <text x="506" y="98" class="sm mu">→ 价值网络还没学准，策略已被噪声梯度带崩</text>
 
-::: demo 代码中的 GAE：对答案做一次反向遍历
-stage: 1. TD 误差 | 当前 reward + 下一步价值 − 当前价值
-<pre class="cb" data-lang="python"><code><span class="l"><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">T</span><span class="p">)</span><span class="p">)</span><span class="p">:</span></span><span class="l">    <span class="n">nxt</span> <span class="o">=</span> <span class="n">val</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="n">T</span> <span class="k">else</span> <span class="mf">0.0</span></span><span class="l">    <span class="n">delta</span> <span class="o">=</span> <span class="n">rew</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">nxt</span> <span class="o">-</span> <span class="n">val</span><span class="p">[</span><span class="n">t</span><span class="p">]</span></span></code></pre>
-
-stage: 2. 累积 | 按 γλ 折扣
-<pre class="cb" data-lang="python"><code><span class="l">    <span class="n">last</span> <span class="o">=</span> <span class="n">delta</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">last</span></span><span class="l">    <span class="n">adv</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">last</span></span><span class="l"><span class="n">returns</span> <span class="o">=</span> <span class="n">adv</span> <span class="o">+</span> <span class="n">val</span>            <span class="c1"># targets for the value loss</span></span></code></pre>
-
-stage: 3. 示例 | 末尾 reward 为 1，处处 V = 0.5，γ = 1，λ = 0.95
-<pre class="cb" data-lang="python"><code><span class="l"><span class="n">gae</span><span class="p">(</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="p">,</span> <span class="p">[</span><span class="mf">.5</span><span class="p">,</span> <span class="mf">.5</span><span class="p">,</span> <span class="mf">.5</span><span class="p">,</span> <span class="mf">.5</span><span class="p">]</span><span class="p">)</span>   <span class="c1"># -&gt; [0.429, 0.451, 0.475, 0.5]</span></span></code></pre>
-
-:::
+  <rect x="490" y="118" width="460" height="100" rx="9" class="box good"/>
+  <text x="506" y="142" class="sm good" style="font-weight:700">VC-PPO（ByteDance Seed）两步修复，重新反超 GRPO</text>
+  <text x="506" y="166" class="sm">① 价值预训练：冻结 SFT 策略，用 λ=1 先训 100 步 Critic V_φ</text>
+  <text x="506" y="188" class="sm">② Decoupled-GAE：Critic 用 λ_V=1；策略用 λ_π∈[0.95,0.99]</text>
+  <text x="506" y="208" class="sm good">→ 任何 baseline 不改梯度无偏性，解耦后兼顾长程传信与低方差</text>
+</g>
+</svg></figure>
 
 ---
-## 5 · 信用分配：Critic、过程奖励与适用边界 (4)
-<div class="sfoot"><div class="cite">Yuan et al. (2025). What's Behind PPO's Collapse in Long-CoT? Value Optimization Holds the Secret (VC-PPO). arXiv 2503.01491</div></div>
-
-**为什么普通 PPO 在长 CoT 数学上崩溃，以及 VC-PPO 的修正。**
-
-::: columns
-::: col
-<figure class="dg pipe"><svg viewBox="0 0 960 266" xmlns="http://www.w3.org/2000/svg"><line x1="80" y1="210" x2="900" y2="210" class="ax"/><line x1="80" y1="210" x2="80" y2="40" class="ax"/><text x="900" y="234" class="sm mu" text-anchor="end">token 位置 t（8,000 个 token 的答案，reward 在末尾）→</text><text x="72" y="46" class="sm mu" text-anchor="end">1</text><text x="72" y="214" class="sm mu" text-anchor="end">0</text><g data-ov="1-"><path d="M80.0,40.0 L84.1,40.0 L88.2,40.0 L92.3,40.0 L96.4,40.0 L100.5,40.0 L104.6,40.0 L108.7,40.0 L112.8,40.0 L116.9,40.0 L121.0,40.0 L125.1,40.0 L129.2,40.0 L133.3,40.0 L137.4,40.0 L141.5,40.0 L145.6,40.0 L149.7,40.0 L153.8,40.0 L157.9,40.0 L162.0,40.0 L166.1,40.0 L170.2,40.0 L174.3,40.0 L178.4,40.0 L182.5,40.0 L186.6,40.0 L190.7,40.0 L194.8,40.0 L198.9,40.0 L203.0,40.0 L207.1,40.0 L211.2,40.0 L215.3,40.0 L219.4,40.0 L223.5,40.0 L227.6,40.0 L231.7,40.0 L235.8,40.0 L239.9,40.0 L244.0,40.0 L248.1,40.0 L252.2,40.0 L256.3,40.0 L260.4,40.0 L264.5,40.0 L268.6,40.0 L272.7,40.0 L276.8,40.0 L280.9,40.0 L285.0,40.0 L289.1,40.0 L293.2,40.0 L297.3,40.0 L301.4,40.0 L305.5,40.0 L309.6,40.0 L313.7,40.0 L317.8,40.0 L321.9,40.0 L326.0,40.0 L330.1,40.0 L334.2,40.0 L338.3,40.0 L342.4,40.0 L346.5,40.0 L350.6,40.0 L354.7,40.0 L358.8,40.0 L362.9,40.0 L367.0,40.0 L371.1,40.0 L375.2,40.0 L379.3,40.0 L383.4,40.0 L387.5,40.0 L391.6,40.0 L395.7,40.0 L399.8,40.0 L403.9,40.0 L408.0,40.0 L412.1,40.0 L416.2,40.0 L420.3,40.0 L424.4,40.0 L428.5,40.0 L432.6,40.0 L436.7,40.0 L440.8,40.0 L444.9,40.0 L449.0,40.0 L453.1,40.0 L457.2,40.0 L461.3,40.0 L465.4,40.0 L469.5,40.0 L473.6,40.0 L477.7,40.0 L481.8,40.0 L485.9,40.0 L490.0,40.0 L494.1,40.0 L498.2,40.0 L502.3,40.0 L506.4,40.0 L510.5,40.0 L514.6,40.0 L518.7,40.0 L522.8,40.0 L526.9,40.0 L531.0,40.0 L535.1,40.0 L539.2,40.0 L543.3,40.0 L547.4,40.0 L551.5,40.0 L555.6,40.0 L559.7,40.0 L563.8,40.0 L567.9,40.0 L572.0,40.0 L576.1,40.0 L580.2,40.0 L584.3,40.0 L588.4,40.0 L592.5,40.0 L596.6,40.0 L600.7,40.0 L604.8,40.0 L608.9,40.0 L613.0,40.0 L617.1,40.0 L621.2,40.0 L625.3,40.0 L629.4,40.0 L633.5,40.0 L637.6,40.0 L641.7,40.0 L645.8,40.0 L649.9,40.0 L654.0,40.0 L658.1,40.0 L662.2,40.0 L666.3,40.0 L670.4,40.0 L674.5,40.0 L678.6,40.0 L682.7,40.0 L686.8,40.0 L690.9,40.0 L695.0,40.0 L699.1,40.0 L703.2,40.0 L707.3,40.0 L711.4,40.0 L715.5,40.0 L719.6,40.0 L723.7,40.0 L727.8,40.0 L731.9,40.0 L736.0,40.0 L740.1,40.0 L744.2,40.0 L748.3,40.0 L752.4,40.0 L756.5,40.0 L760.6,40.0 L764.7,40.0 L768.8,40.0 L772.9,40.0 L777.0,40.0 L781.1,40.0 L785.2,40.0 L789.3,40.0 L793.4,40.0 L797.5,40.0 L801.6,40.0 L805.7,40.0 L809.8,40.0 L813.9,40.0 L818.0,40.0 L822.1,40.0 L826.2,40.0 L830.3,40.0 L834.4,40.0 L838.5,40.0 L842.6,40.0 L846.7,40.0 L850.8,40.0 L854.9,40.0 L859.0,40.0 L863.1,40.0 L867.2,40.0 L871.3,40.0 L875.4,40.0 L879.5,40.0 L883.6,40.0 L887.7,40.0 L891.8,40.0 L895.9,40.0 L900.0,40.0" class="cv good"/><text x="100" y="62" class="sm good" text-anchor="start">λ = 1.0: λ^(T−t)</text></g><g data-ov="2-"><path d="M80.0,209.9 L84.1,209.9 L88.2,209.9 L92.3,209.9 L96.4,209.9 L100.5,209.9 L104.6,209.9 L108.7,209.9 L112.8,209.9 L116.9,209.9 L121.0,209.9 L125.1,209.9 L129.2,209.9 L133.3,209.9 L137.4,209.9 L141.5,209.9 L145.6,209.9 L149.7,209.9 L153.8,209.9 L157.9,209.9 L162.0,209.9 L166.1,209.9 L170.2,209.9 L174.3,209.9 L178.4,209.9 L182.5,209.8 L186.6,209.8 L190.7,209.8 L194.8,209.8 L198.9,209.8 L203.0,209.8 L207.1,209.8 L211.2,209.8 L215.3,209.8 L219.4,209.8 L223.5,209.8 L227.6,209.8 L231.7,209.8 L235.8,209.7 L239.9,209.7 L244.0,209.7 L248.1,209.7 L252.2,209.7 L256.3,209.7 L260.4,209.7 L264.5,209.7 L268.6,209.6 L272.7,209.6 L276.8,209.6 L280.9,209.6 L285.0,209.6 L289.1,209.6 L293.2,209.5 L297.3,209.5 L301.4,209.5 L305.5,209.5 L309.6,209.5 L313.7,209.4 L317.8,209.4 L321.9,209.4 L326.0,209.4 L330.1,209.3 L334.2,209.3 L338.3,209.3 L342.4,209.3 L346.5,209.2 L350.6,209.2 L354.7,209.2 L358.8,209.1 L362.9,209.1 L367.0,209.1 L371.1,209.0 L375.2,209.0 L379.3,208.9 L383.4,208.9 L387.5,208.9 L391.6,208.8 L395.7,208.8 L399.8,208.7 L403.9,208.7 L408.0,208.6 L412.1,208.5 L416.2,208.5 L420.3,208.4 L424.4,208.4 L428.5,208.3 L432.6,208.2 L436.7,208.2 L440.8,208.1 L444.9,208.0 L449.0,207.9 L453.1,207.8 L457.2,207.7 L461.3,207.7 L465.4,207.6 L469.5,207.5 L473.6,207.4 L477.7,207.2 L481.8,207.1 L485.9,207.0 L490.0,206.9 L494.1,206.8 L498.2,206.6 L502.3,206.5 L506.4,206.4 L510.5,206.2 L514.6,206.0 L518.7,205.9 L522.8,205.7 L526.9,205.5 L531.0,205.4 L535.1,205.2 L539.2,205.0 L543.3,204.8 L547.4,204.6 L551.5,204.3 L555.6,204.1 L559.7,203.9 L563.8,203.6 L567.9,203.4 L572.0,203.1 L576.1,202.8 L580.2,202.5 L584.3,202.2 L588.4,201.9 L592.5,201.5 L596.6,201.2 L600.7,200.8 L604.8,200.5 L608.9,200.1 L613.0,199.7 L617.1,199.3 L621.2,198.8 L625.3,198.4 L629.4,197.9 L633.5,197.4 L637.6,196.9 L641.7,196.3 L645.8,195.8 L649.9,195.2 L654.0,194.6 L658.1,194.0 L662.2,193.3 L666.3,192.6 L670.4,191.9 L674.5,191.2 L678.6,190.4 L682.7,189.6 L686.8,188.8 L690.9,187.9 L695.0,187.0 L699.1,186.1 L703.2,185.1 L707.3,184.1 L711.4,183.0 L715.5,181.9 L719.6,180.8 L723.7,179.6 L727.8,178.3 L731.9,177.1 L736.0,175.7 L740.1,174.3 L744.2,172.8 L748.3,171.3 L752.4,169.8 L756.5,168.1 L760.6,166.4 L764.7,164.6 L768.8,162.8 L772.9,160.8 L777.0,158.8 L781.1,156.7 L785.2,154.6 L789.3,152.3 L793.4,149.9 L797.5,147.5 L801.6,144.9 L805.7,142.3 L809.8,139.5 L813.9,136.6 L818.0,133.6 L822.1,130.5 L826.2,127.3 L830.3,123.9 L834.4,120.4 L838.5,116.7 L842.6,112.9 L846.7,109.0 L850.8,104.8 L854.9,100.5 L859.0,96.1 L863.1,91.4 L867.2,86.6 L871.3,81.5 L875.4,76.3 L879.5,70.8 L883.6,65.1 L887.7,59.2 L891.8,53.1 L895.9,46.7 L900.0,40.0" class="cv mu"/><text x="100" y="86" class="sm mu" text-anchor="start">λ = 0.999: λ^(T−t)</text></g><g data-ov="3-"><path d="M80.0,210.0 L84.1,210.0 L88.2,210.0 L92.3,210.0 L96.4,210.0 L100.5,210.0 L104.6,210.0 L108.7,210.0 L112.8,210.0 L116.9,210.0 L121.0,210.0 L125.1,210.0 L129.2,210.0 L133.3,210.0 L137.4,210.0 L141.5,210.0 L145.6,210.0 L149.7,210.0 L153.8,210.0 L157.9,210.0 L162.0,210.0 L166.1,210.0 L170.2,210.0 L174.3,210.0 L178.4,210.0 L182.5,210.0 L186.6,210.0 L190.7,210.0 L194.8,210.0 L198.9,210.0 L203.0,210.0 L207.1,210.0 L211.2,210.0 L215.3,210.0 L219.4,210.0 L223.5,210.0 L227.6,210.0 L231.7,210.0 L235.8,210.0 L239.9,210.0 L244.0,210.0 L248.1,210.0 L252.2,210.0 L256.3,210.0 L260.4,210.0 L264.5,210.0 L268.6,210.0 L272.7,210.0 L276.8,210.0 L280.9,210.0 L285.0,210.0 L289.1,210.0 L293.2,210.0 L297.3,210.0 L301.4,210.0 L305.5,210.0 L309.6,210.0 L313.7,210.0 L317.8,210.0 L321.9,210.0 L326.0,210.0 L330.1,210.0 L334.2,210.0 L338.3,210.0 L342.4,210.0 L346.5,210.0 L350.6,210.0 L354.7,210.0 L358.8,210.0 L362.9,210.0 L367.0,210.0 L371.1,210.0 L375.2,210.0 L379.3,210.0 L383.4,210.0 L387.5,210.0 L391.6,210.0 L395.7,210.0 L399.8,210.0 L403.9,210.0 L408.0,210.0 L412.1,210.0 L416.2,210.0 L420.3,210.0 L424.4,210.0 L428.5,210.0 L432.6,210.0 L436.7,210.0 L440.8,210.0 L444.9,210.0 L449.0,210.0 L453.1,210.0 L457.2,210.0 L461.3,210.0 L465.4,210.0 L469.5,210.0 L473.6,210.0 L477.7,210.0 L481.8,210.0 L485.9,210.0 L490.0,210.0 L494.1,210.0 L498.2,210.0 L502.3,210.0 L506.4,210.0 L510.5,210.0 L514.6,210.0 L518.7,210.0 L522.8,210.0 L526.9,210.0 L531.0,210.0 L535.1,210.0 L539.2,210.0 L543.3,210.0 L547.4,210.0 L551.5,210.0 L555.6,210.0 L559.7,210.0 L563.8,210.0 L567.9,210.0 L572.0,210.0 L576.1,210.0 L580.2,210.0 L584.3,210.0 L588.4,210.0 L592.5,210.0 L596.6,210.0 L600.7,210.0 L604.8,210.0 L608.9,210.0 L613.0,210.0 L617.1,210.0 L621.2,210.0 L625.3,210.0 L629.4,210.0 L633.5,210.0 L637.6,210.0 L641.7,210.0 L645.8,210.0 L649.9,210.0 L654.0,210.0 L658.1,210.0 L662.2,210.0 L666.3,210.0 L670.4,210.0 L674.5,210.0 L678.6,210.0 L682.7,210.0 L686.8,210.0 L690.9,210.0 L695.0,210.0 L699.1,210.0 L703.2,210.0 L707.3,210.0 L711.4,210.0 L715.5,210.0 L719.6,210.0 L723.7,210.0 L727.8,210.0 L731.9,210.0 L736.0,210.0 L740.1,210.0 L744.2,210.0 L748.3,210.0 L752.4,210.0 L756.5,210.0 L760.6,210.0 L764.7,210.0 L768.8,210.0 L772.9,210.0 L777.0,210.0 L781.1,210.0 L785.2,210.0 L789.3,210.0 L793.4,210.0 L797.5,210.0 L801.6,210.0 L805.7,210.0 L809.8,210.0 L813.9,210.0 L818.0,210.0 L822.1,210.0 L826.2,210.0 L830.3,210.0 L834.4,210.0 L838.5,210.0 L842.6,210.0 L846.7,210.0 L850.8,210.0 L854.9,210.0 L859.0,210.0 L863.1,210.0 L867.2,210.0 L871.3,210.0 L875.4,210.0 L879.5,210.0 L883.6,210.0 L887.7,209.6 L891.8,207.2 L895.9,188.2 L900.0,40.0" class="cv warn"/><text x="100" y="110" class="sm warn" text-anchor="start">λ = 0.95: λ^(T−t)</text></g><g data-ov="4-"><text x="100" y="254" class="sm" text-anchor="start">λ = 0.95 时只有最后约 100 个 token 受到 reward 影响；其余部分必须由价值模型 bootstrap</text></g></svg><figcaption>答案末尾 reward 在 token t 处的权重；曲线为精确值</figcaption></figure>
-:::
-::: col
-| | |
-|---|---|
-| 起点不好 | 从 reward model 复制的 $V$ 给早期前缀打分过低，因此答案变短 |
-| 信号衰减 | $\lambda = 0.95$ 的 GAE 将末尾 reward 乘以 $\lambda^{T-t}$ 而衰减 |
-| 修正 1：价值预训练 | 在冻结的 SFT policy 上用 $\lambda = 1$ 训练 $V$ |
-| 修正 2：Decoupled-GAE | $V$ 的目标用 $\lambda = 1$，policy 用 $0.95$ 到 $0.99$ |
-:::
-:::
-
----
-## 5 · 信用分配：Critic、过程奖励与适用边界 (5)
+## 5 · 信用分配：无 Critic 的过程信用——VinePPO 蒙特卡洛分支 (3)
 <div class="sfoot"><div class="cite">Kazemnejad et al. (2025). VinePPO: Refining Credit Assignment in RL Training of LLMs. ICML 2025; arXiv 2410.01679</div></div>
 
-**VinePPO 通过从某一步重新 rollout 来估计这一步的价值。**
+**不想训同体量 Critic，又想拿到每一步的无偏价值？** VinePPO 在每个推理步骤切分点向后采样 $K$ 条独立续写，用蒙特卡洛胜率直接算价值跃升：
 
-::: flow
-doc | 前缀 $s_t$ -> repeat | 采样 $K$ 个续写 $\eta_k$ -> check | 平均 $0/1$ reward $r(\eta_k)$ :accent -> target | 来自价值跃升的优势 :good
-:::
+<figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:39cqh"><defs><marker id="vp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <!-- Main reasoning trunk -->
+  <text x="14" y="20" class="sm accent" style="font-weight:700">主轨迹按推理步骤切分（换行/标点处切分，不切断公式），在每个节点重启采样 K=4 条续写</text>
+  <rect x="14" y="34" width="160" height="52" rx="8" class="box"/>
+  <text x="94" y="56" class="sm" text-anchor="middle" style="font-weight:700">s₀：题目 Prompt</text>
+  <text x="94" y="76" class="sm accent" text-anchor="middle">V̂_MC(s₀) = 0.25</text>
+  <path d="M176,60 L236,60" class="ln good" marker-end="url(#vp-a)"/>
+  <text x="206" y="52" class="sm good" text-anchor="middle" style="font-weight:700">A=+0.50</text>
 
-从前缀 $s_t$ 出发，VinePPO 对 $K$ 个续写 $\eta_k$ 的 $0/1$ 最终答案 reward $r(\eta_k)$ 取平均；步骤 $a_t$（该步 reward 为 $r_t$，直到结束前为 $0$）的优势就是 $\hat V_{\text{MC}}$ 的跃升：
+  <rect x="240" y="34" width="186" height="52" rx="8" class="box good"/>
+  <text x="333" y="56" class="sm good" text-anchor="middle" style="font-weight:700">s₁：关键正确推导</text>
+  <text x="333" y="76" class="sm good" text-anchor="middle">V̂_MC(s₁) = 0.75</text>
+  <path d="M428,60 L488,60" class="ln warn" marker-end="url(#vp-a)"/>
+  <text x="458" y="52" class="sm warn" text-anchor="middle" style="font-weight:700">A=−0.25</text>
 
-$$\hat V_{\text{MC}}(s_t)=\frac1K\sum_{k=1}^K r(\eta_k),\ \ \eta_k\sim\pi_\theta(\cdot|s_t)\qquad A(s_t,a_t)=r_t+\gamma\hat V_{\text{MC}}(s_{t+1})-\hat V_{\text{MC}}(s_t)$$
+  <rect x="492" y="34" width="186" height="52" rx="8" class="box warn"/>
+  <text x="585" y="56" class="sm warn" text-anchor="middle" style="font-weight:700">s₂：走偏 / 冗余绕路</text>
+  <text x="585" y="76" class="sm warn" text-anchor="middle">V̂_MC(s₂) = 0.50</text>
+  <path d="M680,60 L740,60" class="ln good" marker-end="url(#vp-a)"/>
+  <text x="710" y="52" class="sm good" text-anchor="middle" style="font-weight:700">A=+0.50</text>
+
+  <rect x="744" y="34" width="202" height="52" rx="8" class="box good"/>
+  <text x="845" y="56" class="sm good" text-anchor="middle" style="font-weight:700">s₃：纠正并得出答案</text>
+  <text x="845" y="76" class="sm good" text-anchor="middle">终局 Reward = 1.00</text>
+
+  <!-- MC branches below s0, s1, s2 -->
+  <path d="M94,88 L94,116" class="ln mu2" stroke-dasharray="3 2" marker-end="url(#vp-a)"/>
+  <rect x="14" y="118" width="160" height="44" rx="6" class="box"/>
+  <text x="94" y="137" class="sm mu" text-anchor="middle">K=4 条续写：1 对 3 错</text>
+  <text x="94" y="154" class="sm accent" text-anchor="middle">均值 1/4 = 0.25</text>
+
+  <path d="M333,88 L333,116" class="ln mu2" stroke-dasharray="3 2" marker-end="url(#vp-a)"/>
+  <rect x="240" y="118" width="186" height="44" rx="6" class="box good"/>
+  <text x="333" y="137" class="sm" text-anchor="middle">K=4 条续写：3 对 1 错</text>
+  <text x="333" y="154" class="sm good" text-anchor="middle">均值 3/4 = 0.75（↑）</text>
+
+  <path d="M585,88 L585,116" class="ln mu2" stroke-dasharray="3 2" marker-end="url(#vp-a)"/>
+  <rect x="492" y="118" width="186" height="44" rx="6" class="box warn"/>
+  <text x="585" y="137" class="sm" text-anchor="middle">K=4 条续写：2 对 2 错</text>
+  <text x="585" y="154" class="sm warn" text-anchor="middle">均值 2/4 = 0.50（↓）</text>
+</g>
+<g data-ov="2-">
+  <rect x="14" y="174" width="932" height="44" rx="8" class="box"/>
+  <text x="28" y="194" class="sm accent" style="font-weight:700">优势与边界：</text>
+  <text x="128" y="194" class="sm">① 任意 K≥1 均无偏，彻底摆脱 Critic 显存与拟合偏差；② 需能从任意中间前缀低成本重启环境——</text>
+  <text x="28" y="212" class="sm mu">纯文本数学推理极容易，但对含外部文件/数据库的 Agent 沙箱难以做分支回滚（且推理采样量放大 K×步数倍）。</text>
+</g>
+</svg></figure>
+
+$$\hat{V}_{\text{MC}}(s_t) = \frac{1}{K}\sum_{k=1}^K r(\eta_k),\;\; \eta_k \sim \pi_\theta(\cdot \mid s_t), \qquad A(s_t, a_t) = r_t + \gamma \hat{V}_{\text{MC}}(s_{t+1}) - \hat{V}_{\text{MC}}(s_t)$$
 
 ---
-## 5 · 信用分配：Critic、过程奖励与适用边界 (6)
+## 5 · 信用分配：隐式过程奖励——PRIME（只用结果标签训逐 Token PRM） (4)
 <div class="sfoot"><div class="cite">Cui et al. (2025). Process Reinforcement through Implicit Rewards (PRIME). arXiv 2502.01456</div></div>
 
-**过程 reward 可以只从结果标签中学到。**
+**人工标注每一步的 PRM 太贵，离线 PRM 又极易被钻空子？** PRIME 仅靠终局 $0/1$ 标签在线训练隐式过程奖励模型 $\pi_\phi$，免费导出逐 token 过程信号：
 
-::: flow
-brain | Policy rollout -> check | 结果 $r_o \in \{0,1\}$ -> db | 在线更新 $\pi_\phi$ :accent -> target | Log-ratio $r_\phi(y_t)$ + RLOO :good
-loop: 1 在线重复
-:::
+<figure class="dg"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="max-height:38cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <rect x="14" y="18" width="174" height="84" rx="8" class="box accent"/>
+  <text x="101" y="42" class="sm accent" text-anchor="middle" style="font-weight:700">1 · 策略 π_θ 采样</text>
+  <text x="101" y="64" class="sm" text-anchor="middle">对每题采多条 rollout</text>
+  <text x="101" y="84" class="sm mu" text-anchor="middle">y = (y₁, …, y_T)</text>
+  <path d="M190,60 L216,60" class="ln mu2" marker-end="url(#pr-a)"/>
 
-仅在结果 $r_o \in \{0,1\}$ 上训练（$\beta = 0.05$，sigmoid $\sigma$，总 token reward 为 $r_\phi(y)$），$\pi_\phi$ 定义了在 RLOO 下加到结果 reward 上的 token reward：
+  <rect x="220" y="18" width="166" height="84" rx="8" class="box"/>
+  <text x="303" y="42" class="sm" text-anchor="middle" style="font-weight:700">2 · 终局验证器</text>
+  <text x="303" y="64" class="sm" text-anchor="middle">仅需最终答案对错</text>
+  <text x="303" y="84" class="sm good" text-anchor="middle">r_o ∈ {0, 1}</text>
+  <path d="M388,60 L414,60" class="ln mu2" marker-end="url(#pr-a)"/>
 
-$$r_\phi(y_t)=\beta\log\frac{\pi_\phi(y_t|s_t)}{\pi_{\text{ref}}(y_t|s_t)},\qquad \mathcal L_\phi=-\,\mathbb E\big[r_o\log\sigma(r_\phi(y))+(1-r_o)\log(1-\sigma(r_\phi(y)))\big]$$
+  <rect x="418" y="18" width="236" height="84" rx="8" class="box warn"/>
+  <text x="536" y="42" class="sm warn" text-anchor="middle" style="font-weight:700">3 · 在线更新隐式 PRM π_φ</text>
+  <text x="536" y="64" class="sm" text-anchor="middle">用 r_o 算全句 BCE 损失更新 π_φ</text>
+  <text x="536" y="84" class="sm warn" text-anchor="middle">在线刷新防策略钻离线 PRM 空子</text>
+  <path d="M656,60 L682,60" class="ln good" marker-end="url(#pr-a)"/>
+
+  <rect x="686" y="18" width="260" height="84" rx="8" class="box good"/>
+  <text x="816" y="42" class="sm good" text-anchor="middle" style="font-weight:700">4 · 逐 Token 过程奖励 + RLOO</text>
+  <text x="816" y="64" class="sm" text-anchor="middle">r_φ(y_t) = β log[π_φ(y_t)/π_ref(y_t)]</text>
+  <text x="816" y="84" class="sm good" text-anchor="middle">与 r_o 叠加算优势 → 更新 π_θ</text>
+
+  <path d="M816,104 L816,134 L101,134 L101,105" class="ln accent" stroke-dasharray="5 3" marker-end="url(#pr-a)"/>
+  <text x="458" y="128" class="sm accent" text-anchor="middle" style="font-weight:700">双模型同步在线迭代：π_φ 始终在 π_θ 最新分布上校准</text>
+</g>
+<g data-ov="2-">
+  <rect x="14" y="148" width="458" height="64" rx="8" class="box"/>
+  <text x="28" y="170" class="sm accent" style="font-weight:700">为什么只用终局标签就能长出逐 Token 信用？</text>
+  <text x="28" y="192" class="sm">由 DPO/隐式奖励理论，整句对数比和 r_φ(y)=Σ_t r_φ(y_t) 拟合</text>
+  <text x="28" y="208" class="sm mu">终局对错时，梯度自动把正/负分值分配给关键 token。</text>
+  <rect x="488" y="148" width="458" height="64" rx="8" class="box warn"/>
+  <text x="502" y="170" class="sm warn" style="font-weight:700">关键消融结论：在线更新必不可少</text>
+  <text x="502" y="192" class="sm">若冻成离线 PRM，策略会迅速过优化并导致测试掉分；</text>
+  <text x="502" y="208" class="sm mu">在线同步更新下，隐式过程奖励等价于势函数 reward shaping。</text>
+</g>
+</svg></figure>
+
+$$r_\phi(y_t)=\beta\log\frac{\pi_\phi(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)}\;(\beta=0.05),\qquad \mathcal{L}_\phi=-\mathbb{E}\big[r_o\log\sigma(r_\phi(y))+(1-r_o)\log(1-\sigma(r_\phi(y)))\big]$$
 
 ---
 id: k3-7b
-## 5 · 信用分配：Critic、过程奖励与适用边界 (7)
-<div class="sfoot"><div class="cite">Adapted from Chinmay Karkar, "Can an LLM Learn to Tell Other LLMs Apart? An RL Journey" (2026), chinmaykarkar.com/blog/blogger_blog</div><div class="bridge">下一页：<a href="#sl-k3-6">进入多轮工具调用与长程 Agent 后，什么变了？</a></div></div>
+## 5 · 信用分配的适用边界：何时用 RL，何时用 SFT / 蒸馏？ (5)
+<div class="sfoot"><div class="cite">Karkar (2026), chinmaykarkar.com/blog/blogger_blog · Cross-chapter synthesis (Chapters 1, 3, 4)</div><div class="bridge">下一页：<a href="#sl-k3-6">进入多轮工具调用与长程 Agent 后，什么变了？</a></div></div>
+
+**信用分配不是万能的：当任务需要从长文本中定位细微线索、却只有稀疏 0/1 结果时，RL 可能远不如 SFT / 蒸馏：**
 
 ::: columns
 ::: col
-<figure class="dg vpipe"><svg viewBox="0 0 560 391" xmlns="http://www.w3.org/2000/svg"><defs><marker id="bg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="44" y="6" width="510" height="65" rx="9" class="box"/><circle cx="20" cy="26" r="15" class="num"/><text x="20" y="32" class="sm numt" text-anchor="middle">1</text><text x="58" y="36" class="vl">语料</text><text x="58" y="62" class="vs">3 个模型家族写的约 5K 篇博客</text><path d="M20,44 L20,79" class="ln mu2" marker-end="url(#bg)"/></g><g data-ov="2-"><rect x="44" y="83" width="510" height="65" rx="9" class="box accent"/><circle cx="20" cy="103" r="15" class="num accent"/><text x="20" y="109" class="sm numt" text-anchor="middle">2</text><text x="58" y="113" class="vl accent">RL</text><text x="58" y="139" class="vs">Qwen3.5-9B 判断作者是谁</text><path d="M20,121 L20,156" class="ln mu2" marker-end="url(#bg)"/></g><g data-ov="3-"><rect x="44" y="160" width="510" height="65" rx="9" class="box warn"/><circle cx="20" cy="180" r="15" class="num warn"/><text x="20" y="186" class="sm numt" text-anchor="middle">3</text><text x="58" y="190" class="vl warn">坍缩</text><text x="58" y="216" class="vs">一个类别消失；尝试了多种修复</text><path d="M20,198 L20,233" class="ln mu2" marker-end="url(#bg)"/></g><g data-ov="4-"><rect x="44" y="237" width="510" height="65" rx="9" class="box"/><circle cx="20" cy="257" r="15" class="num"/><text x="20" y="263" class="sm numt" text-anchor="middle">4</text><text x="58" y="267" class="vl">探针</text><text x="58" y="293" class="vs">TF-IDF 逻辑回归</text><path d="M20,275 L20,310" class="ln mu2" marker-end="url(#bg)"/></g><g data-ov="5-"><rect x="44" y="314" width="510" height="65" rx="9" class="box good"/><circle cx="20" cy="334" r="15" class="num good"/><text x="20" y="340" class="sm numt" text-anchor="middle">5</text><text x="58" y="344" class="vl good">SFT</text><text x="58" y="370" class="vs">只用答案，以及 STaR</text></g></svg></figure>
+<div class="sc-panel warn">
+
+**反面案例（Karkar 2026）：识别博客作者（3 家族，5K 篇）**
+
+- **任务：** 给 Qwen3.5-9B 一篇博客，判断是哪个模型家族写的（猜对得 1，猜错得 0）。
+- **信号明明存在：** 简单 TF-IDF 逻辑回归探针轻松高分分类。
+- **0/1 RL 失败：** 策略迅速坍缩、直接丢掉其中一个类别；加上“解释需 ≥12 个不同词”等修复仍难稳定。
+- **对比：** 直接用答案做 **SFT** 或 **STaR** 立刻学会——因为稀疏 0/1 奖励无法把信用归因到细微文风特征，而交叉熵直接提供密集监督。
+
+</div>
 :::
 ::: col
-**当瓶颈在信用分配时，RL 可能不是合适的工具。** 这个任务的信号明明就在文本里。RL 能找到它吗？
+<div class="sc-panel good">
 
-<table class="setting"><tbody><tr><td>Reward</td><td>作者标签正确则为 1（后来改为：且解释至少有 12 个不同的词），否则为 0</td></tr></tbody></table>
+**2026 信用分配选型速查表**
+
+| 任务形态 | 推荐方案 |
+|---|---|
+| 单轮可验证推理（数学/代码） | **GRPO / DAPO**（无 Critic，性价比最高） |
+| 长 CoT（8K+）或需稳步纠偏 | **VC-PPO**（预训 Critic + Decoupled-GAE） |
+| 异步长程 / 上下文压缩 Agent | **PPO + Critic**（SAO / CompactionRL，6b） |
+| 有强教师的密集过程指导 | **On-policy 蒸馏 / MOPD**（逐 token KL，第 4 章） |
+| 细微风格/分类/弱稀疏信号 | **SFT / STaR / 生成式 RM**（别硬上 0/1 RL） |
+
+</div>
 :::
 :::
+
 ---
 id: k3-6
 ## 6 · Agentic RL：多轮工具与上下文折叠 (1)
