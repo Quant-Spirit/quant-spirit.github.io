@@ -4490,11 +4490,13 @@ id: k3-trpo
 
 <style>
 .tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.3em 0}
-.tr-box{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-radius:10px;padding:.5em .7em}
+.tr-box{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-radius:10px;padding:.38em .65em}
 .tr-box.warn{border-top:3px solid var(--warn)}
 .tr-box.good{border-top:3px solid var(--good)}
 .tr-box.accent{border-top:3px solid var(--accent)}
-.tr-stage{position:relative;height:126px;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.2));border-radius:8px;overflow:hidden;margin:.3em 0}
+.tr-stage{position:relative;height:82px;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.2));border-radius:8px;overflow:hidden;margin:.2em 0}
+.tr-eq{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-left:3.5px solid var(--accent);border-radius:8px;padding:.3em .7em;margin:.3em 0 .15em;text-align:center}
+.tr-eq p{margin:.1em 0;font-size:.88em}
 .tr-hill{position:absolute;left:0;right:0;bottom:0;height:86px;background:radial-gradient(ellipse 68% 120% at 62% 100%,color-mix(in srgb,var(--good) 20%,transparent),transparent 72%)}
 .tr-cliff{position:absolute;right:0;bottom:0;width:30%;height:100%;background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--warn) 10%,transparent),color-mix(in srgb,var(--warn) 10%,transparent) 6px,transparent 6px,transparent 12px);border-left:1.5px dashed var(--warn)}
 .tr-lbl{position:absolute;font-size:.66em;font-weight:700;padding:.12em .4em;border-radius:4px}
@@ -4568,7 +4570,13 @@ id: k3-trpo
 </div>
 </div>
 
-- **TRPO's guarantee vs. cost:** Maximizing the surrogate objective subject to $D_{\text{KL}}(\pi_{\text{old}}\|\pi_\theta) \le \delta$ gives monotonic improvement, but solving it needs second-order Hessian-vector products + conjugate gradient—**too expensive for LLMs**, motivating PPO next.
+<div class="tr-eq">
+
+$$\max_{\theta}\; \mathbb{E}_t\!\left[\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{old}}(a_t\mid s_t)}\,\hat{A}_t\right] \quad \text{s.t.} \quad \mathbb{E}_t\!\left[D_{\text{KL}}\!\big(\pi_{\text{old}}(\cdot\mid s_t)\,\|\,\pi_\theta(\cdot\mid s_t)\big)\right] \le \delta$$
+
+</div>
+
+- **Bottleneck:** solving the KL constraint needs second-order Fisher/Hessian-vector products + conjugate gradient—**too expensive for LLMs**, motivating PPO next.
 
 ---
 ## From TRPO to PPO: what importance sampling & clipping actually do (2)
@@ -4576,9 +4584,13 @@ id: k3-trpo
 
 **PPO approximates TRPO's trust region with first-order simplicity:** (1) **Importance sampling** lets you reuse expensive rollouts across multiple updates; (2) **Clipping** zeroes the gradient once the ratio leaves $[1-\epsilon, 1+\epsilon]$.
 
-<div class="tr-box accent" style="margin-bottom:.4em">
-<div class="tr-txt"><strong>1 · Why importance sampling?</strong> Rollout generation takes 70%+ of RL compute. Reusing one batch for 2–4 updates shifts π<sub>old</sub> → π<sub>θ</sub>, so we reweight tokens by <i>r<sub>t</sub></i>(θ) = π<sub>θ</sub>(<i>a<sub>t</sub></i>|<i>s<sub>t</sub></i>) / π<sub>old</sub>(<i>a<sub>t</sub></i>|<i>s<sub>t</sub></i>).</div>
+<div class="tr-eq">
+
+$$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t,\; \operatorname{clip}\!\big(r_t(\theta),\, 1-\epsilon,\, 1+\epsilon\big)\hat{A}_t\Big)\right], \qquad r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{old}}(a_t\mid s_t)}$$
+
 </div>
+
+- **1 · Importance sampling $r_t(\theta)$** lets us reuse rollouts (70%+ of RL compute) across 2–4 updates; **$\min(\cdot,\operatorname{clip})$** zeroes gradients outside $[1-\epsilon, 1+\epsilon]$.
 
 <div class="tr-grid">
 <div class="tr-box good">
@@ -4650,6 +4662,12 @@ id: k3-trpo
 </div>
 <div class="tr-txt">Dashed line = group mean (0.5): above-mean answers get reinforced (A &gt; 0), below-mean get pushed down (A &lt; 0), <strong>keeping PPO's IS + Clip guardrail intact</strong>.</div>
 </div>
+</div>
+
+<div class="tr-eq" style="margin:.22em 0">
+
+$$\hat{A}_i = \frac{R_i - \operatorname{mean}(\{R_1,\dots,R_G\})}{\operatorname{std}(\{R_1,\dots,R_G\})}, \qquad \text{keeping PPO's } r_t(\theta)\text{ and }\operatorname{clip}(1\pm\epsilon)$$
+
 </div>
 
 <div class="pg-chain">
@@ -10572,11 +10590,13 @@ id: k3-trpo
 
 <style>
 .tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.3em 0}
-.tr-box{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-radius:10px;padding:.5em .7em}
+.tr-box{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-radius:10px;padding:.38em .65em}
 .tr-box.warn{border-top:3px solid var(--warn)}
 .tr-box.good{border-top:3px solid var(--good)}
 .tr-box.accent{border-top:3px solid var(--accent)}
-.tr-stage{position:relative;height:114px;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.2));border-radius:8px;overflow:hidden;margin:.3em 0}
+.tr-stage{position:relative;height:82px;background:var(--bg);border:1px solid var(--border,rgba(127,127,127,.2));border-radius:8px;overflow:hidden;margin:.2em 0}
+.tr-eq{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-left:3.5px solid var(--accent);border-radius:8px;padding:.3em .7em;margin:.3em 0 .15em;text-align:center}
+.tr-eq p{margin:.1em 0;font-size:.88em}
 .tr-hill{position:absolute;left:0;right:0;bottom:0;height:86px;background:radial-gradient(ellipse 68% 120% at 62% 100%,color-mix(in srgb,var(--good) 20%,transparent),transparent 72%)}
 .tr-cliff{position:absolute;right:0;bottom:0;width:30%;height:100%;background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--warn) 10%,transparent),color-mix(in srgb,var(--warn) 10%,transparent) 6px,transparent 6px,transparent 12px);border-left:1.5px dashed var(--warn)}
 .tr-lbl{position:absolute;font-size:.66em;font-weight:700;padding:.12em .4em;border-radius:4px}
@@ -10650,7 +10670,13 @@ id: k3-trpo
 </div>
 </div>
 
-- **TRPO（2015）的数学承诺与工程瓶颈：** 在 $D_{\text{KL}}(\pi_{\text{old}}\|\pi_\theta) \le \delta$ 内最大化代理目标，理论上保证单调提升；但求解该约束需要二阶 Hessian-向量积 + 共轭梯度，**在几十 B 参数的 LLM 上算不起**——这就是下一页 PPO 诞生的原因。
+<div class="tr-eq">
+
+$$\max_{\theta}\; \mathbb{E}_t\!\left[\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{old}}(a_t\mid s_t)}\,\hat{A}_t\right] \quad \text{s.t.} \quad \mathbb{E}_t\!\left[D_{\text{KL}}\!\big(\pi_{\text{old}}(\cdot\mid s_t)\,\|\,\pi_\theta(\cdot\mid s_t)\big)\right] \le \delta$$
+
+</div>
+
+- **工程瓶颈：** 求解硬 KL 约束需要二阶 Fisher/Hessian 向量积 + 共轭梯度，**在大模型上算不起** → 下一页 PPO 改为一阶 Clip。
 
 ---
 ## 从 TRPO 到 PPO：Importance Sampling 与 Clip 到底在干嘛？ (2)
@@ -10658,9 +10684,13 @@ id: k3-trpo
 
 **PPO 用简单的一阶近似复现 TRPO 的信赖域：** ① **Importance Sampling** 让你能把昂贵的 rollout 样本复用多次；② **Clip** 在比率越界时直接把梯度归零，起到类似信赖域的约束作用。
 
-<div class="tr-box accent" style="margin-bottom:.4em">
-<div class="tr-txt"><strong>① 为什么要有 Importance Sampling？</strong> 生成 rollout 占 RL 70%+ 耗时，拿同一批旧样本做 2–4 次更新时，策略已从 π<sub>old</sub> 变成 π<sub>θ</sub>，必须乘以概率比 <i>r<sub>t</sub></i>(θ) = π<sub>θ</sub>(<i>a<sub>t</sub></i>|<i>s<sub>t</sub></i>) / π<sub>old</sub>(<i>a<sub>t</sub></i>|<i>s<sub>t</sub></i>) 纠正样本权重。</div>
+<div class="tr-eq">
+
+$$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t,\; \operatorname{clip}\!\big(r_t(\theta),\, 1-\epsilon,\, 1+\epsilon\big)\hat{A}_t\Big)\right], \qquad r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{old}}(a_t\mid s_t)}$$
+
 </div>
+
+- **① Importance Sampling 比率 $r_t(\theta)$**：生成 rollout 占 70%+ 耗时，拿同一批旧样本做 2–4 次更新时用 $r_t(\theta)$ 纠正样本权重；**$\min(\cdot,\operatorname{clip})$** 在越界时直接把梯度清零。
 
 <div class="tr-grid">
 <div class="tr-box good">
@@ -10732,6 +10762,12 @@ id: k3-trpo
 </div>
 <div class="tr-txt">虚线为组均值 0.5：比组均值高的答案强化（A &gt; 0），低的压低（A &lt; 0），<strong>完全沿用 PPO 的 IS + Clip 护栏</strong>。</div>
 </div>
+</div>
+
+<div class="tr-eq" style="margin:.22em 0">
+
+$$\hat{A}_i = \frac{R_i - \operatorname{mean}(\{R_1,\dots,R_G\})}{\operatorname{std}(\{R_1,\dots,R_G\})}, \qquad \text{其余完全沿用 PPO 的 } r_t(\theta)\text{ 与 }\operatorname{clip}(1\pm\epsilon)$$
+
 </div>
 
 <div class="pg-chain">
