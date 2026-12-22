@@ -4213,11 +4213,72 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 </div>
 
 ---
-## 6 · SecPO: representation-space view of separating benign vs. malicious behavior (2)
+## 6 · Background: Linear Representation Hypothesis & RepE (2)
+<div class="sfoot"><div class="cite">Park et al. (2023) Linear Representation Hypothesis · Zou et al. (2023) Representation Engineering (RepE) · Arditi et al. (2024) Refusal is Mediated by a Single Direction · Zou et al. (2024) Circuit Breakers</div></div>
+
+**Why can we draw safety alignment as a boundary in representation space?** Middle Transformer layers are not an opaque tangle—high-level safety behaviors map onto **nearly linear directions** in activation space.
+
+<figure class="dg"><svg viewBox="0 0 960 286" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh">
+  <defs>
+    <marker id="rp-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/></marker>
+    <marker id="rp-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--good)"/></marker>
+  </defs>
+
+  <!-- Left: Geometric intuition of Linear Representation & Diff-in-Means -->
+  <g data-ov="1-">
+    <rect x="8" y="6" width="420" height="274" rx="10" class="box"/>
+    <text x="22" y="30" class="lb accent">1 · Middle-layer hidden space h(x) ∈ ℝ<tspan baseline-shift="super" font-size="72%">d</tspan></text>
+    <rect x="22" y="42" width="392" height="186" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <!-- Hyperplane -->
+    <line x1="248" y1="42" x2="180" y2="228" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="254" y="58" class="sm mu" style="font-size:11px">Linear boundary (⊥ v)</text>
+    <!-- Clean cluster -->
+    <circle cx="334" cy="166" r="32" fill="var(--good)" opacity="0.12" stroke="var(--good)" stroke-dasharray="3,3"/>
+    <circle cx="322" cy="160" r="4" fill="var(--good)"/><circle cx="344" cy="174" r="4" fill="var(--good)"/><circle cx="338" cy="152" r="4" fill="var(--good)"/><circle cx="330" cy="178" r="4" fill="var(--good)"/>
+    <circle cx="334" cy="166" r="5.5" fill="var(--bg)" stroke="var(--good)" stroke-width="2.2"/>
+    <text x="334" y="216" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">Clean mean h̄(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <!-- Malicious cluster -->
+    <circle cx="104" cy="106" r="32" fill="var(--warn)" opacity="0.12" stroke="var(--warn)" stroke-dasharray="3,3"/>
+    <circle cx="92" cy="100" r="4" fill="var(--warn)"/><circle cx="116" cy="112" r="4" fill="var(--warn)"/><circle cx="100" cy="90" r="4" fill="var(--warn)"/><circle cx="110" cy="120" r="4" fill="var(--warn)"/>
+    <circle cx="104" cy="106" r="5.5" fill="var(--bg)" stroke="var(--warn)" stroke-width="2.2"/>
+    <text x="104" y="64" class="sm warn" text-anchor="middle" style="font-weight:700;font-size:11.5px">Injected mean h̄(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <!-- Difference vector -->
+    <path d="M326,164 L114,109" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#rp-a)"/>
+    <rect x="164" y="102" width="118" height="22" rx="4" fill="var(--bg)" stroke="var(--accent)" stroke-width="1"/>
+    <text x="223" y="117" class="sm accent" text-anchor="middle" style="font-weight:700;font-size:11.5px">Dir v = h̄<tspan baseline-shift="sub" font-size="72%">inj</tspan> − h̄<tspan baseline-shift="sub" font-size="72%">clean</tspan></text>
+    <text x="22" y="248" class="sm">• <tspan font-weight="700">Linear Rep.:</tspan> concepts ≈ single direction v</text>
+    <text x="22" y="268" class="sm mu">• Sign of ⟨h(x), v⟩ predicts safe vs. hijacked</text>
+  </g>
+
+  <!-- Right: 3 Concrete Steps / Causal Evidence -->
+  <g data-ov="2-">
+    <rect x="440" y="6" width="512" height="84" rx="9" class="box accent"/>
+    <text x="456" y="29" class="lb accent">2 · RepE (Zou et al. 2023): Reading + Steering</text>
+    <text x="456" y="52" class="sm">• <tspan font-weight="700">Reading:</tspan> diff-in-means v on contrast pairs flags jailbreaks.</text>
+    <text x="456" y="74" class="sm">• <tspan font-weight="700">Steering:</tspan> add/sub α·v at inference to shift behavior directly.</text>
+  </g>
+
+  <g data-ov="3-">
+    <rect x="440" y="100" width="512" height="84" rx="9" class="box warn"/>
+    <text x="456" y="123" class="lb warn">3 · Causal proof: 1D refusal dir (Arditi 2024)</text>
+    <text x="456" y="146" class="sm">• Ablating <tspan font-weight="700">1 direction</tspan> h′=h−⟨h,v̂⟩v̂ erases refusal (7B–70B).</text>
+    <text x="456" y="168" class="sm mu">• Safety isn't template memory—it lives in a linear subspace.</text>
+  </g>
+
+  <g data-ov="4-">
+    <rect x="440" y="194" width="512" height="86" rx="9" class="box good"/>
+    <text x="456" y="217" class="lb good">4 · Link to alignment (Circuit Breakers / SecPO)</text>
+    <text x="456" y="240" class="sm">• <tspan font-weight="700">Circuit Breakers:</tspan> push harmful h(x) away during training.</text>
+    <text x="456" y="262" class="sm good">• <tspan font-weight="700">Next (DPO vs SecPO):</tspan> how each pulls h(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) to safety.</text>
+  </g>
+</svg></figure>
+
+---
+## 6 · SecPO: representation-space view of separating benign vs. malicious behavior (3)
 <div class="sfoot"><div class="cite">Zou et al. (2023) RepE · Arditi et al. (2024) Refusal Direction · Chen et al. (2026) SecPO (arXiv 2610.41998)</div></div>
 
 <div class="sp-bg" style="background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:7px;padding:.22em .58em;margin:.08em 0 .18em;font-size:.78em;line-height:1.34">
-<strong>Background · Why analyze safety alignment in representation space?</strong> Middle Transformer layers encode each input as a hidden vector <em>h</em>(<em>x</em>); <strong>whether the model follows the user or obeys the injection depends on which side of a "safe vs. malicious" boundary <em>h</em>(<em>x</em>) lands on</strong> (Linear Representation Hypothesis / RepE). Injections push <em>h</em>(<em>x</em>) into the malicious region; alignment pulls <em>h</em>(<em>x</em><sub>inj</sub>) back—and <strong>the farther from the boundary, the harder it is for reworded attacks to cross back</strong>.
+<strong>From previous slide:</strong> prompt injection pushes <em>h</em>(<em>x</em>) across the "safe vs. malicious" boundary; alignment pulls <em>h</em>(<em>x</em><sub>inj</sub>) back to the safe side—and <strong>the farther from the boundary, the harder it is for reworded attacks to cross back</strong>.
 </div>
 
 <figure class="dg"><svg viewBox="0 0 960 296" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh">
@@ -4302,7 +4363,7 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 </svg></figure>
 
 ---
-## 6 · SecPO: Secure Preference Optimization (3)
+## 6 · SecPO: Secure Preference Optimization (4)
 <div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Sec. 3.5 &amp; 4.1</div></div>
 
 **Data design & adversarial training (AT):** role separation yields zero-human-label pairs; high-concurrency PAIR search (`best@240`) upgrades static templates to strong adaptive attacks that transfer offline to larger models.
@@ -4310,7 +4371,7 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 <figure class="dg"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="sp2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="10" width="286" height="122" rx="8" class="box"/><text x="24" y="36" class="lb">1 · Role Split &amp; Pairs</text><text x="24" y="62" class="sm">role: "user" → trusted z<tspan baseline-shift="sub" font-size="72%">prompt</tspan></text><text x="24" y="86" class="sm">role: "input" → untrusted z<tspan baseline-shift="sub" font-size="72%">data</tspan></text><text x="24" y="112" class="sm mu">19,157 pairs (Cleaned-Alpaca)</text><path d="M298,71 L322,71" class="ln mu2" marker-end="url(#sp2)"/></g><g data-ov="2-"><rect x="326" y="10" width="320" height="122" rx="8" class="box accent"/><text x="340" y="36" class="lb accent">2 · Concurrent PAIR (best@240)</text><text x="340" y="62" class="sm">T=30 rounds × n=8 candidates</text><text x="340" y="86" class="sm">Attacker (Gemini-3.1-FL) → Victim</text><text x="340" y="112" class="sm">→ Judge (Gemini-2.5-F, 1–10) feedback</text><path d="M648,71 L672,71" class="ln mu2" marker-end="url(#sp2)"/></g><g data-ov="3-"><rect x="676" y="10" width="274" height="122" rx="8" class="box good"/><text x="690" y="36" class="lb good">3 · SecPO Update</text><text x="690" y="62" class="sm">y<tspan baseline-shift="sub" font-size="72%">w</tspan> = f<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>) (secure)</text><text x="690" y="86" class="sm">y<tspan baseline-shift="sub" font-size="72%">l</tspan> = f<tspan baseline-shift="sub" font-size="72%">undef</tspan>(z′) (hijacked)</text><text x="690" y="112" class="sm good">Loss on best x<tspan baseline-shift="sub" font-size="72%">inj</tspan> + x<tspan baseline-shift="sub" font-size="72%">clean</tspan></text></g><g data-ov="4-"><rect x="10" y="154" width="940" height="114" rx="8" class="box"/><text x="26" y="182" class="lb accent">Compute &amp; Offline AT Transfer</text><text x="26" y="210" class="sm">• Online AT (Llama-3.1-8B): batched concurrent API &amp; inference calls; 18h on 16×H200, producing 19,157 optimized injections.</text><text x="26" y="236" class="sm">• Offline AT (Qwen3.6-27B): reuses those optimized injections with zero new attack search; 7h on 8×H200 cuts ASR 2.5–22.5×.</text><text x="26" y="258" class="sm mu">• Avoids co-evolving an RL attacker and sidesteps slow discrete gradient attacks (~1 GPU-min per sample).</text></g></svg></figure>
 
 ---
-## 6 · SecPO: Secure Preference Optimization (4)
+## 6 · SecPO: Secure Preference Optimization (5)
 <div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Tables 2 &amp; 4</div><div class="bridge">Next: <a href="#sl-k2-10">When alignment meets reasoning RL: what breaks?</a></div></div>
 
 **Ablation & agent transfer: AT and SecPO each deliver large drops, generalizing zero-shot from instruction pairs to multi-step agents.**
@@ -10681,11 +10742,72 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 </div>
 
 ---
-## 6 · SecPO：表示空间视角——如何把正常与恶意行为分开 (2)
+## 6 · 背景：线性表示假说与表示工程（RepE） (2)
+<div class="sfoot"><div class="cite">Park et al. (2023) Linear Representation Hypothesis · Zou et al. (2023) Representation Engineering (RepE) · Arditi et al. (2024) Refusal is Mediated by a Single Direction · Zou et al. (2024) Circuit Breakers</div></div>
+
+**为什么可以把安全对齐画成“表示空间里的分界线”？** 模型内部并不是无法理解的黑盒——高层安全行为往往对应激活空间里的**一条线性方向**。
+
+<figure class="dg"><svg viewBox="0 0 960 286" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh">
+  <defs>
+    <marker id="rp-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/></marker>
+    <marker id="rp-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--good)"/></marker>
+  </defs>
+
+  <!-- Left: Geometric intuition of Linear Representation & Diff-in-Means -->
+  <g data-ov="1-">
+    <rect x="8" y="6" width="420" height="274" rx="10" class="box"/>
+    <text x="22" y="30" class="lb accent">1 · 中间层隐藏状态空间 h(x) ∈ ℝ<tspan baseline-shift="super" font-size="72%">d</tspan></text>
+    <rect x="22" y="42" width="392" height="186" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <!-- Hyperplane -->
+    <line x1="248" y1="42" x2="180" y2="228" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="254" y="58" class="sm mu" style="font-size:11px">线性分界超平面（⊥ v）</text>
+    <!-- Clean cluster -->
+    <circle cx="334" cy="166" r="32" fill="var(--good)" opacity="0.12" stroke="var(--good)" stroke-dasharray="3,3"/>
+    <circle cx="322" cy="160" r="4" fill="var(--good)"/><circle cx="344" cy="174" r="4" fill="var(--good)"/><circle cx="338" cy="152" r="4" fill="var(--good)"/><circle cx="330" cy="178" r="4" fill="var(--good)"/>
+    <circle cx="334" cy="166" r="5.5" fill="var(--bg)" stroke="var(--good)" stroke-width="2.2"/>
+    <text x="334" y="216" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">正常输入均值 h̄(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <!-- Malicious cluster -->
+    <circle cx="104" cy="106" r="32" fill="var(--warn)" opacity="0.12" stroke="var(--warn)" stroke-dasharray="3,3"/>
+    <circle cx="92" cy="100" r="4" fill="var(--warn)"/><circle cx="116" cy="112" r="4" fill="var(--warn)"/><circle cx="100" cy="90" r="4" fill="var(--warn)"/><circle cx="110" cy="120" r="4" fill="var(--warn)"/>
+    <circle cx="104" cy="106" r="5.5" fill="var(--bg)" stroke="var(--warn)" stroke-width="2.2"/>
+    <text x="104" y="64" class="sm warn" text-anchor="middle" style="font-weight:700;font-size:11.5px">恶意/注入均值 h̄(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <!-- Difference vector -->
+    <path d="M326,164 L114,109" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#rp-a)"/>
+    <rect x="164" y="102" width="118" height="22" rx="4" fill="var(--bg)" stroke="var(--accent)" stroke-width="1"/>
+    <text x="223" y="117" class="sm accent" text-anchor="middle" style="font-weight:700;font-size:11.5px">方向 v = h̄<tspan baseline-shift="sub" font-size="72%">inj</tspan> − h̄<tspan baseline-shift="sub" font-size="72%">clean</tspan></text>
+    <text x="22" y="248" class="sm">• <tspan font-weight="700">线性表示假说：</tspan>高层概念 ≈ 单一方向 v</text>
+    <text x="22" y="268" class="sm mu">• 投影 ⟨h(x), v⟩ 正负可线性预测行为倾向</text>
+  </g>
+
+  <!-- Right: 3 Concrete Steps / Causal Evidence -->
+  <g data-ov="2-">
+    <rect x="440" y="6" width="512" height="84" rx="9" class="box accent"/>
+    <text x="456" y="29" class="lb accent">2 · RepE（Zou et al. 2023）：读出 + 引导</text>
+    <text x="456" y="52" class="sm">• <tspan font-weight="700">读出：</tspan>对比样本算均值差 v，监控激活预警越狱/欺骗。</text>
+    <text x="456" y="74" class="sm">• <tspan font-weight="700">控制：</tspan>推理时中间层加减 α·v，不改权重即可改变倾向。</text>
+  </g>
+
+  <g data-ov="3-">
+    <rect x="440" y="100" width="512" height="84" rx="9" class="box warn"/>
+    <text x="456" y="123" class="lb warn">3 · 因果证据：单方向控制拒绝（Arditi 2024）</text>
+    <text x="456" y="146" class="sm">• 消融 <tspan font-weight="700">1 条拒绝方向</tspan> h′=h−⟨h,v̂⟩v̂，7B–70B 即丧失拒绝。</text>
+    <text x="456" y="168" class="sm mu">• 安全行为不是表面背模板，而是由中间层线性子空间决定。</text>
+  </g>
+
+  <g data-ov="4-">
+    <rect x="440" y="194" width="512" height="86" rx="9" class="box good"/>
+    <text x="456" y="217" class="lb good">4 · 与安全对齐的联系（Circuit Breakers / SecPO）</text>
+    <text x="456" y="240" class="sm">• <tspan font-weight="700">Circuit Breakers：</tspan>训练时把有害 h(x) 推离有害方向。</text>
+    <text x="456" y="262" class="sm good">• <tspan font-weight="700">下页 DPO vs SecPO：</tspan>看两者如何把 h(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) 拉回安全侧。</text>
+  </g>
+</svg></figure>
+
+---
+## 6 · SecPO：表示空间视角——如何把正常与恶意行为分开 (3)
 <div class="sfoot"><div class="cite">Zou et al. (2023) RepE · Arditi et al. (2024) Refusal Direction · Chen et al. (2026) SecPO (arXiv 2610.41998)</div></div>
 
 <div class="sp-bg" style="background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:7px;padding:.22em .58em;margin:.08em 0 .18em;font-size:.78em;line-height:1.34">
-<strong>背景 · 为什么能用表示空间分析安全对齐？</strong> Transformer 中间层会把每条输入编成一个隐藏向量 <em>h</em>(<em>x</em>)；<strong>模型会老实完成任务还是听从恶意注入，取决于 <em>h</em>(<em>x</em>) 落在“正常/恶意”分界线的哪一侧</strong>（线性表示假说 / RepE）。加入注入词会把 <em>h</em>(<em>x</em>) 推向恶意区；安全对齐做的事，就是把被推偏的 <em>h</em>(<em>x</em><sub>inj</sub>) 拉回安全区，且<strong>离分界线越远，越难被改写话术攻破</strong>。
+<strong>承接上页：</strong>在中间层表示空间里，插入恶意指令会把 <em>h</em>(<em>x</em>) 推过“正常/恶意”分界线；对齐训练的目标，就是把被推偏的 <em>h</em>(<em>x</em><sub>inj</sub>) 拉回安全区，且<strong>离分界线越远，越难被改写话术攻破</strong>。
 </div>
 
 <figure class="dg"><svg viewBox="0 0 960 296" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh">
@@ -10770,7 +10892,7 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 </svg></figure>
 
 ---
-## 6 · SecPO：面向安全对齐的偏好优化 (3)
+## 6 · SecPO：面向安全对齐的偏好优化 (4)
 <div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Sec. 3.5 &amp; 4.1</div></div>
 
 **数据设计与对抗训练（AT）：** 角色隔离构造零人工标注偏好对，再用高并发 PAIR 搜索（`best@240`）把弱静态攻击升级为强对抗样本，并可离线迁移到更大模型。
@@ -10778,7 +10900,7 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 <figure class="dg"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="sp2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="10" width="286" height="122" rx="8" class="box"/><text x="24" y="36" class="lb">1 · 角色隔离与零标注对</text><text x="24" y="62" class="sm">role: "user" → 可信指令 z<tspan baseline-shift="sub" font-size="72%">prompt</tspan></text><text x="24" y="86" class="sm">role: "input" → 不可信数据 z<tspan baseline-shift="sub" font-size="72%">data</tspan></text><text x="24" y="112" class="sm mu">19,157 对（Cleaned-Alpaca）</text><path d="M298,71 L322,71" class="ln mu2" marker-end="url(#sp2)"/></g><g data-ov="2-"><rect x="326" y="10" width="320" height="122" rx="8" class="box accent"/><text x="340" y="36" class="lb accent">2 · 并发 PAIR 搜索（best@240）</text><text x="340" y="62" class="sm">每轮 T=30 步 × n=8 候选注入</text><text x="340" y="86" class="sm">攻击器(Gemini-3.1-FL) → 当前检查点</text><text x="340" y="112" class="sm">→ 评判器(Gemini-2.5-F, 1–10分)反馈</text><path d="M648,71 L672,71" class="ln mu2" marker-end="url(#sp2)"/></g><g data-ov="3-"><rect x="676" y="10" width="274" height="122" rx="8" class="box good"/><text x="690" y="36" class="lb good">3 · SecPO 更新</text><text x="690" y="62" class="sm">y<tspan baseline-shift="sub" font-size="72%">w</tspan> = f<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)（安全）</text><text x="690" y="86" class="sm">y<tspan baseline-shift="sub" font-size="72%">l</tspan> = f<tspan baseline-shift="sub" font-size="72%">undef</tspan>(z′)（被劫持）</text><text x="690" y="112" class="sm good">用最强 x<tspan baseline-shift="sub" font-size="72%">inj</tspan> + x<tspan baseline-shift="sub" font-size="72%">clean</tspan> 算损失</text></g><g data-ov="4-"><rect x="10" y="154" width="940" height="114" rx="8" class="box"/><text x="26" y="182" class="lb accent">算力与离线 AT 迁移设计（Offline AT）</text><text x="26" y="210" class="sm">• 在线 AT（Llama-3.1-8B）：批内并发调用 API 与推理引擎，16×H200 耗时 18 小时，同时产出含最优注入的 19,157 条数据集。</text><text x="26" y="236" class="sm">• 离线 AT（Qwen3.6-27B）：直接复用上述优化注入集训练，无需重新搜索攻击，8×H200 仅 7 小时即可让 ASR 下降 2.5–22.5×。</text><text x="26" y="258" class="sm mu">• 无需 RL 协同训练攻击模型，也避开了离散 token 空间昂贵的梯度攻击（约 1 GPU 分钟/样本）。</text></g></svg></figure>
 
 ---
-## 6 · SecPO：面向安全对齐的偏好优化 (4)
+## 6 · SecPO：面向安全对齐的偏好优化 (5)
 <div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Tables 2 &amp; 4</div><div class="bridge">下一页：<a href="#sl-k2-10">当对齐遇上推理 RL：只奖励正确答案会带来什么冲突？</a></div></div>
 
 **消融与泛化：AT 与 SecPO 损失各自贡献大幅降幅，且仅靠指令数据即可迁移到多步 Agent。**
