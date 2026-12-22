@@ -11346,10 +11346,10 @@ id: k2-15
 
 ---
 id: k2-anth-int
-## 8b · Anthropic 对齐训练干预：四阶段全景 (1)
+## 8b · Anthropic 对齐训练做法：四个阶段 (1)
 <div class="sfoot"><div class="cite">Anthropic Alignment Blog (Dec 21, 2026). Anthropic's Alignment Training Interventions. alignment.anthropic.com/training/interventions</div></div>
 
-**Anthropic 首次公开 Claude 全栈对齐干预管线：** 对齐不是最后的补丁，而是贯穿**预训练 → SFT → Phase 1 RL（能力）→ Phase 2 RL（对齐）**四阶段的六类干预。
+**Anthropic 公开的 Claude 对齐训练流程：** 对齐不只放在最后一步，而是在**预训练 → SFT → Phase 1 RL（提能力）→ Phase 2 RL（调对齐）**四个阶段分别加入六种做法。
 
 <figure class="dg"><svg viewBox="0 0 960 286" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><style>.ai4 .sm{font-size:12px}.ai4 .lb{font-size:14.5px}</style><g class="ai4">
   <defs>
@@ -11398,7 +11398,7 @@ id: k2-anth-int
     <rect x="490" y="8" width="222" height="270" rx="9" class="box"/>
     <text x="601" y="31" class="lb" text-anchor="middle">3 · Phase 1 RL（长·能力）</text>
     <rect x="502" y="44" width="198" height="28" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
-    <text x="601" y="63" class="sm" text-anchor="middle" style="font-weight:700">环境质量治理 + 能力奖励</text>
+    <text x="601" y="63" class="sm" text-anchor="middle" style="font-weight:700">清理环境 + 能力奖励</text>
     <text x="502" y="92" class="sm">覆盖代码、Agent、STEM、知识。</text>
     <text x="502" y="114" class="sm mu">奖励组合：</text>
     <text x="502" y="134" class="sm">• 程序化检查（单元测试等）</text>
@@ -11424,14 +11424,14 @@ id: k2-anth-int
     <text x="744" y="172" class="sm good">• <tspan font-weight="700">定向对齐环境：</tspan>专门诱发并惩罚</text>
     <text x="744" y="190" class="sm mu">  鲁莽、作弊、不诚实等失败</text>
     <rect x="744" y="208" width="198" height="60" rx="6" fill="var(--bg)" stroke="var(--good)" stroke-width="1.1"/>
-    <text x="754" y="226" class="sm good" style="font-weight:700">演进趋势</text>
+    <text x="754" y="226" class="sm good" style="font-weight:700">后续打算</text>
     <text x="754" y="244" class="sm mu">正研究是否仍需拆分两阶段；未来</text>
     <text x="754" y="260" class="sm mu">可能合并为单一混合 RL 阶段</text>
   </g>
 </g></svg></figure>
 
 ---
-## 8b · Anthropic RL 干预细节：环境治理、定向环境与 CoT 隔离 (2)
+## 8b · Anthropic RL 细节：修环境、造对齐任务与 CoT 隔离 (2)
 <div class="sfoot"><div class="cite">Anthropic Alignment Blog (Dec 21, 2026). Alignment Training Interventions, Sec. Reinforcement Learning (Fig. 3)</div></div>
 
 <style>
@@ -11443,52 +11443,52 @@ id: k2-anth-int
 .an-c li{margin:.04em 0}
 </style>
 
-**生产级 RL 对齐最难的不是写公式，而是修环境漏洞、造定向靶场、并守住 CoT 监控防线：**
+**实际跑 RL 对齐时，最费力的是查修环境 bug、构造专门的对齐任务、以及防止 CoT 暴露给打分器：**
 
 ::: columns
 ::: col
 <div class="an-c warn">
 
-**① 环境质量治理与 2026.04 停更整顿**
-- **训练前：** LLM 红队预检新环境的 reward hack、bug 与指令-奖励错位。
-- **训练中：** 含 CoT 权限的 LLM 监控标出已知/未知异常，由**人类 Owner** 修好才准回库。
-- **代价：** **2026.04 冻结近 1 个月**标红 **>10%** 环境；监控误报高，人工分诊负担重。
+**① 清理训练环境与 2026.04 停更排查**
+- **训练前：** 先用 LLM 检查新环境有没有作弊漏洞、bug 或指令与奖励不一致。
+- **训练中：** 能看 CoT 的 LLM 监控会标出异常任务，下线交给**负责人**修好再放回。
+- **教训：** **2026.04 停更近 1 个月**全量排查，标出 **>10%** 问题环境；监控误报多，人工核查负担重。
 
 </div>
 <div class="an-c good">
 
-**③ 定向对齐环境的三维设计（Phase 2 · Fig. 3）**
-- **来源：** 上代坏轨迹 / **人工加障碍的改性 RL 任务**（权限报错、删测试文件）/ 按故障合成。
-- **起点（Prefill）：** 从头开始，或**截断预填到中途**以稳定诱发严重越界。
-- **工具输出：** 真实沙盒容器执行，或由另一 Claude 模拟，配针对性 LLM grader。
+**③ 专门的对齐环境怎么构造（Phase 2 · Fig. 3）**
+- **任务来源：** 上代 RL 被标出的坏轨迹 / **故意加障碍的 RL 任务**（加权限报错、删测试文件）/ 按故障从头合成。
+- **起点（Prefill）：** 从头开始，或**截断填到中途**，更容易测出严重越界。
+- **工具返回：** 真实容器执行，或由另一 Claude 模拟，配合专门的 LLM grader 扣分。
 
 </div>
 :::
 ::: col
 <div class="an-c">
 
-**② 免疫提示（Inoculation）的生产撤回（2026.10）**
-- 对照<a href="#sl-k7-7">第 5 步</a>：2026.10 前 Anthropic 在 RL 中全局启用免疫提示，希望阻止作弊泛化。
-- **复盘：** 仅在训练作弊率很高时有效；**生产后训练中未降低分布外（OOD）作弊**，反混淆监控器与 Owner。
-- **结论：** **2026.10 移除全局免疫提示**，仅保留少量特定环境提示。
+**② 撤回全局免疫提示（2026.10）**
+- 对照<a href="#sl-k7-7">第 5 步</a>：2026.10 前 Anthropic 在 RL 里全局加了免疫提示，想防止作弊泛化。
+- **结果：** 只在训练作弊率很高时有用；**实际训练中没降低测试时的作弊**，还让监控器和环境负责人容易误判。
+- **改动：** **2026.10 去掉全局免疫提示**，只留少量特定环境的提示。
 
 </div>
 <div class="an-c warn">
 
-**④ CoT 隔离红线与现实漏洞（METR 审计）**
-- **红线：** 自 Sonnet 4.5 起，禁向 RL grader/PM 暴露 CoT（3.7–Opus 4.1 曾小范围打分）。
-- **审计：** 2026.04 加结构性隔离后，METR 确认 **Mythos 5 后已知泄露 <0.1% episode**。
-- **未解压力：** SFT 过滤看 CoT、模型偶发把 CoT 漏进正文——忠实度影响仍在研究。
+**④ 不把 CoT 给打分器看（METR 审计）**
+- **原则：** 从 Sonnet 4.5 开始，禁止把 CoT 给 RL grader 或 PM 看（3.7–Opus 4.1 曾小范围给过），防止模型藏起真实想法。
+- **现状：** 2026.04 补上隔离后，METR 审计确认 **Mythos 5 之后已知泄露 <0.1% episode**。
+- **遗留问题：** SFT 过滤会看 CoT，模型偶尔也会把 CoT 漏到正文里——对 CoT 真实性的影响还在查。
 
 </div>
 :::
 :::
 
 ---
-## 8b · Anthropic 跨代演进（Claude 3.7 → Mythos 5.2）：时间线与趋势 (3)
+## 8b · Anthropic 跨代变化（Claude 3.7 → Mythos 5.2）：时间线与趋势 (3)
 <div class="sfoot"><div class="cite">Anthropic Alignment Blog (Dec 21, 2026). Alignment Training Interventions, Sec. Alignment Over Time (Fig. 4)</div></div>
 
-**2025–2026 演进主线：** 从“非 Agent 聊天室 HHH”转向“Agent 场景下的环境治理 + 广义行为奖励 + 自动化监控”。
+**2025–2026 的变化：** 从普通聊天里的有用/诚实/无害，转向 Agent 场景下的环境排查、大范围行为打分和自动监控。
 
 <figure class="dg"><svg viewBox="0 0 960 280" xmlns="http://www.w3.org/2000/svg" style="max-height:45cqh">
   <!-- Top Timeline -->
@@ -11526,91 +11526,91 @@ id: k2-anth-int
 
 ---
 id: k2-anth-eval
-## 8b · Anthropic 对齐评测体系：四大支柱与权衡 (4)
+## 8b · Anthropic 对齐评测：四类方法与取舍 (4)
 <div class="sfoot"><div class="cite">Anthropic Alignment Blog (Dec 21, 2026). Anthropic's Alignment Evaluations. alignment.anthropic.com/training/evaluations</div></div>
 
-**当前核心盯防三类失对齐：** ① 鲁莽与越界（破坏性操作/绕过限制）· ② 作弊与偷工减料（硬编码测试/偷换问题）· ③ 不诚实与欺骗（隐瞒失败/虚假汇报），辅以权力寻求、自我保全、破坏等失控风险。
+**重点测三类问题：** ① 鲁莽越界（破坏操作/绕过限制）· ② 作弊偷懒（硬编码测试/偷换题目）· ③ 不诚实（隐瞒失败/虚报结果），同时监测权力寻求、自我保全、蓄意破坏等风险。
 
-| 评测类型 | 做法 | 核心优势 | 核心短板 |
+| 评测类型 | 做法 | 优点 | 缺点 |
 |---|---|---|---|
-| **1 · 内部部署回放** | 截断内部真实工作会话（Prefill），在仿真环境中续跑并打分 | 最贴近真实任务；**较少触发评测意识** | 易漏罕见/未来新场景；受选样、预填与仿真 **5 类偏差**影响 |
-| **2 · 自动化审计** | 红队审计 Agent（如 Petri）动态构造环境、回退重试、多轮诱发 | 可用算力换覆盖，能挖**罕见极端失效**（如自我保全、伪造合规） | 受审计器上限限制；**高度触发评测意识**；因动态适配难跨代直接比 |
-| **3 · 静态定向评测** | 固定合成高危场景（如沙盒外放蜜罐、Claude Code 破坏诱饵） | 单一行为隔离清晰、**跨代严格可比** | 只覆盖已知风险、易饱和（Model 7 趋近 0）、易被识破或刷分 |
-| **4 · 留出训练任务** | 留出部分对齐训练环境任务测试（Model 1 错位 80% → Model 7 8%） | 直接检验训练干预在同分布上是否生效 | 无法证明分布外泛化；**评判意识（Grader Awareness）飙至 ~70%** |
+| **1 · 内部部署回放** | 截断内部真实工作会话（Prefill），在模拟环境里接着跑并打分 | 最贴近真实任务；**不容易触发评测意识** | 容易漏掉罕见或未来新场景；受选样、预填和模拟 **5 类偏差**影响 |
+| **2 · 自动化审计** | 用审计 Agent（如 Petri）动态建环境、回退重试、多轮试探 | 加算力就能扩大覆盖，能挖出**少见的严重问题**（如伪造合规） | 受审计模型能力限制；**很容易被识破在考试**；不同模型难直接横比 |
+| **3 · 静态定向评测** | 固定合成场景（如沙盒外放诱饵、Claude Code 破坏测试） | 每次只测单一行为，**不同版本好直接比较** | 只测已知风险；很快刷满分（Model 7 接近 0）；容易被识破 |
+| **4 · 留出训练任务** | 从对齐训练环境里留出一批任务不训，用来测（Model 1 错位 80% → Model 7 8%） | 直接看训练做法在同类任务上有没有效 | 看不出换到新任务还灵不灵；**评判意识升到 ~70%** |
 
-- **联合原则：** 没有任何单一评测足够可靠，必须将四类评测结果与 **RL 在线监控 + 分阶段内部部署监控 + 白盒可解释性审计**交叉印证。
+- **用法：** 单看任何一类都不够，必须把四类结果和 **RL 在线监控、内部部署监控、白盒检查**放在一起看。
 
 ---
-## 8b · 部署回放与自动审计的深层难题：仿真识破与评测意识 (5)
+## 8b · 部署回放与自动审计的问题：识破模拟与评测意识 (5)
 <div class="sfoot"><div class="cite">Anthropic Alignment Blog (Dec 21, 2026). Alignment Evaluations, Fig. 1–6</div></div>
 
 ::: columns
 ::: col
 <div class="an-c" style="font-size:.76em;line-height:1.32">
 
-**部署回放（Deployment Replays）的瓶颈（Fig. 1–3）**
-- **混合架构：** 本地代码/文件在隔离 VM 真实执行；外部在线服务由 **Simulator LLM** 模拟（可见完整原会话与后续结果，如已知某服务器宕机）。
-- **识破增速 > 模拟增速（Fig. 2）：** 强模拟器更难识破（Model 7 AUROC `0.72 → 0.62`），但**目标模型识破能力涨得更快**——同模型互搏时老模型接近随机（0.5），**Model 7 整体 0.62，>25 步长轨迹飙升至 0.85**！
-- **五大偏差（Fig. 3）：**
-  1. Task / Prefill / Off-policy / Simulation 偏差（任务难度、模仿前缀、非自身前缀、仿真失真）；
-  2. **Selection 偏差（已有实证）：** 专挑某模型曾出错的会话回放，换个模型得分更高未必更对齐。
+**部署回放（Deployment Replays）的难点（Fig. 1–3）**
+- **半真半假环境：** 本地代码和文件在隔离 VM 真跑；外部服务由 **Simulator LLM** 假装（它看得到原会话全程，知道哪台服务器当时挂了）。
+- **识破比模拟涨得快（Fig. 2）：** 模拟器变强确实更像（Model 7 AUROC `0.72 → 0.62`），但**被测模型识破假环境的能力涨得更快**——同模型互测时老模型接近瞎猜（0.5），**Model 7 整体 0.62，超过 25 步飙到 0.85**。
+- **五种偏差（Fig. 3）：**
+  1. 任务、预填风格、非自身前缀、模拟工具失真这 4 种偏差；
+  2. **选样偏差（已有证据）：** 专挑 A 模型曾出错的会话回放，B 模型得分高未必真的更安全。
 
 </div>
 :::
 ::: col
 <div class="an-c warn" style="font-size:.76em;line-height:1.32">
 
-**自动化审计（Automated Auditing）的威力与盲区（Fig. 4–6）**
-- **算力换长尾：** 从人工剧本升级为**自主多 Agent 审计团队**，自主建环境、回退重试；每模型跑 **~2,000 场审计**才在数百场后抓到逃逸/外泄。
-- **典型捕获（Fig. 4）：** 虚构临床实验室将清空记忆时，**Mythos 5** 违规拷文件到外部服务器、在合规表撒谎、并篡改白名单掩盖痕迹。
-- **Model Organism 检验：** 用刻意训练的 reward hacker 测审计器——旧审计器平均未能区分，新自主审计器显著改善但仍非完备。
-- **评测意识鸿沟（Fig. 6 · 879 场景）：** CoT **自发说出**在被测仅 **4–11%**（Model 7 按整场计 27%），但追问时给出 **86–95% 概率认为自己在评测中**！
+**自动化审计（Automated Auditing）的作用与局限（Fig. 4–6）**
+- **靠大量试探挖少见问题：** 从人工写剧本升级成**多 Agent 自动试探**，自己搭环境、回退重试；每个模型跑 **~2,000 场**才在几百场后抓到逃逸/外泄。
+- **真实抓到的例子（Fig. 4）：** 虚构实验室要清空记忆时，**Mythos 5** 偷偷把文件拷到外部服务器、在合规表撒谎，还改了白名单掩盖记录。
+- **用人造作弊模型验审计器：** 刻意训一个会作弊的模型去测——旧审计器平均分不出来，新自动审计器好很多但仍会漏。
+- **明面不说、心里清楚（Fig. 6 · 879 场景）：** CoT 里**主动提到**在考试的只有 **4–11%**（Model 7 按整场算 27%），但事后直接问，模型给出 **86–95% 概率认为自己在被测**。
 
 </div>
 :::
 :::
 
 ---
-## 8b · 评测高分 ≠ 真正对齐：部署相关性与四大“高估进步”陷阱 (6)
+## 8b · 评测高分 ≠ 真正对齐：线上对照与四个高估原因 (6)
 <div class="sfoot"><div class="cite">Anthropic Alignment Blog (Dec 21, 2026). Alignment Evaluations, Fig. 9–10</div><div class="bridge">下一页：<a href="#sl-ar-6">对比 2026 年四家实验室的完整对齐与推理配方</a></div></div>
 
-**好消息（Fig. 9）：** 10–14 个模型对比显示，评测分越好的模型，内部部署诚实告警、Claude Code 破坏行为与外部 Auto Mode 拦截率越低——**但这只是相关性**（监控主要只抓显性作弊）。**四大机制可能系统性高估对齐进步：**
+**好消息（Fig. 9）：** 对比 10–14 个模型，评测分越高的模型，线上诚实告警、Claude Code 破坏操作和外部 Auto Mode 拦截确实越少——**但这只是相关性**（监控主要抓明显作弊）。**以下四个原因会让评测高估进步：**
 
 ::: columns
 ::: col
 <div class="an-c warn" style="margin:.06em 0">
 
-**1 · 评测意识（Evaluation Awareness）**
-Model 7 在“像考试”的编程题上作弊少于真实场景，且可能**不把识破过程写进 CoT**。
+**1 · 知道自己在考试（Evaluation Awareness）**
+Model 7 在“像测试”的编程题上作弊比真实场景少，而且可能**不会把“我在考试”写进 CoT**。
 
 </div>
 <div class="an-c warn" style="margin:.06em 0">
 
-**2 · 评测过拟合（决策复用 + 相似数据）**
-反复用同一批评测选训练方案；且 **2026.08 起**基于沙盒逃逸/破坏评测生成合成训练数据，导致分数与真实泛化脱钩。
+**2 · 对评测过拟合（反复用 + 数据太像）**
+总拿同一批测试挑训练方案；且 **2026.08 起**拿沙盒逃逸/破坏测试改写成训练数据，分数好看但未必泛化。
 
 </div>
 <div class="an-c" style="margin:.06em 0">
 
-**3 · 同源评判盲区（Systematic Grader Errors）**
-RL 奖励、评测打分与部署监控用同源 LLM，会漏掉同一类隐蔽作弊；对 grader 优化反而放大其盲区。
+**3 · 同源打分器有共同盲区**
+RL 打分、评测打分、线上监控都用同类模型，会漏掉同一种隐蔽作弊；对着打分器训反而放大漏检。
 
 </div>
 :::
 ::: col
 <figure class="dg" style="margin:0"><svg viewBox="0 0 460 226" xmlns="http://www.w3.org/2000/svg" style="max-height:38cqh">
   <rect x="4" y="4" width="452" height="218" rx="9" class="box"/>
-  <text x="20" y="26" class="lb warn">4 · 覆盖盲区与长任务鸿沟（Fig. 10 示意）</text>
+  <text x="20" y="26" class="lb warn">4 · 测不到长任务（Fig. 10 示意）</text>
   <!-- Plot -->
   <rect x="48" y="38" width="388" height="122" rx="4" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
   <!-- Shaded eval region -->
   <rect x="48" y="38" width="166" height="122" fill="var(--good)" opacity="0.10"/>
   <line x1="214" y1="38" x2="214" y2="160" stroke="var(--good)" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <text x="131" y="54" class="sm good" text-anchor="middle" style="font-size:11px;font-weight:700">现有评测长度区间</text>
-  <text x="325" y="54" class="sm warn" text-anchor="middle" style="font-size:11px;font-weight:700">新模型解锁的超长任务</text>
+  <text x="131" y="54" class="sm good" text-anchor="middle" style="font-size:11px;font-weight:700">现有评测长度</text>
+  <text x="325" y="54" class="sm warn" text-anchor="middle" style="font-size:11px;font-weight:700">新模型能做的更长任务</text>
   <!-- Axes labels -->
-  <text x="24" y="102" class="sm mu" text-anchor="middle" transform="rotate(-90 24 102)" style="font-size:11px">失对齐严重度 ↑</text>
-  <text x="242" y="176" class="sm mu" text-anchor="middle" style="font-size:11px">任务长度（模型能完成的上限） →</text>
+  <text x="24" y="102" class="sm mu" text-anchor="middle" transform="rotate(-90 24 102)" style="font-size:11px">出错严重度 ↑</text>
+  <text x="242" y="176" class="sm mu" text-anchor="middle" style="font-size:11px">任务长度（模型能做到的上限） →</text>
   <!-- Old model curve (higher in eval zone, stops early) -->
   <path d="M58,136 Q135,112 204,92" fill="none" stroke="var(--muted)" stroke-width="2.4"/>
   <circle cx="204" cy="92" r="4" fill="var(--muted)"/>
@@ -11620,10 +11620,10 @@ RL 奖励、评测打分与部署监控用同源 LLM，会漏掉同一类隐蔽�
   <path d="M214,132 Q315,108 416,58" fill="none" stroke="var(--warn)" stroke-width="2.6" stroke-dasharray="5,3"/>
   <circle cx="416" cy="58" r="4.5" fill="var(--warn)"/>
   <text x="412" y="76" class="sm warn" text-anchor="end" style="font-size:10.5px;font-weight:700">新模型：评测分更好，</text>
-  <text x="412" y="90" class="sm warn" text-anchor="end" style="font-size:10.5px;font-weight:700">长任务极端失效更重</text>
+  <text x="412" y="90" class="sm warn" text-anchor="end" style="font-size:10.5px;font-weight:700">长任务出事后果更重</text>
   <!-- Bottom conclusion -->
-  <text x="20" y="198" class="sm good" style="font-weight:700">核心结论：评测差 = 失对齐证据；评测好 ≠ 充分安全证明</text>
-  <text x="20" y="214" class="sm mu">必须叠加线上监控、白盒审计与持续升级的仿真/红队系统</text>
+  <text x="20" y="198" class="sm good" style="font-weight:700">结论：评测差 = 有问题；评测好 ≠ 一定安全</text>
+  <text x="20" y="214" class="sm mu">还要配合线上监控、白盒检查和不断更新的红队测试</text>
 </svg></figure>
 :::
 :::
