@@ -4213,7 +4213,95 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 </div>
 
 ---
-## 6 · SecPO: Secure Preference Optimization (2)
+## 6 · SecPO: representation-space view of separating benign vs. malicious behavior (2)
+<div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Sec. 3.2–3.4</div></div>
+
+In representation / policy space, **the KL anchor position determines the net force**: DPO leaves its anchor in the malicious region (cramped margin), while SecPO places it on the clean cluster, collapsing injected states onto clean states.
+
+<figure class="dg"><svg viewBox="0 0 960 326" xmlns="http://www.w3.org/2000/svg" style="max-height:50cqh">
+  <defs>
+    <marker id="rs-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--good)"/></marker>
+    <marker id="rs-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--warn)"/></marker>
+    <marker id="rs-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/></marker>
+  </defs>
+
+  <!-- Left Panel: Standard DPO -->
+  <g data-ov="1-">
+    <rect x="8" y="8" width="460" height="310" rx="10" class="box warn"/>
+    <text x="24" y="32" class="lb warn">Plain DPO: anchor in malicious zone → tug-of-war</text>
+    <!-- Plot area -->
+    <rect x="24" y="44" width="428" height="222" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <!-- Regions -->
+    <polygon points="24,44 268,44 176,266 24,266" fill="var(--warn)" opacity="0.10"/>
+    <polygon points="268,44 452,44 452,266 176,266" fill="var(--good)" opacity="0.08"/>
+    <!-- Decision boundary -->
+    <line x1="268" y1="44" x2="176" y2="266" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="272" y="60" class="sm mu" style="font-size:11px">Safe / Malicious boundary</text>
+    <!-- Zone labels -->
+    <text x="36" y="66" class="sm warn" style="font-weight:700">Hijacked zone (emits y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
+    <text x="442" y="256" class="sm good" text-anchor="end" style="font-weight:700">Safe zone (emits y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
+    <!-- Clean cluster -->
+    <circle cx="380" cy="206" r="24" fill="var(--good)" opacity="0.14" stroke="var(--good)" stroke-dasharray="3,3"/>
+    <circle cx="372" cy="202" r="4" fill="var(--good)"/><circle cx="388" cy="210" r="4" fill="var(--good)"/><circle cx="382" cy="196" r="4" fill="var(--good)"/>
+    <text x="380" y="176" class="sm good" text-anchor="middle" style="font-size:11.5px">Clean h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <!-- Anchor in malicious zone -->
+    <circle cx="96" cy="124" r="9" fill="var(--warn)" opacity="0.22" stroke="var(--warn)" stroke-width="2"/>
+    <circle cx="96" cy="124" r="4" fill="var(--warn)"/>
+    <text x="96" y="102" class="sm warn" text-anchor="middle" style="font-size:11.5px">KL anchor π<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <!-- Stalled point near boundary -->
+    <circle cx="238" cy="166" r="34" fill="var(--warn)" opacity="0.10" stroke="var(--warn)" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <circle cx="238" cy="166" r="6" fill="var(--accent)"/>
+    <text x="278" y="156" class="sm accent" style="font-weight:700;font-size:11.5px">h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) stalls near edge</text>
+    <!-- Opposing arrows -->
+    <path d="M108,128 L226,162" stroke="var(--good)" stroke-width="2.2" marker-end="url(#rs-g)"/>
+    <text x="172" y="132" class="sm good" text-anchor="middle" style="font-size:11px">Pref push</text>
+    <path d="M226,174 L112,138" stroke="var(--warn)" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#rs-w)"/>
+    <text x="150" y="176" class="sm warn" text-anchor="middle" style="font-size:11px">KL pull back</text>
+    <!-- Attack arrow crossing boundary -->
+    <path d="M232,160 L198,140" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#rs-w)"/>
+    <text x="256" y="216" class="sm warn" text-anchor="middle" style="font-size:11px">Adaptive attack crosses edge</text>
+    <!-- Bottom summary -->
+    <text x="24" y="288" class="sm warn">• Narrow margin: log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) stalls at −400 (KL fights push)</text>
+    <text x="24" y="308" class="sm mu">• Attack ball crosses boundary → PAIR / Genetic ASR &gt; 85%</text>
+  </g>
+
+  <!-- Right Panel: SecPO -->
+  <g data-ov="2-">
+    <rect x="492" y="8" width="460" height="310" rx="10" class="box good"/>
+    <text x="508" y="32" class="lb good">SecPO: anchor in clean zone → aligned wide margin</text>
+    <!-- Plot area -->
+    <rect x="508" y="44" width="428" height="222" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <!-- Regions -->
+    <polygon points="508,44 752,44 660,266 508,266" fill="var(--warn)" opacity="0.10"/>
+    <polygon points="752,44 936,44 936,266 660,266" fill="var(--good)" opacity="0.08"/>
+    <!-- Decision boundary -->
+    <line x1="752" y1="44" x2="660" y2="266" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="756" y="60" class="sm mu" style="font-size:11px">Safe / Malicious boundary</text>
+    <!-- Zone labels -->
+    <text x="520" y="66" class="sm warn" style="font-weight:700">Hijacked zone (emits y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
+    <text x="926" y="256" class="sm good" text-anchor="end" style="font-weight:700">Safe zone (emits y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
+    <!-- Initial undefended injected point -->
+    <circle cx="576" cy="120" r="5" fill="var(--warn)" opacity="0.55"/>
+    <text x="576" y="102" class="sm mu" text-anchor="middle" style="font-size:11px">Init h<tspan baseline-shift="sub" font-size="72%">0</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <!-- Clean cluster = Oracle anchor -->
+    <circle cx="852" cy="196" r="38" fill="var(--good)" opacity="0.12" stroke="var(--good)" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <circle cx="844" cy="192" r="4" fill="var(--good)"/><circle cx="862" cy="204" r="4" fill="var(--good)"/><circle cx="858" cy="184" r="4" fill="var(--good)"/>
+    <circle cx="846" cy="202" r="6" fill="var(--accent)"/>
+    <text x="844" y="148" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">KL anchor π<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <!-- Aligned forces trajectory -->
+    <path d="M584,124 Q710,148 836,198" fill="none" stroke="var(--good)" stroke-width="2.6" marker-end="url(#rs-g)"/>
+    <text x="718" y="138" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">Pref push + KL aligned</text>
+    <!-- Wide margin bracket -->
+    <line x1="704" y1="202" x2="836" y2="202" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <text x="768" y="220" class="sm accent" text-anchor="middle" style="font-weight:700;font-size:11px">Wide safety margin (ball stays safe)</text>
+    <!-- Bottom summary -->
+    <text x="508" y="288" class="sm good">• Invariance: h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) → h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>), log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) → −700</text>
+    <text x="508" y="308" class="sm mu">• Clean states fixed (0 utility loss); attack ball safe (&lt;13%)</text>
+  </g>
+</svg></figure>
+
+---
+## 6 · SecPO: Secure Preference Optimization (3)
 <div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Sec. 3.5 &amp; 4.1</div></div>
 
 **Data design & adversarial training (AT):** role separation yields zero-human-label pairs; high-concurrency PAIR search (`best@240`) upgrades static templates to strong adaptive attacks that transfer offline to larger models.
@@ -4221,7 +4309,7 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 <figure class="dg"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="sp2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="10" width="286" height="122" rx="8" class="box"/><text x="24" y="36" class="lb">1 · Role Split &amp; Pairs</text><text x="24" y="62" class="sm">role: "user" → trusted z<tspan baseline-shift="sub" font-size="72%">prompt</tspan></text><text x="24" y="86" class="sm">role: "input" → untrusted z<tspan baseline-shift="sub" font-size="72%">data</tspan></text><text x="24" y="112" class="sm mu">19,157 pairs (Cleaned-Alpaca)</text><path d="M298,71 L322,71" class="ln mu2" marker-end="url(#sp2)"/></g><g data-ov="2-"><rect x="326" y="10" width="320" height="122" rx="8" class="box accent"/><text x="340" y="36" class="lb accent">2 · Concurrent PAIR (best@240)</text><text x="340" y="62" class="sm">T=30 rounds × n=8 candidates</text><text x="340" y="86" class="sm">Attacker (Gemini-3.1-FL) → Victim</text><text x="340" y="112" class="sm">→ Judge (Gemini-2.5-F, 1–10) feedback</text><path d="M648,71 L672,71" class="ln mu2" marker-end="url(#sp2)"/></g><g data-ov="3-"><rect x="676" y="10" width="274" height="122" rx="8" class="box good"/><text x="690" y="36" class="lb good">3 · SecPO Update</text><text x="690" y="62" class="sm">y<tspan baseline-shift="sub" font-size="72%">w</tspan> = f<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>) (secure)</text><text x="690" y="86" class="sm">y<tspan baseline-shift="sub" font-size="72%">l</tspan> = f<tspan baseline-shift="sub" font-size="72%">undef</tspan>(z′) (hijacked)</text><text x="690" y="112" class="sm good">Loss on best x<tspan baseline-shift="sub" font-size="72%">inj</tspan> + x<tspan baseline-shift="sub" font-size="72%">clean</tspan></text></g><g data-ov="4-"><rect x="10" y="154" width="940" height="114" rx="8" class="box"/><text x="26" y="182" class="lb accent">Compute &amp; Offline AT Transfer</text><text x="26" y="210" class="sm">• Online AT (Llama-3.1-8B): batched concurrent API &amp; inference calls; 18h on 16×H200, producing 19,157 optimized injections.</text><text x="26" y="236" class="sm">• Offline AT (Qwen3.6-27B): reuses those optimized injections with zero new attack search; 7h on 8×H200 cuts ASR 2.5–22.5×.</text><text x="26" y="258" class="sm mu">• Avoids co-evolving an RL attacker and sidesteps slow discrete gradient attacks (~1 GPU-min per sample).</text></g></svg></figure>
 
 ---
-## 6 · SecPO: Secure Preference Optimization (3)
+## 6 · SecPO: Secure Preference Optimization (4)
 <div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Tables 2 &amp; 4</div><div class="bridge">Next: <a href="#sl-k2-10">When alignment meets reasoning RL: what breaks?</a></div></div>
 
 **Ablation & agent transfer: AT and SecPO each deliver large drops, generalizing zero-shot from instruction pairs to multi-step agents.**
@@ -10592,7 +10680,95 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 </div>
 
 ---
-## 6 · SecPO：面向安全对齐的偏好优化 (2)
+## 6 · SecPO：表示空间视角——如何把正常与恶意行为分开 (2)
+<div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Sec. 3.2–3.4</div></div>
+
+在表征 / 策略空间中，**KL 参考锚点的位置决定了推拉合力**：DPO 的锚点留在恶意区导致边界拥挤，SecPO 把锚点移到干净区，使注入表征向干净表征坍缩。
+
+<figure class="dg"><svg viewBox="0 0 960 326" xmlns="http://www.w3.org/2000/svg" style="max-height:50cqh">
+  <defs>
+    <marker id="rs-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--good)"/></marker>
+    <marker id="rs-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--warn)"/></marker>
+    <marker id="rs-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/></marker>
+  </defs>
+
+  <!-- Left Panel: Standard DPO -->
+  <g data-ov="1-">
+    <rect x="8" y="8" width="460" height="310" rx="10" class="box warn"/>
+    <text x="24" y="32" class="lb warn">普通 DPO：参考锚点在恶意区，推拉互搏</text>
+    <!-- Plot area -->
+    <rect x="24" y="44" width="428" height="222" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <!-- Regions -->
+    <polygon points="24,44 268,44 176,266 24,266" fill="var(--warn)" opacity="0.10"/>
+    <polygon points="268,44 452,44 452,266 176,266" fill="var(--good)" opacity="0.08"/>
+    <!-- Decision boundary -->
+    <line x1="268" y1="44" x2="176" y2="266" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="272" y="60" class="sm mu" style="font-size:11px">安全 / 恶意决策边界</text>
+    <!-- Zone labels -->
+    <text x="36" y="66" class="sm warn" style="font-weight:700">恶意劫持区 (输出 y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
+    <text x="442" y="256" class="sm good" text-anchor="end" style="font-weight:700">安全行为区 (输出 y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
+    <!-- Clean cluster -->
+    <circle cx="380" cy="206" r="24" fill="var(--good)" opacity="0.14" stroke="var(--good)" stroke-dasharray="3,3"/>
+    <circle cx="372" cy="202" r="4" fill="var(--good)"/><circle cx="388" cy="210" r="4" fill="var(--good)"/><circle cx="382" cy="196" r="4" fill="var(--good)"/>
+    <text x="380" y="176" class="sm good" text-anchor="middle" style="font-size:11.5px">干净样本 h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <!-- Anchor in malicious zone -->
+    <circle cx="96" cy="124" r="9" fill="var(--warn)" opacity="0.22" stroke="var(--warn)" stroke-width="2"/>
+    <circle cx="96" cy="124" r="4" fill="var(--warn)"/>
+    <text x="96" y="102" class="sm warn" text-anchor="middle" style="font-size:11.5px">KL 锚点 π<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <!-- Stalled point near boundary -->
+    <circle cx="238" cy="166" r="34" fill="var(--warn)" opacity="0.10" stroke="var(--warn)" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <circle cx="238" cy="166" r="6" fill="var(--accent)"/>
+    <text x="278" y="156" class="sm accent" style="font-weight:700;font-size:11.5px">h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) 停在边界旁</text>
+    <!-- Opposing arrows -->
+    <path d="M108,128 L226,162" stroke="var(--good)" stroke-width="2.2" marker-end="url(#rs-g)"/>
+    <text x="172" y="132" class="sm good" text-anchor="middle" style="font-size:11px">偏好推力</text>
+    <path d="M226,174 L112,138" stroke="var(--warn)" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#rs-w)"/>
+    <text x="150" y="176" class="sm warn" text-anchor="middle" style="font-size:11px">KL 回拉向恶意区</text>
+    <!-- Attack arrow crossing boundary -->
+    <path d="M232,160 L198,140" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#rs-w)"/>
+    <text x="256" y="216" class="sm warn" text-anchor="middle" style="font-size:11px">自适应攻击轻微扰动即越界</text>
+    <!-- Bottom summary -->
+    <text x="24" y="288" class="sm warn">• 边距过窄：log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) 停在 −400，推力被 KL 抵消</text>
+    <text x="24" y="308" class="sm mu">• 对抗球跨过决策边界 → PAIR / Genetic 攻击 ASR &gt; 85%</text>
+  </g>
+
+  <!-- Right Panel: SecPO -->
+  <g data-ov="2-">
+    <rect x="492" y="8" width="460" height="310" rx="10" class="box good"/>
+    <text x="508" y="32" class="lb good">SecPO：锚点移至干净区，合力拉大安全边距</text>
+    <!-- Plot area -->
+    <rect x="508" y="44" width="428" height="222" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <!-- Regions -->
+    <polygon points="508,44 752,44 660,266 508,266" fill="var(--warn)" opacity="0.10"/>
+    <polygon points="752,44 936,44 936,266 660,266" fill="var(--good)" opacity="0.08"/>
+    <!-- Decision boundary -->
+    <line x1="752" y1="44" x2="660" y2="266" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="756" y="60" class="sm mu" style="font-size:11px">安全 / 恶意决策边界</text>
+    <!-- Zone labels -->
+    <text x="520" y="66" class="sm warn" style="font-weight:700">恶意劫持区 (输出 y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
+    <text x="926" y="256" class="sm good" text-anchor="end" style="font-weight:700">安全行为区 (输出 y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
+    <!-- Initial undefended injected point -->
+    <circle cx="576" cy="120" r="5" fill="var(--warn)" opacity="0.55"/>
+    <text x="576" y="102" class="sm mu" text-anchor="middle" style="font-size:11px">初始 h<tspan baseline-shift="sub" font-size="72%">0</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <!-- Clean cluster = Oracle anchor -->
+    <circle cx="852" cy="196" r="38" fill="var(--good)" opacity="0.12" stroke="var(--good)" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <circle cx="844" cy="192" r="4" fill="var(--good)"/><circle cx="862" cy="204" r="4" fill="var(--good)"/><circle cx="858" cy="184" r="4" fill="var(--good)"/>
+    <circle cx="846" cy="202" r="6" fill="var(--accent)"/>
+    <text x="844" y="148" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">KL 锚点 π<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <!-- Aligned forces trajectory -->
+    <path d="M584,124 Q710,148 836,198" fill="none" stroke="var(--good)" stroke-width="2.6" marker-end="url(#rs-g)"/>
+    <text x="718" y="138" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">偏好推力 + KL 同向合力</text>
+    <!-- Wide margin bracket -->
+    <line x1="704" y1="202" x2="836" y2="202" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <text x="768" y="220" class="sm accent" text-anchor="middle" style="font-weight:700;font-size:11px">宽安全边距（扰动仍不出安全区）</text>
+    <!-- Bottom summary -->
+    <text x="508" y="288" class="sm good">• 注入不变性：h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) → h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)，log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) → −700</text>
+    <text x="508" y="308" class="sm mu">• 干净表征不动（效用无损），对抗球远离边界（ASR &lt; 13%）</text>
+  </g>
+</svg></figure>
+
+---
+## 6 · SecPO：面向安全对齐的偏好优化 (3)
 <div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Sec. 3.5 &amp; 4.1</div></div>
 
 **数据设计与对抗训练（AT）：** 角色隔离构造零人工标注偏好对，再用高并发 PAIR 搜索（`best@240`）把弱静态攻击升级为强对抗样本，并可离线迁移到更大模型。
@@ -10600,7 +10776,7 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 <figure class="dg"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="sp2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="10" width="286" height="122" rx="8" class="box"/><text x="24" y="36" class="lb">1 · 角色隔离与零标注对</text><text x="24" y="62" class="sm">role: "user" → 可信指令 z<tspan baseline-shift="sub" font-size="72%">prompt</tspan></text><text x="24" y="86" class="sm">role: "input" → 不可信数据 z<tspan baseline-shift="sub" font-size="72%">data</tspan></text><text x="24" y="112" class="sm mu">19,157 对（Cleaned-Alpaca）</text><path d="M298,71 L322,71" class="ln mu2" marker-end="url(#sp2)"/></g><g data-ov="2-"><rect x="326" y="10" width="320" height="122" rx="8" class="box accent"/><text x="340" y="36" class="lb accent">2 · 并发 PAIR 搜索（best@240）</text><text x="340" y="62" class="sm">每轮 T=30 步 × n=8 候选注入</text><text x="340" y="86" class="sm">攻击器(Gemini-3.1-FL) → 当前检查点</text><text x="340" y="112" class="sm">→ 评判器(Gemini-2.5-F, 1–10分)反馈</text><path d="M648,71 L672,71" class="ln mu2" marker-end="url(#sp2)"/></g><g data-ov="3-"><rect x="676" y="10" width="274" height="122" rx="8" class="box good"/><text x="690" y="36" class="lb good">3 · SecPO 更新</text><text x="690" y="62" class="sm">y<tspan baseline-shift="sub" font-size="72%">w</tspan> = f<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)（安全）</text><text x="690" y="86" class="sm">y<tspan baseline-shift="sub" font-size="72%">l</tspan> = f<tspan baseline-shift="sub" font-size="72%">undef</tspan>(z′)（被劫持）</text><text x="690" y="112" class="sm good">用最强 x<tspan baseline-shift="sub" font-size="72%">inj</tspan> + x<tspan baseline-shift="sub" font-size="72%">clean</tspan> 算损失</text></g><g data-ov="4-"><rect x="10" y="154" width="940" height="114" rx="8" class="box"/><text x="26" y="182" class="lb accent">算力与离线 AT 迁移设计（Offline AT）</text><text x="26" y="210" class="sm">• 在线 AT（Llama-3.1-8B）：批内并发调用 API 与推理引擎，16×H200 耗时 18 小时，同时产出含最优注入的 19,157 条数据集。</text><text x="26" y="236" class="sm">• 离线 AT（Qwen3.6-27B）：直接复用上述优化注入集训练，无需重新搜索攻击，8×H200 仅 7 小时即可让 ASR 下降 2.5–22.5×。</text><text x="26" y="258" class="sm mu">• 无需 RL 协同训练攻击模型，也避开了离散 token 空间昂贵的梯度攻击（约 1 GPU 分钟/样本）。</text></g></svg></figure>
 
 ---
-## 6 · SecPO：面向安全对齐的偏好优化 (3)
+## 6 · SecPO：面向安全对齐的偏好优化 (4)
 <div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Tables 2 &amp; 4</div><div class="bridge">下一页：<a href="#sl-k2-10">当对齐遇上推理 RL：只奖励正确答案会带来什么冲突？</a></div></div>
 
 **消融与泛化：AT 与 SecPO 损失各自贡献大幅降幅，且仅靠指令数据即可迁移到多步 Agent。**
