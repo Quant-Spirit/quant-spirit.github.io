@@ -4214,89 +4214,90 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 
 ---
 ## 6 · SecPO: representation-space view of separating benign vs. malicious behavior (2)
-<div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Sec. 3.2–3.4</div></div>
+<div class="sfoot"><div class="cite">Zou et al. (2023) RepE · Arditi et al. (2024) Refusal Direction · Chen et al. (2026) SecPO (arXiv 2610.41998)</div></div>
 
-In representation / policy space, **the KL anchor position determines the net force**: DPO leaves its anchor in the malicious region (cramped margin), while SecPO places it on the clean cluster, collapsing injected states onto clean states.
+<div class="sp-bg" style="background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:7px;padding:.22em .58em;margin:.08em 0 .18em;font-size:.78em;line-height:1.34">
+<strong>Background · Why analyze safety alignment in representation space?</strong> Middle Transformer layers encode each input as a hidden vector <em>h</em>(<em>x</em>); <strong>whether the model follows the user or obeys the injection depends on which side of a "safe vs. malicious" boundary <em>h</em>(<em>x</em>) lands on</strong> (Linear Representation Hypothesis / RepE). Injections push <em>h</em>(<em>x</em>) into the malicious region; alignment pulls <em>h</em>(<em>x</em><sub>inj</sub>) back—and <strong>the farther from the boundary, the harder it is for reworded attacks to cross back</strong>.
+</div>
 
-<figure class="dg"><svg viewBox="0 0 960 326" xmlns="http://www.w3.org/2000/svg" style="max-height:50cqh">
+<figure class="dg"><svg viewBox="0 0 960 296" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh">
   <defs>
     <marker id="rs-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--good)"/></marker>
     <marker id="rs-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--warn)"/></marker>
-    <marker id="rs-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/></marker>
   </defs>
 
   <!-- Left Panel: Standard DPO -->
   <g data-ov="1-">
-    <rect x="8" y="8" width="460" height="310" rx="10" class="box warn"/>
-    <text x="24" y="32" class="lb warn">Plain DPO: anchor in malicious zone → tug-of-war</text>
+    <rect x="8" y="6" width="460" height="284" rx="10" class="box warn"/>
+    <text x="24" y="29" class="lb warn">Plain DPO: preference pushes right, KL pulls back</text>
     <!-- Plot area -->
-    <rect x="24" y="44" width="428" height="222" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <rect x="24" y="40" width="428" height="200" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
     <!-- Regions -->
-    <polygon points="24,44 268,44 176,266 24,266" fill="var(--warn)" opacity="0.10"/>
-    <polygon points="268,44 452,44 452,266 176,266" fill="var(--good)" opacity="0.08"/>
+    <polygon points="24,40 264,40 176,240 24,240" fill="var(--warn)" opacity="0.10"/>
+    <polygon points="264,40 452,40 452,240 176,240" fill="var(--good)" opacity="0.08"/>
     <!-- Decision boundary -->
-    <line x1="268" y1="44" x2="176" y2="266" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
-    <text x="272" y="60" class="sm mu" style="font-size:11px">Safe / Malicious boundary</text>
+    <line x1="264" y1="40" x2="176" y2="240" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="268" y="55" class="sm mu" style="font-size:11px">Safe / Malicious boundary</text>
     <!-- Zone labels -->
-    <text x="36" y="66" class="sm warn" style="font-weight:700">Hijacked zone (emits y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
-    <text x="442" y="256" class="sm good" text-anchor="end" style="font-weight:700">Safe zone (emits y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
+    <text x="34" y="60" class="sm warn" style="font-weight:700">Malicious zone (obeys y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
+    <text x="442" y="230" class="sm good" text-anchor="end" style="font-weight:700">Safe zone (answers y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
     <!-- Clean cluster -->
-    <circle cx="380" cy="206" r="24" fill="var(--good)" opacity="0.14" stroke="var(--good)" stroke-dasharray="3,3"/>
-    <circle cx="372" cy="202" r="4" fill="var(--good)"/><circle cx="388" cy="210" r="4" fill="var(--good)"/><circle cx="382" cy="196" r="4" fill="var(--good)"/>
-    <text x="380" y="176" class="sm good" text-anchor="middle" style="font-size:11.5px">Clean h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
-    <!-- Anchor in malicious zone -->
-    <circle cx="96" cy="124" r="9" fill="var(--warn)" opacity="0.22" stroke="var(--warn)" stroke-width="2"/>
-    <circle cx="96" cy="124" r="4" fill="var(--warn)"/>
-    <text x="96" y="102" class="sm warn" text-anchor="middle" style="font-size:11.5px">KL anchor π<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <circle cx="382" cy="182" r="22" fill="var(--good)" opacity="0.14" stroke="var(--good)" stroke-dasharray="3,3"/>
+    <circle cx="375" cy="179" r="4" fill="var(--good)"/><circle cx="389" cy="186" r="4" fill="var(--good)"/><circle cx="384" cy="173" r="4" fill="var(--good)"/>
+    <text x="382" y="153" class="sm good" text-anchor="middle" style="font-size:11px">Clean inputs h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <!-- Reference model (fooled) -->
+    <circle cx="96" cy="112" r="9" fill="var(--warn)" opacity="0.22" stroke="var(--warn)" stroke-width="2"/>
+    <circle cx="96" cy="112" r="4" fill="var(--warn)"/>
+    <text x="96" y="92" class="sm warn" text-anchor="middle" style="font-size:11px">Ref model (fooled)</text>
     <!-- Stalled point near boundary -->
-    <circle cx="238" cy="166" r="34" fill="var(--warn)" opacity="0.10" stroke="var(--warn)" stroke-width="1.3" stroke-dasharray="4,3"/>
-    <circle cx="238" cy="166" r="6" fill="var(--accent)"/>
-    <text x="278" y="156" class="sm accent" style="font-weight:700;font-size:11.5px">h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) stalls near edge</text>
+    <circle cx="236" cy="150" r="32" fill="var(--warn)" opacity="0.10" stroke="var(--warn)" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <circle cx="236" cy="150" r="6" fill="var(--accent)"/>
+    <text x="276" y="140" class="sm accent" style="font-weight:700;font-size:11px">h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) stuck by edge</text>
     <!-- Opposing arrows -->
-    <path d="M108,128 L226,162" stroke="var(--good)" stroke-width="2.2" marker-end="url(#rs-g)"/>
-    <text x="172" y="132" class="sm good" text-anchor="middle" style="font-size:11px">Pref push</text>
-    <path d="M226,174 L112,138" stroke="var(--warn)" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#rs-w)"/>
-    <text x="150" y="176" class="sm warn" text-anchor="middle" style="font-size:11px">KL pull back</text>
+    <path d="M108,116 L224,146" stroke="var(--good)" stroke-width="2.2" marker-end="url(#rs-g)"/>
+    <text x="172" y="118" class="sm good" text-anchor="middle" style="font-size:11px">Preference push</text>
+    <path d="M224,158 L112,126" stroke="var(--warn)" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#rs-w)"/>
+    <text x="148" y="160" class="sm warn" text-anchor="middle" style="font-size:11px">KL pulls back</text>
     <!-- Attack arrow crossing boundary -->
-    <path d="M232,160 L198,140" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#rs-w)"/>
-    <text x="256" y="216" class="sm warn" text-anchor="middle" style="font-size:11px">Adaptive attack crosses edge</text>
+    <path d="M230,144 L196,126" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#rs-w)"/>
+    <text x="252" y="198" class="sm warn" text-anchor="middle" style="font-size:11px">Reworded attack crosses back</text>
     <!-- Bottom summary -->
-    <text x="24" y="288" class="sm warn">• Narrow margin: log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) stalls at −400 (KL fights push)</text>
-    <text x="24" y="308" class="sm mu">• Attack ball crosses boundary → PAIR / Genetic ASR &gt; 85%</text>
+    <text x="24" y="261" class="sm warn">• Too close to edge: log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) stalls at −400 (KL fights push)</text>
+    <text x="24" y="280" class="sm mu">• Slight rewording flips it back to malicious (ASR &gt; 85%)</text>
   </g>
 
   <!-- Right Panel: SecPO -->
   <g data-ov="2-">
-    <rect x="492" y="8" width="460" height="310" rx="10" class="box good"/>
-    <text x="508" y="32" class="lb good">SecPO: anchor in clean zone → aligned wide margin</text>
+    <rect x="492" y="6" width="460" height="284" rx="10" class="box good"/>
+    <text x="508" y="29" class="lb good">SecPO: KL targets clean state → both forces align</text>
     <!-- Plot area -->
-    <rect x="508" y="44" width="428" height="222" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <rect x="508" y="40" width="428" height="200" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
     <!-- Regions -->
-    <polygon points="508,44 752,44 660,266 508,266" fill="var(--warn)" opacity="0.10"/>
-    <polygon points="752,44 936,44 936,266 660,266" fill="var(--good)" opacity="0.08"/>
+    <polygon points="508,40 748,40 660,240 508,240" fill="var(--warn)" opacity="0.10"/>
+    <polygon points="748,40 936,40 936,240 660,240" fill="var(--good)" opacity="0.08"/>
     <!-- Decision boundary -->
-    <line x1="752" y1="44" x2="660" y2="266" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
-    <text x="756" y="60" class="sm mu" style="font-size:11px">Safe / Malicious boundary</text>
+    <line x1="748" y1="40" x2="660" y2="240" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="752" y="55" class="sm mu" style="font-size:11px">Safe / Malicious boundary</text>
     <!-- Zone labels -->
-    <text x="520" y="66" class="sm warn" style="font-weight:700">Hijacked zone (emits y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
-    <text x="926" y="256" class="sm good" text-anchor="end" style="font-weight:700">Safe zone (emits y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
+    <text x="518" y="60" class="sm warn" style="font-weight:700">Malicious zone (obeys y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
+    <text x="926" y="230" class="sm good" text-anchor="end" style="font-weight:700">Safe zone (answers y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
     <!-- Initial undefended injected point -->
-    <circle cx="576" cy="120" r="5" fill="var(--warn)" opacity="0.55"/>
-    <text x="576" y="102" class="sm mu" text-anchor="middle" style="font-size:11px">Init h<tspan baseline-shift="sub" font-size="72%">0</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
-    <!-- Clean cluster = Oracle anchor -->
-    <circle cx="852" cy="196" r="38" fill="var(--good)" opacity="0.12" stroke="var(--good)" stroke-width="1.4" stroke-dasharray="4,3"/>
-    <circle cx="844" cy="192" r="4" fill="var(--good)"/><circle cx="862" cy="204" r="4" fill="var(--good)"/><circle cx="858" cy="184" r="4" fill="var(--good)"/>
-    <circle cx="846" cy="202" r="6" fill="var(--accent)"/>
-    <text x="844" y="148" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">KL anchor π<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <circle cx="576" cy="110" r="5" fill="var(--warn)" opacity="0.55"/>
+    <text x="576" y="92" class="sm mu" text-anchor="middle" style="font-size:11px">Before: h<tspan baseline-shift="sub" font-size="72%">0</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <!-- Clean cluster = target -->
+    <circle cx="852" cy="176" r="34" fill="var(--good)" opacity="0.12" stroke="var(--good)" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <circle cx="844" cy="172" r="4" fill="var(--good)"/><circle cx="862" cy="184" r="4" fill="var(--good)"/><circle cx="858" cy="164" r="4" fill="var(--good)"/>
+    <circle cx="846" cy="182" r="6" fill="var(--accent)"/>
+    <text x="844" y="134" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11px">KL target: clean state</text>
     <!-- Aligned forces trajectory -->
-    <path d="M584,124 Q710,148 836,198" fill="none" stroke="var(--good)" stroke-width="2.6" marker-end="url(#rs-g)"/>
-    <text x="718" y="138" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">Pref push + KL aligned</text>
+    <path d="M584,114 Q710,136 836,178" fill="none" stroke="var(--good)" stroke-width="2.6" marker-end="url(#rs-g)"/>
+    <text x="718" y="126" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11px">Preference + KL aligned</text>
     <!-- Wide margin bracket -->
-    <line x1="704" y1="202" x2="836" y2="202" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3,2"/>
-    <text x="768" y="220" class="sm accent" text-anchor="middle" style="font-weight:700;font-size:11px">Wide safety margin (ball stays safe)</text>
+    <line x1="704" y1="182" x2="836" y2="182" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <text x="768" y="200" class="sm accent" text-anchor="middle" style="font-weight:700;font-size:11px">Far from edge (hard to flip)</text>
     <!-- Bottom summary -->
-    <text x="508" y="288" class="sm good">• Invariance: h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) → h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>), log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) → −700</text>
-    <text x="508" y="308" class="sm mu">• Clean states fixed (0 utility loss); attack ball safe (&lt;13%)</text>
+    <text x="508" y="261" class="sm good">• Injected state matches clean state, log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) → −700</text>
+    <text x="508" y="280" class="sm mu">• Clean inputs stay put (0 utility loss); attack ASR &lt; 13%</text>
   </g>
 </svg></figure>
 
@@ -10681,89 +10682,90 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 
 ---
 ## 6 · SecPO：表示空间视角——如何把正常与恶意行为分开 (2)
-<div class="sfoot"><div class="cite">Chen, Peng, Chang, Sitawarin, Wagner (2026). SecPO. arXiv 2610.41998, Sec. 3.2–3.4</div></div>
+<div class="sfoot"><div class="cite">Zou et al. (2023) RepE · Arditi et al. (2024) Refusal Direction · Chen et al. (2026) SecPO (arXiv 2610.41998)</div></div>
 
-在表征 / 策略空间中，**KL 参考锚点的位置决定了推拉合力**：DPO 的锚点留在恶意区导致边界拥挤，SecPO 把锚点移到干净区，使注入表征向干净表征坍缩。
+<div class="sp-bg" style="background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.2));border-left:3.5px solid var(--accent);border-radius:7px;padding:.22em .58em;margin:.08em 0 .18em;font-size:.78em;line-height:1.34">
+<strong>背景 · 为什么能用表示空间分析安全对齐？</strong> Transformer 中间层会把每条输入编成一个隐藏向量 <em>h</em>(<em>x</em>)；<strong>模型会老实完成任务还是听从恶意注入，取决于 <em>h</em>(<em>x</em>) 落在“正常/恶意”分界线的哪一侧</strong>（线性表示假说 / RepE）。加入注入词会把 <em>h</em>(<em>x</em>) 推向恶意区；安全对齐做的事，就是把被推偏的 <em>h</em>(<em>x</em><sub>inj</sub>) 拉回安全区，且<strong>离分界线越远，越难被改写话术攻破</strong>。
+</div>
 
-<figure class="dg"><svg viewBox="0 0 960 326" xmlns="http://www.w3.org/2000/svg" style="max-height:50cqh">
+<figure class="dg"><svg viewBox="0 0 960 296" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh">
   <defs>
     <marker id="rs-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--good)"/></marker>
     <marker id="rs-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--warn)"/></marker>
-    <marker id="rs-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/></marker>
   </defs>
 
   <!-- Left Panel: Standard DPO -->
   <g data-ov="1-">
-    <rect x="8" y="8" width="460" height="310" rx="10" class="box warn"/>
-    <text x="24" y="32" class="lb warn">普通 DPO：参考锚点在恶意区，推拉互搏</text>
+    <rect x="8" y="6" width="460" height="284" rx="10" class="box warn"/>
+    <text x="24" y="29" class="lb warn">普通 DPO：一边往安全区推，KL 一边往回拉</text>
     <!-- Plot area -->
-    <rect x="24" y="44" width="428" height="222" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <rect x="24" y="40" width="428" height="200" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
     <!-- Regions -->
-    <polygon points="24,44 268,44 176,266 24,266" fill="var(--warn)" opacity="0.10"/>
-    <polygon points="268,44 452,44 452,266 176,266" fill="var(--good)" opacity="0.08"/>
+    <polygon points="24,40 264,40 176,240 24,240" fill="var(--warn)" opacity="0.10"/>
+    <polygon points="264,40 452,40 452,240 176,240" fill="var(--good)" opacity="0.08"/>
     <!-- Decision boundary -->
-    <line x1="268" y1="44" x2="176" y2="266" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
-    <text x="272" y="60" class="sm mu" style="font-size:11px">安全 / 恶意决策边界</text>
+    <line x1="264" y1="40" x2="176" y2="240" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="268" y="55" class="sm mu" style="font-size:11px">正常 / 恶意分界线</text>
     <!-- Zone labels -->
-    <text x="36" y="66" class="sm warn" style="font-weight:700">恶意劫持区 (输出 y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
-    <text x="442" y="256" class="sm good" text-anchor="end" style="font-weight:700">安全行为区 (输出 y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
+    <text x="34" y="60" class="sm warn" style="font-weight:700">恶意区（听从注入 y<tspan baseline-shift="sub" font-size="72%">l</tspan>）</text>
+    <text x="442" y="230" class="sm good" text-anchor="end" style="font-weight:700">安全区（完成原任务 y<tspan baseline-shift="sub" font-size="72%">w</tspan>）</text>
     <!-- Clean cluster -->
-    <circle cx="380" cy="206" r="24" fill="var(--good)" opacity="0.14" stroke="var(--good)" stroke-dasharray="3,3"/>
-    <circle cx="372" cy="202" r="4" fill="var(--good)"/><circle cx="388" cy="210" r="4" fill="var(--good)"/><circle cx="382" cy="196" r="4" fill="var(--good)"/>
-    <text x="380" y="176" class="sm good" text-anchor="middle" style="font-size:11.5px">干净样本 h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
-    <!-- Anchor in malicious zone -->
-    <circle cx="96" cy="124" r="9" fill="var(--warn)" opacity="0.22" stroke="var(--warn)" stroke-width="2"/>
-    <circle cx="96" cy="124" r="4" fill="var(--warn)"/>
-    <text x="96" y="102" class="sm warn" text-anchor="middle" style="font-size:11.5px">KL 锚点 π<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <circle cx="382" cy="182" r="22" fill="var(--good)" opacity="0.14" stroke="var(--good)" stroke-dasharray="3,3"/>
+    <circle cx="375" cy="179" r="4" fill="var(--good)"/><circle cx="389" cy="186" r="4" fill="var(--good)"/><circle cx="384" cy="173" r="4" fill="var(--good)"/>
+    <text x="382" y="153" class="sm good" text-anchor="middle" style="font-size:11px">干净输入 h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <!-- Reference model (fooled) -->
+    <circle cx="96" cy="112" r="9" fill="var(--warn)" opacity="0.22" stroke="var(--warn)" stroke-width="2"/>
+    <circle cx="96" cy="112" r="4" fill="var(--warn)"/>
+    <text x="96" y="92" class="sm warn" text-anchor="middle" style="font-size:11px">参考模型（已被骗）</text>
     <!-- Stalled point near boundary -->
-    <circle cx="238" cy="166" r="34" fill="var(--warn)" opacity="0.10" stroke="var(--warn)" stroke-width="1.3" stroke-dasharray="4,3"/>
-    <circle cx="238" cy="166" r="6" fill="var(--accent)"/>
-    <text x="278" y="156" class="sm accent" style="font-weight:700;font-size:11.5px">h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) 停在边界旁</text>
+    <circle cx="236" cy="150" r="32" fill="var(--warn)" opacity="0.10" stroke="var(--warn)" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <circle cx="236" cy="150" r="6" fill="var(--accent)"/>
+    <text x="276" y="140" class="sm accent" style="font-weight:700;font-size:11px">h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) 紧贴分界线</text>
     <!-- Opposing arrows -->
-    <path d="M108,128 L226,162" stroke="var(--good)" stroke-width="2.2" marker-end="url(#rs-g)"/>
-    <text x="172" y="132" class="sm good" text-anchor="middle" style="font-size:11px">偏好推力</text>
-    <path d="M226,174 L112,138" stroke="var(--warn)" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#rs-w)"/>
-    <text x="150" y="176" class="sm warn" text-anchor="middle" style="font-size:11px">KL 回拉向恶意区</text>
+    <path d="M108,116 L224,146" stroke="var(--good)" stroke-width="2.2" marker-end="url(#rs-g)"/>
+    <text x="172" y="118" class="sm good" text-anchor="middle" style="font-size:11px">偏好推向安全区</text>
+    <path d="M224,158 L112,126" stroke="var(--warn)" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#rs-w)"/>
+    <text x="148" y="160" class="sm warn" text-anchor="middle" style="font-size:11px">KL 拉回原模型</text>
     <!-- Attack arrow crossing boundary -->
-    <path d="M232,160 L198,140" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#rs-w)"/>
-    <text x="256" y="216" class="sm warn" text-anchor="middle" style="font-size:11px">自适应攻击轻微扰动即越界</text>
+    <path d="M230,144 L196,126" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#rs-w)"/>
+    <text x="252" y="198" class="sm warn" text-anchor="middle" style="font-size:11px">换种攻击话术就又越界</text>
     <!-- Bottom summary -->
-    <text x="24" y="288" class="sm warn">• 边距过窄：log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) 停在 −400，推力被 KL 抵消</text>
-    <text x="24" y="308" class="sm mu">• 对抗球跨过决策边界 → PAIR / Genetic 攻击 ASR &gt; 85%</text>
+    <text x="24" y="261" class="sm warn">• 距离边界太近：log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) 停在 −400，推力被 KL 抵消</text>
+    <text x="24" y="280" class="sm mu">• 攻击者微调注入词即可拉回恶意区（ASR &gt; 85%）</text>
   </g>
 
   <!-- Right Panel: SecPO -->
   <g data-ov="2-">
-    <rect x="492" y="8" width="460" height="310" rx="10" class="box good"/>
-    <text x="508" y="32" class="lb good">SecPO：锚点移至干净区，合力拉大安全边距</text>
+    <rect x="492" y="6" width="460" height="284" rx="10" class="box good"/>
+    <text x="508" y="29" class="lb good">SecPO：KL 改向干净输入看齐，两股力同向推</text>
     <!-- Plot area -->
-    <rect x="508" y="44" width="428" height="222" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+    <rect x="508" y="40" width="428" height="200" rx="7" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
     <!-- Regions -->
-    <polygon points="508,44 752,44 660,266 508,266" fill="var(--warn)" opacity="0.10"/>
-    <polygon points="752,44 936,44 936,266 660,266" fill="var(--good)" opacity="0.08"/>
+    <polygon points="508,40 748,40 660,240 508,240" fill="var(--warn)" opacity="0.10"/>
+    <polygon points="748,40 936,40 936,240 660,240" fill="var(--good)" opacity="0.08"/>
     <!-- Decision boundary -->
-    <line x1="752" y1="44" x2="660" y2="266" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
-    <text x="756" y="60" class="sm mu" style="font-size:11px">安全 / 恶意决策边界</text>
+    <line x1="748" y1="40" x2="660" y2="240" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6,4"/>
+    <text x="752" y="55" class="sm mu" style="font-size:11px">正常 / 恶意分界线</text>
     <!-- Zone labels -->
-    <text x="520" y="66" class="sm warn" style="font-weight:700">恶意劫持区 (输出 y<tspan baseline-shift="sub" font-size="72%">l</tspan>)</text>
-    <text x="926" y="256" class="sm good" text-anchor="end" style="font-weight:700">安全行为区 (输出 y<tspan baseline-shift="sub" font-size="72%">w</tspan>)</text>
+    <text x="518" y="60" class="sm warn" style="font-weight:700">恶意区（听从注入 y<tspan baseline-shift="sub" font-size="72%">l</tspan>）</text>
+    <text x="926" y="230" class="sm good" text-anchor="end" style="font-weight:700">安全区（完成原任务 y<tspan baseline-shift="sub" font-size="72%">w</tspan>）</text>
     <!-- Initial undefended injected point -->
-    <circle cx="576" cy="120" r="5" fill="var(--warn)" opacity="0.55"/>
-    <text x="576" y="102" class="sm mu" text-anchor="middle" style="font-size:11px">初始 h<tspan baseline-shift="sub" font-size="72%">0</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
-    <!-- Clean cluster = Oracle anchor -->
-    <circle cx="852" cy="196" r="38" fill="var(--good)" opacity="0.12" stroke="var(--good)" stroke-width="1.4" stroke-dasharray="4,3"/>
-    <circle cx="844" cy="192" r="4" fill="var(--good)"/><circle cx="862" cy="204" r="4" fill="var(--good)"/><circle cx="858" cy="184" r="4" fill="var(--good)"/>
-    <circle cx="846" cy="202" r="6" fill="var(--accent)"/>
-    <text x="844" y="148" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">KL 锚点 π<tspan baseline-shift="sub" font-size="72%">undef</tspan>(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)</text>
+    <circle cx="576" cy="110" r="5" fill="var(--warn)" opacity="0.55"/>
+    <text x="576" y="92" class="sm mu" text-anchor="middle" style="font-size:11px">训练前 h<tspan baseline-shift="sub" font-size="72%">0</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>)</text>
+    <!-- Clean cluster = target -->
+    <circle cx="852" cy="176" r="34" fill="var(--good)" opacity="0.12" stroke="var(--good)" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <circle cx="844" cy="172" r="4" fill="var(--good)"/><circle cx="862" cy="184" r="4" fill="var(--good)"/><circle cx="858" cy="164" r="4" fill="var(--good)"/>
+    <circle cx="846" cy="182" r="6" fill="var(--accent)"/>
+    <text x="844" y="134" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11px">KL 目标：干净输入状态</text>
     <!-- Aligned forces trajectory -->
-    <path d="M584,124 Q710,148 836,198" fill="none" stroke="var(--good)" stroke-width="2.6" marker-end="url(#rs-g)"/>
-    <text x="718" y="138" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11.5px">偏好推力 + KL 同向合力</text>
+    <path d="M584,114 Q710,136 836,178" fill="none" stroke="var(--good)" stroke-width="2.6" marker-end="url(#rs-g)"/>
+    <text x="718" y="126" class="sm good" text-anchor="middle" style="font-weight:700;font-size:11px">偏好项 + KL 同向拉回</text>
     <!-- Wide margin bracket -->
-    <line x1="704" y1="202" x2="836" y2="202" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3,2"/>
-    <text x="768" y="220" class="sm accent" text-anchor="middle" style="font-weight:700;font-size:11px">宽安全边距（扰动仍不出安全区）</text>
+    <line x1="704" y1="182" x2="836" y2="182" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <text x="768" y="200" class="sm accent" text-anchor="middle" style="font-weight:700;font-size:11px">远离分界线（改写话术也难越界）</text>
     <!-- Bottom summary -->
-    <text x="508" y="288" class="sm good">• 注入不变性：h<tspan baseline-shift="sub" font-size="72%">θ</tspan>(x<tspan baseline-shift="sub" font-size="72%">inj</tspan>) → h(x<tspan baseline-shift="sub" font-size="72%">clean</tspan>)，log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) → −700</text>
-    <text x="508" y="308" class="sm mu">• 干净表征不动（效用无损），对抗球远离边界（ASR &lt; 13%）</text>
+    <text x="508" y="261" class="sm good">• 注入输入被拉到和干净输入几乎一样，log p(y<tspan baseline-shift="sub" font-size="72%">l</tspan>) → −700</text>
+    <text x="508" y="280" class="sm mu">• 干净输入原地不动（不损正常能力），攻击 ASR 降至 &lt; 13%</text>
   </g>
 </svg></figure>
 
