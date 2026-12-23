@@ -4398,14 +4398,55 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 
 ---
 id: k2-10
-## 7 · Conflicts with reasoning RL: R1-Zero readability (1)
-<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL. Nature; arXiv 2501.12948</div></div>
+## 7 · Conflicts between alignment & reasoning RL (1)
+<div class="sfoot"><div class="cite">DeepSeek-R1 (2501.12948) · Safety Tax (2503.00555) · MathIF (2505.14810) · Clark et al. (2610.29162)</div></div>
 
-**The experiment:** R1-Zero is DeepSeek-V3-Base trained by RL on answer correctness alone. R1 restarts from the same base and adds four stages, each scored here.
+**Outcome-only reasoning RL pulls models away from human-facing alignment along four axes:**
 
 ::: columns
 ::: col
-::: chart line max=100 h=32 Scores after each stage (Table 3): cold-start SFT, reasoning RL, SFT on reasoning and general data, RL with preference rewards
+<div class="an-c warn" style="font-size:.76em;line-height:1.3">
+
+**① Language mixing & chat drop (DeepSeek-R1)**
+- Outcome-only **R1-Zero** hits **77.9** on AIME 2024, yet mixes languages mid-CoT and drops to **46.6** IF-Eval and **24.7** AlpacaEval 2.
+- Adding cold-start SFT, language-consistency reward $r_{\text{lang}}$, and general SFT/RL recovers IF-Eval (**83.3**) &amp; AlpacaEval (**87.6**), at a cost of −9.3 CNMO 2024 and −4.3 GPQA.
+
+</div>
+<div class="an-c warn" style="font-size:.76em;line-height:1.3">
+
+**③ Longer reasoning hurts instruction following (MathIF)**
+- Extending R1-Distill-Qwen-1.5B RL rollouts from 1K → 8K raises 5-bench math **28.7 → 39.8**, while all-constraints-met drops **19.1% → 14.3%**.
+- Best of 23 reasoning models (Qwen3-14B) hits only **50.7%**; repeating constraints at CoT end lifts Qwen3-32B (43.8% → 59.3%) but costs **−6.2** math accuracy.
+
+</div>
+:::
+::: col
+<div class="an-c warn" style="font-size:.76em;line-height:1.3">
+
+**② Safety Tax: better reasoning, higher harm**
+- Reasoning training lifts s1.1-32B reasoning avg **40.8 → 63.4**, but BeaverTails harmful rate jumps **16.7% → 60.4%**.
+- Short refusal SFT (DirectRefusal) cuts harm to **0.8%** yet crashes reasoning to **32.5**; long-CoT refusal (SafeChain) keeps **56.3** reasoning at 30.8% harm.
+
+</div>
+<div class="an-c" style="font-size:.76em;line-height:1.3">
+
+**④ Harder-to-read prose (Clark et al. 2026)**
+- Post-training stages (Olmo 3: Base → Instruct → Think) progressively add inanimate subjects, stacked nouns, omitted "that", and rare bigrams—**all 9 frontier models** exceed student essays.
+- Opus 5.5 beats Opus 5 on **19/21** metrics, showing readable writing can be trained back.
+
+</div>
+:::
+:::
+
+---
+## 7 · Conflicts between alignment & reasoning RL: key trade-offs (2)
+<div class="sfoot"><div class="cite">DeepSeek-R1 (Table 3) · Huang et al. Safety Tax (Table 1)</div><div class="bridge">Next: <a href="#sl-k2-17">How do 2026 recipes fix these conflicts without hurting reasoning?</a></div></div>
+
+**Two canonical trade-off studies:** single-stage optimization sacrifices one side; multi-objective training or specialist merging is required.
+
+::: columns
+::: col
+::: chart line max=100 h=34 DeepSeek-R1 scores by stage (Table 3): cold-start → reasoning RL → SFT → preference RL
 | Stage | AIME 2024 | IF-Eval | AlpacaEval 2 LC |
 |---|---:|---:|---:|
 | R1-Zero | 77.9 | 46.6 | 24.7 |
@@ -4416,24 +4457,7 @@ id: k2-10
 :::
 :::
 ::: col
-- R1-Zero switches between English and Chinese inside one chain of thought. The reasoning RL stage adds a reward for language consistency:
-
-$$r_{\text{lang}}=\frac{\text{words in the target language}}{\text{all words in the chain of thought}}$$
-
-- The final R1 is 9.3 points below R1-Zero on CNMO 2024 and 4.3 below on GPQA Diamond.
-:::
-:::
-
----
-id: k2-12
-## 7 · Conflicts with reasoning RL: Safety Tax (2)
-<div class="sfoot"><div class="cite">Huang et al. (2025). Safety Tax: Safety Alignment Makes Your Large Reasoning Models Less Reasonable. arXiv 2503.00555</div></div>
-
-**Each training step trades harm for reasoning.** Safety SFT on 1,000 examples applied to s1.1-32B. Harmful % is the share of 1,000 BeaverTails prompts that get a harmful answer.
-
-::: columns
-::: col
-::: chart bar max=70 Reasoning average (AIME24, GPQA, MATH500) and harmful answers in %, s1.1-32B (Table 1)
+::: chart bar max=70 Reasoning avg (AIME24/GPQA/MATH500) & harmful %, s1.1-32B (Table 1)
 | Model | Reasoning avg | Harmful % |
 |---|---:|---:|
 | Qwen-32B-Instruct | 40.8 | 16.7 |
@@ -4442,56 +4466,9 @@ id: k2-12
 | + SafeChain | 56.3 | 30.8 |
 :::
 :::
-::: col
-- Reasoning training raised the harmful share from 16.7% to 60.4%.
-- SFT on a fixed short refusal (DirectRefusal) brought it to 0.8%, but reasoning fell to 32.5, below the instruct model.
-- SFT on long chain-of-thought refusals (SafeChain) kept most of the reasoning (56.3) and halved the harm (30.8%).
-:::
 :::
 
----
-id: k2-13
-## 7 · Conflicts with reasoning RL: instruction following (3)
-<div class="sfoot"><div class="cite">Fu et al. (2025). Scaling Reasoning, Losing Control: Evaluating Instruction Following in Large Reasoning Models (MathIF). arXiv 2505.14810</div></div>
-
-**Does longer reasoning in RL cost instruction following?** MathIF adds 1 to 3 Python-checkable format constraints to 420 math problems. RL continues on R1-Distill-Qwen-1.5B with the maximum rollout set to 1K, 2K, 4K or 8K tokens.
-
-::: columns
-::: col
-::: chart line max=45 h=34 After RL: math accuracy (average of 5 benchmarks) and MathIF problems with all constraints met (%), Table 5
-| Max rollout | Math accuracy | All constraints met |
-|---|---:|---:|
-| 1K | 28.7 | 19.1 |
-| 2K | 36.3 | 16.4 |
-| 4K | 40.0 | 16.9 |
-| 8K | 39.8 | 14.3 |
-:::
-:::
-::: col
-- Longer rollouts raise math accuracy and lower the share of problems with all constraints met. The model before RL scores 36.1 and 17.1.
-- Across 23 reasoning models, the best one (Qwen3-14B) meets all constraints on only 50.7% of MathIF problems.
-- Repeating the constraint at the end of the chain of thought raises Qwen3-32B from 43.8% to 59.3%, but its math correctness falls from 70.0% to 63.8%.
-:::
-:::
-
----
-id: k2-11
-## 7 · Conflicts with reasoning RL: harder-to-read text (4)
-<div class="sfoot"><div class="cite">Clark, Martin, Mahowald (2026). Why is AI-generated language so hard to understand? arXiv 2610.29162</div><div class="bridge">Next: <a href="#sl-k2-17">What are the 2026 mitigations?</a></div></div>
-
-**Six sentence features that slow readers down.**
-| Feature | Example from the paper | Why it is hard |
-|---|---|---|
-| Inanimate subject, animate verb | "The whole conversation is eating its own tail." | breaks the reader's animacy cue |
-| Noun used as a verb | "So yes — calendar it." | forces a re-parse |
-| Object relative without "that" | "a first name he'd never hear anyone use" | non-canonical order, no cue word |
-| Three or more stacked nouns | "a horror movie soundtrack generator" | which noun modifies which? |
-| Unattested word pairs | "verified red against the original source" | unpredictable words cost time |
-| Long dependencies | subject far from its verb | working memory |
-
-- All **9** frontier models use more inanimate subjects and rare word sequences than students' essays.
-- In Olmo 3, the effect grows at each stage: base, then Instruct, then Think.
-- Opus 5.5 is lower than Opus 5 on **19 of 21** measures, so readable writing can be trained.
+- **Shared root cause:** outcome-only RL optimizes a narrow scalar reward and drifts away from readability, safety, and format constraints; bolting on short refusal SFT afterward breaks long-chain reasoning.
 
 
 ---
@@ -11230,14 +11207,55 @@ $$\mathcal{L}_{\text{SecPO}}=-\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid
 
 ---
 id: k2-10
-## 7 · 对齐与推理 RL 的冲突：R1-Zero 可读性 (1)
-<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL. Nature; arXiv 2501.12948</div></div>
+## 7 · 对齐与推理 RL 的冲突 (1)
+<div class="sfoot"><div class="cite">DeepSeek-R1 (2501.12948) · Safety Tax (2503.00555) · MathIF (2505.14810) · Clark et al. (2610.29162)</div></div>
 
-**实验：** R1-Zero 是仅以答案正确性为 reward、用 RL 训练的 DeepSeek-V3-Base。R1 从同一个基座模型重新开始，加入四个阶段，这里对每个阶段打分。
+**只奖励“答案对不对”的推理 RL，会在四个方面把模型拉离人类偏好：**
 
 ::: columns
 ::: col
-::: chart line max=100 h=32 每个阶段之后的分数 (表 3)：冷启动 SFT、推理 RL、在推理和通用数据上做 SFT、使用偏好 reward 的 RL
+<div class="an-c warn" style="font-size:.76em;line-height:1.3">
+
+**① 思考语言混乱与对话退化（DeepSeek-R1）**
+- 纯正确性 RL 的 **R1-Zero** 在 AIME 2024 拿到 **77.9**，但 CoT 里中英混杂，IF-Eval 仅 **46.6**、AlpacaEval 2 仅 **24.7**。
+- 加入冷启动、语言一致性奖励 $r_{\text{lang}}$ 与通用 SFT/RL 得到 R1（IF-Eval **83.3**、AlpacaEval **87.6**），但在 CNMO 2024 降 9.3 分、GPQA 降 4.3 分。
+
+</div>
+<div class="an-c warn" style="font-size:.76em;line-height:1.3">
+
+**③ 推理越长，越容易忘掉格式指令（MathIF）**
+- R1-Distill-Qwen-1.5B 将 RL rollout 上限从 1K 拉到 8K：数学均分 **28.7 → 39.8**，但满足全部格式约束的比例反而 **19.1% → 14.3%**。
+- 23 个推理模型中最好的 Qwen3-14B 也仅 **50.7%** 全部满足；在 CoT 末尾复述约束能提分（43.8% → 59.3%），但数学正确率掉 **6.2 分**。
+
+</div>
+:::
+::: col
+<div class="an-c warn" style="font-size:.76em;line-height:1.3">
+
+**② 安全税：推理变强，有害率飙升（Safety Tax）**
+- s1.1-32B 推理训练后推理均分 **40.8 → 63.4**，但 BeaverTails 有害回答率从 **16.7% 飙至 60.4%**。
+- 简短拒答 SFT（DirectRefusal）把有害率压到 **0.8%**，但推理暴跌至 **32.5**；改用长 CoT 拒答（SafeChain）可保住 **56.3** 分（有害率 30.8%）。
+
+</div>
+<div class="an-c" style="font-size:.76em;line-height:1.3">
+
+**④ 文本变难读（Clark et al. 2026）**
+- 后训练（Olmo 3：Base → Instruct → Think）逐阶段增加无生命主语、名词堆叠、省略引导词与罕见词对，**9 个前沿模型全部比人类作文更难读**。
+- 但 Opus 5.5 在 **19/21** 项指标上低于 Opus 5，说明**自然可读的写作是可以通过训练修回来的**。
+
+</div>
+:::
+:::
+
+---
+## 7 · 对齐与推理 RL 的冲突：核心权衡数据 (2)
+<div class="sfoot"><div class="cite">DeepSeek-R1 (Table 3) · Huang et al. Safety Tax (Table 1)</div><div class="bridge">下一页：<a href="#sl-k2-17">2026 年怎么在不伤推理的前提下修好这些冲突？</a></div></div>
+
+**两组代表性对照实验：** 单一阶段顾此失彼，必须靠多目标配合或分专家合并来解耦。
+
+::: columns
+::: col
+::: chart line max=100 h=34 DeepSeek-R1 各阶段分数（表 3）：冷启动 → 推理 RL → 通用 SFT → 偏好 RL
 | 阶段 | AIME 2024 | IF-Eval | AlpacaEval 2 LC |
 |---|---:|---:|---:|
 | R1-Zero | 77.9 | 46.6 | 24.7 |
@@ -11248,24 +11266,7 @@ id: k2-10
 :::
 :::
 ::: col
-- R1-Zero 在同一条 chain of thought 中来回切换英文和中文。推理 RL 阶段加入了语言一致性 reward：
-
-$$r_{\text{lang}}=\frac{\text{words in the target language}}{\text{all words in the chain of thought}}$$
-
-- 最终的 R1 在 CNMO 2024 上比 R1-Zero 低 9.3 分，在 GPQA Diamond 上低 4.3 分。
-:::
-:::
-
----
-id: k2-12
-## 7 · 对齐与推理 RL 的冲突：安全税 (2)
-<div class="sfoot"><div class="cite">Huang et al. (2025). Safety Tax: Safety Alignment Makes Your Large Reasoning Models Less Reasonable. arXiv 2503.00555</div></div>
-
-**每一步训练都在有害率与推理能力之间做交换。** 对 s1.1-32B 做 1,000 条样本的安全 SFT。有害 % 是 1,000 条 BeaverTails prompt 中得到有害回答的比例。
-
-::: columns
-::: col
-::: chart bar max=70 推理平均分（AIME24、GPQA、MATH500）与有害回答比例（%），s1.1-32B（表 1）
+::: chart bar max=70 推理均分（AIME24/GPQA/MATH500）与有害率 %，s1.1-32B（表 1）
 | 模型 | 推理平均分 | 有害 % |
 |---|---:|---:|
 | Qwen-32B-Instruct | 40.8 | 16.7 |
@@ -11274,56 +11275,9 @@ id: k2-12
 | + SafeChain | 56.3 | 30.8 |
 :::
 :::
-::: col
-- 推理训练使有害比例从 16.7% 升至 60.4%。
-- 在固定的简短拒绝回答上做 SFT（DirectRefusal）可将其降到 0.8%，但推理分数降至 32.5，低于 instruct 模型。
-- 在长 CoT 拒绝回答上做 SFT（SafeChain）保留了大部分推理能力（56.3），并将有害比例减半（30.8%）。
-:::
 :::
 
----
-id: k2-13
-## 7 · 对齐与推理 RL 的冲突：指令遵循 (3)
-<div class="sfoot"><div class="cite">Fu et al. (2025). Scaling Reasoning, Losing Control: Evaluating Instruction Following in Large Reasoning Models (MathIF). arXiv 2505.14810</div></div>
-
-**RL 中更长的推理会损害指令遵循吗？** MathIF 给 420 道数学题加上 1 到 3 个可用 Python 检查的格式约束。在 R1-Distill-Qwen-1.5B 上继续做 RL，最大 rollout 长度分别设为 1K、2K、4K 或 8K 个 token。
-
-::: columns
-::: col
-::: chart line max=45 h=34 RL 之后：数学准确率（5 个 benchmark 的平均）与满足全部约束的 MathIF 题目占比 (%)，表 5
-| 最大 rollout 长度 | 数学准确率 | 满足全部约束 |
-|---|---:|---:|
-| 1K | 28.7 | 19.1 |
-| 2K | 36.3 | 16.4 |
-| 4K | 40.0 | 16.9 |
-| 8K | 39.8 | 14.3 |
-:::
-:::
-::: col
-- 更长的 rollout 提高了数学准确率，同时降低了满足全部约束的题目占比。RL 之前的模型得分为 36.1 和 17.1。
-- 在 23 个推理模型中，最好的一个 (Qwen3-14B) 只在 50.7% 的 MathIF 题目上满足全部约束。
-- 在 chain of thought 的末尾重复约束，可使 Qwen3-32B 从 43.8% 提高到 59.3%，但其数学正确率从 70.0% 降到 63.8%。
-:::
-:::
-
----
-id: k2-11
-## 7 · 对齐与推理 RL 的冲突：文本难读 (4)
-<div class="sfoot"><div class="cite">Clark, Martin, Mahowald (2026). Why is AI-generated language so hard to understand? arXiv 2610.29162</div><div class="bridge">下一页：<a href="#sl-k2-17">2026 年有哪些缓解手段？</a></div></div>
-
-**六种拖慢读者的句子特征。**
-| 特征 | 论文中的例子 | 为何难读 |
-|---|---|---|
-| 无生命主语搭配有生命动词 | "The whole conversation is eating its own tail." | 破坏读者对有生命性的线索 |
-| 名词用作动词 | "So yes — calendar it." | 迫使重新解析 |
-| 省略 "that" 的宾语关系从句 | "a first name he'd never hear anyone use" | 语序非常规，又没有提示词 |
-| 三个或更多名词堆叠 | "a horror movie soundtrack generator" | 哪个名词修饰哪个？ |
-| 未见过的词对 | "verified red against the original source" | 难以预测的词耗费时间 |
-| 长距离依存 | 主语离动词很远 | 工作记忆 |
-
-- 全部 **9** 个前沿模型使用的无生命主语和罕见词序列都比学生作文多。
-- 在 Olmo 3 中，这一效应逐阶段增强：base，然后 Instruct，然后 Think。
-- Opus 5.5 在 **19 项**（共 21 项）指标上低于 Opus 5，所以可读的写作是可以训练出来的。
+- **共同根因：** 结果导向的推理 RL 只优化窄指标，不会自动保留可读性、安全边界与格式约束；反过来，事后硬套简短安全 SFT（DirectRefusal）又会破坏长链思考。
 
 
 ---
