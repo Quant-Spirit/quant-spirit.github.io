@@ -4489,26 +4489,128 @@ Repeat | learn new rubrics against the improved model; stop when no gap is left
 
 ---
 id: ar-6
-## 8 · 2026 lab recipes compared (1)
-<div class="sfoot"><div class="cite">Microsoft AI (2026). MAI-Thinking-1: Building a Hill-Climbing Machine · Chang et al., Amazon (2026). Rufus-Air. arXiv 2609.29421 · Reflection (2026). Beam Model Technical Report. arXiv 2611.26358 · Thinking Machines Lab (2026). Inkling 2 Small</div></div>
+## 8 · Microsoft (MAI-Thinking-1): 3 experts + SFT merge + short RL (1)
+<div class="sfoot"><div class="cite">Microsoft AI (Jun 2026). MAI-Thinking-1: Building a Hill-Climbing Machine. microsoft.ai/pdf/mai-thinking-1.pdf</div></div>
 
-**Four reports, four answers to where alignment meets reasoning RL.**
+**Recipe:** 1T MoE (35B active) isolates **Helpfulness/Alignment** as a separate expert alongside STEM and Agent experts, merges them by **SFT**, then runs a **short mixed RL** pass to recover merge drop.
 
-<figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg"><defs><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="10" y="22" class="sm mu" text-anchor="start">Microsoft · Jun 2</text><text x="10" y="46" class="lb" text-anchor="start">MAI-Thinking-1</text><text x="10" y="68" class="sm mu" text-anchor="start">own base, 1T / 35B active</text><rect x="10" y="86" width="60" height="30" rx="8" class="box"/><text x="40.0" y="106" class="sm" text-anchor="middle">STEM</text><rect x="10" y="122" width="60" height="30" rx="8" class="box"/><text x="40.0" y="142" class="sm" text-anchor="middle">agent</text><rect x="10" y="158" width="60" height="30" rx="8" class="box good"/><text x="40.0" y="178" class="sm" text-anchor="middle">help</text><rect x="90" y="116" width="70" height="42" rx="8" class="box accent"/><text x="125.0" y="142" class="sm" text-anchor="middle">SFT</text><rect x="180" y="116" width="40" height="42" rx="8" class="box"/><text x="200.0" y="142" class="sm" text-anchor="middle">RL</text><text x="10" y="216" class="sm accent" text-anchor="start">specialists → SFT merge → short RL</text></g><g data-ov="2-"><text x="247" y="22" class="sm mu" text-anchor="start">Amazon · Sep 24</text><text x="247" y="46" class="lb" text-anchor="start">Rufus-Air</text><text x="247" y="68" class="sm mu" text-anchor="start">public GLM-4.5-Air base</text><rect x="247" y="122" width="22" height="30" rx="8" class="box"/><text x="258.0" y="142" class="sm" text-anchor="middle">1</text><rect x="273" y="122" width="22" height="30" rx="8" class="box"/><text x="284.0" y="142" class="sm" text-anchor="middle">2</text><rect x="299" y="122" width="22" height="30" rx="8" class="box"/><text x="310.0" y="142" class="sm" text-anchor="middle">3</text><rect x="325" y="122" width="22" height="30" rx="8" class="box"/><text x="336.0" y="142" class="sm" text-anchor="middle">4</text><rect x="351" y="122" width="22" height="30" rx="8" class="box"/><text x="362.0" y="142" class="sm" text-anchor="middle">5</text><rect x="377" y="122" width="22" height="30" rx="8" class="box"/><text x="388.0" y="142" class="sm" text-anchor="middle">6</text><rect x="403" y="122" width="22" height="30" rx="8" class="box"/><text x="414.0" y="142" class="sm" text-anchor="middle">7</text><rect x="429" y="122" width="22" height="30" rx="8" class="box good"/><text x="440.0" y="142" class="sm" text-anchor="middle">8</text><text x="247" y="216" class="sm accent" text-anchor="start">SFT → 7 RL stages in a fixed order</text></g><g data-ov="3-"><text x="484" y="22" class="sm mu" text-anchor="start">Reflection · Oct 5</text><text x="484" y="46" class="lb" text-anchor="start">Beam</text><text x="484" y="68" class="sm mu" text-anchor="start">own base, 501B / 23B active</text><rect x="484" y="96" width="80" height="34" rx="8" class="box"/><text x="524.0" y="118" class="sm" text-anchor="middle">agentic</text><rect x="484" y="144" width="80" height="34" rx="8" class="box good"/><text x="524.0" y="166" class="sm" text-anchor="middle">alignment</text><rect x="594" y="116" width="100" height="42" rx="8" class="box accent"/><text x="644.0" y="132" class="sm" text-anchor="middle">on-policy</text><text x="644.0" y="152" class="sm" text-anchor="middle">merge</text><text x="484" y="216" class="sm accent" text-anchor="start">two experts → on-policy distillation</text></g><g data-ov="4-"><text x="721" y="22" class="sm mu" text-anchor="start">Thinking Machines · Nov 5</text><text x="721" y="46" class="lb" text-anchor="start">Inkling 2 Small</text><text x="721" y="68" class="sm mu" text-anchor="start">own base, 594B / 17B active</text><rect x="721" y="108" width="210" height="52" rx="8" class="box accent"/><text x="826.0" y="129" class="sm" text-anchor="middle">one joint RL run</text><text x="826.0" y="149" class="sm" text-anchor="middle">+ conduct self-distillation</text><text x="721" y="216" class="sm accent" text-anchor="start">everything in one run</text></g></svg></figure>
+<figure class="dg"><svg viewBox="0 0 960 190" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh">
+  <defs><marker id="mai-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="ah"/></marker></defs>
+  <g data-ov="1-">
+    <rect x="8" y="10" width="248" height="170" rx="9" class="box"/>
+    <text x="132" y="34" class="lb" text-anchor="middle">1 · Train 3 Experts</text>
+    <rect x="24" y="48" width="216" height="34" rx="6" class="box"/><text x="132" y="70" class="sm" text-anchor="middle">STEM Expert (verifiable RL)</text>
+    <rect x="24" y="90" width="216" height="34" rx="6" class="box accent"/><text x="132" y="112" class="sm accent" text-anchor="middle">Agent Expert (code/tools)</text>
+    <rect x="24" y="132" width="216" height="34" rx="6" class="box good"/><text x="132" y="154" class="sm good" text-anchor="middle">Alignment Expert (helpfulness)</text>
+    <path d="M260,95 L292,95" class="ln mu2" marker-end="url(#mai-a)"/>
+  </g>
+  <g data-ov="2-">
+    <rect x="296" y="32" width="268" height="126" rx="9" class="box accent"/>
+    <text x="430" y="60" class="lb accent" text-anchor="middle">2 · SFT Merge</text>
+    <text x="430" y="88" class="sm" text-anchor="middle">Sample traces from all 3 experts</text>
+    <text x="430" y="114" class="sm mu" text-anchor="middle">Simple to run, but offline SFT</text>
+    <text x="430" y="136" class="sm warn" text-anchor="middle">loses some RL sharpness</text>
+    <path d="M568,95 L600,95" class="ln mu2" marker-end="url(#mai-a)"/>
+  </g>
+  <g data-ov="3-">
+    <rect x="604" y="32" width="348" height="126" rx="9" class="box good"/>
+    <text x="778" y="60" class="lb good" text-anchor="middle">3 · Short Mixed RL Finish</text>
+    <text x="778" y="88" class="sm" text-anchor="middle">Keep STEM + alignment data together</text>
+    <text x="778" y="114" class="sm good" text-anchor="middle">Recovers reasoning &amp; alignment together</text>
+    <text x="778" y="138" class="sm mu" text-anchor="middle">No value model · BF16 default</text>
+  </g>
+</svg></figure>
+
+- **Alignment & engineering details:** (1) Filters all-pass/all-fail prompts to the learnable band (`[0.1, 0.8]`); (2) abandoned low-precision RL (e.g., NVFP4) back to **BF16**; (3) SFT merging **requires a follow-up mixed RL stage** to recover specialist ceilings.
 
 ---
-## 8 · 2026 lab recipes compared (2)
-<div class="sfoot"><div class="cite">Our synthesis of: MAI-Thinking-1 · Rufus-Air. arXiv 2609.29421 · Beam. arXiv 2611.26358 · Inkling 2 Small · Ma et al. (2026). MOPD. arXiv 2606.30406</div><div class="bridge">Next: <a href="#sl-k2-anth-int">Anthropic alignment training &amp; evaluations</a></div></div>
+## 8 · Amazon (Rufus-Air): 7 sequential RL stages, RLHF last (2)
+<div class="sfoot"><div class="cite">Chang et al., Amazon (Sep 2026). Rufus-Air: An Open LLM Post-Training Recipe. arXiv 2609.29421</div></div>
 
-**Our reading: which choices are better, and how sure we can be.**
+**Recipe:** built on public `GLM-4.5-Air` and the **only fully reproducible, stage-by-stage reported recipe**—SFT followed by 7 fixed sequential RL stages with **RLHF alignment last**.
 
-| Choice | Better | Why |
-|---|---|---|
-| serial stages vs. experts merged | merge by on-policy distillation | Beam passes its teachers; Rufus-Air's order loses earlier gains; MOPD: 0.94 vs 0.78 |
-| merge by SFT vs. on-policy | probably on-policy | MAI needs a final RL after its SFT merge; no report tests both |
-| merge vs. one joint run | open | MOPD: mixed RL 0.88 vs 0.94; Inkling gives no ablation |
-| BF16 vs. NVFP4 in RL | BF16 by default | MAI rejected lower precision; Inkling gives no numbers |
-| evidence | Rufus-Air ≫ MAI > Beam > Inkling | only Rufus-Air is reproducible |
+<figure class="dg"><svg viewBox="0 0 960 186" xmlns="http://www.w3.org/2000/svg" style="max-height:30cqh">
+  <defs><marker id="rf-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="ah"/></marker></defs>
+  <g data-ov="1-">
+    <rect x="8" y="34" width="118" height="92" rx="8" class="box"/>
+    <text x="67" y="74" class="lb" text-anchor="middle">SFT</text>
+    <text x="67" y="98" class="sm mu" text-anchor="middle">Cold start</text>
+    <path d="M130,80 L152,80" class="ln mu2" marker-end="url(#rf-a)"/>
+  </g>
+  <g data-ov="2-">
+    <rect x="156" y="14" width="528" height="132" rx="9" class="box accent"/>
+    <text x="420" y="38" class="lb accent" text-anchor="middle">6 Sequential Capability RL Stages (each checkable)</text>
+    <rect x="172" y="54" width="74" height="50" rx="6" class="box"/><text x="209" y="84" class="sm" text-anchor="middle">Stage 1</text>
+    <rect x="256" y="54" width="74" height="50" rx="6" class="box"/><text x="293" y="84" class="sm" text-anchor="middle">Stage 2</text>
+    <rect x="340" y="54" width="74" height="50" rx="6" class="box"/><text x="377" y="84" class="sm" text-anchor="middle">Stage 3</text>
+    <rect x="424" y="54" width="74" height="50" rx="6" class="box"/><text x="461" y="84" class="sm" text-anchor="middle">Stage 4</text>
+    <rect x="508" y="54" width="74" height="50" rx="6" class="box"/><text x="545" y="84" class="sm" text-anchor="middle">Stage 5</text>
+    <rect x="592" y="54" width="74" height="50" rx="6" class="box"/><text x="629" y="84" class="sm" text-anchor="middle">Stage 6</text>
+    <text x="420" y="130" class="sm mu" text-anchor="middle">Math / code / agent / long-ctx in fixed order, no value model</text>
+    <path d="M688,80 L710,80" class="ln mu2" marker-end="url(#rf-a)"/>
+  </g>
+  <g data-ov="3-">
+    <rect x="714" y="14" width="238" height="132" rx="9" class="box good"/>
+    <text x="833" y="42" class="lb good" text-anchor="middle">Final Stage: RLHF</text>
+    <text x="833" y="72" class="sm" text-anchor="middle">Preferences + safety</text>
+    <text x="833" y="96" class="sm mu" text-anchor="middle">LLM judge for open tasks</text>
+    <text x="833" y="124" class="sm warn" text-anchor="middle">Cost: forgets earlier gains</text>
+  </g>
+  <text x="480" y="174" class="sm accent" text-anchor="middle">Pro: every stage is inspectable (best baseline for small clusters); Con: serial order causes forgetting</text>
+</svg></figure>
+
+- **Alignment lesson:** putting RLHF last focuses preference and safety tuning, but per-stage tables show **later stages erode earlier reasoning gains** (cf. Ch. 4 MOPD: serial RL **0.78** vs. on-policy merge **0.94**).
+
+---
+## 8 · Reflection (Beam): 2 experts → on-policy distillation merge (3)
+<div class="sfoot"><div class="cite">Reflection AI (Nov 2026). Beam Model Technical Report. arXiv 2611.26358, Sec. 4.1–4.2</div></div>
+
+**Recipe:** 501B MoE (23B active) trains **Agent** and **Alignment** experts separately, then merges them via **on-policy distillation**—**beating both single-domain teachers on 11/15 benchmarks**.
+
+<figure class="dg"><svg viewBox="0 0 960 192" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh">
+  <defs><marker id="bm-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="ah"/></marker></defs>
+  <g data-ov="1-">
+    <rect x="8" y="14" width="218" height="164" rx="9" class="box"/>
+    <text x="117" y="38" class="lb" text-anchor="middle">1 · Alignment SFT</text>
+    <text x="22" y="68" class="sm">• WildChat cluster cap ≤ 3</text>
+    <text x="22" y="94" class="sm">• Identity seeds (human+synth)</text>
+    <text x="22" y="120" class="sm">• Long-ctx 16K–200K</text>
+    <text x="22" y="150" class="sm mu">Seeds clean behavior for RL</text>
+    <path d="M230,96 L254,96" class="ln mu2" marker-end="url(#bm-a)"/>
+  </g>
+  <g data-ov="2-">
+    <rect x="258" y="14" width="268" height="164" rx="9" class="box accent"/>
+    <text x="392" y="38" class="lb accent" text-anchor="middle">2 · Two Specialist RL Runs</text>
+    <rect x="274" y="52" width="236" height="48" rx="6" class="box"/><text x="392" y="72" class="sm" text-anchor="middle">Agent Expert (code/search/tools)</text><text x="392" y="91" class="sm mu" text-anchor="middle">Maximizes long-horizon task success</text>
+    <rect x="274" y="110" width="236" height="56" rx="6" class="box good"/><text x="392" y="130" class="sm good" text-anchor="middle">Alignment Expert</text><text x="392" y="149" class="sm mu" text-anchor="middle">318 runs prune rigid scaffolding/format</text>
+    <path d="M530,96 L554,96" class="ln mu2" marker-end="url(#bm-a)"/>
+  </g>
+  <g data-ov="3-">
+    <rect x="558" y="14" width="394" height="164" rx="9" class="box good"/>
+    <text x="755" y="38" class="lb good" text-anchor="middle">3 · On-Policy Multi-Teacher Merge</text>
+    <text x="574" y="68" class="sm">• Student generates on-policy rollouts</text>
+    <text x="574" y="94" class="sm">• Route to domain teacher for token rev-KL</text>
+    <text x="574" y="122" class="sm good" style="font-weight:700">• Result: merged student beats teachers on 11/15 rows</text>
+    <text x="574" y="150" class="sm mu">• Avoids SFT exposure bias &amp; serial RL forgetting</text>
+  </g>
+</svg></figure>
+
+- **Alignment highlight:** the Alignment expert uses replicator dynamics across 318 runs to predict and prune grader-detected failure modes (`rigid scaffolding` and `unnecessary formatting`), then distills cleanly into the unified model.
+
+---
+## 8 · Three public alignment recipes compared (4)
+<div class="sfoot"><div class="cite">Synthesis: MAI-Thinking-1 · Rufus-Air (2609.29421) · Beam (2611.26358) · MOPD (2606.30406)</div><div class="bridge">Next: <a href="#sl-k2-anth-int">Anthropic alignment training &amp; evaluations (Dec 2026)</a></div></div>
+
+**Only the three labs disclosing concrete alignment details** (Thinking Machines' Inkling 2 Small omits alignment ablations and is skipped):
+
+| Dimension | Microsoft (MAI-Thinking-1) | Amazon (Rufus-Air) | Reflection (Beam) |
+|---|---|---|---|
+| **Alignment + reasoning** | STEM / Agent / Alignment experts | SFT → 7 sequential RL stages, RLHF last | Agent + Alignment experts |
+| **Merge mechanism** | **SFT merge + short mixed RL** | None (fixed serial overwrite) | **On-policy multi-teacher distillation** |
+| **Trade-off** | Needs post-merge RL to recover peak | Easy to inspect, forgets earlier stages (0.78) | **Beats teachers 11/15** (0.94), needs multi-teacher serving |
+| **Commonalities & rigor** | No value model · BF16 · qualitative ablations | No value model · **fully reproducible** | No value model · teacher–student tables |
+
+- **Practical pick:** start with **Rufus-Air** to get inspectable single stages working; upgrade the merge step to **Beam's on-policy distillation** to eliminate serial forgetting.
 
 ---
 id: k2-anth-int
@@ -11274,26 +11376,128 @@ id: k2-17
 
 ---
 id: ar-6
-## 8 · 2026 各公司公开配方对比 (1)
-<div class="sfoot"><div class="cite">Microsoft AI (2026). MAI-Thinking-1: Building a Hill-Climbing Machine · Chang et al., Amazon (2026). Rufus-Air. arXiv 2609.29421 · Reflection (2026). Beam Model Technical Report. arXiv 2611.26358 · Thinking Machines Lab (2026). Inkling 2 Small</div></div>
+## 8 · Microsoft（MAI-Thinking-1）：三专家分训 + SFT 合并 + 短 RL (1)
+<div class="sfoot"><div class="cite">Microsoft AI (Jun 2026). MAI-Thinking-1: Building a Hill-Climbing Machine. microsoft.ai/pdf/mai-thinking-1.pdf</div></div>
 
-**四份报告，对“对齐在哪里与推理 RL 相遇”给出四种答案。**
+**做法：** 自研 1T MoE（35B 激活），把**有用性/对齐**拆成独立专家，先与 STEM、Agent 专家分别训强，再用 SFT 合并，最后补一轮短混合 RL 修补合并掉点。
 
-<figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg"><defs><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="10" y="22" class="sm mu" text-anchor="start">Microsoft · Jun 2</text><text x="10" y="46" class="lb" text-anchor="start">MAI-Thinking-1</text><text x="10" y="68" class="sm mu" text-anchor="start">自研 base，1T / 35B 激活</text><rect x="10" y="86" width="60" height="30" rx="8" class="box"/><text x="40.0" y="106" class="sm" text-anchor="middle">STEM</text><rect x="10" y="122" width="60" height="30" rx="8" class="box"/><text x="40.0" y="142" class="sm" text-anchor="middle">agent</text><rect x="10" y="158" width="60" height="30" rx="8" class="box good"/><text x="40.0" y="178" class="sm" text-anchor="middle">有用</text><rect x="90" y="116" width="70" height="42" rx="8" class="box accent"/><text x="125.0" y="142" class="sm" text-anchor="middle">SFT</text><rect x="180" y="116" width="40" height="42" rx="8" class="box"/><text x="200.0" y="142" class="sm" text-anchor="middle">RL</text><text x="10" y="216" class="sm accent" text-anchor="start">专家 → SFT 合并 → 短 RL</text></g><g data-ov="2-"><text x="247" y="22" class="sm mu" text-anchor="start">Amazon · Sep 24</text><text x="247" y="46" class="lb" text-anchor="start">Rufus-Air</text><text x="247" y="68" class="sm mu" text-anchor="start">公开的 GLM-4.5-Air base</text><rect x="247" y="122" width="22" height="30" rx="8" class="box"/><text x="258.0" y="142" class="sm" text-anchor="middle">1</text><rect x="273" y="122" width="22" height="30" rx="8" class="box"/><text x="284.0" y="142" class="sm" text-anchor="middle">2</text><rect x="299" y="122" width="22" height="30" rx="8" class="box"/><text x="310.0" y="142" class="sm" text-anchor="middle">3</text><rect x="325" y="122" width="22" height="30" rx="8" class="box"/><text x="336.0" y="142" class="sm" text-anchor="middle">4</text><rect x="351" y="122" width="22" height="30" rx="8" class="box"/><text x="362.0" y="142" class="sm" text-anchor="middle">5</text><rect x="377" y="122" width="22" height="30" rx="8" class="box"/><text x="388.0" y="142" class="sm" text-anchor="middle">6</text><rect x="403" y="122" width="22" height="30" rx="8" class="box"/><text x="414.0" y="142" class="sm" text-anchor="middle">7</text><rect x="429" y="122" width="22" height="30" rx="8" class="box good"/><text x="440.0" y="142" class="sm" text-anchor="middle">8</text><text x="247" y="216" class="sm accent" text-anchor="start">SFT → 7 个固定顺序的 RL 阶段</text></g><g data-ov="3-"><text x="484" y="22" class="sm mu" text-anchor="start">Reflection · Oct 5</text><text x="484" y="46" class="lb" text-anchor="start">Beam</text><text x="484" y="68" class="sm mu" text-anchor="start">自研 base，501B / 23B 激活</text><rect x="484" y="96" width="80" height="34" rx="8" class="box"/><text x="524.0" y="118" class="sm" text-anchor="middle">agent</text><rect x="484" y="144" width="80" height="34" rx="8" class="box good"/><text x="524.0" y="166" class="sm" text-anchor="middle">对齐</text><rect x="594" y="116" width="100" height="42" rx="8" class="box accent"/><text x="644.0" y="132" class="sm" text-anchor="middle">on-policy</text><text x="644.0" y="152" class="sm" text-anchor="middle">合并</text><text x="484" y="216" class="sm accent" text-anchor="start">两个专家 → on-policy 蒸馏</text></g><g data-ov="4-"><text x="721" y="22" class="sm mu" text-anchor="start">Thinking Machines · Nov 5</text><text x="721" y="46" class="lb" text-anchor="start">Inkling 2 Small</text><text x="721" y="68" class="sm mu" text-anchor="start">自研 base，594B / 17B 激活</text><rect x="721" y="108" width="210" height="52" rx="8" class="box accent"/><text x="826.0" y="129" class="sm" text-anchor="middle">一次联合 RL</text><text x="826.0" y="149" class="sm" text-anchor="middle">+ 行为规范自蒸馏</text><text x="721" y="216" class="sm accent" text-anchor="start">一切放在一次运行里</text></g></svg></figure>
+<figure class="dg"><svg viewBox="0 0 960 190" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh">
+  <defs><marker id="mai-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="ah"/></marker></defs>
+  <g data-ov="1-">
+    <rect x="8" y="10" width="248" height="170" rx="9" class="box"/>
+    <text x="132" y="34" class="lb" text-anchor="middle">1 · 分领域训 3 个专家</text>
+    <rect x="24" y="48" width="216" height="34" rx="6" class="box"/><text x="132" y="70" class="sm" text-anchor="middle">STEM 专家（可验证 RL）</text>
+    <rect x="24" y="90" width="216" height="34" rx="6" class="box accent"/><text x="132" y="112" class="sm accent" text-anchor="middle">Agent 专家（工具/代码 RL）</text>
+    <rect x="24" y="132" width="216" height="34" rx="6" class="box good"/><text x="132" y="154" class="sm good" text-anchor="middle">对齐专家（有用性 / 偏好 RL）</text>
+    <path d="M260,95 L292,95" class="ln mu2" marker-end="url(#mai-a)"/>
+  </g>
+  <g data-ov="2-">
+    <rect x="296" y="32" width="268" height="126" rx="9" class="box accent"/>
+    <text x="430" y="60" class="lb accent" text-anchor="middle">2 · SFT 合并三专家</text>
+    <text x="430" y="88" class="sm" text-anchor="middle">从三位专家采样高质量轨迹混合 SFT</text>
+    <text x="430" y="114" class="sm mu" text-anchor="middle">实现简单，但离线 SFT 合并会</text>
+    <text x="430" y="136" class="sm warn" text-anchor="middle">丢失部分 RL 探索与锐度</text>
+    <path d="M568,95 L600,95" class="ln mu2" marker-end="url(#mai-a)"/>
+  </g>
+  <g data-ov="3-">
+    <rect x="604" y="32" width="348" height="126" rx="9" class="box good"/>
+    <text x="778" y="60" class="lb good" text-anchor="middle">3 · 短混合 RL 收尾</text>
+    <text x="778" y="88" class="sm" text-anchor="middle">同时保留 STEM + 对齐数据做短周期 RL</text>
+    <text x="778" y="114" class="sm good" text-anchor="middle">把 SFT 合并掉的推理与对齐分一起拉回</text>
+    <text x="778" y="138" class="sm mu" text-anchor="middle">全程无 value model · 默认 BF16</text>
+  </g>
+</svg></figure>
+
+- **对齐与工程细节：** ① 过滤全对/全错题，只在可学习难度区间（`[0.1, 0.8]`）做 RL；② 实测放弃更低精度（如 NVFP4），RL 默认回到 **BF16**；③ 用 SFT 合并后**必须补一轮混合 RL**，否则单靠 SFT 合并无法保住各专家上限。
 
 ---
-## 8 · 2026 各公司公开配方对比 (2)
-<div class="sfoot"><div class="cite">Our synthesis of: MAI-Thinking-1 · Rufus-Air. arXiv 2609.29421 · Beam. arXiv 2611.26358 · Inkling 2 Small · Ma et al. (2026). MOPD. arXiv 2606.30406</div><div class="bridge">下一页：<a href="#sl-k2-anth-int">Anthropic 的对齐训练与评测做法</a></div></div>
+## 8 · Amazon（Rufus-Air）：串行多阶段 RL，RLHF 放最后 (2)
+<div class="sfoot"><div class="cite">Chang et al., Amazon (Sep 2026). Rufus-Air: An Open LLM Post-Training Recipe. arXiv 2609.29421</div></div>
 
-**我们的解读：哪些选择更好，以及有多大把握。**
+**做法：** 基于公开 `GLM-4.5-Air`，也是四家报告中**唯一逐阶段给表、完全可复现**的配方——SFT 后按固定顺序串行跑 7 个 RL 阶段，把 **RLHF 对齐放在最后一步**。
 
-| 选择 | 更好的一方 | 理由 |
-|---|---|---|
-| 串行阶段 vs. 专家合并 | 用 on-policy 蒸馏合并 | Beam 超过老师；Rufus-Air 的顺序丢了前面的收益；MOPD：0.94 对 0.78 |
-| 用 SFT 合并 vs. on-policy | 可能是 on-policy | MAI 在 SFT 合并后还需要一次 RL；没有报告两者都测 |
-| 合并 vs. 一次联合训练 | 未定 | MOPD：混合 RL 0.88 对 0.94；Inkling 没有消融 |
-| RL 用 BF16 vs. NVFP4 | 默认用 BF16 | MAI 放弃了更低精度；Inkling 没有给数字 |
-| 证据 | Rufus-Air ≫ MAI > Beam > Inkling | 只有 Rufus-Air 可复现 |
+<figure class="dg"><svg viewBox="0 0 960 186" xmlns="http://www.w3.org/2000/svg" style="max-height:30cqh">
+  <defs><marker id="rf-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="ah"/></marker></defs>
+  <g data-ov="1-">
+    <rect x="8" y="34" width="118" height="92" rx="8" class="box"/>
+    <text x="67" y="74" class="lb" text-anchor="middle">SFT</text>
+    <text x="67" y="98" class="sm mu" text-anchor="middle">冷启动</text>
+    <path d="M130,80 L152,80" class="ln mu2" marker-end="url(#rf-a)"/>
+  </g>
+  <g data-ov="2-">
+    <rect x="156" y="14" width="528" height="132" rx="9" class="box accent"/>
+    <text x="420" y="38" class="lb accent" text-anchor="middle">6 个固定顺序的能力 RL 阶段（每阶段可单独验收）</text>
+    <rect x="172" y="54" width="74" height="50" rx="6" class="box"/><text x="209" y="84" class="sm" text-anchor="middle">阶段 1</text>
+    <rect x="256" y="54" width="74" height="50" rx="6" class="box"/><text x="293" y="84" class="sm" text-anchor="middle">阶段 2</text>
+    <rect x="340" y="54" width="74" height="50" rx="6" class="box"/><text x="377" y="84" class="sm" text-anchor="middle">阶段 3</text>
+    <rect x="424" y="54" width="74" height="50" rx="6" class="box"/><text x="461" y="84" class="sm" text-anchor="middle">阶段 4</text>
+    <rect x="508" y="54" width="74" height="50" rx="6" class="box"/><text x="545" y="84" class="sm" text-anchor="middle">阶段 5</text>
+    <rect x="592" y="54" width="74" height="50" rx="6" class="box"/><text x="629" y="84" class="sm" text-anchor="middle">阶段 6</text>
+    <text x="420" y="130" class="sm mu" text-anchor="middle">数学 / 代码 / Agent / 长上下文等逐阶段推进，无 value model</text>
+    <path d="M688,80 L710,80" class="ln mu2" marker-end="url(#rf-a)"/>
+  </g>
+  <g data-ov="3-">
+    <rect x="714" y="14" width="238" height="132" rx="9" class="box good"/>
+    <text x="833" y="42" class="lb good" text-anchor="middle">最后阶段：RLHF</text>
+    <text x="833" y="72" class="sm" text-anchor="middle">人类偏好 + 安全对齐</text>
+    <text x="833" y="96" class="sm mu" text-anchor="middle">LLM judge 评不可检查项</text>
+    <text x="833" y="124" class="sm warn" text-anchor="middle">代价：会回退前序收益</text>
+  </g>
+  <text x="480" y="174" class="sm accent" text-anchor="middle">优点：每个阶段都能单独定位问题，几十节点的中小团队最易照搬；缺点：串行顺序会带来遗忘</text>
+</svg></figure>
+
+- **对齐经验：** 串行把 RLHF 放最后能集中修偏好与安全，但逐阶段报表显示**靠后的阶段会吃掉前面阶段的部分收益**（对照第 4 章 MOPD 消融：串行 RL **0.78** vs on-policy 蒸馏合并 **0.94**）。
+
+---
+## 8 · Reflection（Beam）：双专家分训 → On-policy 蒸馏合并 (3)
+<div class="sfoot"><div class="cite">Reflection AI (Nov 2026). Beam Model Technical Report. arXiv 2611.26358, Sec. 4.1–4.2</div></div>
+
+**做法：** 自研 501B MoE（23B 激活），把 **Agent 专家**与**对齐专家**分开训到极致，再通过 **on-policy 蒸馏**合并到同一学生模型——**11/15 项指标反超两位单科老师**。
+
+<figure class="dg"><svg viewBox="0 0 960 192" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh">
+  <defs><marker id="bm-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="ah"/></marker></defs>
+  <g data-ov="1-">
+    <rect x="8" y="14" width="218" height="164" rx="9" class="box"/>
+    <text x="117" y="38" class="lb" text-anchor="middle">1 · 对齐友好 SFT</text>
+    <text x="22" y="68" class="sm">• WildChat 模板聚类限流≤3</text>
+    <text x="22" y="94" class="sm">• 模型身份种子（人工+合成）</text>
+    <text x="22" y="120" class="sm">• 长上下文 16K–200K</text>
+    <text x="22" y="150" class="sm mu">为后续对齐与 RL 打好分布</text>
+    <path d="M230,96 L254,96" class="ln mu2" marker-end="url(#bm-a)"/>
+  </g>
+  <g data-ov="2-">
+    <rect x="258" y="14" width="268" height="164" rx="9" class="box accent"/>
+    <text x="392" y="38" class="lb accent" text-anchor="middle">2 · 两位独立专家 RL</text>
+    <rect x="274" y="52" width="236" height="48" rx="6" class="box"/><text x="392" y="72" class="sm" text-anchor="middle">Agent 专家（代码/搜索/工具）</text><text x="392" y="91" class="sm mu" text-anchor="middle">专注长程任务正确率</text>
+    <rect x="274" y="110" width="236" height="56" rx="6" class="box good"/><text x="392" y="130" class="sm good" text-anchor="middle">Alignment 对齐专家</text><text x="392" y="149" class="sm mu" text-anchor="middle">318 次运行盯防僵硬模板/多余排版</text>
+    <path d="M530,96 L554,96" class="ln mu2" marker-end="url(#bm-a)"/>
+  </g>
+  <g data-ov="3-">
+    <rect x="558" y="14" width="394" height="164" rx="9" class="box good"/>
+    <text x="755" y="38" class="lb good" text-anchor="middle">3 · On-policy 多教师蒸馏合并</text>
+    <text x="574" y="68" class="sm">• 学生模型自己生成 rollout（on-policy）</text>
+    <text x="574" y="94" class="sm">• 按领域路由给对应专家算逐 token 反向 KL</text>
+    <text x="574" y="122" class="sm good" style="font-weight:700">• 实测：合并后 11/15 项指标超过各自老师</text>
+    <text x="574" y="150" class="sm mu">• 避免 SFT 合并的暴露偏差与串行 RL 遗忘</text>
+  </g>
+</svg></figure>
+
+- **对齐亮点：** 对齐专家不仅优化偏好分，还用复制子动力学提前预测并压制 grader 检出的两类典型坏习惯（`rigid scaffolding` 僵硬框架与 `unnecessary formatting` 多余排版），再经 on-policy 蒸馏无损合入主模型。
+
+---
+## 8 · 三家公开对齐配方横向对比与选型 (4)
+<div class="sfoot"><div class="cite">Synthesis: MAI-Thinking-1 · Rufus-Air (2609.29421) · Beam (2611.26358) · MOPD (2606.30406)</div><div class="bridge">下一页：<a href="#sl-k2-anth-int">再看 Anthropic 2026 年 12 月公开的完整对齐训练与评测做法</a></div></div>
+
+**只保留公开了对齐细节的三家对比**（Thinking Machines 的 Inkling 2 Small 未公开对齐消融细节，此处跳过）：
+
+| 维度 | Microsoft（MAI-Thinking-1） | Amazon（Rufus-Air） | Reflection（Beam） |
+|---|---|---|---|
+| **对齐与推理如何结合** | STEM / Agent / 对齐三专家分训 | SFT → 7 阶段串行 RL，RLHF 放最后 | Agent + Alignment 双专家分训 |
+| **多目标合并方式** | **SFT 合并 + 短混合 RL** | 无合并（固定串行覆盖） | **On-policy 多教师蒸馏** |
+| **核心优势与代价** | 合并后需补 RL 才能拉回上限 | 每阶段可单独查，但后阶段遗忘前序（MOPD 对比 0.78） | **11/15 项超老师**（MOPD 0.94），但需同时托管多老师前向 |
+| **共性与证据度** | 无 value model · BF16 · 定性消融 | 无 value model · **唯一完全可复现** | 无 value model · 给出老师-学生对照表 |
+
+- **落地选型建议：** 算力有限先照搬 **Rufus-Air** 跑通可验收单阶段；有条件优先引入 **Beam 的 on-policy 蒸馏合并**替代串行 RLHF 或 SFT 合并。
 
 ---
 id: k2-anth-int
