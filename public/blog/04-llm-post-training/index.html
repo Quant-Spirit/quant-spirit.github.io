@@ -4563,7 +4563,7 @@ id: ar-6
 
 ---
 ## 8 · Reflection (Beam): 2 experts → on-policy distillation merge (3)
-<div class="sfoot"><div class="cite">Reflection AI (Nov 2026). Beam Model Technical Report. arXiv 2611.26358, Sec. 4.1–4.2</div></div>
+<div class="sfoot"><div class="cite">Reflection AI (Nov 2026). Beam Model Technical Report. arXiv 2611.26358, Sec. 4.1–4.2</div><div class="bridge">Next: <a href="#sl-k2-anth-int">Anthropic alignment training &amp; evaluations (Dec 2026)</a></div></div>
 
 **Recipe:** 501B MoE (23B active) trains **Agent** and **Alignment** experts separately, then merges them via **on-policy distillation**—**beating both single-domain teachers on 11/15 benchmarks**.
 
@@ -4596,21 +4596,6 @@ id: ar-6
 </svg></figure>
 
 - **Alignment highlight:** the Alignment expert uses replicator dynamics across 318 runs to predict and prune grader-detected failure modes (`rigid scaffolding` and `unnecessary formatting`), then distills cleanly into the unified model.
-
----
-## 8 · Three public alignment recipes compared (4)
-<div class="sfoot"><div class="cite">Synthesis: MAI-Thinking-1 · Rufus-Air (2609.29421) · Beam (2611.26358) · MOPD (2606.30406)</div><div class="bridge">Next: <a href="#sl-k2-anth-int">Anthropic alignment training &amp; evaluations (Dec 2026)</a></div></div>
-
-**Only the three labs disclosing concrete alignment details** (Thinking Machines' Inkling 2 Small omits alignment ablations and is skipped):
-
-| Dimension | Microsoft (MAI-Thinking-1) | Amazon (Rufus-Air) | Reflection (Beam) |
-|---|---|---|---|
-| **Alignment + reasoning** | STEM / Agent / Alignment experts | SFT → 7 sequential RL stages, RLHF last | Agent + Alignment experts |
-| **Merge mechanism** | **SFT merge + short mixed RL** | None (fixed serial overwrite) | **On-policy multi-teacher distillation** |
-| **Trade-off** | Needs post-merge RL to recover peak | Easy to inspect, forgets earlier stages (0.78) | **Beats teachers 11/15** (0.94), needs multi-teacher serving |
-| **Commonalities & rigor** | No value model · BF16 · qualitative ablations | No value model · **fully reproducible** | No value model · teacher–student tables |
-
-- **Practical pick:** start with **Rufus-Air** to get inspectable single stages working; upgrade the merge step to **Beam's on-policy distillation** to eliminate serial forgetting.
 
 ---
 id: k2-anth-int
@@ -11450,7 +11435,7 @@ id: ar-6
 
 ---
 ## 8 · Reflection（Beam）：双专家分训 → On-policy 蒸馏合并 (3)
-<div class="sfoot"><div class="cite">Reflection AI (Nov 2026). Beam Model Technical Report. arXiv 2611.26358, Sec. 4.1–4.2</div></div>
+<div class="sfoot"><div class="cite">Reflection AI (Nov 2026). Beam Model Technical Report. arXiv 2611.26358, Sec. 4.1–4.2</div><div class="bridge">下一页：<a href="#sl-k2-anth-int">Anthropic 的对齐训练与评测做法</a></div></div>
 
 **做法：** 自研 501B MoE（23B 激活），把 **Agent 专家**与**对齐专家**分开训到极致，再通过 **on-policy 蒸馏**合并到同一学生模型——**11/15 项指标反超两位单科老师**。
 
@@ -11483,21 +11468,6 @@ id: ar-6
 </svg></figure>
 
 - **对齐亮点：** 对齐专家不仅优化偏好分，还用复制子动力学提前预测并压制 grader 检出的两类典型坏习惯（`rigid scaffolding` 僵硬框架与 `unnecessary formatting` 多余排版），再经 on-policy 蒸馏无损合入主模型。
-
----
-## 8 · 三家公开对齐配方横向对比与选型 (4)
-<div class="sfoot"><div class="cite">Synthesis: MAI-Thinking-1 · Rufus-Air (2609.29421) · Beam (2611.26358) · MOPD (2606.30406)</div><div class="bridge">下一页：<a href="#sl-k2-anth-int">再看 Anthropic 2026 年 12 月公开的完整对齐训练与评测做法</a></div></div>
-
-**只保留公开了对齐细节的三家对比**（Thinking Machines 的 Inkling 2 Small 未公开对齐消融细节，此处跳过）：
-
-| 维度 | Microsoft（MAI-Thinking-1） | Amazon（Rufus-Air） | Reflection（Beam） |
-|---|---|---|---|
-| **对齐与推理如何结合** | STEM / Agent / 对齐三专家分训 | SFT → 7 阶段串行 RL，RLHF 放最后 | Agent + Alignment 双专家分训 |
-| **多目标合并方式** | **SFT 合并 + 短混合 RL** | 无合并（固定串行覆盖） | **On-policy 多教师蒸馏** |
-| **核心优势与代价** | 合并后需补 RL 才能拉回上限 | 每阶段可单独查，但后阶段遗忘前序（MOPD 对比 0.78） | **11/15 项超老师**（MOPD 0.94），但需同时托管多老师前向 |
-| **共性与证据度** | 无 value model · BF16 · 定性消融 | 无 value model · **唯一完全可复现** | 无 value model · 给出老师-学生对照表 |
-
-- **落地选型建议：** 算力有限先照搬 **Rufus-Air** 跑通可验收单阶段；有条件优先引入 **Beam 的 on-policy 蒸馏合并**替代串行 RLHF 或 SFT 合并。
 
 ---
 id: k2-anth-int
