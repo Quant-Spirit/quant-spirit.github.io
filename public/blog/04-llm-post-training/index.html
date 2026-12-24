@@ -4908,7 +4908,7 @@ id: ar-recipe
 
 ---
 ## 10 · Current general post-training recipe (2)
-<div class="sfoot"><div class="cite">Our synthesis · cross-links to Chapters 2 and 4</div><div class="bridge">Next: <a href="#sl-ar-sum">Summary</a></div></div>
+<div class="sfoot"><div class="cite">Our synthesis · cross-links to Chapters 2 and 4</div><div class="bridge">Next: <a href="#sl-ch3">Chapter 3 · Reasoning RL</a></div></div>
 
 **What each stage solves, its main failure mode, and where this deck covers it:**
 
@@ -4920,17 +4920,6 @@ id: ar-recipe
 | 4 · White-box audit | Tests whether alignment holds when eval awareness is suppressed | Coarse steering hurts thinking length; partial control coverage | Activation probes, MAttr ablation (<a href="#sl-k2-6">step 5</a>) |
 
 - **Open gap:** No public study ablates all four stages on one model; as no-CoT and covert capabilities grow, monitoring and white-box audits must scale alongside capability.
-
----
-id: ar-sum
-## Summary: alignment and reasoning together
-<div class="sfoot"><div class="cite">Synthesis of steps 7 to 10, with chapters 3 and 4</div></div>
-
-**Safety and human alignment, stage by stage.** Dashed: no stage needed.
-
-<figure class="dg"><svg viewBox="0 0 960 276" xmlns="http://www.w3.org/2000/svg"><defs><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="225.0" y="22" class="sm mu" text-anchor="middle">pre/midtraining</text><text x="385.0" y="22" class="sm mu" text-anchor="middle">SFT</text><text x="570.0" y="22" class="sm mu" text-anchor="middle">reasoning RL (mixed batch)</text><text x="755.0" y="22" class="sm mu" text-anchor="middle">polish / merge</text><text x="895.0" y="22" class="sm mu" text-anchor="middle">deployment</text><path d="M302,30 L308,30" class="ln mu2" marker-end="url(#c2)"/><path d="M462,30 L468,30" class="ln mu2" marker-end="url(#c2)"/><path d="M672,30 L678,30" class="ln mu2" marker-end="url(#c2)"/><path d="M832,30 L838,30" class="ln mu2" marker-end="url(#c2)"/><text x="16" y="88" class="lb warn" text-anchor="start">safety</text><rect x="150" y="44" width="144" height="84" rx="8" class="box warn"/><text x="222.0" y="81" class="sm" text-anchor="middle">policy documents,</text><text x="222.0" y="101" class="sm" text-anchor="middle">stories</text><rect x="310" y="44" width="144" height="84" rx="8" class="box warn"/><text x="382.0" y="81" class="sm" text-anchor="middle">own answers,</text><text x="382.0" y="101" class="sm" text-anchor="middle">policy in context</text><rect x="470" y="44" width="194" height="84" rx="8" class="box warn"/><text x="567.0" y="71" class="sm" text-anchor="middle">harmful + look-alike prompts</text><text x="567.0" y="91" class="sm" text-anchor="middle">+ found jailbreaks; judge on</text><text x="567.0" y="111" class="sm" text-anchor="middle">the answer; over-refusal reward</text><rect x="680" y="44" width="144" height="84" rx="8" class="box" stroke-dasharray="5 5" fill-opacity="0.2"/><rect x="840" y="44" width="104" height="84" rx="8" class="box warn"/><text x="892.0" y="81" class="sm" text-anchor="middle">activation</text><text x="892.0" y="101" class="sm" text-anchor="middle">probes</text></g><g data-ov="2-"><text x="16" y="186" class="lb good" text-anchor="start">human</text><rect x="150" y="142" width="144" height="84" rx="8" class="box" stroke-dasharray="5 5" fill-opacity="0.2"/><rect x="310" y="142" width="144" height="84" rx="8" class="box good"/><text x="382.0" y="179" class="sm" text-anchor="middle">chat, constrained</text><text x="382.0" y="199" class="sm" text-anchor="middle">instructions</text><rect x="470" y="142" width="194" height="84" rx="8" class="box good"/><text x="567.0" y="169" class="sm" text-anchor="middle">math · code · instructions · chat</text><text x="567.0" y="189" class="sm" text-anchor="middle">in about equal shares; checkers</text><text x="567.0" y="209" class="sm" text-anchor="middle">+ judge on the answer only</text><rect x="680" y="142" width="144" height="84" rx="8" class="box good"/><text x="752.0" y="179" class="sm" text-anchor="middle">online DPO, expert</text><text x="752.0" y="199" class="sm" text-anchor="middle">judges, or merge</text><rect x="840" y="142" width="104" height="84" rx="8" class="box" stroke-dasharray="5 5" fill-opacity="0.2"/></g><g data-ov="3-"><text x="480" y="262" class="sm accent" text-anchor="middle">rule for every stage: the model's own samples (step 16) · watch reasoning and alignment scores at each stage</text></g></svg></figure>
-
-**Still missing:** a public study that trains one model with and without each piece and reports both reasoning and alignment scores.
 
 ---
 layout: section
@@ -11780,7 +11769,7 @@ id: ar-recipe
 
 ---
 ## 10 · 当前通用的完整后训练配方 (2)
-<div class="sfoot"><div class="cite">Our synthesis · cross-links to Chapters 2 and 4</div><div class="bridge">下一页：<a href="#sl-ar-sum">小结</a></div></div>
+<div class="sfoot"><div class="cite">Our synthesis · cross-links to Chapters 2 and 4</div><div class="bridge">下一页：<a href="#sl-ch3">第 3 章 · 推理 RL</a></div></div>
 
 **四个环节各自解决什么、盯防什么失效模式：**
 
@@ -11792,17 +11781,6 @@ id: ar-recipe
 | 4 · 白盒审计/干预 | 检验模型是否只在“知道被评测”时表现对齐 | 粗粒度 steering 伤及思考长度；部分对照仍失效 | 激活探针、MAttr 神经元消融（<a href="#sl-k2-6">第 5 步</a>） |
 
 - **现实约束：** 尚未有公开研究在单一模型上对四步做全量消融；随无思维链与隐蔽能力提升，监控与白盒审计都必须随模型能力同步升级。
-
----
-id: ar-sum
-## 小结：对齐与推理结合
-<div class="sfoot"><div class="cite">Synthesis of steps 7 to 10, with chapters 3 and 4</div></div>
-
-**安全对齐与人类偏好对齐，逐阶段对照。** 虚线：这一阶段不需要。
-
-<figure class="dg"><svg viewBox="0 0 960 276" xmlns="http://www.w3.org/2000/svg"><defs><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="225.0" y="22" class="sm mu" text-anchor="middle">预训练/中期训练</text><text x="385.0" y="22" class="sm mu" text-anchor="middle">SFT</text><text x="570.0" y="22" class="sm mu" text-anchor="middle">推理 RL（混合 batch）</text><text x="755.0" y="22" class="sm mu" text-anchor="middle">打磨 / 合并</text><text x="895.0" y="22" class="sm mu" text-anchor="middle">部署</text><path d="M302,30 L308,30" class="ln mu2" marker-end="url(#c2)"/><path d="M462,30 L468,30" class="ln mu2" marker-end="url(#c2)"/><path d="M672,30 L678,30" class="ln mu2" marker-end="url(#c2)"/><path d="M832,30 L838,30" class="ln mu2" marker-end="url(#c2)"/><text x="16" y="88" class="lb warn" text-anchor="start">安全</text><rect x="150" y="44" width="144" height="84" rx="8" class="box warn"/><text x="222.0" y="81" class="sm" text-anchor="middle">policy 文档，</text><text x="222.0" y="101" class="sm" text-anchor="middle">故事</text><rect x="310" y="44" width="144" height="84" rx="8" class="box warn"/><text x="382.0" y="81" class="sm" text-anchor="middle">自己的回答，</text><text x="382.0" y="101" class="sm" text-anchor="middle">policy 在上下文中</text><rect x="470" y="44" width="194" height="84" rx="8" class="box warn"/><text x="567.0" y="71" class="sm" text-anchor="middle">有害 + 相似的良性 prompt</text><text x="567.0" y="91" class="sm" text-anchor="middle">+ 找到的越狱</text><text x="567.0" y="111" class="sm" text-anchor="middle">judge 看答案；过度拒答奖励</text><rect x="680" y="44" width="144" height="84" rx="8" class="box" stroke-dasharray="5 5" fill-opacity="0.2"/><rect x="840" y="44" width="104" height="84" rx="8" class="box warn"/><text x="892.0" y="81" class="sm" text-anchor="middle">激活</text><text x="892.0" y="101" class="sm" text-anchor="middle">探针</text></g><g data-ov="2-"><text x="16" y="186" class="lb good" text-anchor="start">人类偏好</text><rect x="150" y="142" width="144" height="84" rx="8" class="box" stroke-dasharray="5 5" fill-opacity="0.2"/><rect x="310" y="142" width="144" height="84" rx="8" class="box good"/><text x="382.0" y="179" class="sm" text-anchor="middle">对话、带约束的</text><text x="382.0" y="199" class="sm" text-anchor="middle">指令</text><rect x="470" y="142" width="194" height="84" rx="8" class="box good"/><text x="567.0" y="169" class="sm" text-anchor="middle">数学 · 代码 · 指令 · 对话</text><text x="567.0" y="189" class="sm" text-anchor="middle">大致等量；检查器</text><text x="567.0" y="209" class="sm" text-anchor="middle">+ 只看答案的 judge</text><rect x="680" y="142" width="144" height="84" rx="8" class="box good"/><text x="752.0" y="179" class="sm" text-anchor="middle">在线 DPO、专家</text><text x="752.0" y="199" class="sm" text-anchor="middle">judge，或合并</text><rect x="840" y="142" width="104" height="84" rx="8" class="box" stroke-dasharray="5 5" fill-opacity="0.2"/></g><g data-ov="3-"><text x="480" y="262" class="sm accent" text-anchor="middle">每个阶段的规则：用模型自己的样本（第 16 步）· 每个阶段同时看推理和对齐分数</text></g></svg></figure>
-
-**仍然缺少：** 一项公开研究，在同一个模型上逐项加或不加每个部件，并同时报告推理和对齐分数。
 
 ---
 layout: section
