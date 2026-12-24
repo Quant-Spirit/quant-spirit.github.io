@@ -5930,28 +5930,14 @@ $$\underbrace{\frac{A_i}{|y_i|}}_{\text{short+/long−}}\ \text{and}\ \underbrac
 ## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (4)
 <div class="sfoot"><div class="cite">Yu et al. (2025). DAPO: An Open-Source LLM Reinforcement Learning System at Scale. arXiv 2503.14476</div></div>
 
-**Added one at a time, DAPO's four fixes lift AIME24 from 30 to 50.** Start from plain GRPO on Qwen2.5-32B base and add the techniques one after another. Each row keeps all the changes above it.
+**DAPO makes four practical changes on top of GRPO (plus overlong filtering).** Each row lists what changes and what failure mode it targets. Because the paper's ablation is single-run and order-dependent, benchmark numbers are omitted here.
 
-::: columns
-::: col
-::: chart bar max=55 AIME24 accuracy (%), avg@32, Qwen2.5-32B base (Table 1)
-| Configuration | AIME24 |
-|---|---:|
-| naive GRPO | 30 |
-| + overlong filtering | 36 |
-| + clip-higher | 38 |
-| + soft length penalty | 41 |
-| + token-level loss | 42 |
-| + dynamic sampling (DAPO) | 50 |
-| R1-Zero-Qwen-32B (DeepSeek) | 47 |
-:::
-:::
-::: col
-<table class="setting"><tbody><tr><td>Data</td><td>DAPO-Math-17K, answers rewritten as integers; reward ±1</td></tr><tr><td>Batch</td><td>512 prompts × 16 answers, 16 updates per batch, lr 1e-6</td></tr><tr><td>Metric</td><td>AIME24 accuracy averaged over 32 samples per question</td></tr></tbody></table>
-
-- DAPO reaches 50 with half the training steps of DeepSeek's R1-Zero-Qwen-32B.
-:::
-:::
+| Fix | What changes | Problem targeted |
+|---|---|---|
+| **Clip-higher** | Asymmetric band: `ε_low = 0.2`, `ε_high = 0.28` | Low-probability exploration tokens hit the upper clip early and entropy drops too fast |
+| **Dynamic sampling** | Drop prompts where every answer is right (`acc=1`) or wrong (`acc=0`), and resample to fill the batch | Zero-variance groups give `A_i = 0`, producing no gradient and wasting compute |
+| **Token-level loss** | Average over all tokens in the batch instead of dividing each answer by `\|y_i\|` | Avoids overweighting short answers and diluting penalties on long wrong answers (see Dr. GRPO slide) |
+| **Soft length penalty** | Linearly penalize answers past a length threshold and mask truncated outputs | Stops runaway length growth and avoids noisy “cut off = wrong” penalties |
 
 
 ---
@@ -13065,28 +13051,14 @@ $$\underbrace{\frac{A_i}{|y_i|}}_{\text{偏短对/长错}}\ \text{与}\ \underbr
 ## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (4)
 <div class="sfoot"><div class="cite">Yu et al. (2025). DAPO: An Open-Source LLM Reinforcement Learning System at Scale. arXiv 2503.14476</div></div>
 
-**逐项加入后，DAPO 的四项改进把 AIME24 从 30 提升到 50。**从 Qwen2.5-32B 基座模型上的朴素 GRPO 出发，依次加入各项技术。每一行都保留其上所有的改动。
+**DAPO 在 GRPO 上做了四处实用改进（另加过长过滤）。** 下表按各自针对的问题整理；论文里的消融是单次运行且顺序相关，这里不放具体分数，只看每项改动的作用。
 
-::: columns
-::: col
-::: chart bar max=55 AIME24 准确率（%），avg@32，Qwen2.5-32B 基座模型（Table 1）
-| 配置 | AIME24 |
-|---|---:|
-| 朴素 GRPO | 30 |
-| + 过长过滤 | 36 |
-| + clip-higher | 38 |
-| + 软长度惩罚 | 41 |
-| + token 级损失 | 42 |
-| + 动态采样（DAPO） | 50 |
-| R1-Zero-Qwen-32B (DeepSeek) | 47 |
-:::
-:::
-::: col
-<table class="setting"><tbody><tr><td>数据</td><td>DAPO-Math-17K，答案改写为整数；reward 为 ±1</td></tr><tr><td>Batch</td><td>512 个 prompt × 16 个回答，每个 batch 做 16 次更新，lr 1e-6</td></tr><tr><td>指标</td><td>AIME24 准确率，每题取 32 个样本的平均</td></tr></tbody></table>
-
-- DAPO 只用 DeepSeek 的 R1-Zero-Qwen-32B 一半的训练步数就达到 50。
-:::
-:::
+| 改进 | 具体做法 | 针对的问题 |
+|---|---|---|
+| **Clip-higher** | 非对称裁剪：`ε_low = 0.2`，`ε_high = 0.28` | 低概率但有助于探索的 token 容易撞上上界而被截断，entropy 掉得太快 |
+| **动态采样** | 丢掉组内全对（`acc=1`）或全错（`acc=0`）的 prompt，补采凑满 batch | 全对或全错时组内 `A_i = 0`，没有有效梯度，白浪费算力 |
+| **token 级损失** | 按整个 batch 的总 token 数求平均，不再按每条回答长度 `\|y_i\|` 平均 | 缓解短答权重过高、长错答惩罚被稀释（参见上一页 Dr. GRPO 对比） |
+| **软长度惩罚** | 超出目标长度后线性扣分，并过滤掉被截断的过长样本 | 避免回答无限制变长，也防止截断导致的“答不完算错”引入噪声 |
 
 
 ---
