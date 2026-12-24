@@ -5371,15 +5371,21 @@ $$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi
 | k3 in loss (GRPO) | unbiased, $\ge 0$ | $\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$ | reverse KL (reversed sign) |
 | k1 as per-token reward, summed | — | via policy gradient | **full sequence gradient** |
 
+<style>
+@keyframes smK1{0%,28%,100%{opacity:.22}6%,22%{opacity:1}}
+@keyframes smK2{0%,22%{opacity:.28}30%,95%{opacity:1}100%{opacity:.28}}
+@keyframes smK3{0%,52%{opacity:.12}62%,95%{opacity:1}100%{opacity:.12}}
+@keyframes smFlip{0%,58%,100%{opacity:0}64%,94%{opacity:1}}
+.sm-k1{animation:smK1 6s ease-in-out infinite}
+.sm-k2{animation:smK2 6s ease-in-out infinite}
+.sm-k3{animation:smK3 6s ease-in-out infinite}
+.sm-flip{animation:smFlip 6s ease-in-out infinite}
+</style>
+
 ::: columns
 ::: col
-**Exact 6-token softmax check** (logit 3 flips sign):
-
-| Logit | ∇KL(π‖ref)=E[∇k2] | ∇KL(ref‖π)=E[∇k3] | E[∇k1] |
-|---|---:|---:|---:|
-| 1 / 2 | +0.4325 / -0.2369 | +0.3794 / -0.2336 | 0 |
-| **3** | **-0.0236** | **+0.0238** | 0 |
-| 4 / 5 / 6 | -0.0871 / -0.0528 / -0.0321 | -0.0859 / -0.0521 / -0.0316 | 0 |
+**Exact 6-token softmax check** (no sampling noise—push direction per logit):
+<figure class="dg" style="margin:.12em 0 0"><svg style="max-height:25cqh;width:100%" viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg"><rect x="184" y="28" width="84" height="162" rx="8" fill="#fdf1ee" stroke="#b5452c" stroke-width="1.5" stroke-dasharray="5 3" class="sm-flip"/><line x1="28" y1="126" x2="540" y2="126" stroke="#68766c" stroke-width="1.4"/><text x="20" y="130" font-size="11" text-anchor="end" fill="#68766c">0</text><text x="20" y="42" font-size="11" text-anchor="end" fill="#68766c">+</text><text x="20" y="182" font-size="11" text-anchor="end" fill="#68766c">−</text><g class="sm-k2"><rect x="44" y="40" width="22" height="86" rx="3" fill="#4f6d8f"/><rect x="128" y="126" width="22" height="47" rx="3" fill="#4f6d8f"/><rect x="202" y="126" width="22" height="22" rx="3" fill="#4f6d8f"/><rect x="296" y="126" width="22" height="18" rx="3" fill="#4f6d8f"/><rect x="380" y="126" width="22" height="11" rx="3" fill="#4f6d8f"/><rect x="464" y="126" width="22" height="7" rx="3" fill="#4f6d8f"/></g><g class="sm-k3"><rect x="68" y="50" width="22" height="76" rx="3" fill="#39744c"/><rect x="152" y="126" width="22" height="47" rx="3" fill="#39744c"/><rect x="228" y="104" width="22" height="22" rx="3" fill="#b5452c"/><rect x="320" y="126" width="22" height="17" rx="3" fill="#39744c"/><rect x="404" y="126" width="22" height="10" rx="3" fill="#39744c"/><rect x="488" y="126" width="22" height="6" rx="3" fill="#39744c"/></g><g class="sm-k1"><circle cx="67" cy="126" r="5" fill="#986c34"/><circle cx="151" cy="126" r="5" fill="#986c34"/><circle cx="226" cy="126" r="5" fill="#986c34"/><circle cx="319" cy="126" r="5" fill="#986c34"/><circle cx="403" cy="126" r="5" fill="#986c34"/><circle cx="487" cy="126" r="5" fill="#986c34"/></g><text x="226" y="46" font-size="12.5" font-weight="700" text-anchor="middle" fill="#b5452c" class="sm-flip">Token 3 flips!</text><text x="213" y="164" font-size="10.5" font-weight="700" text-anchor="middle" fill="#4f6d8f" class="sm-k2">-.024</text><text x="239" y="99" font-size="10.5" font-weight="700" text-anchor="middle" fill="#b5452c" class="sm-k3">+.024</text><text x="67" y="198" font-size="12" text-anchor="middle" fill="#21352a">t1</text><text x="151" y="198" font-size="12" text-anchor="middle" fill="#21352a">t2</text><text x="226" y="198" font-size="12" font-weight="700" text-anchor="middle" fill="#b5452c">t3</text><text x="319" y="198" font-size="12" text-anchor="middle" fill="#21352a">t4</text><text x="403" y="198" font-size="12" text-anchor="middle" fill="#21352a">t5</text><text x="487" y="198" font-size="12" text-anchor="middle" fill="#21352a">t6</text><circle cx="48" cy="16" r="4.5" fill="#986c34"/><text x="58" y="20" font-size="11" fill="#986c34">k1 = 0 (no pull)</text><rect x="176" y="11" width="10" height="10" rx="2" fill="#4f6d8f"/><text x="192" y="20" font-size="11" fill="#4f6d8f">k2 (target π‖ref)</text><rect x="318" y="11" width="10" height="10" rx="2" fill="#39744c"/><text x="334" y="20" font-size="11" fill="#39744c">k3 (GRPO rev ref‖π)</text></svg><figcaption>Exact expectations (token 3 enlarged: k2 −0.0236 ↓ vs k3 +0.0238 ↑)</figcaption></figure>
 :::
 ::: col
 **When the choice matters (Tang & Munos)**
@@ -12278,15 +12284,21 @@ $$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi
 | 损失中的 k3（GRPO） | 无偏，$\ge 0$ | $\nabla\mathrm{KL}(\pi_{\text{ref}}\|\pi_\theta)$ | 反向 KL（方向相反） |
 | k1 作逐 token reward 并累加 | — | 经策略梯度 | **完整序列梯度** |
 
+<style>
+@keyframes smK1{0%,28%,100%{opacity:.22}6%,22%{opacity:1}}
+@keyframes smK2{0%,22%{opacity:.28}30%,95%{opacity:1}100%{opacity:.28}}
+@keyframes smK3{0%,52%{opacity:.12}62%,95%{opacity:1}100%{opacity:.12}}
+@keyframes smFlip{0%,58%,100%{opacity:0}64%,94%{opacity:1}}
+.sm-k1{animation:smK1 6s ease-in-out infinite}
+.sm-k2{animation:smK2 6s ease-in-out infinite}
+.sm-k3{animation:smK3 6s ease-in-out infinite}
+.sm-flip{animation:smFlip 6s ease-in-out infinite}
+</style>
+
 ::: columns
 ::: col
-**6-token Softmax 精确验证**（logit 3 反向）：
-
-| Logit | ∇KL(π‖ref)=E[∇k2] | ∇KL(ref‖π)=E[∇k3] | E[∇k1] |
-|---|---:|---:|---:|
-| 1 / 2 | +0.4325 / -0.2369 | +0.3794 / -0.2336 | 0 |
-| **3** | **-0.0236** | **+0.0238** | 0 |
-| 4 / 5 / 6 | -0.0871 / -0.0528 / -0.0321 | -0.0859 / -0.0521 / -0.0316 | 0 |
+**6 词小 softmax 精确算梯度**（无采样误差，看每个词往哪推）：
+<figure class="dg" style="margin:.12em 0 0"><svg style="max-height:25cqh;width:100%" viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg"><rect x="184" y="28" width="84" height="162" rx="8" fill="#fdf1ee" stroke="#b5452c" stroke-width="1.5" stroke-dasharray="5 3" class="sm-flip"/><line x1="28" y1="126" x2="540" y2="126" stroke="#68766c" stroke-width="1.4"/><text x="20" y="130" font-size="11" text-anchor="end" fill="#68766c">0</text><text x="20" y="42" font-size="11" text-anchor="end" fill="#68766c">+</text><text x="20" y="182" font-size="11" text-anchor="end" fill="#68766c">−</text><g class="sm-k2"><rect x="44" y="40" width="22" height="86" rx="3" fill="#4f6d8f"/><rect x="128" y="126" width="22" height="47" rx="3" fill="#4f6d8f"/><rect x="202" y="126" width="22" height="22" rx="3" fill="#4f6d8f"/><rect x="296" y="126" width="22" height="18" rx="3" fill="#4f6d8f"/><rect x="380" y="126" width="22" height="11" rx="3" fill="#4f6d8f"/><rect x="464" y="126" width="22" height="7" rx="3" fill="#4f6d8f"/></g><g class="sm-k3"><rect x="68" y="50" width="22" height="76" rx="3" fill="#39744c"/><rect x="152" y="126" width="22" height="47" rx="3" fill="#39744c"/><rect x="228" y="104" width="22" height="22" rx="3" fill="#b5452c"/><rect x="320" y="126" width="22" height="17" rx="3" fill="#39744c"/><rect x="404" y="126" width="22" height="10" rx="3" fill="#39744c"/><rect x="488" y="126" width="22" height="6" rx="3" fill="#39744c"/></g><g class="sm-k1"><circle cx="67" cy="126" r="5" fill="#986c34"/><circle cx="151" cy="126" r="5" fill="#986c34"/><circle cx="226" cy="126" r="5" fill="#986c34"/><circle cx="319" cy="126" r="5" fill="#986c34"/><circle cx="403" cy="126" r="5" fill="#986c34"/><circle cx="487" cy="126" r="5" fill="#986c34"/></g><text x="226" y="46" font-size="12.5" font-weight="700" text-anchor="middle" fill="#b5452c" class="sm-flip">词 3 反向！</text><text x="213" y="164" font-size="10.5" font-weight="700" text-anchor="middle" fill="#4f6d8f" class="sm-k2">-.024</text><text x="239" y="99" font-size="10.5" font-weight="700" text-anchor="middle" fill="#b5452c" class="sm-k3">+.024</text><text x="67" y="198" font-size="12" text-anchor="middle" fill="#21352a">词 1</text><text x="151" y="198" font-size="12" text-anchor="middle" fill="#21352a">词 2</text><text x="226" y="198" font-size="12" font-weight="700" text-anchor="middle" fill="#b5452c">词 3</text><text x="319" y="198" font-size="12" text-anchor="middle" fill="#21352a">词 4</text><text x="403" y="198" font-size="12" text-anchor="middle" fill="#21352a">词 5</text><text x="487" y="198" font-size="12" text-anchor="middle" fill="#21352a">词 6</text><circle cx="48" cy="16" r="4.5" fill="#986c34"/><text x="58" y="20" font-size="11" fill="#986c34">k1 = 0（无拉力）</text><rect x="176" y="11" width="10" height="10" rx="2" fill="#4f6d8f"/><text x="192" y="20" font-size="11" fill="#4f6d8f">k2（目标 π‖ref）</text><rect x="318" y="11" width="10" height="10" rx="2" fill="#39744c"/><text x="334" y="20" font-size="11" fill="#39744c">k3（GRPO 反向 ref‖π）</text></svg><figcaption>精确期望值（词 3 放大示意符号：k2 −0.0236 ↓ vs k3 +0.0238 ↑）</figcaption></figure>
 :::
 ::: col
 **选择何时重要（Tang & Munos）**
