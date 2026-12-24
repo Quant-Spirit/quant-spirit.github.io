@@ -6058,7 +6058,7 @@ id: grpo-cmp
 
 ---
 id: k3-5
-## 3 · Off-policy samples: IS variants & routing replay (1)
+## 3 · Train-inference mismatch (1)
 <div class="sfoot"><div class="cite">Fu et al. (2025). AReaL. arXiv 2505.24298 · Yao et al. (2025). Your Efficient RL Framework Secretly Brings You Off-Policy RL Training. Blog</div></div>
 
 **Every estimator assumes on-policy samples; in practice there are three gaps, addressed at three layers across Sec. `3 / 3b / 3c`.**
@@ -6079,7 +6079,7 @@ id: k3-5
 
 
 ---
-## 3 · Off-policy samples: IS variants & routing replay (2)
+## 3 · Train-inference mismatch (2)
 <div class="sfoot"><div class="cite">Standard importance sampling · Yao et al. (2025), Blog · Liu et al. (2025). When Speed Kills Stability. Blog</div></div>
 
 **Importance sampling: sample from $q$, then weight each sample by $p/q$.**
@@ -6100,7 +6100,7 @@ $$\rho_{\text{seq}}(y) = \prod_{t=1}^{T} \frac{p(y_t \mid y_{<t})}{q(y_t \mid y_
 
 
 ---
-## 3 · Off-policy samples: IS variants & routing replay (3)
+## 3 · Train-inference mismatch (3)
 <div class="sfoot"><div class="cite">Synthesis across Fu et al. (2025), Zheng et al. (2025), Yao et al. (2025), Liu et al. (2025), Qi et al. (2025), Ma et al. (2025), Qi, Zhou et al. (2026), Marek &amp; Ryabinin (2026)</div></div>
 
 **Map: each IS method picks a ratio, a level, a rule for large ratios and a trust-region center.**
@@ -6117,7 +6117,7 @@ $$\rho_{\text{seq}}(y) = \prod_{t=1}^{T} \frac{p(y_t \mid y_{<t})}{q(y_t \mid y_
 
 
 ---
-## 3 · Off-policy samples: IS variants & routing replay (4)
+## 3 · Train-inference mismatch (4)
 <div class="sfoot"><div class="cite">Yao et al. (2025). Your Efficient RL Framework Secretly Brings You Off-Policy RL Training. Blog</div></div>
 
 **TIS: per-token trainer-to-sampler IS ratio truncated at $C$, paired with PPO's trainer-only clip.** In verl, vLLM sampling and FSDP training give different probabilities for the same weights.
@@ -6130,7 +6130,7 @@ vLLM sampler π_infer -> clipped IS weight min(π_train / π_infer, C) :accent -
 
 
 ---
-## 3 · Off-policy samples: IS variants & routing replay (5)
+## 3 · Train-inference mismatch (5)
 <div class="sfoot"><div class="cite">Marek, Ryabinin (2026). Score Centering Stabilizes Off-policy Reinforcement Learning. arXiv 2609.20807, Table 1</div></div>
 
 **Eight IS variants share one REINFORCE objective and differ in their cut-offs.** Marek and Ryabinin put them on a common trainer-to-sampler ratio.
@@ -6150,7 +6150,7 @@ vLLM sampler π_infer -> clipped IS weight min(π_train / π_infer, C) :accent -
 
 
 ---
-## 3 · Off-policy samples: IS variants & routing replay (6)
+## 3 · Train-inference mismatch (6)
 <div class="sfoot"><div class="cite">Ma et al. (2025). R3. arXiv 2510.11370</div></div>
 
 **R3 routing replay: replaying the sampler's MoE expert choices removes routing mismatch directly.** SGLang and Megatron pick different experts for 94% of tokens in at least one layer.
@@ -6159,7 +6159,7 @@ vLLM sampler π_infer -> clipped IS weight min(π_train / π_infer, C) :accent -
 
 
 ---
-## 3 · Off-policy samples: designing MoE routing replay (7)
+## 3 · Train-inference mismatch: MoE routing replay (7)
 <div class="sfoot"><div class="cite">Ma et al. (2025). R3. arXiv 2510.11370 · DeepSeek-V3.2 (Keep Routing) · Zheng et al. (2025). GSPO · Aghajohari et al. (2026). Sampler Replay</div><div class="bridge">Next: <a href="#sl-k3-kl0">Can we eliminate train-inference mismatch at the systems layer? → KL0</a></div></div>
 
 **Why MoE faces a unique off-policy challenge:** Dense models only suffer continuous numerical drift; MoE top-$k$ routing is a **discrete hard switch**—tiny BF16 reduction differences, EP/TP sharding, or 1-step staleness flip expert selection (94% of tokens diverge in at least one layer), causing step-function jumps in activations/log-probs and exploding IS ratios.
@@ -6176,7 +6176,7 @@ vLLM sampler π_infer -> clipped IS weight min(π_train / π_infer, C) :accent -
 
 ---
 id: k3-kl0
-## 3b · Zero train-inference mismatch: KL0 (1)
+## 3b · Zero mismatch: KL0 (1)
 <div class="sfoot"><div class="cite">Thinking Machines Lab (Dec 14, 2026). Zero Train-Inference Mismatch on Tinker. thinkingmachines.ai/news/zero-train-inference-mismatch</div></div>
 
 **Beyond patching `KL > 0` algorithmically, make trainer and sampler bitwise identical (KL0):** floating-point non-associativity changes reduction order across batch sizes; eliminating it turns `KL = 0` into an exact infrastructure correctness oracle.
@@ -6185,7 +6185,7 @@ id: k3-kl0
 
 
 ---
-## 3b · Zero train-inference mismatch: KL0 (2)
+## 3b · Zero mismatch: KL0 (2)
 <div class="sfoot"><div class="cite">Thinking Machines Lab (Dec 14, 2026). Zero Train-Inference Mismatch on Tinker. thinkingmachines.ai/news/zero-train-inference-mismatch</div><div class="bridge">Next: <a href="#sl-k3-sc">When bitwise identity is impossible, how do we fix drift in the loss? → Score Centering</a></div></div>
 
 **Four real infrastructure bugs caught by KL0 across the full ML stack:**
@@ -13229,7 +13229,7 @@ id: grpo-cmp
 
 ---
 id: k3-5
-## 3 · Off-policy 样本：IS 变体与路由回放 (1)
+## 3 · 训练与推理不一致 (1)
 <div class="sfoot"><div class="cite">Fu et al. (2025). AReaL. arXiv 2505.24298 · Yao et al. (2025). Your Efficient RL Framework Secretly Brings You Off-Policy RL Training. Blog</div></div>
 
 **每个估计器都假设样本是 on-policy 的；实际有三个来源造成偏离，后面 `3 / 3b / 3c` 三节从三个层级去解决。**
@@ -13250,7 +13250,7 @@ id: k3-5
 
 
 ---
-## 3 · Off-policy 样本：IS 变体与路由回放 (2)
+## 3 · 训练与推理不一致 (2)
 <div class="sfoot"><div class="cite">Standard importance sampling · Yao et al. (2025), Blog · Liu et al. (2025). When Speed Kills Stability. Blog</div></div>
 
 **Importance sampling：从 $q$ 采样，再给每个样本乘上 $p/q$。**
@@ -13271,7 +13271,7 @@ $$\rho_{\text{seq}}(y) = \prod_{t=1}^{T} \frac{p(y_t \mid y_{<t})}{q(y_t \mid y_
 
 
 ---
-## 3 · Off-policy 样本：IS 变体与路由回放 (3)
+## 3 · 训练与推理不一致 (3)
 <div class="sfoot"><div class="cite">Synthesis across Fu et al. (2025), Zheng et al. (2025), Yao et al. (2025), Liu et al. (2025), Qi et al. (2025), Ma et al. (2025), Qi, Zhou et al. (2026), Marek &amp; Ryabinin (2026)</div></div>
 
 **总览：每种 IS 方法都要选一个 ratio、一个层级、一条处理大 ratio 的规则，以及一个 trust region 中心。**
@@ -13288,7 +13288,7 @@ $$\rho_{\text{seq}}(y) = \prod_{t=1}^{T} \frac{p(y_t \mid y_{<t})}{q(y_t \mid y_
 
 
 ---
-## 3 · Off-policy 样本：IS 变体与路由回放 (4)
+## 3 · 训练与推理不一致 (4)
 <div class="sfoot"><div class="cite">Yao et al. (2025). Your Efficient RL Framework Secretly Brings You Off-Policy RL Training. Blog</div></div>
 
 **TIS：在 $C$ 处截断的逐 token trainer-采样器 IS ratio，搭配仅用 trainer 的 PPO clip。** 在 verl 中，vLLM 采样与 FSDP 训练对相同权重给出的概率不同。
@@ -13301,7 +13301,7 @@ vLLM 采样器 π_infer -> 截断 IS 权重 min(π_train / π_infer, C) :accent 
 
 
 ---
-## 3 · Off-policy 样本：IS 变体与路由回放 (5)
+## 3 · 训练与推理不一致 (5)
 <div class="sfoot"><div class="cite">Marek, Ryabinin (2026). Score Centering Stabilizes Off-policy Reinforcement Learning. arXiv 2609.20807, Table 1</div></div>
 
 **八种 IS 变体共用同一个 REINFORCE 目标，只是截断点不同。** Marek 和 Ryabinin 把它们放在同一个 trainer-采样器 ratio 上比较。
@@ -13321,7 +13321,7 @@ vLLM 采样器 π_infer -> 截断 IS 权重 min(π_train / π_infer, C) :accent 
 
 
 ---
-## 3 · Off-policy 样本：IS 变体与路由回放 (6)
+## 3 · 训练与推理不一致 (6)
 <div class="sfoot"><div class="cite">Ma et al. (2025). R3. arXiv 2510.11370</div></div>
 
 **R3 routing replay：回放采样器的 MoE 专家选择，直接消除路由不匹配。** SGLang 和 Megatron 对 94% 的 token 在至少一层中选出不同的专家。
@@ -13330,7 +13330,7 @@ vLLM 采样器 π_infer -> 截断 IS 权重 min(π_train / π_infer, C) :accent 
 
 
 ---
-## 3 · Off-policy 样本：MoE 路由回放的工程设计 (7)
+## 3 · 训练与推理不一致：MoE 路由回放 (7)
 <div class="sfoot"><div class="cite">Ma et al. (2025). R3. arXiv 2510.11370 · DeepSeek-V3.2 (Keep Routing) · Zheng et al. (2025). GSPO · Aghajohari et al. (2026). Sampler Replay</div><div class="bridge">下一页：<a href="#sl-k3-kl0">能否从系统层面彻底消除训练-推理不匹配？→ KL0</a></div></div>
 
 **为什么 MoE 有独有的 Off-policy 难题？** 稠密模型只有连续数值漂移；MoE 每层的 Top-$k$ 路由是**离散硬切换**——BF16 归约顺序、EP/TP 切分差异或 1 步权重陈旧导致的微小 logit 抖动，就会触发**换专家**（94% token 至少在一层翻盘），使激活与 log-prob 阶跃跳变、IS 权重瞬间爆炸。
@@ -13347,7 +13347,7 @@ vLLM 采样器 π_infer -> 截断 IS 权重 min(π_train / π_infer, C) :accent 
 
 ---
 id: k3-kl0
-## 3b · 零训练-推理不匹配：KL0 (1)
+## 3b · 零差异：KL0 (1)
 <div class="sfoot"><div class="cite">Thinking Machines Lab (Dec 14, 2026). Zero Train-Inference Mismatch on Tinker. thinkingmachines.ai/news/zero-train-inference-mismatch</div></div>
 
 **与其只用算法修补 `KL > 0`，不如让 trainer 与 sampler 在位级完全一致（KL0）：** 浮点非结合性会因 batch 切分改变归约顺序；消除这种差异后，KL0 不只是稳定 RL，更成为基础设施正确性的精确探针。
@@ -13356,7 +13356,7 @@ id: k3-kl0
 
 
 ---
-## 3b · 零训练-推理不匹配：KL0 (2)
+## 3b · 零差异：KL0 (2)
 <div class="sfoot"><div class="cite">Thinking Machines Lab (Dec 14, 2026). Zero Train-Inference Mismatch on Tinker. thinkingmachines.ai/news/zero-train-inference-mismatch</div><div class="bridge">下一页：<a href="#sl-k3-sc">无法做到位级一致时，如何从梯度公式根治漂移？→ Score Centering</a></div></div>
 
 **KL0 实际抓出的四类隐蔽基础设施 Bug（全栈均有踩坑）：**
