@@ -5215,7 +5215,7 @@ $$\text{Drop Critic } V_\phi:\quad \hat{A}_t^{\text{GAE}}(V_\phi)\;\longmapsto\;
 
 ---
 id: k3-2
-## The GRPO pipeline: rollout, reward, advantage, loss, update (1)
+## GRPO (1)
 <div class="sfoot"><div class="cite">Shao et al. (2024). DeepSeekMath, arXiv 2402.03300</div></div>
 
 **One GRPO step: sample, check, compare, update, sync.** Two copies of the same model work in a loop. An inference engine writes answers fast; a trainer computes the gradient. After each update the trainer's weights go back to the engine.
@@ -5226,7 +5226,7 @@ id: k3-2
 - The engine and the trainer compute probabilities with different kernels, so their log-probs for the same token differ slightly (step 3).
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (2)
+## GRPO (2)
 <div class="sfoot"><div class="cite">Yu et al. (2025), DAPO, arXiv 2503.14476</div></div>
 
 **What one rollout stores.** RL has no dataset of answers, only prompts and a checker. Every answer that the engine writes becomes one training record.
@@ -5242,7 +5242,7 @@ id: k3-2
 - Sample at temperature 1 with no top-p or top-k cut, so that answers follow π itself. Other settings change the distribution that the gradient formula assumes.
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (3)
+## GRPO (3)
 <div class="sfoot"><div class="cite">Minimal PyTorch implementation, ours</div></div>
 
 **From a padded batch to one log-prob per sampled token.** The trainer pads every finished rollout to length $L$, giving token ids of shape $[B, L]$. One forward pass, like a prefill, scores every position at once and keeps the graph for the backward pass. The model returns a distribution over the whole vocabulary at each position, but the loss needs only the probability of the token that was actually sampled.
@@ -5254,7 +5254,7 @@ id: k3-2
 - `gather` picks, at every position, the log-prob of the token id that the sampler chose.
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (4)
+## GRPO (4)
 <div class="sfoot"><div class="cite">Williams (1992). REINFORCE · minimal PyTorch, ours</div></div>
 
 **REINFORCE in five lines: mask, sum, center, multiply, backpropagate.** While assembling a rollout, the sampler records where each token came from and builds a mask of shape $[B, L]$: 1 for tokens the model wrote (reasoning, tool calls, the answer), 0 for the prompt, tool results and padding.
@@ -5267,7 +5267,7 @@ id: k3-2
 - The next pages change three things: the baseline becomes each prompt's group mean, the sum over tokens becomes an average, and a ratio with a clip lets slightly old samples be reused.
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (5)
+## GRPO (5)
 <div class="sfoot"><div class="cite">Williams (1992). REINFORCE · Schulman et al. (2017). Proximal Policy Optimization Algorithms. arXiv 1707.06347</div></div>
 
 **How a 0/1 reward becomes a gradient: ratio and clip.** Raise the probability of answers that scored above a baseline and lower the others. PPO adds a ratio so that slightly old samples can be reused, and a clip so that no token moves too far in one update.
@@ -5282,7 +5282,7 @@ $$J_{\text{clip}}=\mathbb E\Big[\min\big(\rho_t A_t,\ \mathrm{clip}(\rho_t,1-\va
 
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (6)
+## GRPO (6)
 <div class="sfoot"><div class="cite">Shao et al. (2024). DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open LMs. arXiv 2402.03300</div></div>
 
 **GRPO: the group's mean reward is the baseline.** The baseline $b$ is the group's mean reward, as in the one-step example, so no value model is needed.
@@ -5295,7 +5295,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (7)
+## GRPO (7)
 <div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence. Blog, joschu.net/blog/kl-approx.html</div></div>
 
 **The KL penalty is estimated from one sampled token: k1, k2, k3.** The exact KL at a position, $\sum_v \pi_\theta(v)\log\frac{\pi_\theta(v)}{\pi_{\text{ref}}(v)}$, needs both full distributions over about 150K tokens at every position. Trainers instead use only the token that was sampled. With $r=\pi_{\text{ref}}(y)/\pi_\theta(y)$ there are three standard estimates.
@@ -5303,7 +5303,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 <figure class="dg wide draw"><svg viewBox="0 0 1100 340" xmlns="http://www.w3.org/2000/svg"><line x1="80" y1="195" x2="640" y2="195" class="ax"/><line x1="391" y1="18" x2="391" y2="318" class="ax"/><text x="80" y="217" class="sm mu" text-anchor="middle">-2</text><text x="236" y="217" class="sm mu" text-anchor="middle">-1</text><text x="547" y="217" class="sm mu" text-anchor="middle">1</text><text x="383" y="268" class="sm mu" text-anchor="end">-1</text><text x="383" y="132" class="sm mu" text-anchor="end">1</text><text x="383" y="64" class="sm mu" text-anchor="end">2</text><text x="90" y="284" class="sm mu" text-anchor="start">x-axis: log r = log π_ref − log π_θ</text><g data-ov="1-"><path d="M80.0,58.9 L84.7,61.0 L89.3,63.0 L94.0,65.0 L98.7,67.1 L103.3,69.1 L108.0,71.2 L112.7,73.2 L117.3,75.3 L122.0,77.3 L126.7,79.4 L131.3,81.4 L136.0,83.5 L140.7,85.5 L145.3,87.5 L150.0,89.6 L154.7,91.6 L159.3,93.7 L164.0,95.7 L168.7,97.8 L173.3,99.8 L178.0,101.9 L182.7,103.9 L187.3,106.0 L192.0,108.0 L196.7,110.0 L201.3,112.1 L206.0,114.1 L210.7,116.2 L215.3,118.2 L220.0,120.3 L224.7,122.3 L229.3,124.4 L234.0,126.4 L238.7,128.5 L243.3,130.5 L248.0,132.5 L252.7,134.6 L257.3,136.6 L262.0,138.7 L266.7,140.7 L271.3,142.8 L276.0,144.8 L280.7,146.9 L285.3,148.9 L290.0,151.0 L294.7,153.0 L299.3,155.0 L304.0,157.1 L308.7,159.1 L313.3,161.2 L318.0,163.2 L322.7,165.3 L327.3,167.3 L332.0,169.4 L336.7,171.4 L341.3,173.5 L346.0,175.5 L350.7,177.5 L355.3,179.6 L360.0,181.6 L364.7,183.7 L369.3,185.7 L374.0,187.8 L378.7,189.8 L383.3,191.9 L388.0,193.9 L392.7,196.0 L397.3,198.0 L402.0,200.0 L406.7,202.1 L411.3,204.1 L416.0,206.2 L420.7,208.2 L425.3,210.3 L430.0,212.3 L434.7,214.4 L439.3,216.4 L444.0,218.5 L448.7,220.5 L453.3,222.5 L458.0,224.6 L462.7,226.6 L467.3,228.7 L472.0,230.7 L476.7,232.8 L481.3,234.8 L486.0,236.9 L490.7,238.9 L495.3,241.0 L500.0,243.0 L504.7,245.0 L509.3,247.1 L514.0,249.1 L518.7,251.2 L523.3,253.2 L528.0,255.3 L532.7,257.3 L537.3,259.4 L542.0,261.4 L546.7,263.5 L551.3,265.5 L556.0,267.5 L560.7,269.6 L565.3,271.6 L570.0,273.7 L574.7,275.7 L579.3,277.8 L584.0,279.8 L588.7,281.9 L593.3,283.9 L598.0,286.0 L602.7,288.0 L607.3,290.0 L612.0,292.1 L616.7,294.1 L621.3,296.2 L626.0,298.2 L630.7,300.3 L635.3,302.3 L640.0,304.4" class="cv warn"/><line x1="690" y1="40" x2="720" y2="40" class="cv warn"/><text x="730" y="46" class="lb" text-anchor="start">k1 = −log r</text><text x="730" y="70" class="sm mu" text-anchor="start">unbiased, but negative for half the samples</text></g><g data-ov="2-"><path d="M80.0,58.9 L84.7,63.0 L89.3,67.0 L94.0,70.9 L98.7,74.8 L103.3,78.6 L108.0,82.3 L112.7,86.0 L117.3,89.7 L122.0,93.2 L126.7,96.8 L131.3,100.2 L136.0,103.6 L140.7,106.9 L145.3,110.2 L150.0,113.4 L154.7,116.5 L159.3,119.6 L164.0,122.6 L168.7,125.6 L173.3,128.5 L178.0,131.3 L182.7,134.1 L187.3,136.8 L192.0,139.4 L196.7,142.0 L201.3,144.5 L206.0,147.0 L210.7,149.4 L215.3,151.7 L220.0,154.0 L224.7,156.2 L229.3,158.4 L234.0,160.5 L238.7,162.5 L243.3,164.5 L248.0,166.4 L252.7,168.3 L257.3,170.1 L262.0,171.8 L266.7,173.5 L271.3,175.1 L276.0,176.6 L280.7,178.1 L285.3,179.5 L290.0,180.9 L294.7,182.2 L299.3,183.4 L304.0,184.6 L308.7,185.7 L313.3,186.8 L318.0,187.7 L322.7,188.7 L327.3,189.5 L332.0,190.3 L336.7,191.1 L341.3,191.8 L346.0,192.4 L350.7,193.0 L355.3,193.5 L360.0,193.9 L364.7,194.3 L369.3,194.6 L374.0,194.9 L378.7,195.1 L383.3,195.2 L388.0,195.3 L392.7,195.3 L397.3,195.2 L402.0,195.1 L406.7,194.9 L411.3,194.7 L416.0,194.4 L420.7,194.0 L425.3,193.6 L430.0,193.1 L434.7,192.6 L439.3,192.0 L444.0,191.3 L448.7,190.6 L453.3,189.8 L458.0,189.0 L462.7,188.1 L467.3,187.1 L472.0,186.1 L476.7,185.0 L481.3,183.8 L486.0,182.6 L490.7,181.3 L495.3,180.0 L500.0,178.6 L504.7,177.1 L509.3,175.6 L514.0,174.0 L518.7,172.3 L523.3,170.6 L528.0,168.9 L532.7,167.0 L537.3,165.1 L542.0,163.2 L546.7,161.2 L551.3,159.1 L556.0,157.0 L560.7,154.8 L565.3,152.5 L570.0,150.2 L574.7,147.8 L579.3,145.4 L584.0,142.9 L588.7,140.3 L593.3,137.7 L598.0,135.0 L602.7,132.2 L607.3,129.4 L612.0,126.5 L616.7,123.6 L621.3,120.6 L626.0,117.5 L630.7,114.4 L635.3,111.2 L640.0,108.0" class="cv data"/><line x1="690" y1="98" x2="720" y2="98" class="cv data"/><text x="730" y="104" class="lb" text-anchor="start">k2 = ½ (log r)²</text><text x="730" y="128" class="sm mu" text-anchor="start">never negative, biased when far apart</text></g><g data-ov="3-"><path d="M80.0,117.9 L84.7,119.6 L89.3,121.4 L94.0,123.1 L98.7,124.9 L103.3,126.6 L108.0,128.3 L112.7,130.0 L117.3,131.7 L122.0,133.4 L126.7,135.1 L131.3,136.8 L136.0,138.4 L140.7,140.1 L145.3,141.7 L150.0,143.3 L154.7,144.9 L159.3,146.5 L164.0,148.1 L168.7,149.6 L173.3,151.2 L178.0,152.7 L182.7,154.2 L187.3,155.7 L192.0,157.2 L196.7,158.7 L201.3,160.1 L206.0,161.6 L210.7,163.0 L215.3,164.4 L220.0,165.8 L224.7,167.1 L229.3,168.4 L234.0,169.8 L238.7,171.0 L243.3,172.3 L248.0,173.6 L252.7,174.8 L257.3,176.0 L262.0,177.1 L266.7,178.3 L271.3,179.4 L276.0,180.5 L280.7,181.5 L285.3,182.5 L290.0,183.5 L294.7,184.5 L299.3,185.4 L304.0,186.3 L308.7,187.2 L313.3,188.0 L318.0,188.8 L322.7,189.5 L327.3,190.3 L332.0,190.9 L336.7,191.5 L341.3,192.1 L346.0,192.7 L350.7,193.2 L355.3,193.6 L360.0,194.0 L364.7,194.3 L369.3,194.6 L374.0,194.9 L378.7,195.1 L383.3,195.2 L388.0,195.3 L392.7,195.3 L397.3,195.2 L402.0,195.1 L406.7,194.9 L411.3,194.7 L416.0,194.4 L420.7,194.0 L425.3,193.5 L430.0,193.0 L434.7,192.3 L439.3,191.6 L444.0,190.8 L448.7,190.0 L453.3,189.0 L458.0,188.0 L462.7,186.8 L467.3,185.6 L472.0,184.2 L476.7,182.8 L481.3,181.2 L486.0,179.6 L490.7,177.8 L495.3,175.9 L500.0,173.9 L504.7,171.7 L509.3,169.5 L514.0,167.1 L518.7,164.6 L523.3,161.9 L528.0,159.1 L532.7,156.1 L537.3,153.0 L542.0,149.7 L546.7,146.3 L551.3,142.7 L556.0,138.9 L560.7,135.0 L565.3,130.9 L570.0,126.5 L574.7,122.0 L579.3,117.3 L584.0,112.4 L588.7,107.3 L593.3,101.9 L598.0,96.3 L602.7,90.5 L607.3,84.5 L612.0,78.2 L616.7,71.7 L621.3,64.8 L626.0,57.8 L630.7,50.4 L635.3,42.8 L640.0,34.8" class="cv good"/><line x1="690" y1="156" x2="720" y2="156" class="cv good"/><text x="730" y="162" class="lb" text-anchor="start">k3 = r − 1 − log r</text><text x="730" y="186" class="sm mu" text-anchor="start">never negative and unbiased</text></g><g data-ov="4-"><text x="690" y="232" class="sm" text-anchor="start">k3 is k1 plus (r − 1), whose average is 0;</text><text x="690" y="256" class="sm accent" text-anchor="start">since log r ≤ r − 1, the sum is never below 0.</text></g></svg><figcaption>Exact curves. Samples y ~ π_θ; KL(π_θ‖π_ref) = average of −log r</figcaption></figure>
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (8)
+## GRPO (8)
 <div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence. Blog · our simulation, 10M samples each</div></div>
 
 **k3 keeps k1's zero bias with k2's low noise.** Schulman's two Gaussian examples. Draw $y$ from the model $\mathcal N(0,1)$, take the reference $\mathcal N(\mu,1)$, and measure each estimator's bias and spread as a multiple of the true KL.
@@ -5331,7 +5331,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 | k3 | 0% | 1.42× | 0% | 1.70× |
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (9)
+## GRPO (9)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477</div></div>
 
 **As a loss term, what matters is each estimator's gradient.** An unbiased estimate of the KL's value does not give an unbiased estimate of its gradient. Autograd on the estimator ignores that the sample itself was drawn from π_θ, so each estimator in the loss pushes toward a different target.
@@ -5352,7 +5352,7 @@ stage: k1 in the reward (InstructGPT, PPO) | correct, through the policy gradien
 :::
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (10)
+## GRPO (10)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477 · App. A–B</div></div>
 
 **The three gradients, step by step.** Goal: $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$ under $y\sim\pi_\theta$. Autograd differentiates only the formula (holding $y$ fixed), using $\nabla\log\pi_\theta=\nabla\pi_\theta/\pi_\theta$ and $\nabla\pi_{\text{ref}}=0$.
@@ -5374,7 +5374,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 :::
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (11)
+## GRPO (11)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477 · our exact check, 6-token softmax</div></div>
 
 **Value-unbiased $\neq$ gradient-unbiased; k2 and k3 swap the two.**
@@ -5403,7 +5403,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 :::
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (12)
+## GRPO (12)
 <div class="sfoot"><div class="cite">Thinking Machines Lab. Tinker docs (losses: stable_reinforce; RL hyperparameters) and tinker-cookbook (rl/metrics.py, rl/train.py, recipes/rl_numerics_check), commit a8e719a</div></div>
 
 **How Tinker uses k1, k2 and k3: three KLs, each placed where its gradient is right.**
@@ -5418,7 +5418,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 - **"KL0"** is not an estimator: it means the sampler and trainer compute bitwise-identical log-probs, so every sampler–trainer metric is exactly 0. Off-policy steps or stale samples make them nonzero again.
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (13)
+## GRPO (13)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477</div></div>
 
 **When the choice matters:** near $\pi_{\text{ref}}$ all three work; far from it, and across tokens, only the right gradient lowers KL.
@@ -5441,7 +5441,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 :::
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (14)
+## GRPO (14)
 <div class="sfoot"><div class="cite">Schulman et al. (2017), arXiv 1707.06347</div></div>
 
 **The update: mini-batches, then a weight sync.** One rollout batch is often split into K mini-batches, with an optimizer step after each. Only the first step uses samples from the current weights.
@@ -5449,7 +5449,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 <figure class="dg vpipe"><svg viewBox="0 0 620 464" xmlns="http://www.w3.org/2000/svg"><defs><marker id="gu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="44" y="6" width="570" height="115" rx="9" class="box"/><circle cx="20" cy="26" r="15" class="num"/><text x="20" y="32" class="sm numt" text-anchor="middle">1</text><text x="58" y="36" class="vl">Fix π_old</text><text x="58" y="62" class="vs">score every rollout once with the</text><text x="58" y="87" class="vs">current weights; these log-probs stay</text><text x="58" y="112" class="vs">fixed for the whole batch</text><path d="M20,44 L20,129" class="ln mu2" marker-end="url(#gu)"/></g><g data-ov="2-"><rect x="44" y="133" width="570" height="90" rx="9" class="box"/><circle cx="20" cy="153" r="15" class="num"/><text x="20" y="159" class="sm numt" text-anchor="middle">2</text><text x="58" y="163" class="vl">Mini-batch k</text><text x="58" y="189" class="vs">forward on the trainer, ratio to π_old,</text><text x="58" y="214" class="vs">clipped loss, backward, optimizer step</text><path d="M20,171 L20,231" class="ln mu2" marker-end="url(#gu)"/></g><g data-ov="3-"><rect x="44" y="235" width="570" height="115" rx="9" class="box"/><circle cx="20" cy="255" r="15" class="num"/><text x="20" y="261" class="sm numt" text-anchor="middle">3</text><text x="58" y="265" class="vl">Repeat for k = 1 … K</text><text x="58" y="291" class="vs">from the second step on the weights have</text><text x="58" y="316" class="vs">moved, so ratios leave 1 and the clip</text><text x="58" y="341" class="vs">starts to act</text><path d="M20,273 L20,358" class="ln mu2" marker-end="url(#gu)"/></g><g data-ov="4-"><rect x="44" y="362" width="570" height="90" rx="9" class="box"/><circle cx="20" cy="382" r="15" class="num"/><text x="20" y="388" class="sm numt" text-anchor="middle">4</text><text x="58" y="392" class="vl">Sync</text><text x="58" y="418" class="vs">send the new weights to the inference</text><text x="58" y="443" class="vs">engine, then start the next rollout</text></g></svg></figure>
 
 ---
-## The GRPO pipeline: rollout, reward, advantage, loss, update (15)
+## GRPO (15)
 <div class="sfoot"><div class="cite">Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1.1 · Yu et al. (2025), DAPO, arXiv 2503.14476</div></div>
 
 **GRPO in code: the MAI-Thinking-1 objective.**
@@ -11946,7 +11946,7 @@ $$\max_{\theta}\; \mathbb{E}_t\!\left[\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{
 - **工程瓶颈：** 求解硬 KL 约束需要二阶 Fisher/Hessian 向量积 + 共轭梯度，**在大模型上算不起** → 下一页 PPO 改为一阶 Clip。
 
 ---
-## 从 TRPO 到 PPO：Importance Sampling 与 Clip 到底在干嘛？ (2)
+## 从 TRPO 到 PPO：Importance Sampling 与 Clip  (2)
 <div class="sfoot"><div class="cite">Schulman et al. (2017). Proximal Policy Optimization (PPO). arXiv 1707.06347</div></div>
 
 **PPO 用简单的一阶近似复现 TRPO 的信赖域：** ① **Importance Sampling** 让你能把昂贵的 rollout 样本复用多次；② **Clip** 在比率越界时直接把梯度归零，起到类似信赖域的约束作用。
@@ -12049,7 +12049,7 @@ $$\text{去掉 Critic } V_\phi:\quad \hat{A}_t^{\text{GAE}}(V_\phi)\;\longmapsto
 
 ---
 id: k3-2
-## GRPO 流水线：rollout、reward、优势、损失、更新 (1)
+## GRPO (1)
 <div class="sfoot"><div class="cite">Shao et al. (2024). DeepSeekMath, arXiv 2402.03300</div></div>
 
 **GRPO 的一步：采样、检查、比较、更新、同步。** 同一个模型的两份副本在一个循环中工作。推理引擎快速写出答案；训练器计算梯度。每次更新之后，训练器的权重被传回引擎。
@@ -12060,7 +12060,7 @@ id: k3-2
 - 引擎和训练器使用不同的 kernel 计算概率，所以它们对同一个 token 的 log-prob 略有差异（第 3 步）。
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (2)
+## GRPO (2)
 <div class="sfoot"><div class="cite">Yu et al. (2025), DAPO, arXiv 2503.14476</div></div>
 
 **一次 rollout 存储什么。** RL 没有答案数据集，只有 prompt 和检查器。引擎写出的每个答案都成为一条训练记录。
@@ -12076,7 +12076,7 @@ id: k3-2
 - 在温度 1 下采样，不做 top-p 或 top-k 截断，使答案遵循 π 本身。其他设置会改变梯度公式所假设的分布。
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (3)
+## GRPO (3)
 <div class="sfoot"><div class="cite">Minimal PyTorch implementation, ours</div></div>
 
 **从填充后的 batch 到每个采样 token 的一个 log-prob。** 训练器把每条完成的 rollout 填充到长度 $L$，得到形状为 $[B, L]$ 的 token id。一次前向传播（类似 prefill）一次性给所有位置打分，并保留计算图用于反向传播。模型在每个位置都返回整个词表上的分布，但损失只需要实际采样到的那个 token 的概率。
@@ -12088,7 +12088,7 @@ id: k3-2
 - `gather` 在每个位置取出采样器所选 token id 的 log-prob。
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (4)
+## GRPO (4)
 <div class="sfoot"><div class="cite">Williams (1992). REINFORCE · minimal PyTorch, ours</div></div>
 
 **五行 REINFORCE：掩码、求和、中心化、相乘、反向传播。** 组装 rollout 时，采样器记录每个 token 的来源，并构造形状为 $[B, L]$ 的掩码：模型写出的 token（推理、工具调用、答案）为 1，prompt、工具结果和 padding 为 0。
@@ -12100,7 +12100,7 @@ id: k3-2
 - 接下来几页改动三处：baseline 换成每个 prompt 的组均值，对 token 的求和换成平均，再加一个带 clip 的 ratio，使稍旧的样本可以复用。
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (5)
+## GRPO (5)
 <div class="sfoot"><div class="cite">Williams (1992). REINFORCE · Schulman et al. (2017). Proximal Policy Optimization Algorithms. arXiv 1707.06347</div></div>
 
 **0/1 的 reward 如何变成梯度：ratio 与 clip。** 提高得分高于 baseline 的答案的概率，降低其余答案的概率。PPO 加入 ratio，使略微陈旧的样本可以重复使用，并加入 clip，使任何 token 在一次更新中都不会移动太远。
@@ -12115,7 +12115,7 @@ $$J_{\text{clip}}=\mathbb E\Big[\min\big(\rho_t A_t,\ \mathrm{clip}(\rho_t,1-\va
 
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (6)
+## GRPO (6)
 <div class="sfoot"><div class="cite">Shao et al. (2024). DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open LMs. arXiv 2402.03300</div></div>
 
 **GRPO：以组内平均 reward 作为 baseline。** baseline $b$ 就是组内的平均 reward，与单步示例相同，因此不需要价值模型。
@@ -12128,7 +12128,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (7)
+## GRPO (7)
 <div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence. Blog, joschu.net/blog/kl-approx.html</div></div>
 
 **KL 惩罚用一个采样 token 来估计：k1、k2、k3。** 某个位置上的精确 KL，即 $\sum_v \pi_\theta(v)\log\frac{\pi_\theta(v)}{\pi_{\text{ref}}(v)}$，需要在每个位置上取得两个覆盖约 150K 个 token 的完整分布。训练器改为只使用被采样的那个 token。令 $r=\pi_{\text{ref}}(y)/\pi_\theta(y)$，有三种标准估计。
@@ -12136,7 +12136,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 <figure class="dg wide draw"><svg viewBox="0 0 1100 340" xmlns="http://www.w3.org/2000/svg"><line x1="80" y1="195" x2="640" y2="195" class="ax"/><line x1="391" y1="18" x2="391" y2="318" class="ax"/><text x="80" y="217" class="sm mu" text-anchor="middle">-2</text><text x="236" y="217" class="sm mu" text-anchor="middle">-1</text><text x="547" y="217" class="sm mu" text-anchor="middle">1</text><text x="383" y="268" class="sm mu" text-anchor="end">-1</text><text x="383" y="132" class="sm mu" text-anchor="end">1</text><text x="383" y="64" class="sm mu" text-anchor="end">2</text><text x="90" y="284" class="sm mu" text-anchor="start">横轴：log r = log π_ref − log π_θ</text><g data-ov="1-"><path d="M80.0,58.9 L84.7,61.0 L89.3,63.0 L94.0,65.0 L98.7,67.1 L103.3,69.1 L108.0,71.2 L112.7,73.2 L117.3,75.3 L122.0,77.3 L126.7,79.4 L131.3,81.4 L136.0,83.5 L140.7,85.5 L145.3,87.5 L150.0,89.6 L154.7,91.6 L159.3,93.7 L164.0,95.7 L168.7,97.8 L173.3,99.8 L178.0,101.9 L182.7,103.9 L187.3,106.0 L192.0,108.0 L196.7,110.0 L201.3,112.1 L206.0,114.1 L210.7,116.2 L215.3,118.2 L220.0,120.3 L224.7,122.3 L229.3,124.4 L234.0,126.4 L238.7,128.5 L243.3,130.5 L248.0,132.5 L252.7,134.6 L257.3,136.6 L262.0,138.7 L266.7,140.7 L271.3,142.8 L276.0,144.8 L280.7,146.9 L285.3,148.9 L290.0,151.0 L294.7,153.0 L299.3,155.0 L304.0,157.1 L308.7,159.1 L313.3,161.2 L318.0,163.2 L322.7,165.3 L327.3,167.3 L332.0,169.4 L336.7,171.4 L341.3,173.5 L346.0,175.5 L350.7,177.5 L355.3,179.6 L360.0,181.6 L364.7,183.7 L369.3,185.7 L374.0,187.8 L378.7,189.8 L383.3,191.9 L388.0,193.9 L392.7,196.0 L397.3,198.0 L402.0,200.0 L406.7,202.1 L411.3,204.1 L416.0,206.2 L420.7,208.2 L425.3,210.3 L430.0,212.3 L434.7,214.4 L439.3,216.4 L444.0,218.5 L448.7,220.5 L453.3,222.5 L458.0,224.6 L462.7,226.6 L467.3,228.7 L472.0,230.7 L476.7,232.8 L481.3,234.8 L486.0,236.9 L490.7,238.9 L495.3,241.0 L500.0,243.0 L504.7,245.0 L509.3,247.1 L514.0,249.1 L518.7,251.2 L523.3,253.2 L528.0,255.3 L532.7,257.3 L537.3,259.4 L542.0,261.4 L546.7,263.5 L551.3,265.5 L556.0,267.5 L560.7,269.6 L565.3,271.6 L570.0,273.7 L574.7,275.7 L579.3,277.8 L584.0,279.8 L588.7,281.9 L593.3,283.9 L598.0,286.0 L602.7,288.0 L607.3,290.0 L612.0,292.1 L616.7,294.1 L621.3,296.2 L626.0,298.2 L630.7,300.3 L635.3,302.3 L640.0,304.4" class="cv warn"/><line x1="690" y1="40" x2="720" y2="40" class="cv warn"/><text x="730" y="46" class="lb" text-anchor="start">k1 = −log r</text><text x="730" y="70" class="sm mu" text-anchor="start">无偏，但一半样本为负</text></g><g data-ov="2-"><path d="M80.0,58.9 L84.7,63.0 L89.3,67.0 L94.0,70.9 L98.7,74.8 L103.3,78.6 L108.0,82.3 L112.7,86.0 L117.3,89.7 L122.0,93.2 L126.7,96.8 L131.3,100.2 L136.0,103.6 L140.7,106.9 L145.3,110.2 L150.0,113.4 L154.7,116.5 L159.3,119.6 L164.0,122.6 L168.7,125.6 L173.3,128.5 L178.0,131.3 L182.7,134.1 L187.3,136.8 L192.0,139.4 L196.7,142.0 L201.3,144.5 L206.0,147.0 L210.7,149.4 L215.3,151.7 L220.0,154.0 L224.7,156.2 L229.3,158.4 L234.0,160.5 L238.7,162.5 L243.3,164.5 L248.0,166.4 L252.7,168.3 L257.3,170.1 L262.0,171.8 L266.7,173.5 L271.3,175.1 L276.0,176.6 L280.7,178.1 L285.3,179.5 L290.0,180.9 L294.7,182.2 L299.3,183.4 L304.0,184.6 L308.7,185.7 L313.3,186.8 L318.0,187.7 L322.7,188.7 L327.3,189.5 L332.0,190.3 L336.7,191.1 L341.3,191.8 L346.0,192.4 L350.7,193.0 L355.3,193.5 L360.0,193.9 L364.7,194.3 L369.3,194.6 L374.0,194.9 L378.7,195.1 L383.3,195.2 L388.0,195.3 L392.7,195.3 L397.3,195.2 L402.0,195.1 L406.7,194.9 L411.3,194.7 L416.0,194.4 L420.7,194.0 L425.3,193.6 L430.0,193.1 L434.7,192.6 L439.3,192.0 L444.0,191.3 L448.7,190.6 L453.3,189.8 L458.0,189.0 L462.7,188.1 L467.3,187.1 L472.0,186.1 L476.7,185.0 L481.3,183.8 L486.0,182.6 L490.7,181.3 L495.3,180.0 L500.0,178.6 L504.7,177.1 L509.3,175.6 L514.0,174.0 L518.7,172.3 L523.3,170.6 L528.0,168.9 L532.7,167.0 L537.3,165.1 L542.0,163.2 L546.7,161.2 L551.3,159.1 L556.0,157.0 L560.7,154.8 L565.3,152.5 L570.0,150.2 L574.7,147.8 L579.3,145.4 L584.0,142.9 L588.7,140.3 L593.3,137.7 L598.0,135.0 L602.7,132.2 L607.3,129.4 L612.0,126.5 L616.7,123.6 L621.3,120.6 L626.0,117.5 L630.7,114.4 L635.3,111.2 L640.0,108.0" class="cv data"/><line x1="690" y1="98" x2="720" y2="98" class="cv data"/><text x="730" y="104" class="lb" text-anchor="start">k2 = ½ (log r)²</text><text x="730" y="128" class="sm mu" text-anchor="start">恒不为负，两分布相距较远时有偏</text></g><g data-ov="3-"><path d="M80.0,117.9 L84.7,119.6 L89.3,121.4 L94.0,123.1 L98.7,124.9 L103.3,126.6 L108.0,128.3 L112.7,130.0 L117.3,131.7 L122.0,133.4 L126.7,135.1 L131.3,136.8 L136.0,138.4 L140.7,140.1 L145.3,141.7 L150.0,143.3 L154.7,144.9 L159.3,146.5 L164.0,148.1 L168.7,149.6 L173.3,151.2 L178.0,152.7 L182.7,154.2 L187.3,155.7 L192.0,157.2 L196.7,158.7 L201.3,160.1 L206.0,161.6 L210.7,163.0 L215.3,164.4 L220.0,165.8 L224.7,167.1 L229.3,168.4 L234.0,169.8 L238.7,171.0 L243.3,172.3 L248.0,173.6 L252.7,174.8 L257.3,176.0 L262.0,177.1 L266.7,178.3 L271.3,179.4 L276.0,180.5 L280.7,181.5 L285.3,182.5 L290.0,183.5 L294.7,184.5 L299.3,185.4 L304.0,186.3 L308.7,187.2 L313.3,188.0 L318.0,188.8 L322.7,189.5 L327.3,190.3 L332.0,190.9 L336.7,191.5 L341.3,192.1 L346.0,192.7 L350.7,193.2 L355.3,193.6 L360.0,194.0 L364.7,194.3 L369.3,194.6 L374.0,194.9 L378.7,195.1 L383.3,195.2 L388.0,195.3 L392.7,195.3 L397.3,195.2 L402.0,195.1 L406.7,194.9 L411.3,194.7 L416.0,194.4 L420.7,194.0 L425.3,193.5 L430.0,193.0 L434.7,192.3 L439.3,191.6 L444.0,190.8 L448.7,190.0 L453.3,189.0 L458.0,188.0 L462.7,186.8 L467.3,185.6 L472.0,184.2 L476.7,182.8 L481.3,181.2 L486.0,179.6 L490.7,177.8 L495.3,175.9 L500.0,173.9 L504.7,171.7 L509.3,169.5 L514.0,167.1 L518.7,164.6 L523.3,161.9 L528.0,159.1 L532.7,156.1 L537.3,153.0 L542.0,149.7 L546.7,146.3 L551.3,142.7 L556.0,138.9 L560.7,135.0 L565.3,130.9 L570.0,126.5 L574.7,122.0 L579.3,117.3 L584.0,112.4 L588.7,107.3 L593.3,101.9 L598.0,96.3 L602.7,90.5 L607.3,84.5 L612.0,78.2 L616.7,71.7 L621.3,64.8 L626.0,57.8 L630.7,50.4 L635.3,42.8 L640.0,34.8" class="cv good"/><line x1="690" y1="156" x2="720" y2="156" class="cv good"/><text x="730" y="162" class="lb" text-anchor="start">k3 = r − 1 − log r</text><text x="730" y="186" class="sm mu" text-anchor="start">恒不为负且无偏</text></g><g data-ov="4-"><text x="690" y="232" class="sm" text-anchor="start">k3 等于 k1 加上 (r − 1)，后者的均值为 0；</text><text x="690" y="256" class="sm accent" text-anchor="start">由于 log r ≤ r − 1，两者之和恒不小于 0。</text></g></svg><figcaption>精确曲线。样本 y ~ π_θ；KL(π_θ‖π_ref) = −log r 的平均值</figcaption></figure>
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (8)
+## GRPO (8)
 <div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence. Blog · our simulation, 10M samples each</div></div>
 
 **k3 保持了 k1 的零偏差，又具有 k2 的低噪声。** 这是 Schulman 的两个 Gaussian 例子。从模型 $\mathcal N(0,1)$ 中采样 $y$，取参考分布 $\mathcal N(\mu,1)$，以真实 KL 的倍数来度量每个估计量的偏差和离散度。
@@ -12164,7 +12164,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 | k3 | 0% | 1.42× | 0% | 1.70× |
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (9)
+## GRPO (9)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477</div></div>
 
 **KL 作为损失项时，起作用的是各估计量的梯度。** 对 KL 的值做无偏估计，并不等于对它的梯度做无偏估计。对估计量做 autograd 时，不会考虑样本本身是从 π_θ 采出来的，因此放进损失的每个估计量会把策略推向不同的目标。
@@ -12185,7 +12185,7 @@ stage: k1 放在 reward 中（InstructGPT、PPO） | 经由策略梯度，结果
 :::
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (10)
+## GRPO (10)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477 · App. A–B</div></div>
 
 **三种梯度，逐步推导。** 目标：在 $y\sim\pi_\theta$ 下求 $\nabla\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$。autograd 固定 $y$ 只对公式求导，用到 $\nabla\log\pi_\theta=\nabla\pi_\theta/\pi_\theta$ 与 $\nabla\pi_{\text{ref}}=0$。
@@ -12207,7 +12207,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 :::
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (11)
+## GRPO (11)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477 · our exact check, 6-token softmax</div></div>
 
 **对值无偏 $\neq$ 对梯度无偏；k2 与 k3 恰好互换。**
@@ -12236,7 +12236,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 :::
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (12)
+## GRPO (12)
 <div class="sfoot"><div class="cite">Thinking Machines Lab. Tinker docs (losses: stable_reinforce; RL hyperparameters) and tinker-cookbook (rl/metrics.py, rl/train.py, recipes/rl_numerics_check), commit a8e719a</div></div>
 
 **Tinker 如何使用 k1、k2 和 k3：三种 KL，各放在其梯度正确的位置。**
@@ -12251,7 +12251,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 - **“KL0”** 不是估计量：它表示采样端与训练端算出的 logprob 逐位相同，因此所有采样端与训练端之间的指标恰好为 0。出现 off-policy 步或陈旧样本后，这些指标会再次变为非零。
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (13)
+## GRPO (13)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477</div></div>
 
 **选择何时重要：** 靠近 $\pi_{\text{ref}}$ 时三者均可；远离参考模型及跨 token 时，只有正确梯度能降低 KL。
@@ -12274,7 +12274,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 :::
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (14)
+## GRPO (14)
 <div class="sfoot"><div class="cite">Schulman et al. (2017), arXiv 1707.06347</div></div>
 
 **更新：mini-batch，然后权重同步。** 一个 rollout batch 常被分成 K 个 mini-batch，每个之后做一次优化器步。只有第一步使用的样本来自当前权重。
@@ -12282,7 +12282,7 @@ $$\mathbb E[\nabla k_3]=\textstyle 0-\sum_y\pi_{\text{ref}}\nabla\log\pi_\theta=
 <figure class="dg vpipe"><svg style="max-height:48cqh" viewBox="0 0 620 464" xmlns="http://www.w3.org/2000/svg"><defs><marker id="gu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="44" y="6" width="570" height="115" rx="9" class="box"/><circle cx="20" cy="26" r="15" class="num"/><text x="20" y="32" class="sm numt" text-anchor="middle">1</text><text x="58" y="36" class="vl">固定 π_old</text><text x="58" y="62" class="vs">用当前权重给每条 rollout 打一次</text><text x="58" y="87" class="vs">分；这些 logprob 在整个 batch</text><text x="58" y="112" class="vs">内保持不变</text><path d="M20,44 L20,129" class="ln mu2" marker-end="url(#gu)"/></g><g data-ov="2-"><rect x="44" y="133" width="570" height="90" rx="9" class="box"/><circle cx="20" cy="153" r="15" class="num"/><text x="20" y="159" class="sm numt" text-anchor="middle">2</text><text x="58" y="163" class="vl">Mini-batch k</text><text x="58" y="189" class="vs">在训练端前向，算与 π_old 的比值，</text><text x="58" y="214" class="vs">clip 后的损失，反向，优化器步</text><path d="M20,171 L20,231" class="ln mu2" marker-end="url(#gu)"/></g><g data-ov="3-"><rect x="44" y="235" width="570" height="115" rx="9" class="box"/><circle cx="20" cy="255" r="15" class="num"/><text x="20" y="261" class="sm numt" text-anchor="middle">3</text><text x="58" y="265" class="vl">对 k = 1 … K 重复</text><text x="58" y="291" class="vs">从第二步起权重已经变化，</text><text x="58" y="316" class="vs">比值离开 1，clip 开始</text><text x="58" y="341" class="vs">起作用</text><path d="M20,273 L20,358" class="ln mu2" marker-end="url(#gu)"/></g><g data-ov="4-"><rect x="44" y="362" width="570" height="90" rx="9" class="box"/><circle cx="20" cy="382" r="15" class="num"/><text x="20" y="388" class="sm numt" text-anchor="middle">4</text><text x="58" y="392" class="vl">同步</text><text x="58" y="418" class="vs">把新权重发给推理引擎，</text><text x="58" y="443" class="vs">然后开始下一轮 rollout</text></g></svg></figure>
 
 ---
-## GRPO 流水线：rollout、reward、优势、损失、更新 (15)
+## GRPO (15)
 <div class="sfoot"><div class="cite">Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1.1 · Yu et al. (2025), DAPO, arXiv 2503.14476</div></div>
 
 **代码中的 GRPO：MAI-Thinking-1 的目标函数。**
