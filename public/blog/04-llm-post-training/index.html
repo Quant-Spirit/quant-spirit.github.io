@@ -6118,11 +6118,66 @@ $$\rho_{\text{seq}}(y) = \prod_{t=1}^{T} \frac{p(y_t \mid y_{<t})}{q(y_t \mid y_
 
 ---
 ## 3 · Train-inference mismatch (4)
+<div class="sfoot"><div class="cite">Fu et al. (2025). AReaL. NeurIPS 2025; arXiv 2505.24298</div></div>
+
+**AReaL (decoupled PPO): decouples the stale policy weight from the PPO trust-region ratio.** Rollout workers keep generating during updates, so samples arrive several versions late.
+
+<figure class="dg"><svg viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" style="max-height:52cqh"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="52" class="lb">rollout workers</text><text x="20" y="74" class="sm mu">inference engine</text><rect x="250" y="38" width="150" height="34" rx="6" class="box"/><text x="325" y="61" class="sm" text-anchor="middle">tokens from θ₅</text><rect x="400" y="38" width="140" height="34" rx="6" class="box accent"/><text x="470" y="61" class="sm" text-anchor="middle">tokens from θ₆</text><text x="250" y="96" class="sm mu">saved while sampling: π<tspan baseline-shift="sub" font-size="72%">old</tspan>, under θ₅ or θ₆</text><line x1="230" y1="200" x2="940" y2="200" class="ax"/><text x="20" y="198" class="lb">trainer</text><text x="20" y="220" class="sm mu">training engine</text><circle cx="250" cy="200" r="8" style="fill:var(--fg)"/><text x="262" y="226" class="sm">θ₅</text><circle cx="400" cy="200" r="8" style="fill:var(--fg)"/><text x="412" y="226" class="sm">θ₆</text><circle cx="550" cy="200" r="8" style="fill:var(--fg)"/><text x="562" y="226" class="sm">θ₇</text><circle cx="700" cy="200" r="8" style="fill:var(--fg)"/><text x="712" y="226" class="sm">θ₈</text><circle cx="900" cy="200" r="8" style="fill:var(--fg)"/><text x="912" y="226" class="sm">θ₉</text><path d="M250,190 L250,112" class="ln mu2" marker-end="url(#ar)"/><path d="M400,190 L400,112" class="ln mu2" marker-end="url(#ar)"/><text x="414" y="140" class="sm mu">new weights after each update;</text><text x="414" y="160" class="sm mu">generation resumes on them</text></g><g data-ov="2-"><path d="M544,55 L566,55" class="ln mu2" marker-end="url(#ar)"/><rect x="570" y="38" width="260" height="34" rx="6" class="box"/><text x="700" y="61" class="sm" text-anchor="middle">buffer: each sample used once</text><path d="M700,76 L700,188" class="ln mu2" marker-end="url(#ar)"/><path d="M254,256 L696,256" class="ln warn" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="475" y="278" class="sm warn" text-anchor="middle">rollout began at θ₅, trained at θ₈: 3 versions stale (must be ≤ η)</text></g><g data-ov="3-"><rect x="20" y="294" width="930" height="122" rx="10" class="box accent"/><text x="36" y="320" class="lb accent">training step θ₈ → θ₉</text><text x="36" y="346" class="sm">① forward with θ₈, no gradient → π<tspan baseline-shift="sub" font-size="72%">prox</tspan>: the trainer's probability at the start of the step</text><text x="36" y="370" class="sm">② gradient steps on π<tspan baseline-shift="sub" font-size="72%">θ</tspan>, with π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">prox</tspan> clipped to 1 ± ε: each update stays close to θ₈</text><text x="36" y="394" class="sm">③ the trainer, per token: w = π<tspan baseline-shift="sub" font-size="72%">prox</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan> (π<tspan baseline-shift="sub" font-size="72%">old</tspan> arrives with the sample), times that token's loss; no gradient</text><path d="M900,292 L900,212" class="ln mu2" marker-end="url(#ar)"/><path d="M900,190 L900,80" class="ln mu2" marker-end="url(#ar)"/><text x="888" y="140" class="sm mu" text-anchor="end">push θ₉</text></g></svg></figure>
+
+**Why two ratios:** ② limits how far this step moves from $\theta_8$; ③ reweights from $\theta_5$ to $\theta_8$. Standard PPO's single ratio $\pi_\theta/\pi_{\text{old}}$ trips on staleness and pulls updates back toward $\theta_5$.
+
+
+---
+## 3 · Train-inference mismatch (5)
+<div class="sfoot"><div class="cite">Fu et al. (2025). AReaL. NeurIPS 2025; arXiv 2505.24298</div></div>
+
+**AReaL (decoupled PPO): split PPO's single ratio into two parts.**
+
+::: columns
+::: col
+**PPO:** one ratio, clipped as a whole
+
+$$\min\big(r_tA_t,\ \mathrm{clip}(r_t,1\pm\varepsilon)A_t\big),\qquad r_t=\frac{\pi_\theta}{\pi_{\text{old}}}$$
+
+**Decoupled PPO:** clip only $u_t$, multiply by $w_t$ {2-}
+
+$$w_t\,\min\big(u_tA_t,\ \mathrm{clip}(u_t,1\pm\varepsilon)A_t\big)$$ {2-}
+
+$$\frac{\pi_\theta}{\pi_{\text{old}}}=\underbrace{\frac{\pi_{\text{prox}}}{\pi_{\text{old}}}}_{w_t:\ \text{where the data came from}}\times\underbrace{\frac{\pi_\theta}{\pi_{\text{prox}}}}_{u_t:\ \text{how far this step moved}}$$ {3-}
+:::
+::: col
+**What $w_t$ does** (toy numbers)
+
+| token | $\pi_{\text{old}}$ (θ₅) | $\pi_{\text{prox}}$ (θ₈) | $w_t$ |
+|---|---:|---:|---:|
+| "Therefore" | 0.5 | 0.25 | 0.5 |
+| "Let me check" | 0.1 | 0.3 | 3 |
+
+- θ₅ wrote "Therefore" twice as often as θ₈ would, so each copy counts half; the second token is under-sampled and counts 3×.
+- With stale data PPO's $r_t$ leaves $1\pm\varepsilon$ before any update; $u_t$ starts at 1.
+- At η = 8 (AIME24): PPO loses 6 points, decoupled PPO about 1.
+:::
+:::
+
+
+---
+## 3 · Train-inference mismatch (6)
+<div class="sfoot"><div class="cite">Zheng et al. (2025). M2PO. arXiv 2510.01161</div></div>
+
+**M2PO: token-level IS against the old sampler that masks tokens with the largest log-ratios.** It trains on rollouts 256 updates old without recomputing $\pi_{\text{prox}}$.
+
+<figure class="dg"><svg viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" style="max-height:49cqh"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="52" class="lb">rollout workers</text><text x="20" y="74" class="sm mu">inference engine</text><rect x="250" y="38" width="290" height="34" rx="6" class="box"/><text x="395" y="61" class="sm" text-anchor="middle">tokens from θ₀</text><text x="250" y="96" class="sm mu">each token's log-prob is saved as it is sampled: π<tspan baseline-shift="sub" font-size="72%">old</tspan></text><line x1="230" y1="200" x2="940" y2="200" class="ax"/><text x="20" y="198" class="lb">trainer</text><text x="20" y="220" class="sm mu">training engine</text><circle cx="250" cy="200" r="8" style="fill:var(--fg)"/><text x="262" y="226" class="sm">θ₀</text><circle cx="400" cy="200" r="8" style="fill:var(--fg)"/><text x="412" y="226" class="sm">θ₁</text><circle cx="550" cy="200" r="8" style="fill:var(--fg)"/><text x="562" y="226" class="sm">…</text><circle cx="700" cy="200" r="8" style="fill:var(--fg)"/><text x="712" y="226" class="sm">θ₂₅₆</text><circle cx="900" cy="200" r="8" style="fill:var(--fg)"/><text x="912" y="226" class="sm">θ₂₅₇</text><path d="M250,190 L250,112" class="ln mu2" marker-end="url(#ar)"/></g><g data-ov="2-"><path d="M544,55 L566,55" class="ln mu2" marker-end="url(#ar)"/><rect x="570" y="38" width="260" height="34" rx="6" class="box"/><text x="700" y="61" class="sm" text-anchor="middle">waits 256 updates</text><path d="M700,76 L700,188" class="ln mu2" marker-end="url(#ar)"/><path d="M254,256 L696,256" class="ln warn" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="475" y="278" class="sm warn" text-anchor="middle">sampled at θ₀, trained at θ₂₅₆: s = 256</text></g><g data-ov="3-"><rect x="560" y="294" width="390" height="122" rx="10" class="box accent"/><text x="576" y="320" class="lb accent">M2PO step θ₂₅₆ → θ₂₅₇</text><text x="576" y="346" class="sm">① r = π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan>: no π<tspan baseline-shift="sub" font-size="72%">prox</tspan>, no clip</text><text x="576" y="370" class="sm">② mask the token with the largest (log r)²,</text><text x="576" y="394" class="sm">    repeat until the batch mean ≤ 0.04</text><path d="M900,292 L900,212" class="ln mu2" marker-end="url(#ar)"/><path d="M900,190 L900,80" class="ln mu2" marker-end="url(#ar)"/><text x="888" y="140" class="sm mu" text-anchor="end">push θ₂₅₇</text></g><g data-ov="4-"><rect x="20" y="300" width="520" height="116" rx="10" class="box warn"/><text x="36" y="326" class="lb warn">GRPO clips π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan> at 1 ± 0.2</text><text x="36" y="352" class="sm">at s = 256 many more tokens leave the band,</text><text x="36" y="376" class="sm">and most of them are high-entropy tokens,</text><text x="36" y="400" class="sm">the ones that carry the learning signal</text></g></svg></figure>
+
+Qwen2.5-Math-7B, best average over 8 math benchmarks: GRPO scores 49.3 with fresh rollouts; with rollouts 256 updates old, GRPO 45.7 and M2PO 48.8.
+
+
+---
+## 3 · Train-inference mismatch (7)
 <div class="sfoot"><div class="cite">Yao et al. (2025). Your Efficient RL Framework Secretly Brings You Off-Policy RL Training. Blog</div></div>
 
 **TIS: per-token trainer-to-sampler IS ratio truncated at $C$, paired with PPO's trainer-only clip.** In verl, vLLM sampling and FSDP training give different probabilities for the same weights.
 
-<figure class="dg"><svg viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" style="max-height:50cqh"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="52" class="lb">rollout workers</text><text x="20" y="74" class="sm mu">inference engine</text><rect x="250" y="38" width="290" height="34" rx="6" class="box"/><text x="395" y="61" class="sm" text-anchor="middle">tokens from θ₈ (vLLM)</text><text x="250" y="96" class="sm mu">vLLM saves each token's log-prob: π<tspan baseline-shift="sub" font-size="72%">infer</tspan></text><line x1="230" y1="200" x2="940" y2="200" class="ax"/><text x="20" y="198" class="lb">trainer</text><text x="20" y="220" class="sm mu">training engine</text><circle cx="250" cy="200" r="8" style="fill:var(--fg)"/><text x="262" y="226" class="sm">θ₈</text><circle cx="900" cy="200" r="8" style="fill:var(--fg)"/><text x="912" y="226" class="sm">θ₉</text><path d="M250,190 L250,112" class="ln mu2" marker-end="url(#ar)"/></g><g data-ov="2-"><path d="M544,55 L566,55" class="ln mu2" marker-end="url(#ar)"/><rect x="570" y="38" width="260" height="34" rx="6" class="box"/><text x="700" y="61" class="sm" text-anchor="middle">batch of answers</text><path d="M700,76 L700,188" class="ln mu2" marker-end="url(#ar)"/><path d="M254,256 L696,256" class="ln mu2" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="475" y="278" class="sm mu" text-anchor="middle">η = 0: sampled and trained with the same θ₈</text><text x="414" y="140" class="sm warn">same θ₈, different numbers:</text><text x="414" y="160" class="sm warn">vLLM's π<tspan baseline-shift="sub" font-size="72%">infer</tspan> ≠ FSDP's π<tspan baseline-shift="sub" font-size="72%">train</tspan></text></g><g data-ov="3-"><rect x="560" y="294" width="390" height="122" rx="10" class="box accent"/><text x="576" y="320" class="lb accent">verl step θ₈ → θ₉</text><text x="576" y="346" class="sm">① FSDP recomputes with θ₈ → π<tspan baseline-shift="sub" font-size="72%">train</tspan></text><text x="576" y="370" class="sm">② PPO clip on π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">train</tspan></text><text x="576" y="394" class="sm">③ weight min(π<tspan baseline-shift="sub" font-size="72%">train</tspan> / π<tspan baseline-shift="sub" font-size="72%">infer</tspan>, C)</text><path d="M900,292 L900,212" class="ln mu2" marker-end="url(#ar)"/><path d="M900,190 L900,80" class="ln mu2" marker-end="url(#ar)"/><text x="888" y="140" class="sm mu" text-anchor="end">push θ₉</text></g><g data-ov="4-"><rect x="20" y="300" width="520" height="116" rx="10" class="box accent"/><text x="36" y="326" class="lb accent">our reading: AReaL's step with η = 0</text><text x="36" y="352" class="sm">the same three probabilities as page 5: π<tspan baseline-shift="sub" font-size="72%">train</tspan> plays π<tspan baseline-shift="sub" font-size="72%">prox</tspan>,</text><text x="36" y="376" class="sm">π<tspan baseline-shift="sub" font-size="72%">infer</tspan> plays π<tspan baseline-shift="sub" font-size="72%">old</tspan>, and the weight π<tspan baseline-shift="sub" font-size="72%">prox</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan></text><text x="36" y="400" class="sm">is capped at C (often 2)</text></g></svg></figure>
+<figure class="dg"><svg viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="52" class="lb">rollout workers</text><text x="20" y="74" class="sm mu">inference engine</text><rect x="250" y="38" width="290" height="34" rx="6" class="box"/><text x="395" y="61" class="sm" text-anchor="middle">tokens from θ₈ (vLLM)</text><text x="250" y="96" class="sm mu">vLLM saves each token's log-prob: π<tspan baseline-shift="sub" font-size="72%">infer</tspan></text><line x1="230" y1="200" x2="940" y2="200" class="ax"/><text x="20" y="198" class="lb">trainer</text><text x="20" y="220" class="sm mu">training engine</text><circle cx="250" cy="200" r="8" style="fill:var(--fg)"/><text x="262" y="226" class="sm">θ₈</text><circle cx="900" cy="200" r="8" style="fill:var(--fg)"/><text x="912" y="226" class="sm">θ₉</text><path d="M250,190 L250,112" class="ln mu2" marker-end="url(#ar)"/></g><g data-ov="2-"><path d="M544,55 L566,55" class="ln mu2" marker-end="url(#ar)"/><rect x="570" y="38" width="260" height="34" rx="6" class="box"/><text x="700" y="61" class="sm" text-anchor="middle">batch of answers</text><path d="M700,76 L700,188" class="ln mu2" marker-end="url(#ar)"/><path d="M254,256 L696,256" class="ln mu2" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="475" y="278" class="sm mu" text-anchor="middle">η = 0: sampled and trained with the same θ₈</text><text x="414" y="140" class="sm warn">same θ₈, different numbers:</text><text x="414" y="160" class="sm warn">vLLM's π<tspan baseline-shift="sub" font-size="72%">infer</tspan> ≠ FSDP's π<tspan baseline-shift="sub" font-size="72%">train</tspan></text></g><g data-ov="3-"><rect x="560" y="294" width="390" height="122" rx="10" class="box accent"/><text x="576" y="320" class="lb accent">verl step θ₈ → θ₉</text><text x="576" y="346" class="sm">① FSDP recomputes with θ₈ → π<tspan baseline-shift="sub" font-size="72%">train</tspan></text><text x="576" y="370" class="sm">② PPO clip on π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">train</tspan></text><text x="576" y="394" class="sm">③ weight min(π<tspan baseline-shift="sub" font-size="72%">train</tspan> / π<tspan baseline-shift="sub" font-size="72%">infer</tspan>, C)</text><path d="M900,292 L900,212" class="ln mu2" marker-end="url(#ar)"/><path d="M900,190 L900,80" class="ln mu2" marker-end="url(#ar)"/><text x="888" y="140" class="sm mu" text-anchor="end">push θ₉</text></g><g data-ov="4-"><rect x="20" y="300" width="520" height="116" rx="10" class="box accent"/><text x="36" y="326" class="lb accent">our reading: AReaL's step with η = 0</text><text x="36" y="352" class="sm">the same three probabilities as page 5: π<tspan baseline-shift="sub" font-size="72%">train</tspan> plays π<tspan baseline-shift="sub" font-size="72%">prox</tspan>,</text><text x="36" y="376" class="sm">π<tspan baseline-shift="sub" font-size="72%">infer</tspan> plays π<tspan baseline-shift="sub" font-size="72%">old</tspan>, and the weight π<tspan baseline-shift="sub" font-size="72%">prox</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan></text><text x="36" y="400" class="sm">is capped at C (often 2)</text></g></svg></figure>
 
 ::: flow
 vLLM sampler π_infer -> clipped IS weight min(π_train / π_infer, C) :accent -> FSDP trainer PPO clip π_θ / π_old :good
@@ -6130,7 +6185,7 @@ vLLM sampler π_infer -> clipped IS weight min(π_train / π_infer, C) :accent -
 
 
 ---
-## 3 · Train-inference mismatch (5)
+## 3 · Train-inference mismatch (8)
 <div class="sfoot"><div class="cite">Marek, Ryabinin (2026). Score Centering Stabilizes Off-policy Reinforcement Learning. arXiv 2609.20807, Table 1</div></div>
 
 **Eight IS variants share one REINFORCE objective and differ in their cut-offs.** Marek and Ryabinin put them on a common trainer-to-sampler ratio.
@@ -6150,7 +6205,7 @@ vLLM sampler π_infer -> clipped IS weight min(π_train / π_infer, C) :accent -
 
 
 ---
-## 3 · Train-inference mismatch (6)
+## 3 · Train-inference mismatch (9)
 <div class="sfoot"><div class="cite">Ma et al. (2025). R3. arXiv 2510.11370</div></div>
 
 **R3 routing replay: replaying the sampler's MoE expert choices removes routing mismatch directly.** SGLang and Megatron pick different experts for 94% of tokens in at least one layer.
@@ -6159,7 +6214,7 @@ vLLM sampler π_infer -> clipped IS weight min(π_train / π_infer, C) :accent -
 
 
 ---
-## 3 · Train-inference mismatch: MoE routing replay (7)
+## 3 · Train-inference mismatch: MoE routing replay (10)
 <div class="sfoot"><div class="cite">Ma et al. (2025). R3. arXiv 2510.11370 · DeepSeek-V3.2 (Keep Routing) · Zheng et al. (2025). GSPO · Aghajohari et al. (2026). Sampler Replay</div><div class="bridge">Next: <a href="#sl-k3-kl0">Can we eliminate train-inference mismatch at the systems layer? → KL0</a></div></div>
 
 **Why MoE faces a unique off-policy challenge:** Dense models only suffer continuous numerical drift; MoE top-$k$ routing is a **discrete hard switch**—tiny BF16 reduction differences, EP/TP sharding, or 1-step staleness flip expert selection (94% of tokens diverge in at least one layer), causing step-function jumps in activations/log-probs and exploding IS ratios.
@@ -13274,7 +13329,6 @@ $$\rho_{\text{seq}}(y) = \prod_{t=1}^{T} \frac{p(y_t \mid y_{<t})}{q(y_t \mid y_
 ## 3 · 训练与推理不一致 (3)
 <div class="sfoot"><div class="cite">Synthesis across Fu et al. (2025), Zheng et al. (2025), Yao et al. (2025), Liu et al. (2025), Qi et al. (2025), Ma et al. (2025), Qi, Zhou et al. (2026), Marek &amp; Ryabinin (2026)</div></div>
 
-**总览：每种 IS 方法都要选一个 ratio、一个层级、一条处理大 ratio 的规则，以及一个 trust region 中心。**
 
 | 方法 | Ratio 的分布对 | 层级 | 大 ratio 处理 | Trust region 中心 |
 |---|---|---|---|---|
@@ -13289,11 +13343,66 @@ $$\rho_{\text{seq}}(y) = \prod_{t=1}^{T} \frac{p(y_t \mid y_{<t})}{q(y_t \mid y_
 
 ---
 ## 3 · 训练与推理不一致 (4)
+<div class="sfoot"><div class="cite">Fu et al. (2025). AReaL. NeurIPS 2025; arXiv 2505.24298</div></div>
+
+**AReaL（解耦 PPO）：把陈旧 policy 的权重与 PPO 的 trust region ratio 解耦。** rollout worker 在更新期间持续生成，所以样本到达时已落后好几个版本。
+
+<figure class="dg"><svg viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" style="max-height:52cqh"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="52" class="lb">rollout worker</text><text x="20" y="74" class="sm mu">推理引擎</text><rect x="250" y="38" width="150" height="34" rx="6" class="box"/><text x="325" y="61" class="sm" text-anchor="middle">θ₅ 生成的 token</text><rect x="400" y="38" width="140" height="34" rx="6" class="box accent"/><text x="470" y="61" class="sm" text-anchor="middle">θ₆ 生成的 token</text><text x="250" y="96" class="sm mu">采样时保存：π<tspan baseline-shift="sub" font-size="72%">old</tspan>，即 θ₅ 或 θ₆ 下的概率</text><line x1="230" y1="200" x2="940" y2="200" class="ax"/><text x="20" y="198" class="lb">trainer</text><text x="20" y="220" class="sm mu">训练引擎</text><circle cx="250" cy="200" r="8" style="fill:var(--fg)"/><text x="262" y="226" class="sm">θ₅</text><circle cx="400" cy="200" r="8" style="fill:var(--fg)"/><text x="412" y="226" class="sm">θ₆</text><circle cx="550" cy="200" r="8" style="fill:var(--fg)"/><text x="562" y="226" class="sm">θ₇</text><circle cx="700" cy="200" r="8" style="fill:var(--fg)"/><text x="712" y="226" class="sm">θ₈</text><circle cx="900" cy="200" r="8" style="fill:var(--fg)"/><text x="912" y="226" class="sm">θ₉</text><path d="M250,190 L250,112" class="ln mu2" marker-end="url(#ar)"/><path d="M400,190 L400,112" class="ln mu2" marker-end="url(#ar)"/><text x="414" y="140" class="sm mu">每次更新后推送新权重，</text><text x="414" y="160" class="sm mu">生成在新权重上继续</text></g><g data-ov="2-"><path d="M544,55 L566,55" class="ln mu2" marker-end="url(#ar)"/><rect x="570" y="38" width="260" height="34" rx="6" class="box"/><text x="700" y="61" class="sm" text-anchor="middle">缓冲区：每个样本只用一次</text><path d="M700,76 L700,188" class="ln mu2" marker-end="url(#ar)"/><path d="M254,256 L696,256" class="ln warn" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="475" y="278" class="sm warn" text-anchor="middle">rollout 从 θ₅ 开始，在 θ₈ 时被训练：落后 3 个版本（须 ≤ η）</text></g><g data-ov="3-"><rect x="20" y="294" width="930" height="122" rx="10" class="box accent"/><text x="36" y="320" class="lb accent">一个训练 step：θ₈ → θ₉</text><text x="36" y="346" class="sm">① 用 θ₈ 前向一次，不求梯度 → π<tspan baseline-shift="sub" font-size="72%">prox</tspan>：本 step 开始时 trainer 给出的概率</text><text x="36" y="370" class="sm">② 对 π<tspan baseline-shift="sub" font-size="72%">θ</tspan> 做梯度更新，π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">prox</tspan> 被 clip 在 1 ± ε 内：每次更新都离 θ₈ 不远</text><text x="36" y="394" class="sm">③ 每个 token 乘以 π<tspan baseline-shift="sub" font-size="72%">prox</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan>（不求梯度）：修正样本是用 θ₅ / θ₆ 而非 θ₈ 采的</text><path d="M900,292 L900,212" class="ln mu2" marker-end="url(#ar)"/><path d="M900,190 L900,80" class="ln mu2" marker-end="url(#ar)"/><text x="888" y="140" class="sm mu" text-anchor="end">推送 θ₉</text></g></svg></figure>
+
+**为什么要两个 ratio：** ② 限制这一步离 $\theta_8$ 走多远；③ 把权重从 $\theta_5$ 修正到 $\theta_8$。标准 PPO 只用单个 ratio $\pi_\theta/\pi_{\text{old}}$，会因陈旧而触发 clip，并把更新拉回 $\theta_5$。
+
+
+---
+## 3 · 训练与推理不一致 (5)
+<div class="sfoot"><div class="cite">Fu et al. (2025). AReaL. NeurIPS 2025; arXiv 2505.24298</div></div>
+
+**AReaL（解耦 PPO）：把 PPO 的一个 ratio 拆成两部分。**
+
+::: columns
+::: col
+**PPO：** 一个 ratio，整体 clip
+
+$$\min\big(r_tA_t,\ \mathrm{clip}(r_t,1\pm\varepsilon)A_t\big),\qquad r_t=\frac{\pi_\theta}{\pi_{\text{old}}}$$
+
+**解耦 PPO：** 只 clip $u_t$，再乘以 $w_t$ {2-}
+
+$$w_t\,\min\big(u_tA_t,\ \mathrm{clip}(u_t,1\pm\varepsilon)A_t\big)$$ {2-}
+
+$$\frac{\pi_\theta}{\pi_{\text{old}}}=\underbrace{\frac{\pi_{\text{prox}}}{\pi_{\text{old}}}}_{w_t:\ \text{数据从哪来}}\times\underbrace{\frac{\pi_\theta}{\pi_{\text{prox}}}}_{u_t:\ \text{这一步走多远}}$$ {3-}
+:::
+::: col
+**$w_t$ 做什么**（示意数字）
+
+| token | $\pi_{\text{old}}$（θ₅） | $\pi_{\text{prox}}$（θ₈） | $w_t$ |
+|---|---:|---:|---:|
+| "Therefore" | 0.5 | 0.25 | 0.5 |
+| "Let me check" | 0.1 | 0.3 | 3 |
+
+- θ₅ 写 "Therefore" 的次数是 θ₈ 的两倍，所以每次只算一半；第二个 token 采少了，每次算 3 倍。
+- 数据陈旧时，PPO 的 $r_t$ 还没更新就超出 $1\pm\varepsilon$；$u_t$ 从 1 开始。
+- η = 8 时（AIME24）：PPO 下降 6 个点，解耦 PPO 约 1 个点。
+:::
+:::
+
+
+---
+## 3 · 训练与推理不一致 (6)
+<div class="sfoot"><div class="cite">Zheng et al. (2025). M2PO. arXiv 2510.01161</div></div>
+
+**M2PO：对照旧采样器的 token 级 IS，对 log-ratio 最大的 token 做掩码。** 它用落后 256 次更新的 rollout 训练，不重算 $\pi_{\text{prox}}$。
+
+<figure class="dg"><svg viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" style="max-height:49cqh"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="52" class="lb">rollout worker</text><text x="20" y="74" class="sm mu">推理引擎</text><rect x="250" y="38" width="290" height="34" rx="6" class="box"/><text x="395" y="61" class="sm" text-anchor="middle">θ₀ 生成的 token</text><text x="250" y="96" class="sm mu">每个 token 的 log-prob 在采样时保存：π<tspan baseline-shift="sub" font-size="72%">old</tspan></text><line x1="230" y1="200" x2="940" y2="200" class="ax"/><text x="20" y="198" class="lb">trainer</text><text x="20" y="220" class="sm mu">训练引擎</text><circle cx="250" cy="200" r="8" style="fill:var(--fg)"/><text x="262" y="226" class="sm">θ₀</text><circle cx="400" cy="200" r="8" style="fill:var(--fg)"/><text x="412" y="226" class="sm">θ₁</text><circle cx="550" cy="200" r="8" style="fill:var(--fg)"/><text x="562" y="226" class="sm">…</text><circle cx="700" cy="200" r="8" style="fill:var(--fg)"/><text x="712" y="226" class="sm">θ₂₅₆</text><circle cx="900" cy="200" r="8" style="fill:var(--fg)"/><text x="912" y="226" class="sm">θ₂₅₇</text><path d="M250,190 L250,112" class="ln mu2" marker-end="url(#ar)"/></g><g data-ov="2-"><path d="M544,55 L566,55" class="ln mu2" marker-end="url(#ar)"/><rect x="570" y="38" width="260" height="34" rx="6" class="box"/><text x="700" y="61" class="sm" text-anchor="middle">等待 256 次更新</text><path d="M700,76 L700,188" class="ln mu2" marker-end="url(#ar)"/><path d="M254,256 L696,256" class="ln warn" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="475" y="278" class="sm warn" text-anchor="middle">在 θ₀ 采样，在 θ₂₅₆ 训练：s = 256</text></g><g data-ov="3-"><rect x="560" y="294" width="390" height="122" rx="10" class="box accent"/><text x="576" y="320" class="lb accent">M2PO 的一个 step：θ₂₅₆ → θ₂₅₇</text><text x="576" y="346" class="sm">① r = π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan>：不用 π<tspan baseline-shift="sub" font-size="72%">prox</tspan>，不 clip</text><text x="576" y="370" class="sm">② 对 (log r)² 最大的 token 做掩码，</text><text x="576" y="394" class="sm">    重复，直到 batch 均值 ≤ 0.04</text><path d="M900,292 L900,212" class="ln mu2" marker-end="url(#ar)"/><path d="M900,190 L900,80" class="ln mu2" marker-end="url(#ar)"/><text x="888" y="140" class="sm mu" text-anchor="end">推送 θ₂₅₇</text></g><g data-ov="4-"><rect x="20" y="300" width="520" height="116" rx="10" class="box warn"/><text x="36" y="326" class="lb warn">GRPO 在 1 ± 0.2 处 clip π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan></text><text x="36" y="352" class="sm">s = 256 时，落到区间外的 token 多得多，</text><text x="36" y="376" class="sm">而且大多是高 entropy 的 token，</text><text x="36" y="400" class="sm">正是携带学习信号的那些</text></g></svg></figure>
+
+Qwen2.5-Math-7B，8 个数学 benchmark 的最佳平均分：rollout 新鲜时 GRPO 为 49.3；rollout 落后 256 次更新时，GRPO 为 45.7，M2PO 为 48.8。
+
+
+---
+## 3 · 训练与推理不一致 (7)
 <div class="sfoot"><div class="cite">Yao et al. (2025). Your Efficient RL Framework Secretly Brings You Off-Policy RL Training. Blog</div></div>
 
 **TIS：在 $C$ 处截断的逐 token trainer-采样器 IS ratio，搭配仅用 trainer 的 PPO clip。** 在 verl 中，vLLM 采样与 FSDP 训练对相同权重给出的概率不同。
 
-<figure class="dg"><svg viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" style="max-height:50cqh"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="52" class="lb">rollout worker</text><text x="20" y="74" class="sm mu">推理引擎</text><rect x="250" y="38" width="290" height="34" rx="6" class="box"/><text x="395" y="61" class="sm" text-anchor="middle">θ₈ 生成的 token（vLLM）</text><text x="250" y="96" class="sm mu">vLLM 保存每个 token 的 log-prob：π<tspan baseline-shift="sub" font-size="72%">infer</tspan></text><line x1="230" y1="200" x2="940" y2="200" class="ax"/><text x="20" y="198" class="lb">trainer</text><text x="20" y="220" class="sm mu">训练引擎</text><circle cx="250" cy="200" r="8" style="fill:var(--fg)"/><text x="262" y="226" class="sm">θ₈</text><circle cx="900" cy="200" r="8" style="fill:var(--fg)"/><text x="912" y="226" class="sm">θ₉</text><path d="M250,190 L250,112" class="ln mu2" marker-end="url(#ar)"/></g><g data-ov="2-"><path d="M544,55 L566,55" class="ln mu2" marker-end="url(#ar)"/><rect x="570" y="38" width="260" height="34" rx="6" class="box"/><text x="700" y="61" class="sm" text-anchor="middle">一批回答</text><path d="M700,76 L700,188" class="ln mu2" marker-end="url(#ar)"/><path d="M254,256 L696,256" class="ln mu2" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="475" y="278" class="sm mu" text-anchor="middle">η = 0：用同一个 θ₈ 采样和训练</text><text x="414" y="140" class="sm warn">同一个 θ₈，数值不同：</text><text x="414" y="160" class="sm warn">vLLM 的 π<tspan baseline-shift="sub" font-size="72%">infer</tspan> ≠ FSDP 的 π<tspan baseline-shift="sub" font-size="72%">train</tspan></text></g><g data-ov="3-"><rect x="560" y="294" width="390" height="122" rx="10" class="box accent"/><text x="576" y="320" class="lb accent">verl 的一个 step：θ₈ → θ₉</text><text x="576" y="346" class="sm">① FSDP 用 θ₈ 重算 → π<tspan baseline-shift="sub" font-size="72%">train</tspan></text><text x="576" y="370" class="sm">② 对 π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">train</tspan> 做 PPO clip</text><text x="576" y="394" class="sm">③ 乘以 min(π<tspan baseline-shift="sub" font-size="72%">train</tspan> / π<tspan baseline-shift="sub" font-size="72%">infer</tspan>, C)</text><path d="M900,292 L900,212" class="ln mu2" marker-end="url(#ar)"/><path d="M900,190 L900,80" class="ln mu2" marker-end="url(#ar)"/><text x="888" y="140" class="sm mu" text-anchor="end">推送 θ₉</text></g><g data-ov="4-"><rect x="20" y="300" width="520" height="116" rx="10" class="box accent"/><text x="36" y="326" class="lb accent">我们的解读：η = 0 时的 AReaL step</text><text x="36" y="352" class="sm">与第 5 页是同样三个概率：π<tspan baseline-shift="sub" font-size="72%">train</tspan> 相当于 π<tspan baseline-shift="sub" font-size="72%">prox</tspan>，</text><text x="36" y="376" class="sm">π<tspan baseline-shift="sub" font-size="72%">infer</tspan> 相当于 π<tspan baseline-shift="sub" font-size="72%">old</tspan>，权重 π<tspan baseline-shift="sub" font-size="72%">prox</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan></text><text x="36" y="400" class="sm">加了上限 C（常取 2）</text></g></svg></figure>
+<figure class="dg"><svg viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="52" class="lb">rollout worker</text><text x="20" y="74" class="sm mu">推理引擎</text><rect x="250" y="38" width="290" height="34" rx="6" class="box"/><text x="395" y="61" class="sm" text-anchor="middle">θ₈ 生成的 token（vLLM）</text><text x="250" y="96" class="sm mu">vLLM 保存每个 token 的 log-prob：π<tspan baseline-shift="sub" font-size="72%">infer</tspan></text><line x1="230" y1="200" x2="940" y2="200" class="ax"/><text x="20" y="198" class="lb">trainer</text><text x="20" y="220" class="sm mu">训练引擎</text><circle cx="250" cy="200" r="8" style="fill:var(--fg)"/><text x="262" y="226" class="sm">θ₈</text><circle cx="900" cy="200" r="8" style="fill:var(--fg)"/><text x="912" y="226" class="sm">θ₉</text><path d="M250,190 L250,112" class="ln mu2" marker-end="url(#ar)"/></g><g data-ov="2-"><path d="M544,55 L566,55" class="ln mu2" marker-end="url(#ar)"/><rect x="570" y="38" width="260" height="34" rx="6" class="box"/><text x="700" y="61" class="sm" text-anchor="middle">一批回答</text><path d="M700,76 L700,188" class="ln mu2" marker-end="url(#ar)"/><path d="M254,256 L696,256" class="ln mu2" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="475" y="278" class="sm mu" text-anchor="middle">η = 0：用同一个 θ₈ 采样和训练</text><text x="414" y="140" class="sm warn">同一个 θ₈，数值不同：</text><text x="414" y="160" class="sm warn">vLLM 的 π<tspan baseline-shift="sub" font-size="72%">infer</tspan> ≠ FSDP 的 π<tspan baseline-shift="sub" font-size="72%">train</tspan></text></g><g data-ov="3-"><rect x="560" y="294" width="390" height="122" rx="10" class="box accent"/><text x="576" y="320" class="lb accent">verl 的一个 step：θ₈ → θ₉</text><text x="576" y="346" class="sm">① FSDP 用 θ₈ 重算 → π<tspan baseline-shift="sub" font-size="72%">train</tspan></text><text x="576" y="370" class="sm">② 对 π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">train</tspan> 做 PPO clip</text><text x="576" y="394" class="sm">③ 乘以 min(π<tspan baseline-shift="sub" font-size="72%">train</tspan> / π<tspan baseline-shift="sub" font-size="72%">infer</tspan>, C)</text><path d="M900,292 L900,212" class="ln mu2" marker-end="url(#ar)"/><path d="M900,190 L900,80" class="ln mu2" marker-end="url(#ar)"/><text x="888" y="140" class="sm mu" text-anchor="end">推送 θ₉</text></g><g data-ov="4-"><rect x="20" y="300" width="520" height="116" rx="10" class="box accent"/><text x="36" y="326" class="lb accent">我们的解读：η = 0 时的 AReaL step</text><text x="36" y="352" class="sm">与第 4 页是同样三个概率：π<tspan baseline-shift="sub" font-size="72%">train</tspan> 相当于 π<tspan baseline-shift="sub" font-size="72%">prox</tspan>，</text><text x="36" y="376" class="sm">π<tspan baseline-shift="sub" font-size="72%">infer</tspan> 相当于 π<tspan baseline-shift="sub" font-size="72%">old</tspan>，权重 π<tspan baseline-shift="sub" font-size="72%">prox</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan></text><text x="36" y="400" class="sm">加了上限 C（常取 2）</text></g></svg></figure>
 
 ::: flow
 vLLM 采样器 π_infer -> 截断 IS 权重 min(π_train / π_infer, C) :accent -> FSDP trainer PPO clip π_θ / π_old :good
@@ -13301,7 +13410,7 @@ vLLM 采样器 π_infer -> 截断 IS 权重 min(π_train / π_infer, C) :accent 
 
 
 ---
-## 3 · 训练与推理不一致 (5)
+## 3 · 训练与推理不一致 (8)
 <div class="sfoot"><div class="cite">Marek, Ryabinin (2026). Score Centering Stabilizes Off-policy Reinforcement Learning. arXiv 2609.20807, Table 1</div></div>
 
 **八种 IS 变体共用同一个 REINFORCE 目标，只是截断点不同。** Marek 和 Ryabinin 把它们放在同一个 trainer-采样器 ratio 上比较。
@@ -13321,7 +13430,7 @@ vLLM 采样器 π_infer -> 截断 IS 权重 min(π_train / π_infer, C) :accent 
 
 
 ---
-## 3 · 训练与推理不一致 (6)
+## 3 · 训练与推理不一致 (9)
 <div class="sfoot"><div class="cite">Ma et al. (2025). R3. arXiv 2510.11370</div></div>
 
 **R3 routing replay：回放采样器的 MoE 专家选择，直接消除路由不匹配。** SGLang 和 Megatron 对 94% 的 token 在至少一层中选出不同的专家。
@@ -13330,7 +13439,7 @@ vLLM 采样器 π_infer -> 截断 IS 权重 min(π_train / π_infer, C) :accent 
 
 
 ---
-## 3 · 训练与推理不一致：MoE 路由回放 (7)
+## 3 · 训练与推理不一致：MoE 路由回放 (10)
 <div class="sfoot"><div class="cite">Ma et al. (2025). R3. arXiv 2510.11370 · DeepSeek-V3.2 (Keep Routing) · Zheng et al. (2025). GSPO · Aghajohari et al. (2026). Sampler Replay</div><div class="bridge">下一页：<a href="#sl-k3-kl0">能否从系统层面彻底消除训练-推理不匹配？→ KL0</a></div></div>
 
 **为什么 MoE 有独有的 Off-policy 难题？** 稠密模型只有连续数值漂移；MoE 每层的 Top-$k$ 路由是**离散硬切换**——BF16 归约顺序、EP/TP 切分差异或 1 步权重陈旧导致的微小 logit 抖动，就会触发**换专家**（94% token 至少在一层翻盘），使激活与 log-prob 阶跃跳变、IS 权重瞬间爆炸。
