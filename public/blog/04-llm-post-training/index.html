@@ -5182,8 +5182,8 @@ Here $\hat{A}_t^{\text{GAE}}$ comes from a **learned Critic $V_\phi(s_t)$** ($\d
 <div class="tr-grid">
 <div class="tr-box warn">
 <div class="tr-txt"><strong>PPO (learned critic baseline)</strong></div>
-<div class="tr-txt">1. Requires a second policy-sized value model (nearly doubling memory and compute).</div>
-<div class="tr-txt">2. A single 0/1 outcome arrives after thousands of CoT tokens, making per-token value estimation noisy.</div>
+<div class="tr-txt">1. Requires a second policy-sized value model (heavy memory &amp; compute overhead).</div>
+<div class="tr-txt">2. With outcome-only 0/1 rewards, vanilla critics suffer cold-start bias &amp; GAE decay (though fixed critics beat GRPO on long-horizon credit; see <a href="#sl-k3-4">Step 5</a>).</div>
 </div>
 
 <div class="tr-box good">
@@ -11818,11 +11818,9 @@ id: ch3-what
 
 ---
 ## RLVR 如何走到今天
-**简言之：** 算法本身很旧。2024–25 年，去掉价值模型（GRPO）和 reward model（R1），使 RL 的成本低到足以支持长推理。此后多数工作都在修补估计器，或修补给它供数据的系统，而校准过的价值模型又回到了长程 agent 任务中（step 6）。
+2024–25 年，去掉价值模型（GRPO）和 reward model（R1），使 RL 的成本低到足以支持长推理。此后多数工作都在修补估计器，或修补给它供数据的系统，而校准过的价值模型又回到了长程 agent 任务中（step 6）。
 
-<figure class="dg wide"><svg viewBox="0 0 1080 210" xmlns="http://www.w3.org/2000/svg"><line x1="30" y1="70" x2="1050" y2="70" class="ax"/><g data-ov="1-"><circle cx="48" cy="70" r="8" class="dot"/><text x="40" y="44" class="sm mu" text-anchor="start">2017</text><text x="40" y="104" class="lb" text-anchor="start">PPO</text><text x="40" y="130" class="sm" text-anchor="start">ratio 与 clip；</text><text x="40" y="151" class="sm" text-anchor="start">为游戏和机器人</text><text x="40" y="172" class="sm" text-anchor="start">设计</text></g><g data-ov="2-"><circle cx="220" cy="70" r="8" class="dot"/><text x="212" y="44" class="sm mu" text-anchor="start">2022</text><text x="212" y="104" class="lb" text-anchor="start">InstructGPT</text><text x="212" y="130" class="sm" text-anchor="start">PPO 加学习型</text><text x="212" y="151" class="sm" text-anchor="start">reward model</text><text x="212" y="172" class="sm" text-anchor="start">（第 2 章）</text></g><g data-ov="3-"><circle cx="392" cy="70" r="8" class="dot"/><text x="384" y="44" class="sm mu" text-anchor="start">Feb 2024</text><text x="384" y="104" class="lb" text-anchor="start">GRPO</text><text x="384" y="130" class="sm" text-anchor="start">DeepSeekMath：组均值</text><text x="384" y="151" class="sm" text-anchor="start">取代价值</text><text x="384" y="172" class="sm" text-anchor="start">模型</text></g><g data-ov="4-"><circle cx="564" cy="70" r="8" class="dot"/><text x="556" y="44" class="sm mu" text-anchor="start">Jan 2025</text><text x="556" y="104" class="lb accent" text-anchor="start">DeepSeek-R1</text><text x="556" y="130" class="sm" text-anchor="start">仅靠答案检查</text><text x="556" y="151" class="sm" text-anchor="start">就能教会</text><text x="556" y="172" class="sm" text-anchor="start">长推理</text></g><g data-ov="5-"><circle cx="736" cy="70" r="8" class="dot"/><text x="728" y="44" class="sm mu" text-anchor="start">Mar–Jul 2025</text><text x="728" y="104" class="lb" text-anchor="start">各种修补</text><text x="728" y="130" class="sm" text-anchor="start">Dr. GRPO, DAPO,</text><text x="728" y="151" class="sm" text-anchor="start">GSPO, CISPO 修补</text><text x="728" y="172" class="sm" text-anchor="start">估计器</text></g><g data-ov="6-"><circle cx="908" cy="70" r="8" class="dot"/><text x="900" y="44" class="sm mu" text-anchor="start">late 2025–26</text><text x="900" y="104" class="lb" text-anchor="start">系统</text><text x="900" y="130" class="sm" text-anchor="start">异步 rollout、</text><text x="900" y="151" class="sm" text-anchor="start">引擎不匹配、</text><text x="900" y="172" class="sm" text-anchor="start">agent、信用分配</text></g></svg><figcaption>日期为 arXiv 首个版本的日期</figcaption></figure>
 
-- 本章按同样的顺序展开：基本估计器（R1、PPO、GRPO），它的缺陷与修补，off-policy 修正，长程与信用分配，以及 RL 究竟改变了模型的什么。
 
 ---
 id: iv-11
@@ -12043,8 +12041,8 @@ $$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t^
 <div class="tr-grid">
 <div class="tr-box warn">
 <div class="tr-txt"><strong>PPO（带 Critic 估基线）</strong></div>
-<div class="tr-txt">① 必须额外训一个同体量 Value Model（显存与算力近似翻倍）。</div>
-<div class="tr-txt">② 长 CoT 往往几千 token 末尾才给 0/1 奖励，Critic 极难估准中间每步的价值，容易训崩。</div>
+<div class="tr-txt">① 必须额外训一个同体量 Value Model（显存与算力开销显著增加）。</div>
+<div class="tr-txt">② 末尾 0/1 奖励下，朴素 Critic 有冷启动偏差与 GAE 衰减、调参门槛高（但修好后在长程信用分配上反超 GRPO，见<a href="#sl-k3-4">第 5 步</a>）。</div>
 </div>
 
 <div class="tr-box good">
