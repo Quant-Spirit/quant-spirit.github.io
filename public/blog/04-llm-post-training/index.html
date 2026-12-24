@@ -5279,6 +5279,39 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 
 ---
 ## GRPO (4)
+<div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence · Ouyang et al. (2022). InstructGPT, arXiv 2203.02155 · Tang, Munos (2025), arXiv 2506.09477</div></div>
+
+<style>
+.kl-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6em;margin:.45em 0 .5em}
+.kl-c{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.62em .78em;font-size:.9em;line-height:1.48}
+.kl-c.good{border-top-color:var(--good)}.kl-c.warn{border-top-color:var(--warn)}
+.kl-c strong.hd{display:block;margin-bottom:.2em;color:var(--accent)}
+.kl-c.good strong.hd{color:var(--good)}.kl-c.warn strong.hd{color:var(--warn)}
+</style>
+
+**KL divergence and its role: why limit how far the policy moves from the starting model?** KL measures how far the current policy $\pi_\theta$ has drifted from the reference model $\pi_{\text{ref}}$ (usually the SFT model):
+
+$$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}}),\qquad D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}})=\mathbb{E}_{y\sim\pi_\theta}\!\left[\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right]\ge 0$$
+
+<div class="kl-g">
+  <div class="kl-c">
+    <strong class="hd">1 · Prevent collapse &amp; cheating</strong>
+    Optimizing reward alone pushes the model into repetitive templates, language switches, and degraded fluency. A KL penalty keeps updates near <i>π</i><sub>ref</sub>, with optimum <i>π</i>* ∝ <i>π</i><sub>ref</sub> exp(<i>r</i>/<i>β</i>).
+  </div>
+  <div class="kl-c warn">
+    <strong class="hd">2 · Clip vs. KL</strong>
+    <strong>Clip</strong> bounds <strong>this step</strong> relative to <i>π</i><sub>old</sub>; <strong>KL</strong> bounds <strong>cumulative drift</strong> from <i>π</i><sub>ref</sub>—even small steps add up over hundreds of updates.
+  </div>
+  <div class="kl-c good">
+    <strong class="hd">3 · When to keep vs. drop</strong>
+    Learned RMs and RLHF safety alignment <strong>keep</strong> <i>β</i> &gt; 0; rule-based checks (RLVR: DAPO, VC-PPO) are harder to game, so <i>β</i> is often tiny or <strong>0</strong>.
+  </div>
+</div>
+
+- **Asymmetry**: forward $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ covers all high-probability answers (SFT / offline distillation); reverse $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ focuses on high-probability modes with fewer bad guesses (RLHF / on-policy distillation). Next: how to estimate KL from a single sampled token (k1, k2, k3).
+
+---
+## GRPO (5)
 <div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence, joschu.net/blog/kl-approx.html · our simulation, 10M samples each</div></div>
 
 **Single-token KL value estimators: k1, k2, k3 and variance.** Exact KL $\sum_v \pi_\theta(v)\log\frac{\pi_\theta(v)}{\pi_{\text{ref}}(v)}$ needs full ~150K distributions; trainers use only the sampled token ($r=\pi_{\text{ref}}(y)/\pi_\theta(y)$). **k3 keeps k1's zero bias with k2's low noise.**
@@ -5300,39 +5333,6 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 - **Far pair** ($\mu=1$, KL 0.5): k2 overestimates by 25%; k3 stays unbiased and $\ge 0$ (Bregman divergence of log).
 :::
 :::
-
----
-## GRPO (5)
-<div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence · Ouyang et al. (2022). InstructGPT, arXiv 2203.02155 · Tang, Munos (2025), arXiv 2506.09477</div></div>
-
-<style>
-.kl-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6em;margin:.45em 0 .5em}
-.kl-c{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.62em .78em;font-size:.9em;line-height:1.48}
-.kl-c.good{border-top-color:var(--good)}.kl-c.warn{border-top-color:var(--warn)}
-.kl-c strong.hd{display:block;margin-bottom:.2em;color:var(--accent)}
-.kl-c.good strong.hd{color:var(--good)}.kl-c.warn strong.hd{color:var(--warn)}
-</style>
-
-**KL divergence and its role: why limit how far the policy moves from the starting model?** KL measures how far the current policy $\pi_\theta$ has drifted from the reference model $\pi_{\text{ref}}$ (usually the SFT model):
-
-$$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}}),\qquad D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}})=\mathbb{E}_{y\sim\pi_\theta}\!\left[\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right]\ge 0$$
-
-<div class="kl-g">
-  <div class="kl-c">
-    <strong class="hd">1 · Prevent collapse &amp; cheating</strong>
-    Optimizing reward alone pushes the model into repetitive templates, language switches, and degraded fluency. A KL penalty keeps updates near $\pi_{\text{ref}}$, with optimum $\pi^*\propto\pi_{\text{ref}}\exp(r/\beta)$.
-  </div>
-  <div class="kl-c warn">
-    <strong class="hd">2 · Clip vs. KL</strong>
-    <strong>Clip</strong> bounds <strong>this step</strong> relative to $\pi_{\text{old}}$; <strong>KL</strong> bounds <strong>cumulative drift</strong> from $\pi_{\text{ref}}$—even small steps add up over hundreds of updates.
-  </div>
-  <div class="kl-c good">
-    <strong class="hd">3 · When to keep vs. drop</strong>
-    Learned RMs and RLHF safety alignment <strong>keep</strong> $\beta>0$; rule-based checks (RLVR: DAPO, VC-PPO) are harder to game, so $\beta$ is often tiny or <strong>0</strong>.
-  </div>
-</div>
-
-- **Asymmetry**: forward $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ covers all high-probability answers (SFT / offline distillation); reverse $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ focuses on high-probability modes with fewer bad guesses (RLHF / on-policy distillation). Next: what goes wrong when differentiating KL **in the loss**.
 
 ---
 ## GRPO (6)
@@ -12187,6 +12187,39 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 
 ---
 ## GRPO (4)
+<div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence · Ouyang et al. (2022). InstructGPT, arXiv 2203.02155 · Tang, Munos (2025), arXiv 2506.09477</div></div>
+
+<style>
+.kl-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6em;margin:.45em 0 .5em}
+.kl-c{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.62em .78em;font-size:.9em;line-height:1.48}
+.kl-c.good{border-top-color:var(--good)}.kl-c.warn{border-top-color:var(--warn)}
+.kl-c strong.hd{display:block;margin-bottom:.2em;color:var(--accent)}
+.kl-c.good strong.hd{color:var(--good)}.kl-c.warn strong.hd{color:var(--warn)}
+</style>
+
+**KL 散度的定义与作用：为什么要限制策略偏离初始模型？** KL 散度衡量当前策略 $\pi_\theta$ 和参考模型 $\pi_{\text{ref}}$（通常是 SFT 模型）差了多远：
+
+$$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}}),\qquad D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}})=\mathbb{E}_{y\sim\pi_\theta}\!\left[\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right]\ge 0$$
+
+<div class="kl-g">
+  <div class="kl-c">
+    <strong class="hd">① 防止崩塌与作弊</strong>
+    只优化 reward 时，模型容易重复套模板、乱切语言，丢掉正常的表达能力；加上 KL 惩罚可以把更新拉在 <i>π</i><sub>ref</sub> 附近，最优解为 <i>π</i>* ∝ <i>π</i><sub>ref</sub> exp(<i>r</i>/<i>β</i>)。
+  </div>
+  <div class="kl-c warn">
+    <strong class="hd">② 和 Clip 的分工</strong>
+    <strong>Clip</strong> 只管<strong>这一步</strong>相对 <i>π</i><sub>old</sub> 改多少；<strong>KL</strong> 管<strong>累计下来</strong>离 <i>π</i><sub>ref</sub> 飘多远——就算每一步都小，几百步加起来也会跑偏。
+  </div>
+  <div class="kl-c good">
+    <strong class="hd">③ 什么时候留、什么时候删</strong>
+    学出来的 RM 或安全对齐（RLHF）<strong>必须留</strong> <i>β</i> &gt; 0；靠规则直接判对错的任务（RLVR，如 DAPO、VC-PPO）不容易作弊，通常把 <i>β</i> 设很小或直接设为 <strong>0</strong>。
+  </div>
+</div>
+
+- **方向不对称**：前向 $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ 尽量覆盖所有高概率答案（SFT / 离线蒸馏）；反向 $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ 只保高概率、少说胡话（RLHF / on-policy 蒸馏）。下一页讲怎么用单个采样 token 估计它（k1、k2、k3）。
+
+---
+## GRPO (5)
 <div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence, joschu.net/blog/kl-approx.html · our simulation, 10M samples each</div></div>
 
 **单 token KL 值估计量：k1、k2、k3 与方差对比。** 精确 KL $\sum_v \pi_\theta(v)\log\frac{\pi_\theta(v)}{\pi_{\text{ref}}(v)}$ 需完整 ~150K 词表分布；训练器改为只用被采样 token（令 $r=\pi_{\text{ref}}(y)/\pi_\theta(y)$）。**k3 保持了 k1 的零偏差，又兼具 k2 的低噪声。**
@@ -12208,39 +12241,6 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 - **远距**（$\mu=1$，KL 0.5）：k2 高估 25%；k3 仍无偏且恒不为负（log 的 Bregman 散度）。
 :::
 :::
-
----
-## GRPO (5)
-<div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence · Ouyang et al. (2022). InstructGPT, arXiv 2203.02155 · Tang, Munos (2025), arXiv 2506.09477</div></div>
-
-<style>
-.kl-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6em;margin:.45em 0 .5em}
-.kl-c{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.62em .78em;font-size:.9em;line-height:1.48}
-.kl-c.good{border-top-color:var(--good)}.kl-c.warn{border-top-color:var(--warn)}
-.kl-c strong.hd{display:block;margin-bottom:.2em;color:var(--accent)}
-.kl-c.good strong.hd{color:var(--good)}.kl-c.warn strong.hd{color:var(--warn)}
-</style>
-
-**KL 散度的定义与作用：为什么要限制策略偏离初始模型？** KL 散度衡量当前策略 $\pi_\theta$ 和参考模型 $\pi_{\text{ref}}$（通常是 SFT 模型）差了多远：
-
-$$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}}),\qquad D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}})=\mathbb{E}_{y\sim\pi_\theta}\!\left[\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right]\ge 0$$
-
-<div class="kl-g">
-  <div class="kl-c">
-    <strong class="hd">① 防止崩塌与作弊</strong>
-    只优化 reward 时，模型容易重复套模板、乱切语言，丢掉正常的表达能力；加上 KL 惩罚可以把更新拉在 $\pi_{\text{ref}}$ 附近，最优解为 $\pi^*\propto\pi_{\text{ref}}\exp(r/\beta)$。
-  </div>
-  <div class="kl-c warn">
-    <strong class="hd">② 和 Clip 的分工</strong>
-    <strong>Clip</strong> 只管<strong>这一步</strong>相对 $\pi_{\text{old}}$ 改多少；<strong>KL</strong> 管<strong>累计下来</strong>离 $\pi_{\text{ref}}$ 飘多远——就算每一步都小，几百步加起来也会跑偏。
-  </div>
-  <div class="kl-c good">
-    <strong class="hd">③ 什么时候留、什么时候删</strong>
-    学出来的 RM 或安全对齐（RLHF）<strong>必须留</strong> $\beta>0$；靠规则直接判对错的任务（RLVR，如 DAPO、VC-PPO）不容易作弊，通常把 $\beta$ 设很小或直接设为 <strong>0</strong>。
-  </div>
-</div>
-
-- **方向不对称**：前向 $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ 尽量覆盖所有高概率答案（SFT / 离线蒸馏）；反向 $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ 只保高概率、少说胡话（RLHF / on-policy 蒸馏）。下一页讲把它**放进损失**求导时会出什么错。
 
 ---
 ## GRPO (6)
