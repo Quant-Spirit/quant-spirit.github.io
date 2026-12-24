@@ -5877,7 +5877,7 @@ wrong → try another
 
 ---
 id: k3-3
-## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (1)
+## 2 · GRPO variants (1)
 <div class="sfoot"><div class="cite">Papers as listed in the notes</div></div>
 
 **The variants as a family tree: each arrow names the one change.**
@@ -5886,7 +5886,7 @@ id: k3-3
 
 
 ---
-## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (2)
+## 2 · GRPO variants (2)
 <div class="sfoot"><div class="cite">Liu et al. (2025). Understanding R1-Zero-Like Training: A Critical Perspective. COLM 2025; arXiv 2503.20783</div></div>
 
 **Two divisions bias GRPO; Dr. GRPO removes both.** Vanilla GRPO divides by the group standard deviation and averages each answer by its length. The two divisions are independent and cause distinct problems.
@@ -5914,7 +5914,7 @@ $$\underbrace{\frac{A_i}{|y_i|}}_{\text{short+/long−}}\ \text{and}\ \underbrac
 
 
 ---
-## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (3)
+## 2 · GRPO variants (3)
 <div class="sfoot"><div class="cite">Yu et al. (2025). DAPO: An Open-Source LLM Reinforcement Learning System at Scale. arXiv 2503.14476</div></div>
 
 **Entropy collapses because the clip band is too narrow for rare tokens.** In DAPO's GRPO runs on Qwen2.5-32B base, entropy fell fast and the answers in a group became nearly identical.
@@ -5927,7 +5927,7 @@ $$\underbrace{\frac{A_i}{|y_i|}}_{\text{short+/long−}}\ \text{and}\ \underbrac
 
 
 ---
-## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (4)
+## 2 · GRPO variants (4)
 <div class="sfoot"><div class="cite">Yu et al. (2025). DAPO: An Open-Source LLM Reinforcement Learning System at Scale. arXiv 2503.14476</div></div>
 
 **DAPO makes four practical changes on top of GRPO (plus overlong filtering).** Each row lists what changes and what failure mode it targets. Because the paper's ablation is single-run and order-dependent, benchmark numbers are omitted here.
@@ -5941,7 +5941,7 @@ $$\underbrace{\frac{A_i}{|y_i|}}_{\text{short+/long−}}\ \text{and}\ \underbrac
 
 
 ---
-## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (5)
+## 2 · GRPO variants (5)
 <div class="sfoot"><div class="cite">MiniMax (2025). MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention. arXiv 2506.13585</div></div>
 
 **Clipping silences rare tokens: clip the weight, keep the gradient.** CISPO is the weight clip of slide "M and clipping": every token keeps its gradient, and only its importance weight is capped.
@@ -5961,7 +5961,7 @@ $\rho_{i,t}=\pi_\theta/\pi_{\text{old}}$ for token $t$ of answer $y_i$ · sg: st
 
 
 ---
-## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (6)
+## 2 · GRPO variants (6)
 <div class="sfoot"><div class="cite">Zheng et al. (2025). Group Sequence Policy Optimization. arXiv 2507.18071</div></div>
 
 **One-sample token ratios are noise: use one ratio per answer.** GRPO reweights each token by its own probability ratio. Each next-token distribution is sampled only once, so this weight cannot correct the distribution shift and only adds noise. GSPO uses one ratio for the whole answer, because the reward is also given per answer.
@@ -5974,7 +5974,7 @@ $y_i$: the $i$-th answer of $G$ to prompt $x$ · $|y_i|$: its length · $s_i$: t
 
 
 ---
-## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (7)
+## 2 · GRPO variants (7)
 <div class="sfoot"><div class="cite">Tajwar, Zeng et al. (2026). Maximum Likelihood Reinforcement Learning. ICML 2026; arXiv 2602.02710</div></div>
 
 **MaxRL weights prompts as maximum likelihood would.** With a 0/1 reward, RL raises a prompt's pass rate $p$, while maximum likelihood would raise $\log p$, whose gradient divides by $p$ and so weights rarely solved prompts heavily. MaxRL gets close to that weighting by changing one line of GRPO.
@@ -5987,24 +5987,28 @@ $r_i$: reward of answer $i$ · $\bar r$: the group's mean reward, an estimate of
 
 
 ---
-## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (8)
-<div class="sfoot"><div class="cite">Qi, Zhou et al. (2026). Rethinking the Trust Region in LLM RL (DPPO). ICML 2026; arXiv 2602.04879</div></div>
+## 2 · GRPO variants (8)
+<div class="sfoot"><div class="cite">Qi, Zhou et al. (2026). DPPO. ICML 2026; arXiv 2602.04879 · Cai et al. (2026). RIPO. ICML 2026; arXiv 2607.10169</div></div>
 
-**DPPO limits how much probability a token moves.** A ratio band overreacts to rare tokens (DAPO slide) and misses large moves of common ones. DPPO measures how much probability actually moved, and masks a token only when that amount exceeds a threshold δ.
+**DPPO caps how much probability a token moves; RIPO scales the clip band with `π_old`.** A fixed ratio band overreacts to rare tokens (DAPO slide) and misses large moves of common ones. Both adjust the trust region using `π_old` instead of a fixed `[0.8, 1.2]`.
 
 $$M_t=0\ \text{ if }\ \big(A>0,\ \rho_t>1\ \text{or}\ A<0,\ \rho_t<1\big)\ \text{and}\ |\pi_{\text{old}}(y_t|s_t)-\pi_\theta(y_t|s_t)|>\delta$$
 
-$M_t$: 1 keeps token $t$ in the loss, 0 drops it · $\rho_t=\pi_\theta/\pi_{\text{old}}$
+- **DPPO (absolute-move mask):** `10⁻⁴ → 10⁻²` has ratio 100 but barely moves probability, so keep it; `0.99 → 0.80` has ratio 0.81 but moves 0.19, so mask it.
 
-- A token that goes from 10⁻⁴ to 10⁻² has ratio 100 but moves almost no probability. PPO clips it; DPPO keeps it.
-- A token that goes from 0.99 to 0.80 has ratio 0.81 but moves 0.19 of the probability. PPO keeps it; DPPO masks it.
+<div style="margin-top:.55em;padding:.55em .85em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #b5452c;border-radius:6px;font-size:.82em;line-height:1.45">
+  <b>RIPO (scaling the clip band directly)</b>: replaces the loss clip band with <b>1 ± √(<i>δ</i> / <i>π</i><sub>old</sub>)</b>, derived from Fisher information / Riemannian geometry. Like DPPO, <b>rare tokens</b> (small <i>π</i><sub>old</sub>) get a wider band so they are not frozen early, while <b>common tokens</b> (large <i>π</i><sub>old</sub>) get a tighter band so one step cannot move them too far.
+</div>
 
 
 ---
-## 2 · GRPO variants: debiasing, clip-higher & sequence ratios (9)
+id: grpo-cmp
+## 2 · GRPO variants (9)
+<style>#sl-grpo-cmp .tw table td,#sl-grpo-cmp .tw table th{padding:.26em .5em;font-size:.88em}</style>
 <div class="sfoot"><div class="cite">Papers as listed in the notes · Marek, Ryabinin (2026), arXiv 2609.20807, App. B.2</div><div class="bridge">Next: <a href="#sl-k3-5">What happens when async or quantized sampling makes rollouts off-policy?</a></div></div>
 
 **Eight algorithms as settings of the five factors.**
+
 | Algorithm | A | W | Clip or mask | C |
 |---|---|---|---|---|
 | PPO | value model + GAE | token $\rho$ | loss clip $[0.8, 1.2]$ | token mean (common) |
@@ -6013,8 +6017,10 @@ $M_t$: 1 keeps token $t$ in the loss, 0 drops it · $\rho_t=\pi_\theta/\pi_{\tex
 | DAPO | z-score, resample all-equal groups | token $\rho$ | loss clip $[0.8, 1.28]$ | all tokens |
 | GSPO | group z-score | one per answer, $s_i$ | clip $s_i$ in $[0.9997, 1.0004]$ | per answer |
 | CISPO | group z-score | token $r$, capped, detached | none | all tokens |
-| IcePop | group z-score | $r$ times engine ratio $k$ | loss clip on $r$; drop if $k\notin[0.5,5]$ | per answer |
-| RIPO | group z-score | token $\rho$ | loss clip $1\pm\sqrt{\delta/\pi_{\text{old}}}$ | all tokens |
+| IcePop (Sec. 3) | group z-score | $r$ times engine ratio $k$ | loss clip on $r$; drop if $k\notin[0.5,5]$ | per answer |
+| RIPO (prev.) | group z-score | token $\rho$ | loss clip $1\pm\sqrt{\delta/\pi_{\text{old}}}$ | all tokens |
+
+<p style="font-size:.73em;color:#55645b;margin:.3em 0 0"><b>IcePop in one line:</b> drop any token where the train-vs-inference engine probability ratio <i>k</i> = <i>π</i><sub>train</sub> / <i>π</i><sub>infer</sub> falls outside [0.5, 5] (covered in Sec. 3).</p>
 
 
 ---
@@ -12998,7 +13004,7 @@ target = 67
 
 ---
 id: k3-3
-## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (1)
+## 2 · GRPO 变体 (1)
 <div class="sfoot"><div class="cite">Papers as listed in the notes</div></div>
 
 **把变体画成家族树：每个箭头写明改了哪一处。**
@@ -13007,7 +13013,7 @@ id: k3-3
 
 
 ---
-## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (2)
+## 2 · GRPO 变体 (2)
 <div class="sfoot"><div class="cite">Liu et al. (2025). Understanding R1-Zero-Like Training: A Critical Perspective. COLM 2025; arXiv 2503.20783</div></div>
 
 **GRPO 有两处除法会引入偏差，Dr. GRPO 把它们都去掉。** 原始 GRPO 先除以组内标准差，再对每条回答按长度求平均；两处改动彼此独立，分别造成不同的问题。
@@ -13035,7 +13041,7 @@ $$\underbrace{\frac{A_i}{|y_i|}}_{\text{偏短对/长错}}\ \text{与}\ \underbr
 
 
 ---
-## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (3)
+## 2 · GRPO 变体 (3)
 <div class="sfoot"><div class="cite">Yu et al. (2025). DAPO: An Open-Source LLM Reinforcement Learning System at Scale. arXiv 2503.14476</div></div>
 
 **entropy 坍缩，是因为裁剪区间对稀有 token 太窄。**在 DAPO 对 Qwen2.5-32B 基座模型的 GRPO 训练中，entropy 迅速下降，同一组内的回答变得几乎一样。
@@ -13048,10 +13054,10 @@ $$\underbrace{\frac{A_i}{|y_i|}}_{\text{偏短对/长错}}\ \text{与}\ \underbr
 
 
 ---
-## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (4)
+## 2 · GRPO 变体 (4)
 <div class="sfoot"><div class="cite">Yu et al. (2025). DAPO: An Open-Source LLM Reinforcement Learning System at Scale. arXiv 2503.14476</div></div>
 
-**DAPO 在 GRPO 上做了四处实用改进（另加过长过滤）。** 下表按各自针对的问题整理；论文里的消融是单次运行且顺序相关，这里不放具体分数，只看每项改动的作用。
+**DAPO 在 GRPO 上做了四处实用改进（另加过长过滤）。**
 
 | 改进 | 具体做法 | 针对的问题 |
 |---|---|---|
@@ -13062,10 +13068,10 @@ $$\underbrace{\frac{A_i}{|y_i|}}_{\text{偏短对/长错}}\ \text{与}\ \underbr
 
 
 ---
-## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (5)
+## 2 · GRPO 变体 (5)
 <div class="sfoot"><div class="cite">MiniMax (2025). MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention. arXiv 2506.13585</div></div>
 
-**裁剪会让稀有 token 失声：裁剪权重，保留梯度。**CISPO 就是幻灯片 "M and clipping" 中的权重裁剪：每个 token 都保留梯度，只截断它的 importance weight。
+**裁剪会让稀有 token 失声：裁剪权重，保留梯度。**CISPO ：每个 token 都保留梯度，只截断它的 importance weight。
 
 $$J_{\text{CISPO}}=\mathbb E\Big[\frac{1}{\sum_i|y_i|}\sum_i\sum_t\mathrm{sg}\big(\hat\rho_{i,t}\big)\,A_{i,t}\,\log\pi_\theta(y_{i,t}|\cdot)\Big],\qquad \hat\rho_{i,t}=\mathrm{clip}(\rho_{i,t},\,1-\varepsilon_{\text{low}},\,1+\varepsilon_{\text{high}})$$
 
@@ -13082,7 +13088,7 @@ $\rho_{i,t}=\pi_\theta/\pi_{\text{old}}$，针对回答 $y_i$ 的第 $t$ 个 tok
 
 
 ---
-## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (6)
+## 2 · GRPO 变体 (6)
 <div class="sfoot"><div class="cite">Zheng et al. (2025). Group Sequence Policy Optimization. arXiv 2507.18071</div></div>
 
 **只由一个样本得出的 token 比值是噪声：每个回答只用一个比值。**GRPO 用每个 token 自己的概率比值给它重新加权。每个 next-token 分布只被采样一次，所以这个权重无法纠正分布偏移，只会增加噪声。GSPO 对整个回答使用一个比值，因为 reward 也是按回答给出的。
@@ -13095,7 +13101,7 @@ $y_i$：prompt $x$ 的 <i>G</i> 个回答中的第 $i$ 个 · $|y_i|$：其长�
 
 
 ---
-## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (7)
+## 2 · GRPO 变体 (7)
 <div class="sfoot"><div class="cite">Tajwar, Zeng et al. (2026). Maximum Likelihood Reinforcement Learning. ICML 2026; arXiv 2602.02710</div></div>
 
 **MaxRL 按最大似然的方式给 prompt 加权。** 对 0/1 reward，RL 提高的是 prompt 的通过率 <i>p</i>，而最大似然提高的是 $\log p$。后者的梯度要除以 <i>p</i>，所以会给很少被解出的 prompt 很大的权重。MaxRL 只改 GRPO 的一行，就接近了这种加权。
@@ -13108,24 +13114,28 @@ $r_i$：答案 $i$ 的 reward · $\bar r$：组内平均 reward，是 <i>p</i> �
 
 
 ---
-## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (8)
-<div class="sfoot"><div class="cite">Qi, Zhou et al. (2026). Rethinking the Trust Region in LLM RL (DPPO). ICML 2026; arXiv 2602.04879</div></div>
+## 2 · GRPO 变体 (8)
+<div class="sfoot"><div class="cite">Qi, Zhou et al. (2026). DPPO. ICML 2026; arXiv 2602.04879 · Cai et al. (2026). RIPO. ICML 2026; arXiv 2607.10169</div></div>
 
-**DPPO 限制一个 token 的概率能移动多少。** ratio 区间对罕见 token 反应过度（见 DAPO 一页），又会漏掉常见 token 的大幅移动。DPPO 度量概率实际移动了多少，仅当该量超过阈值 δ 时才屏蔽该 token。
+**DPPO 限制一个 token 的概率能移动多少；RIPO 按概率缩放裁剪区间。** 固定 ratio 区间对罕见 token 反应过度（见 DAPO 一页），又会漏掉常见 token 的大幅移动。两者都按 `π_old` 动态调整约束，不再用固定 `[0.8, 1.2]`。
 
 $$M_t=0\ \text{ if }\ \big(A>0,\ \rho_t>1\ \text{or}\ A<0,\ \rho_t<1\big)\ \text{and}\ |\pi_{\text{old}}(y_t|s_t)-\pi_\theta(y_t|s_t)|>\delta$$
 
-$M_t$：1 表示 token $t$ 保留在 loss 中，0 表示丢弃 · $\rho_t=\pi_\theta/\pi_{\text{old}}$
+- **DPPO（绝对差掩码）：** `10⁻⁴ → 10⁻²` ratio 为 100 但概率只动了 ~0.01，保留；`0.99 → 0.80` ratio 为 0.81 但动了 0.19，屏蔽。
 
-- token 概率从 10⁻⁴ 升到 10⁻²，ratio 为 100，但几乎没有移动概率。PPO 会 clip 它；DPPO 保留它。
-- token 概率从 0.99 降到 0.80，ratio 为 0.81，但移动了 0.19 的概率。PPO 保留它；DPPO 屏蔽它。
+<div style="margin-top:.55em;padding:.55em .85em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #b5452c;border-radius:6px;font-size:.82em;line-height:1.45">
+  <b>RIPO（另一条路：随概率缩放 clip 区间）</b>：直接把 loss clip 区间改成 <b>1 ± √(<i>δ</i> / <i>π</i><sub>old</sub>)</b>——来自 Fisher 信息 / 黎曼度量的二阶近似。效果与 DPPO 类似：<b>稀有 token</b>（<i>π</i><sub>old</sub> 小）区间更宽，不会被过早压死；<b>常见 token</b>（<i>π</i><sub>old</sub> 大）区间更窄，防止一次更新把概率拽走太多。
+</div>
 
 
 ---
-## 2 · GRPO 变体：去偏、防坍缩与序列级比率 (9)
+id: grpo-cmp
+## 2 · GRPO 变体 (9)
+<style>#sl-grpo-cmp .tw table td,#sl-grpo-cmp .tw table th{padding:.26em .5em;font-size:.88em}</style>
 <div class="sfoot"><div class="cite">Papers as listed in the notes · Marek, Ryabinin (2026), arXiv 2609.20807, App. B.2</div><div class="bridge">下一页：<a href="#sl-k3-5">异步/量化采样让样本变成 off-policy 怎么办？</a></div></div>
 
 **八种算法，对应五个因素的不同设置。**
+
 | 算法 | A | W | Clip 或掩码 | C |
 |---|---|---|---|---|
 | PPO | 价值模型 + GAE | token $\rho$ | loss clip $[0.8, 1.2]$ | token 均值（常用） |
@@ -13134,8 +13144,10 @@ $M_t$：1 表示 token $t$ 保留在 loss 中，0 表示丢弃 · $\rho_t=\pi_\t
 | DAPO | z-score，重采样全部相同的组 | token $\rho$ | loss clip $[0.8, 1.28]$ | 全部 token |
 | GSPO | 组内 z-score | 每个答案一个，$s_i$ | 将 $s_i$ clip 到 $[0.9997, 1.0004]$ | 按答案 |
 | CISPO | 组内 z-score | token $r$，设上限，detach | 无 | 全部 token |
-| IcePop | 组内 z-score | $r$ 乘以引擎 ratio $k$ | 对 $r$ 做 loss clip；$k\notin[0.5,5]$ 时丢弃 | 按答案 |
-| RIPO | 组内 z-score | token $\rho$ | loss clip $1\pm\sqrt{\delta/\pi_{\text{old}}}$ | 全部 token |
+| IcePop（第 3 节） | 组内 z-score | $r$ 乘以引擎 ratio $k$ | 对 $r$ 做 loss clip；$k\notin[0.5,5]$ 时丢弃 | 按答案 |
+| RIPO（上一页） | 组内 z-score | token $\rho$ | loss clip $1\pm\sqrt{\delta/\pi_{\text{old}}}$ | 全部 token |
+
+<p style="font-size:.73em;color:#55645b;margin:.3em 0 0"><b>IcePop 简述：</b>训练与推理引擎对同一权重算出的概率比值 <i>k</i> = <i>π</i><sub>train</sub> / <i>π</i><sub>infer</sub> 落在 [0.5, 5] 之外时，直接丢掉该 token（详见第 3 节）。</p>
 
 
 ---
