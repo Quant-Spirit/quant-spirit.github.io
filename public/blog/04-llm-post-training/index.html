@@ -5408,8 +5408,20 @@ $$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi
 | loss (`stable_reinforce`) | sampler $q$ to learner $p_\theta$, no reference | k1 (default) or k3, $\beta=0.01$ | yes, and correct here |
 | monitoring | sampler to trainer | `kl_sample_train_v1` = k1, `_v2` = k2 | none |
 
-- **Why k1 is fine in the second row**: tokens come from the sampler $q$, which does not move with $\theta$, so autograd's gradient is the whole gradient: $\mathbb E_q[-\nabla\log p_\theta]=\nabla\mathrm{KL}(q\|p_\theta)$. k1 fails only when samples come from $\pi_\theta$ itself. k3 gives the same expected gradient, with per-token gradient $(r-1)\nabla\log p_\theta$, zero where they agree.
-- **"KL0" is not an estimator**: it means sampler and trainer compute bitwise-identical log-probs, so every sampler–trainer metric is 0. Off-policy steps or stale samples make them nonzero again.
+- **Why `k1` works in the second row: it depends on *who* drew the sample.**
+
+::: columns
+::: col
+**❌ When `k1` fails (samples drawn from $p_\theta$)**
+- Differentiating $\log p_\theta - \log p_{\text{ref}}$ gives $\nabla_\theta\log p_\theta$; in expectation **$p_\theta$ cancels $1/p_\theta$**: $\mathbb{E}_{p_\theta}[\nabla_\theta\log p_\theta]=\sum_y p_\theta\frac{\nabla p_\theta}{p_\theta}=\sum_y\nabla p_\theta=0$.
+- Expected gradient is 0—pure noise.
+:::
+::: col
+**✅ When `k1` works (samples drawn from fixed sampler $q$)**
+- **$q$ does not move with $\theta$**, so $q/p_\theta$ **does not cancel**: $\nabla_\theta\mathrm{KL}(q\|p_\theta)=\mathbb{E}_q[-\nabla_\theta\log p_\theta]$—just cross-entropy pulling $p_\theta$ toward $q$.
+- `k3` ($r=q/p_\theta$) has the same expectation and hits 0 where $q=p_\theta$.
+:::
+:::
 
 ---
 ## GRPO (9)
@@ -12321,8 +12333,20 @@ $$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi
 | 损失（`stable_reinforce`） | 采样端 $q$ 到训练端 $p_\theta$，无参考模型 | k1（默认）或 k3，$\beta=0.01$ | 有，且在这里是正确的 |
 | 监控 | 采样端到训练端 | `kl_sample_train_v1` = k1，`_v2` = k2 | 无 |
 
-- **为什么第二行用 k1 没有问题**：token 采自采样端 $q$，它不随 $\theta$ 变化，所以 autograd 给出的梯度就是完整的梯度：$\mathbb E_q[-\nabla\log p_\theta]=\nabla\mathrm{KL}(q\|p_\theta)$。只有当样本来自 $\pi_\theta$ 本身时，k1 才会失效。k3 的梯度期望相同，逐 token 梯度为 $(r-1)\nabla\log p_\theta$，在两者一致处为零。
-- **“KL0”不是估计量**：它表示采样端与训练端算出的 logprob 逐位相同，因此所有采样端与训练端之间的指标恰好为 0。出现 off-policy 步或陈旧样本后，这些指标会再次变为非零。
+- **为什么第二行用 `k1` 没问题？关键看「样本是谁采的」：**
+
+::: columns
+::: col
+**❌ 之前失效的 `k1`（样本来自 $p_\theta$ 自己）**
+- 对 $\log p_\theta - \log p_{\text{ref}}$ 求导得 $\nabla_\theta\log p_\theta$，求期望时 **$p_\theta$ 和 $1/p_\theta$ 正好约掉**：$\mathbb{E}_{p_\theta}[\nabla_\theta\log p_\theta]=\sum_y p_\theta\frac{\nabla p_\theta}{p_\theta}=\sum_y\nabla p_\theta=0$。
+- 期望梯度为 0，只剩噪声。
+:::
+::: col
+**✅ 这里有效的 `k1`（样本来自固定采样端 $q$）**
+- **$q$ 不随 $\theta$ 变**，$q/p_\theta$ **约不掉**：$\nabla_\theta\mathrm{KL}(q\|p_\theta)=\mathbb{E}_q[-\nabla_\theta\log p_\theta]$，就是普通交叉熵梯度，把 $p_\theta$ 拉向 $q$。
+- 若换 `k3`（$r=q/p_\theta$），期望相同，且在 $q=p_\theta$ 处梯度归 0。
+:::
+:::
 
 ---
 ## GRPO (9)
