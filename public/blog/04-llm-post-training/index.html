@@ -6778,6 +6778,11 @@ $$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}}
 
 $$\hat{V}_{\text{MC}}(s_t) = \frac{1}{K}\sum_{k=1}^K r(\eta_k),\;\; \eta_k \sim \pi_\theta(\cdot \mid s_t), \qquad A(s_t, a_t) = r_t + \gamma \hat{V}_{\text{MC}}(s_{t+1}) - \hat{V}_{\text{MC}}(s_t)$$
 
+<div style="margin:.35em 0 0;padding:.45em .78em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.73em;line-height:1.4">
+  <b style="color:#4f6d8f">How are steps split? (Appendix B heuristics)</b><br>
+  <b>GSM8K</b>: split strictly on newlines <code>\n</code> (one step per line). <b>MATH</b>: ① split on <code>\n</code>, periods, and commas; ② <b>protect math mode</b> so expressions stay intact; ③ if a step exceeds <b>100 characters</b>, subdivide at <code>=</code> inside math mode. Each step boundary branches <i>K</i> continuations; all tokens inside a step share that step's advantage <i>A</i>.
+</div>
+
 
 ---
 ## 5 · Credit assignment (4)
@@ -13869,7 +13874,7 @@ id: k3-7
 ## 5 · 信用分配 (1)
 <div class="sfoot"><div class="cite">Karkar (2026) · VinePPO arXiv 2410.01679 · PRIME arXiv 2502.01456 · VC-PPO arXiv 2503.01491 · RLSD arXiv 2604.03128 · MiMo-V2.6 arXiv 2610.11959</div></div>
 
-**仅看终局对错的 GRPO 会把同一个优势 $+A$ 复制给整条轨迹的每个 token——正确推导与废话绕路被同等强化：**
+**仅看对错的 GRPO 会把同一个优势 $+A$ 复制给整条轨迹的每个 token——正确推导与废话被同等强化：**
 
 <figure class="dg"><svg viewBox="0 0 960 176" xmlns="http://www.w3.org/2000/svg" style="max-height:24cqh">
 <g data-ov="1-">
@@ -14021,6 +14026,11 @@ $$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}}
 </svg></figure>
 
 $$\hat{V}_{\text{MC}}(s_t) = \frac{1}{K}\sum_{k=1}^K r(\eta_k),\;\; \eta_k \sim \pi_\theta(\cdot \mid s_t), \qquad A(s_t, a_t) = r_t + \gamma \hat{V}_{\text{MC}}(s_{t+1}) - \hat{V}_{\text{MC}}(s_t)$$
+
+<div style="margin:.35em 0 0;padding:.45em .78em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.73em;line-height:1.4">
+  <b style="color:#4f6d8f">步骤怎么切分？（原文 Appendix B 启发式规则）</b><br>
+  <b>GSM8K</b>：直接按换行符 <code>\n</code> 切（每行一步）。<b>MATH</b>：① 先按 <code>\n</code>、句号、逗号切自然边界；② <b>保护公式</b>，不拆开数学表达式内部；③ 单步若超过 <b>100 个字符</b>，再在公式里的 <code>=</code> 号处细分。切完后在每步末尾保留前缀重启 <i>K</i> 条续写，同一条步骤内的 token 共享该步优势 <i>A</i>。
+</div>
 
 
 ---
