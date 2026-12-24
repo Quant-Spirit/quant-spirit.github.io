@@ -5313,26 +5313,26 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 .kl-c.good strong.hd{color:var(--good)}.kl-c.warn strong.hd{color:var(--warn)}
 </style>
 
-**KL divergence and its role: why RL needs a reference anchor.** KL measures how far the current policy $\pi_\theta$ has drifted from the reference model $\pi_{\text{ref}}$ (typically the SFT model):
+**KL divergence and its role: why limit how far the policy moves from the starting model?** KL measures how far the current policy $\pi_\theta$ has drifted from the reference model $\pi_{\text{ref}}$ (usually the SFT model):
 
 $$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}}),\qquad D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}})=\mathbb{E}_{y\sim\pi_\theta}\!\left[\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right]\ge 0$$
 
 <div class="kl-g">
   <div class="kl-c">
-    <strong class="hd">1 · Prevent collapse &amp; hacking</strong>
-    Maximizing reward alone collapses the policy onto repetitive or hacky high-score modes and erodes fluency; KL keeps updates near $\pi_{\text{ref}}$, with closed-form optimum $\pi^*\propto\pi_{\text{ref}}\exp(r/\beta)$.
+    <strong class="hd">1 · Prevent collapse &amp; cheating</strong>
+    Optimizing reward alone pushes the model into repetitive templates, language switches, and degraded fluency. A KL penalty keeps updates near $\pi_{\text{ref}}$, with optimum $\pi^*\propto\pi_{\text{ref}}\exp(r/\beta)$.
   </div>
   <div class="kl-c warn">
     <strong class="hd">2 · Clip vs. KL</strong>
-    <strong>Clip</strong> limits the <strong>single-step</strong> ratio $\pi_\theta/\pi_{\text{old}}$; <strong>KL</strong> limits <strong>global</strong> drift from $\pi_{\text{ref}}$ across hundreds of updates—small legal steps still accumulate.
+    <strong>Clip</strong> bounds <strong>this step</strong> relative to $\pi_{\text{old}}$; <strong>KL</strong> bounds <strong>cumulative drift</strong> from $\pi_{\text{ref}}$—even small steps add up over hundreds of updates.
   </div>
   <div class="kl-c good">
     <strong class="hd">3 · When to keep vs. drop</strong>
-    Learned RMs / RLHF alignment <strong>must keep</strong> $\beta>0$; hard rule verifiers (RLVR: DAPO, VC-PPO) have less hacking surface and often set $\beta$ very small or <strong>0</strong>.
+    Learned RMs and RLHF safety alignment <strong>keep</strong> $\beta>0$; rule-based checks (RLVR: DAPO, VC-PPO) are harder to game, so $\beta$ is often tiny or <strong>0</strong>.
   </div>
 </div>
 
-- **Asymmetry**: forward $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ is mode-covering (SFT / offline distillation); reverse $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ is mode-seeking (RLHF / on-policy distillation). Next: gradient pitfalls when putting KL **in the loss**.
+- **Asymmetry**: forward $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ covers all high-probability answers (SFT / offline distillation); reverse $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ focuses on high-probability modes with fewer bad guesses (RLHF / on-policy distillation). Next: what goes wrong when differentiating KL **in the loss**.
 
 ---
 ## GRPO (6)
@@ -5566,42 +5566,42 @@ id: k3-1
 .rz-arr{font-weight:700;color:var(--good);font-size:1.25em}
 </style>
 
-**Before vs. after R1: from external search + step labels to pure outcome RL.**
+**Before vs. after R1: how people thought about teaching long reasoning.**
 
 <div class="rz-tl">
   <div class="rz-era" data-ov="1-">
     <span class="rz-tag">2023–2024 · Pre-R1</span>
-    <h4>External search / PRM / MCTS</h4>
+    <h4>External search + step scoring</h4>
     <ul>
-      <li>Consensus held that long reasoning needed <strong>test-time search</strong> (MCTS, beam search, best-of-N) or <strong>step supervision</strong>.</li>
-      <li>Relied on <strong>PRMs</strong> scoring every intermediate step, or STaR-style iterative SFT.</li>
-      <li><strong>Bottleneck:</strong> PRMs are expensive to label and easily hacked; MCTS is costly outside narrow domains.</li>
+      <li>Common belief: long reasoning needs <strong>test-time search</strong> (MCTS, beam search, best-of-N) or <strong>step-by-step labels</strong>.</li>
+      <li>Many teams trained <strong>PRMs</strong> to score every intermediate step, or ran STaR-style iterative SFT.</li>
+      <li><strong>Problem:</strong> PRMs are expensive to label and easy to game; MCTS is slow outside narrow math tasks.</li>
     </ul>
   </div>
   <div class="rz-era o1" data-ov="2-">
     <span class="rz-tag">2024.09 · OpenAI o1</span>
-    <h4>Scaling proven, recipe hidden</h4>
+    <h4>Worked well, recipe not shared</h4>
     <ul>
-      <li>Demonstrated clear test-time compute scaling: thinking longer reliably lifted accuracy.</li>
-      <li>The community debated whether o1 used hidden MCTS, strong PRMs, or pure outcome RL.</li>
-      <li><strong>Bottleneck:</strong> API only—no clarity on which ingredients were truly required.</li>
+      <li>Showed that letting the model spend more tokens thinking clearly raised accuracy.</li>
+      <li>Outside teams guessed: hidden MCTS, a strong PRM, or just outcome RL?</li>
+      <li><strong>Problem:</strong> API only—nobody could tell which pieces were actually needed.</li>
     </ul>
   </div>
   <div class="rz-era r1" data-ov="3-">
     <span class="rz-tag">2025.01 · DeepSeek-R1-Zero</span>
-    <h4>Open breakthrough: outcome RL suffices</h4>
+    <h4>Open recipe: checking the final answer is enough</h4>
     <ul>
-      <li>Starts from a <strong>base model</strong>: <strong>no SFT, no PRM, no MCTS</strong>—just rule-based answer checks + GRPO.</li>
-      <li>Internalizes search, verification, and backtracking inside a single autoregressive chain.</li>
-      <li><strong>Impact:</strong> showed minimal verifiable rewards elicit reasoning, sparking TinyZero reproductions.</li>
+      <li>Starts from a <strong>base model</strong>: <strong>no SFT, no PRM, no MCTS</strong>—just answer checking + GRPO.</li>
+      <li>The model writes out guesses, checks, and retries inside a single <code>&lt;think&gt;</code> block.</li>
+      <li><strong>Effect:</strong> simple enough that low-cost reproductions like TinyZero showed up right away.</li>
     </ul>
   </div>
 </div>
 
 <div class="rz-bar" data-ov="3-">
-  <div><strong>Old:</strong> external tree search + costly process reward models (PRM)</div>
+  <div><strong>Before:</strong> external tree search + per-step PRM</div>
   <div class="rz-arr">→</div>
-  <div><strong>New:</strong> in-chain <code>&lt;think&gt;</code> search + final rule verifier (RLVR)</div>
+  <div><strong>After:</strong> guessing and checking inside <code>&lt;think&gt;</code> + final-answer check (RLVR)</div>
 </div>
 
 ---
@@ -5648,22 +5648,22 @@ id: k3-1
 .tz-pill{background:rgba(127,127,127,.1);border-radius:99px;padding:.12em .55em;font-weight:600}
 </style>
 
-**TinyZero (&lt; $30): how self-verifying reasoning grows step by step on Countdown.**
+**TinyZero (under $30): watching a model pick up checking and retrying on Countdown.**
 
 <div class="tz-wrap">
   <div class="tz-track"></div>
   <div class="tz-grid">
     <div class="tz-card tz-s1">
-      <span class="tz-num">1 · Prompt (no SFT)</span>
-      Gives 3–4 numbers and a target; enforces tags only, with zero worked examples.
+      <span class="tz-num">1 · Task &amp; template (no SFT)</span>
+      Gives 3–4 numbers and a target; asks for tags only, with no worked examples.
       <div class="tz-code">nums = [25, 10, 3, 2]
 target = 67
 &lt;think&gt;...&lt;/think&gt;
 &lt;answer&gt;eq&lt;/answer&gt;</div>
     </div>
     <div class="tz-card tz-s2">
-      <span class="tz-num">2 · Rule reward</span>
-      <code>countdown.py</code> uses regex + safe eval—no neural reward model:
+      <span class="tz-num">2 · Rule scoring</span>
+      <code>countdown.py</code> uses regex and safe eval—no reward model:
       <div class="tz-code">valid tags: +0.1
 each num used once
 eval == target: 1.0
@@ -5671,33 +5671,33 @@ otherwise: 0</div>
     </div>
     <div class="tz-card tz-s3">
       <span class="tz-num">3 · veRL + GRPO</span>
-      Samples a group per prompt; scale threshold determines whether search emerges:
-      <div class="tz-code">0.5B Base: format only
-1.5B Base: self-check
-3B Base: backtrack
-compute: &lt; $30</div>
+      Samples a group per problem; reinforces right answers, pushes down wrong ones:
+      <div class="tz-code">0.5B: format only
+1.5B: starts checking
+3B: retries on error
+cost: &lt; $30</div>
     </div>
     <div class="tz-card tz-s4">
-      <span class="tz-num">4 · Emergent CoT</span>
-      With no step labels, the model learns to verify and backtrack:
-      <div class="tz-code">try → compute →
-spot mismatch → retry
-→ hit target → r=1</div>
+      <span class="tz-num">4 · Learned steps</span>
+      Nobody labeled how to check—the model picks it up during RL:
+      <div class="tz-code">try one → compute →
+wrong → try another
+→ match → score 1.0</div>
     </div>
   </div>
 </div>
 
 <div class="tz-demo">
-  <strong>Illustrative Countdown trace (post-RL format):</strong>
-  <code>&lt;think&gt;</code> Try 25×2+10+3 = <span class="tz-bad">63 ≠ 67</span>; <span class="tz-hl">wait, wrong—recombine</span>: 25×3 = 75, 75 − 10 = 65, 65 + 2 = <span class="tz-ok">67 ✓</span>, using each number once. <code>&lt;/think&gt;</code>
+  <strong>Example (Countdown output after RL):</strong>
+  <code>&lt;think&gt;</code> Try 25×2+10+3 = <span class="tz-bad">63 ≠ 67</span>; <span class="tz-hl">nope, try another</span>: 25×3 = 75, 75 − 10 = 65, 65 + 2 = <span class="tz-ok">67 ✓</span>, using each number once. <code>&lt;/think&gt;</code>
   <code>&lt;answer&gt;</code> <span class="tz-ok">(25 * 3) - 10 + 2</span> <code>&lt;/answer&gt;</code> → <strong>reward = 1.0</strong>
 </div>
 
 <div class="tz-meta">
-  <span class="tz-pill">Dataset: Jiayi-Pan/Countdown-Tasks-3to4</span>
+  <span class="tz-pill">Data: Jiayi-Pan/Countdown-Tasks-3to4</span>
   <span class="tz-pill">Framework: veRL (PPO / GRPO)</span>
-  <span class="tz-pill">Also verified on: multiplication</span>
-  <span class="tz-pill">Takeaway: base scale (≥1.5B) unlocks backtracking</span>
+  <span class="tz-pill">Also tested: multiplication</span>
+  <span class="tz-pill">Note: base needs ≥1.5B to start checking and retrying</span>
 </div>
 
 ---
@@ -12221,26 +12221,26 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 .kl-c.good strong.hd{color:var(--good)}.kl-c.warn strong.hd{color:var(--warn)}
 </style>
 
-**KL 散度的定义与作用：为什么 RL 需要参考模型锚点？** KL 散度衡量当前策略 $\pi_\theta$ 偏离参考模型 $\pi_{\text{ref}}$（通常是 SFT 模型）有多远：
+**KL 散度的定义与作用：为什么要限制策略偏离初始模型？** KL 散度衡量当前策略 $\pi_\theta$ 和参考模型 $\pi_{\text{ref}}$（通常是 SFT 模型）差了多远：
 
 $$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}}),\qquad D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}})=\mathbb{E}_{y\sim\pi_\theta}\!\left[\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right]\ge 0$$
 
 <div class="kl-g">
   <div class="kl-c">
-    <strong class="hd">① 防止崩塌与 reward hacking</strong>
-    只优化 reward 会让策略挤向少数高分模板、复读或切语种，丢掉原有语言能力；KL 惩罚迫使更新停留在 $\pi_{\text{ref}}$ 附近，闭式最优解为 $\pi^*\propto\pi_{\text{ref}}\exp(r/\beta)$。
+    <strong class="hd">① 防止崩塌与作弊</strong>
+    只优化 reward 时，模型容易重复套模板、乱切语言，丢掉正常的表达能力；加上 KL 惩罚可以把更新拉在 $\pi_{\text{ref}}$ 附近，最优解为 $\pi^*\propto\pi_{\text{ref}}\exp(r/\beta)$。
   </div>
   <div class="kl-c warn">
-    <strong class="hd">② 与 Clip 的分工</strong>
-    <strong>Clip</strong> 约束<strong>单步</strong> $\pi_\theta/\pi_{\text{old}}$，防止一步更新迈飞；<strong>KL</strong> 约束<strong>全局</strong>累计漂移 $\pi_\theta/\pi_{\text{ref}}$，即使每步都合法，多步叠加仍会飘远。
+    <strong class="hd">② 和 Clip 的分工</strong>
+    <strong>Clip</strong> 只管<strong>这一步</strong>相对 $\pi_{\text{old}}$ 改多少；<strong>KL</strong> 管<strong>累计下来</strong>离 $\pi_{\text{ref}}$ 飘多远——就算每一步都小，几百步加起来也会跑偏。
   </div>
   <div class="kl-c good">
-    <strong class="hd">③ 何时保留、何时去掉</strong>
-    学出来的 RM / 安全对齐（RLHF）<strong>必须保留</strong> $\beta>0$；硬规则验证器（RLVR，如 DAPO、VC-PPO）作弊空间小，常将 $\beta$ 设得很小或直接置 <strong>0</strong>。
+    <strong class="hd">③ 什么时候留、什么时候删</strong>
+    学出来的 RM 或安全对齐（RLHF）<strong>必须留</strong> $\beta>0$；靠规则直接判对错的任务（RLVR，如 DAPO、VC-PPO）不容易作弊，通常把 $\beta$ 设很小或直接设为 <strong>0</strong>。
   </div>
 </div>
 
-- **方向不对称**：前向 $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ 覆盖所有模式（SFT/离线蒸馏）；反向 $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ 聚焦高概率模式、少出胡话（RLHF/on-policy 蒸馏）。下一页讲把它**放进损失**求导时的梯度陷阱。
+- **方向不对称**：前向 $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ 尽量覆盖所有高概率答案（SFT / 离线蒸馏）；反向 $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ 只保高概率、少说胡话（RLHF / on-policy 蒸馏）。下一页讲把它**放进损失**求导时会出什么错。
 
 ---
 ## GRPO (6)
@@ -12473,42 +12473,42 @@ id: k3-1
 .rz-arr{font-weight:700;color:var(--good);font-size:1.25em}
 </style>
 
-**R1 之前的认知转变：从「外挂搜索 + 逐步打分」到「纯结果 RL 内生搜索」。**
+**R1 之前和之后，大家对「怎么让模型学会长推理」的理解变了：**
 
 <div class="rz-tl">
   <div class="rz-era" data-ov="1-">
     <span class="rz-tag">2023–2024 · R1 之前</span>
-    <h4>外挂搜索 / PRM / MCTS</h4>
+    <h4>外部搜索 + 逐步打分</h4>
     <ul>
-      <li>主流认为长推理必须靠<strong>推理时外挂搜索</strong>（MCTS、Beam Search、Best-of-N）或<strong>逐步标注</strong>。</li>
-      <li>需要训练<strong>PRM</strong>给每一步打分，再用树搜索剪枝；或做 STaR 自我迭代 SFT。</li>
-      <li><strong>瓶颈：</strong>PRM 人工标注重、易被 hack；MCTS 在开放域代价高、难泛化。</li>
+      <li>常见看法是：长推理得靠<strong>推理时搜索</strong>（MCTS、Beam Search、Best-of-N）或<strong>给每一步标注</strong>。</li>
+      <li>很多工作去训 <strong>PRM</strong> 给中间步骤打分，再做树搜索；或者用 STaR 反复做 SFT。</li>
+      <li><strong>问题：</strong>PRM 标数据太贵、容易被钻空子；MCTS 在数学以外的任务上很难用。</li>
     </ul>
   </div>
   <div class="rz-era o1" data-ov="2-">
     <span class="rz-tag">2024.09 · OpenAI o1</span>
-    <h4>验证了 scaling，但做法黑盒</h4>
+    <h4>效果出来了，做法没公开</h4>
     <ul>
-      <li>首次证明「思考越久（test-time compute），准确率越稳步上升」。</li>
-      <li>社区激烈猜测：底层到底是隐藏的 MCTS、强 PRM，还是某种纯 RL？</li>
-      <li><strong>瓶颈：</strong>只给出结论与 API，外部无法判断哪些组件真正必不可少。</li>
+      <li>证明了「让模型多想一会儿，题能做对更多」。</li>
+      <li>外面都在猜：它背后到底是 MCTS、强 PRM，还是只用结果做 RL？</li>
+      <li><strong>问题：</strong>只开放了接口，没人知道哪些步骤真的必要。</li>
     </ul>
   </div>
   <div class="rz-era r1" data-ov="3-">
     <span class="rz-tag">2025.01 · DeepSeek-R1-Zero</span>
-    <h4>开源破局：纯结果 RL 足够</h4>
+    <h4>公开做法：只看最终对错就够</h4>
     <ul>
-      <li>直接从<strong>基座模型</strong>出发：<strong>无 SFT、无 PRM、无 MCTS</strong>，只用规则检查答案对错 + GRPO。</li>
-      <li>模型把「枚举、验算、回溯」内化进单条自回归生成里。</li>
-      <li><strong>意义：</strong>证明长推理可由极简结果奖励激励出来，并催生 TinyZero 等低成本复现。</li>
+      <li>直接拿<strong>基座模型</strong>训练：<strong>不做 SFT，不用 PRM，也不用 MCTS</strong>，只检查答案对错 + GRPO。</li>
+      <li>模型自己把试错、检查、重算写进了一段 <code>&lt;think&gt;</code> 里。</li>
+      <li><strong>影响：</strong>大家发现条件其实很简单，很快有了 TinyZero 这类低成本复现。</li>
     </ul>
   </div>
 </div>
 
 <div class="rz-bar" data-ov="3-">
-  <div><strong>旧范式：</strong>外挂树搜索 + 昂贵过程奖励模型（PRM）</div>
+  <div><strong>以前：</strong>外部树搜索 + 给每一步打分的 PRM</div>
   <div class="rz-arr">→</div>
-  <div><strong>新范式：</strong>单链 <code>&lt;think&gt;</code> 内生搜索 + 终态规则验证器（RLVR）</div>
+  <div><strong>后来：</strong>在 <code>&lt;think&gt;</code> 里自己试错 + 只看最终答案对错（RLVR）</div>
 </div>
 
 ---
@@ -12555,56 +12555,56 @@ id: k3-1
 .tz-pill{background:rgba(127,127,127,.1);border-radius:99px;padding:.12em .55em;font-weight:600}
 </style>
 
-**TinyZero（< $30 复现）：推理能力是怎么在倒计时算术任务上一步步「养」出来的？**
+**TinyZero（花不到 $30）：在算术凑数题上，看模型怎么一步步学会检查和重算。**
 
 <div class="tz-wrap">
   <div class="tz-track"></div>
   <div class="tz-grid">
     <div class="tz-card tz-s1">
-      <span class="tz-num">① Prompt（无 SFT）</span>
-      给出 3–4 个数字与目标值，仅要求按标签作答，不给任何解题过程示范。
+      <span class="tz-num">① 题目和模板（无 SFT）</span>
+      给 3–4 个数字和一个目标值，只要求写进标签里，不给解题过程。
       <div class="tz-code">nums = [25, 10, 3, 2]
 target = 67
 &lt;think&gt;...&lt;/think&gt;
 &lt;answer&gt;eq&lt;/answer&gt;</div>
     </div>
     <div class="tz-card tz-s2">
-      <span class="tz-num">② 规则校验 Reward</span>
-      <code>countdown.py</code> 用纯正则与安全求值打分，无需 reward model：
-      <div class="tz-code">格式合法：+0.1
-仅用给定数各一次
-求值 == target：1.0
-否则：0</div>
+      <span class="tz-num">② 规则打分</span>
+      <code>countdown.py</code> 直接用正则和算术求值打分，不训 reward model：
+      <div class="tz-code">标签对了：+0.1
+每个数字只用一次
+结果 == target：1.0
+其他：0</div>
     </div>
     <div class="tz-card tz-s3">
-      <span class="tz-num">③ veRL + GRPO 演化</span>
-      同题采样一组回答，对的拉高、错的压低；涌现存在<strong>规模门槛</strong>：
-      <div class="tz-code">0.5B Base：仅学格式
-1.5B Base：学会自检
-3B Base：回溯 + 搜索
-算力成本：&lt; $30</div>
+      <span class="tz-num">③ veRL + GRPO 训练</span>
+      每道题采样一组回答，对的提高概率、错的降低。<strong>模型不能太小：</strong>
+      <div class="tz-code">0.5B：只会凑格式
+1.5B：开始自己检查
+3B：会回溯换做法
+花销：&lt; $30</div>
     </div>
     <div class="tz-card tz-s4">
-      <span class="tz-num">④ 涌现的思维链</span>
-      没有任何「检查」标注，模型自己学会试错后重算：
-      <div class="tz-code">尝试 → 心算验证 →
-发现偏差 → 回溯换式
-→ 命中目标 → reward=1</div>
+      <span class="tz-num">④ 自己学会的步骤</span>
+      数据里没教怎么「检查」，模型在练着练着自己长出来的：
+      <div class="tz-code">先试一个 → 算一下 →
+发现不对 → 换个组合
+→ 算对 → 拿 1 分</div>
     </div>
   </div>
 </div>
 
 <div class="tz-demo">
-  <strong>数据示例（Countdown，示意演化后的输出）：</strong>
-  <code>&lt;think&gt;</code> 先试 25×2+10+3 = <span class="tz-bad">63 ≠ 67</span>；<span class="tz-hl">不对，换个组合</span>，试试 25×3 = 75，75 − 10 = 65，65 + 2 = <span class="tz-ok">67 ✓</span>，每个数字刚好用一次。<code>&lt;/think&gt;</code>
+  <strong>例子（Countdown 训练后的典型输出）：</strong>
+  <code>&lt;think&gt;</code> 先试 25×2+10+3 = <span class="tz-bad">63 ≠ 67</span>；<span class="tz-hl">不对，换个做法</span>：25×3 = 75，75 − 10 = 65，65 + 2 = <span class="tz-ok">67 ✓</span>，四个数字刚好各用一次。<code>&lt;/think&gt;</code>
   <code>&lt;answer&gt;</code> <span class="tz-ok">(25 * 3) - 10 + 2</span> <code>&lt;/answer&gt;</code> → <strong>reward = 1.0</strong>
 </div>
 
 <div class="tz-meta">
-  <span class="tz-pill">数据集：Jiayi-Pan/Countdown-Tasks-3to4</span>
+  <span class="tz-pill">数据：Jiayi-Pan/Countdown-Tasks-3to4</span>
   <span class="tz-pill">框架：veRL（PPO / GRPO）</span>
-  <span class="tz-pill">另一验证任务：多位数乘法</span>
-  <span class="tz-pill">结论：基座得够大（≥1.5B）才能养出回溯</span>
+  <span class="tz-pill">也测了：多位数乘法</span>
+  <span class="tz-pill">结论：基座至少要 1.5B 才学得出检查和重算</span>
 </div>
 
 ---
