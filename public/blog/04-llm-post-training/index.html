@@ -5303,6 +5303,39 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 
 ---
 ## GRPO (5)
+<div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence · Ouyang et al. (2022). InstructGPT, arXiv 2203.02155 · Tang, Munos (2025), arXiv 2506.09477</div></div>
+
+<style>
+.kl-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em;margin:.3em 0 .35em}
+.kl-c{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.45em .6em;font-size:.82em;line-height:1.4}
+.kl-c.good{border-top-color:var(--good)}.kl-c.warn{border-top-color:var(--warn)}
+.kl-c strong.hd{display:block;margin-bottom:.2em;color:var(--accent)}
+.kl-c.good strong.hd{color:var(--good)}.kl-c.warn strong.hd{color:var(--warn)}
+</style>
+
+**KL divergence and its role: why RL needs a reference anchor.** KL measures how far the current policy $\pi_\theta$ has drifted from the reference model $\pi_{\text{ref}}$ (typically the SFT model):
+
+$$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}}),\qquad D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}})=\mathbb{E}_{y\sim\pi_\theta}\!\left[\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right]\ge 0$$
+
+<div class="kl-g">
+  <div class="kl-c">
+    <strong class="hd">1 · Prevent collapse &amp; hacking</strong>
+    Maximizing reward alone collapses the policy onto repetitive or hacky high-score modes and erodes fluency; KL keeps updates near $\pi_{\text{ref}}$, with closed-form optimum $\pi^*\propto\pi_{\text{ref}}\exp(r/\beta)$.
+  </div>
+  <div class="kl-c warn">
+    <strong class="hd">2 · Clip vs. KL</strong>
+    <strong>Clip</strong> limits the <strong>single-step</strong> ratio $\pi_\theta/\pi_{\text{old}}$; <strong>KL</strong> limits <strong>global</strong> drift from $\pi_{\text{ref}}$ across hundreds of updates—small legal steps still accumulate.
+  </div>
+  <div class="kl-c good">
+    <strong class="hd">3 · When to keep vs. drop</strong>
+    Learned RMs / RLHF alignment <strong>must keep</strong> $\beta>0$; hard rule verifiers (RLVR: DAPO, VC-PPO) have less hacking surface and often set $\beta$ very small or <strong>0</strong>.
+  </div>
+</div>
+
+- **Asymmetry**: forward $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ is mode-covering (SFT / offline distillation); reverse $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ is mode-seeking (RLHF / on-policy distillation). Next: gradient pitfalls when putting KL **in the loss**.
+
+---
+## GRPO (6)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477, Sec. 3 & App. A–B</div></div>
 
 **KL in the loss: four implementations and step-by-step gradient derivations.** Value-unbiased $\neq$ gradient-unbiased: autograd holds $y\sim\pi_\theta$ fixed and ignores how the sampling distribution moves with $\theta$, so each estimator pushes toward a different target.
@@ -5326,7 +5359,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 :::
 
 ---
-## GRPO (6)
+## GRPO (7)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). arXiv 2506.09477, Sec. 4–5 · our exact check, 6-token softmax</div></div>
 
 **Value-unbiased $\neq$ gradient-unbiased: k2/k3 swap and when it matters.** **Report** KL with k3; **train** with k2 (or stop-grad form).
@@ -5358,7 +5391,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 :::
 
 ---
-## GRPO (7)
+## GRPO (8)
 <div class="sfoot"><div class="cite">Thinking Machines Lab. Tinker docs (losses: stable_reinforce; RL hyperparameters) & tinker-cookbook, commit a8e719a</div></div>
 
 **How Tinker uses k1, k2 and k3: three KLs, each placed where its gradient is right.**
@@ -5373,7 +5406,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 - **"KL0" is not an estimator**: it means sampler and trainer compute bitwise-identical log-probs, so every sampler–trainer metric is 0. Off-policy steps or stale samples make them nonzero again.
 
 ---
-## GRPO (8)
+## GRPO (9)
 <div class="sfoot"><div class="cite">Schulman et al. (2017), arXiv 1707.06347 · Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1.1 · Yu et al. (2025), DAPO, arXiv 2503.14476</div></div>
 
 **Mini-batch updates, weight sync, and GRPO in code (MAI-Thinking-1).** One rollout batch splits into $K$ mini-batches; from step 2 onward weights move away from $\pi_{\text{old}}$ and the clip activates, followed by syncing new weights back to the engine.
@@ -5402,85 +5435,73 @@ id: k3-ppo
 
 ---
 id: k3-th
-## Theory in practice: entropy, clip, KL and debugging (1)
-<div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL for Reasoning LMs. arXiv 2505.22617 · Yu et al. (2025). DAPO. arXiv 2503.14476 · Tang, Munos (2025). arXiv 2506.09477</div></div>
-
-**Three controls decide how far one update moves the policy, and each has its own failure.**
-
-<figure class="fig anim"><svg class="anim-svg" viewBox="0 0 980 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three panels: entropy falls as the distribution sharpens; the clip stops a token whose ratio leaves the band; KL measures the distance to the reference" fill="#21352a"><defs><marker id="ctl-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#68766c"/></marker><marker id="ctl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#b5452c"/></marker><marker id="ctl-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#39744c"/></marker><marker id="ctl-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#4f6d8f"/></marker></defs><g data-ov="1-" class="rise"><rect x="20" y="20" width="300" height="290" rx="12" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.4"/><text x="170" y="52" font-size="21" text-anchor="middle" font-weight="700" fill="#39744c">Entropy</text></g><g data-ov="2-" class="rise"><rect x="340" y="20" width="300" height="290" rx="12" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.4"/><text x="490" y="52" font-size="21" text-anchor="middle" font-weight="700" fill="#4f6d8f">Clip</text></g><g data-ov="3-" class="rise"><rect x="660" y="20" width="300" height="290" rx="12" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.4"/><text x="810" y="52" font-size="21" text-anchor="middle" font-weight="700" fill="#986c34">KL to reference</text></g><g data-ov="1-"><rect x="55" y="142.85714285714283" width="34" height="107.14285714285715" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="99" y="196.42857142857142" width="34" height="53.57142857142858" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="143" y="217.85714285714286" width="34" height="32.142857142857146" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="187" y="235.0" width="34" height="15.000000000000004" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="231" y="243.57142857142858" width="34" height="6.428571428571429" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><text x="170" y="285" font-size="15" text-anchor="middle" font-weight="400" fill="#68766c">before: H = 1.27</text></g><g data-ov="1-" class="rise" style="--d:0.5s;"><rect x="55" y="117.14285714285714" width="34" height="132.85714285714286" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><rect x="99" y="207.14285714285714" width="34" height="42.85714285714286" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><rect x="143" y="226.42857142857142" width="34" height="23.571428571428573" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><rect x="187" y="239.28571428571428" width="34" height="10.714285714285715" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><rect x="231" y="245.71428571428572" width="34" height="4.285714285714286" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><text x="170" y="305" font-size="15" text-anchor="middle" font-weight="700" fill="#39744c">after: H = 1.09</text></g><g data-ov="2-"><path d="M370 200 L630 200" fill="none" stroke="#68766c" stroke-width="2"/><text x="370" y="222" font-size="13" text-anchor="middle" font-weight="400" fill="#68766c">0.5</text><text x="500" y="222" font-size="13" text-anchor="middle" font-weight="400" fill="#68766c">1</text><text x="630" y="222" font-size="13" text-anchor="middle" font-weight="400" fill="#68766c">1.5</text><text x="500" y="245" font-size="14" text-anchor="middle" font-weight="400" fill="#68766c">ratio π_new / π_old for token 1</text><rect x="448" y="150" width="104" height="50" rx="4" fill="#e5ebf3" stroke="none" stroke-width="1.6"/><text x="500" y="140" font-size="14" text-anchor="middle" font-weight="700" fill="#4f6d8f">[1 − ε, 1 + ε], ε = 0.2</text></g><g data-ov="2-" class="pop" style="--d:0.4s;"><circle cx="562.4" cy="200" r="8" fill="#b5452c" stroke="none" stroke-width="1.5"/><text x="562.4" y="180" font-size="15" text-anchor="middle" font-weight="700" fill="#b5452c">1.24</text><text x="500" y="285" font-size="14" text-anchor="middle" font-weight="400" fill="#21352a">past 1.2 this token gets</text><text x="500" y="303" font-size="14" text-anchor="middle" font-weight="400" fill="#21352a">no more gradient this step</text></g><g data-ov="3-"><rect x="695" y="142.85714285714283" width="34" height="107.14285714285715" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="739" y="196.42857142857142" width="34" height="53.57142857142858" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="783" y="217.85714285714286" width="34" height="32.142857142857146" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="827" y="235.0" width="34" height="15.000000000000004" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="871" y="243.57142857142858" width="34" height="6.428571428571429" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="695" y="117.14285714285714" width="34" height="132.85714285714286" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><rect x="739" y="207.14285714285714" width="34" height="42.85714285714286" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><rect x="783" y="226.42857142857142" width="34" height="23.571428571428573" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><rect x="827" y="239.28571428571428" width="34" height="10.714285714285715" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><rect x="871" y="245.71428571428572" width="34" height="4.285714285714286" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><text x="810" y="285" font-size="15" text-anchor="middle" font-weight="700" fill="#986c34">KL(new ‖ ref) = 0.030</text><text x="810" y="305" font-size="14" text-anchor="middle" font-weight="400" fill="#68766c">grows with every step away</text></g></svg></figure><div class="anim-caps"><p data-ov="1" class="once">Entropy: one update toward the likely winning token sharpens the distribution (illustrative probabilities).</p><p data-ov="2" class="once">Clip: each token's probability ratio may move only inside a band per step.</p><p data-ov="3" class="once">KL: distance of the whole distribution from the reference model, summed over steps.</p></div>
-
----
-## Theory in practice: entropy budget, asymmetric clip & active prompts (2)
+## Theory in practice: three controls & active gradients (1)
 <div class="sfoot"><div class="cite">Cui et al. (2025) arXiv 2505.22617 · DAPO (2025) arXiv 2503.14476 · Spurious Rewards (2025) arXiv 2506.10947 · Dr. GRPO (2025) · MAI-Thinking-1 (2026)</div></div>
 
 <style>
-.tp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.3em 0 .45em}
-.tp-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.48em .65em;font-size:.82em;line-height:1.42}
+.tp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em;margin:.28em 0 .35em}
+.tp-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.42em .58em;font-size:.8em;line-height:1.38}
 .tp-card.good{border-top-color:var(--good)}.tp-card.warn{border-top-color:var(--warn)}
-.tp-hd{font-weight:700;margin-bottom:.25em}
-.tp-card ul{margin:.18em 0 0;padding-left:1.1em}
-.tp-card li{margin:.2em 0}
-.tp-foot{background:color-mix(in srgb,var(--accent) 7%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-left:4px solid var(--accent);border-radius:8px;padding:.42em .7em;font-size:.82em;line-height:1.4}
+.tp-hd{font-weight:700;margin-bottom:.2em}
+.tp-card ul{margin:.15em 0 0;padding-left:1.1em}
+.tp-card li{margin:.15em 0}
+.tp-foot{background:color-mix(in srgb,var(--accent) 7%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-left:4px solid var(--accent);border-radius:8px;padding:.35em .65em;font-size:.8em;line-height:1.36}
 </style>
 
-**Three coupled mechanisms governing update dynamics (full ablations in Steps 2 &amp; 4):**
+**Entropy, clip, and KL govern how far each update moves—consolidated with active prompt dynamics:**
+
+| Control | Bounds | Healthy trend | Failure mode |
+|---|---|---|---|
+| **Entropy $H$** | Remaining exploration | Slow decay, no collapse | Zero (stalls) or spikes (loops / lang switch) |
+| **Clip** | Single-step $\pi_{\text{new}}/\pi_{\text{old}}$ | Flat and small | Upper surge or symmetric lock on rare tokens |
+| **KL** | Global $\pi_{\text{new}}\|\pi_{\text{ref}}$ | Smooth growth | Sampler–trainer spike precedes collapse |
 
 <div class="tp-grid">
   <div class="tp-card">
     <div class="tp-hd" style="color:var(--accent)">1 · Entropy is a budget (Cui et al.)</div>
     <ul>
-      <li>Per-step change <i>ΔH</i> ≈ −<i>η</i>·Cov(log <i>π</i>, <i>πA</i>): high-prob winners rapidly drain exploration.</li>
-      <li><strong>Fix:</strong> drop nearly all-correct prompts; control entropy via clip-higher / Clip-Cov rather than raw entropy bonuses.</li>
+      <li><i>ΔH</i> ≈ −<i>η</i>·Cov(log <i>π</i>, <i>πA</i>): high-prob winners rapidly drain exploration.</li>
+      <li><strong>Fix:</strong> drop all-correct prompts; control via clip-higher / Clip-Cov rather than raw entropy bonuses.</li>
     </ul>
   </div>
   <div class="tp-card warn">
     <div class="tp-hd" style="color:var(--warn)">2 · Asymmetric clip (DAPO &amp; Spurious)</div>
     <ul>
-      <li>Absolute step scales as <i>p·ε</i>, starving low-prob reasoning tokens under symmetric <i>ε</i> = 0.2; use <i>ε</i><sub>high</sub> &gt; <i>ε</i><sub>low</sub> (<strong>0.28 / 0.20</strong>).</li>
-      <li><strong>Caveat:</strong> one-sided clipping introduces bias—even random rewards yield positive drift on Qwen2.5-Math (Spurious Rewards).</li>
+      <li>Absolute step scales as <i>p·ε</i>; symmetric <i>ε</i>=0.2 starves rare tokens—use <i>ε</i><sub>high</sub>&gt;<i>ε</i><sub>low</sub> (<strong>0.28/0.20</strong>).</li>
+      <li><strong>Caveat:</strong> one-sided clip adds positive bias—even random rewards drift up on Qwen2.5-Math.</li>
     </ul>
   </div>
   <div class="tp-card good">
     <div class="tp-hd" style="color:var(--good)">3 · Which prompts carry gradient?</div>
     <ul>
-      <li>At pass rate <i>p</i>, total group weight is 2<i>Gp</i>(1 − <i>p</i>) (or 2<i>G</i>√(<i>p</i>(1 − <i>p</i>)) with std-norm, upweighting near-0/1 prompts).</li>
-      <li><strong>Fix:</strong> keep pass rates in <strong>[0.1, 0.8]</strong>; track all-right/all-wrong share (dropping std-norm lifted Rufus-Air 58.7→64.8).</li>
+      <li>Weight ∝ 2<i>Gp</i>(1−<i>p</i>) (or 2<i>G</i>√(<i>p</i>(1−<i>p</i>)) with std-norm, upweighting extreme prompts).</li>
+      <li><strong>Fix:</strong> keep pass rates in <strong>[0.1, 0.8]</strong>; drop std-norm (Rufus-Air 58.7→64.8).</li>
     </ul>
   </div>
 </div>
 
 <div class="tp-foot">
-  <strong>Takeaway:</strong> filter dead all-right/all-wrong groups → widen <i>ε</i><sub>high</sub> so low-prob correct tokens can climb → pace entropy decay to avoid premature collapse.
+  <strong>Takeaway:</strong> filter dead all-right/all-wrong groups → widen <i>ε</i><sub>high</sub> so rare correct tokens can climb → pace entropy decay to avoid premature collapse.
 </div>
 
 ---
-## Theory in practice: six curves to log and read in pairs (3)
-<div class="sfoot"><div class="cite">Our synthesis of: Liu et al. (2025). Understanding R1-Zero-Like Training (Dr. GRPO). arXiv 2503.20783 · Cui et al. (2025). The Entropy Mechanism of RL for Reasoning LMs. arXiv 2505.22617 · He, Thinking Machines Lab (2025). Defeating Nondeterminism in LLM Inference (blog), thinkingmachines.ai/blog</div></div>
-
-**Log these six curves and read them in pairs.**
-
-<figure class="fig anim"><svg class="anim-svg" viewBox="0 0 980 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six small panels with the healthy shape of reward, entropy, length, clip fraction, KL and sampler-trainer gap" fill="#21352a"><defs><marker id="dash-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#68766c"/></marker><marker id="dash-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#b5452c"/></marker><marker id="dash-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#39744c"/></marker><marker id="dash-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#4f6d8f"/></marker></defs><text x="490" y="24" font-size="18" text-anchor="middle" font-weight="700" fill="#21352a">What a healthy run looks like (shapes only, not data)</text><g data-ov="1-" class="rise"><rect x="30" y="40" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="44" y="66" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">training reward</text><path d="M46 128 L90 114 L133 105 L177 99 L221 96 L264 94 L308 93" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="44" y="154" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">rises, then flattens</text></g><g data-ov="1-" class="rise"><rect x="345" y="40" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="359" y="66" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">entropy</text><path d="M361 86 L405 95 L448 99 L492 102 L536 104 L579 105 L623 106" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="359" y="154" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">falls slowly</text></g><g data-ov="2-" class="rise"><rect x="660" y="40" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="674" y="66" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">response length</text><path d="M676 117 L720 116 L763 113 L807 109 L851 106 L894 103 L938 100" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="674" y="154" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">grows, few truncations</text></g><g data-ov="2-" class="rise"><rect x="30" y="180" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="44" y="206" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">clip fraction</text><path d="M46 263 L90 262 L133 262 L177 263 L221 262 L264 262 L308 263" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="44" y="294" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">flat and small</text></g><g data-ov="3-" class="rise"><rect x="345" y="180" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="359" y="206" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">KL to reference</text><path d="M361 273 L405 268 L448 263 L492 257 L536 253 L579 249 L623 246" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="359" y="294" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">grows smoothly</text></g><g data-ov="3-" class="rise"><rect x="660" y="180" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="674" y="206" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">sampler–trainer gap</text><path d="M676 266 L720 266 L763 265 L807 266 L851 266 L894 266 L938 266" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="674" y="294" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">flat; spikes come first</text></g><g data-ov="4-" class="rise"><rect x="30" y="325" width="925" height="40" rx="8" fill="#f6ecdc" stroke="none" stroke-width="1.6"/><text x="492" y="351" font-size="15" text-anchor="middle" font-weight="700" fill="#986c34">Not on the list: the policy loss. At ratio 1 it is minus the mean advantage, about 0 by construction.</text></g></svg></figure><div class="anim-caps"><p data-ov="1" class="once">Progress: training reward, with held-out accuracy beside it.</p><p data-ov="2" class="once">Exploration and length: entropy, response length and truncation rate.</p><p data-ov="3" class="once">Trust region and numerics: KL to the reference and the sampler–trainer log-prob gap.</p><p data-ov="4" class="once">The policy loss is not a learning curve.</p></div>
-
----
-## Theory in practice: failure triage & tuning order (4)
-<div class="sfoot"><div class="cite">Synthesis: Cui et al. (2025) · DAPO (2025) · VAPO (2025) · GLM-5 (2026) · MAI-Thinking-1 (2026) · Rufus-Air (2026) · ISO (2026)</div><div class="bridge">Next: <a href="#sl-k3-map">Advanced topics: how the ten steps fit together</a></div></div>
+## Theory in practice: six curves, failure triage & tuning order (2)
+<div class="sfoot"><div class="cite">Synthesis: Dr. GRPO (2025) · Cui et al. (2025) · DAPO (2025) · VAPO (2025) · GLM-5 (2026) · MAI-Thinking-1 (2026) · Rufus-Air (2026)</div><div class="bridge">Next: <a href="#sl-k3-map">Advanced topics: how the ten steps fit together</a></div></div>
 
 <style>
-.tp-tune{display:grid;grid-template-columns:repeat(7,1fr);gap:.32em;margin:.3em 0 .15em}
-.tp-step{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-top:2.5px solid var(--accent);border-radius:7px;padding:.28em .38em;font-size:.71em;line-height:1.3}
-.tp-step strong{display:block;color:var(--accent);margin-bottom:.08em}
+.tp-tune{display:grid;grid-template-columns:repeat(7,1fr);gap:.3em;margin:.22em 0 0}
+.tp-step{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-top:2.5px solid var(--accent);border-radius:7px;padding:.22em .32em;font-size:.69em;line-height:1.25}
+.tp-step strong{display:block;color:var(--accent);margin-bottom:.05em}
 </style>
 
-**1 · Four common failure modes: first check &amp; fix**
+<figure class="fig anim" style="margin:.12em 0 .18em"><svg style="max-height:22cqh" class="anim-svg" viewBox="0 0 980 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six small panels with the healthy shape of reward, entropy, length, clip fraction, KL and sampler-trainer gap" fill="#21352a"><text x="490" y="20" font-size="16" text-anchor="middle" font-weight="700" fill="#21352a">Six paired curves for a healthy run (policy loss ≈ 0 at ratio=1; not a learning curve)</text><g data-ov="1-"><rect x="30" y="34" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="44" y="58" font-size="15" font-weight="700" fill="#21352a">train reward (+ held-out)</text><path d="M46 116 L90 102 L133 93 L177 87 L221 84 L264 82 L308 81" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="44" y="140" font-size="13" fill="#68766c">rises, then flattens</text></g><g data-ov="1-"><rect x="345" y="34" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="359" y="58" font-size="15" font-weight="700" fill="#21352a">entropy</text><path d="M361 74 L405 83 L448 87 L492 90 L536 92 L579 93 L623 94" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="359" y="140" font-size="13" fill="#68766c">falls slowly</text></g><g data-ov="2-"><rect x="660" y="34" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="674" y="58" font-size="15" font-weight="700" fill="#21352a">response length (+ truncs)</text><path d="M676 105 L720 104 L763 101 L807 97 L851 94 L894 91 L938 88" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="674" y="140" font-size="13" fill="#68766c">grows, few truncations</text></g><g data-ov="2-"><rect x="30" y="166" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="44" y="190" font-size="15" font-weight="700" fill="#21352a">clip fraction (A&gt;0 / A&lt;0)</text><path d="M46 244 L90 243 L133 243 L177 244 L221 243 L264 243 L308 244" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="44" y="272" font-size="13" fill="#68766c">flat and small</text></g><g data-ov="3-"><rect x="345" y="166" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="359" y="190" font-size="15" font-weight="700" fill="#21352a">KL to reference</text><path d="M361 254 L405 249 L448 244 L492 238 L536 234 L579 230 L623 227" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="359" y="272" font-size="13" fill="#68766c">grows smoothly</text></g><g data-ov="3-"><rect x="660" y="166" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="674" y="190" font-size="15" font-weight="700" fill="#21352a">sampler–trainer gap</text><path d="M676 247 L720 247 L763 246 L807 247 L851 247 L894 247 L938 247" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="674" y="272" font-size="13" fill="#68766c">flat; spikes come first</text></g><rect x="30" y="298" width="925" height="32" rx="7" fill="#f6ecdc"/><text x="492" y="319" font-size="14" text-anchor="middle" font-weight="700" fill="#986c34">Skip policy loss as a learning curve: at ratio=1 it is minus the mean advantage (~0).</text></svg></figure>
 
 | Symptom | Check first | Likely cause | Fix |
 |---|---|---|---|
-| Reward stalls, entropy drops | All-correct share; pass@256 vs. base | Sharpening on easy prompts | Filter [0.1,0.8], clip-higher, Clip-Cov (<a href="#sl-k3-8">Step 4</a>) |
-| Entropy rises, loops / lang switch | Upper clip fraction; lr; top-p mask | Too much room for low-prob tokens | Lower $\epsilon_{\text{high}}$ or lr; replay sampler top-p mask |
-| Sharp reward collapse mid-run | Sampler–trainer KL &amp; grad norm | Engine mismatch or stale rollouts | KL0 / Score Centering / R3 / drop stale (<a href="#sl-k3-5">Step 3</a>) |
-| Train reward up, held-out down | Inspect top-20 reward rollouts | Reward hacking / grader bug | Fix verifier (<a href="#sl-k3-h">Step 6c</a>); keep KL for learned RMs |
-
-**2 · Seven-step tuning order for a new run (change one knob at a time):**
+| Reward stalls, entropy drops | All-correct share; pass@256 | Sharpening on easy prompts | Filter [0.1,0.8], clip-higher, Clip-Cov (<a href="#sl-k3-8">Step 4</a>) |
+| Entropy rises, loops / lang switch | Upper clip fraction; lr; top-p | Low-prob steps too large | Lower <i>ε</i><sub>high</sub> / lr; replay top-p mask |
+| Sharp collapse mid-run | Sampler–trainer KL &amp; grad norm | Mismatch or stale rollouts | KL0 / Score Centering / R3 / drop stale (<a href="#sl-k3-5">Step 3</a>) |
+| Train up, held-out down | Inspect top-20 reward rollouts | Reward hacking / grader bug | Fix verifier (<a href="#sl-k3-h">Step 6c</a>); keep KL for RMs |
 
 <div class="tp-tune">
   <div class="tp-step"><strong>1 · On-policy</strong>Step-1 ratio=1<br>clip=0</div>
@@ -11983,7 +12004,7 @@ id: k3-2
 ## GRPO (2)
 <div class="sfoot"><div class="cite">Williams (1992). REINFORCE · Minimal PyTorch implementation, ours</div></div>
 
-**最小 PyTorch 实现：从填充 batch 提取 log-prob 到五行 REINFORCE。** 训练器将完成的 rollout 填充到 $[B, L]$，一次前向（类似 prefill）给所有位置打分并保留计算图，再按掩码求和、中心化并反向传播。
+训练器将完成的 rollout 填充到 $[B, L]$，一次前向（类似 prefill）给所有位置打分并保留计算图，再按掩码求和、中心化并反向传播。
 
 ::: columns
 ::: col
@@ -12051,13 +12072,45 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 
 ---
 ## GRPO (5)
+<div class="sfoot"><div class="cite">Schulman (2020). Approximating KL Divergence · Ouyang et al. (2022). InstructGPT, arXiv 2203.02155 · Tang, Munos (2025), arXiv 2506.09477</div></div>
+
+<style>
+.kl-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em;margin:.3em 0 .35em}
+.kl-c{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.45em .6em;font-size:.82em;line-height:1.4}
+.kl-c.good{border-top-color:var(--good)}.kl-c.warn{border-top-color:var(--warn)}
+.kl-c strong.hd{display:block;margin-bottom:.2em;color:var(--accent)}
+.kl-c.good strong.hd{color:var(--good)}.kl-c.warn strong.hd{color:var(--warn)}
+</style>
+
+**KL 散度的定义与作用：为什么 RL 需要参考模型锚点？** KL 散度衡量当前策略 $\pi_\theta$ 偏离参考模型 $\pi_{\text{ref}}$（通常是 SFT 模型）有多远：
+
+$$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}}),\qquad D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}})=\mathbb{E}_{y\sim\pi_\theta}\!\left[\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right]\ge 0$$
+
+<div class="kl-g">
+  <div class="kl-c">
+    <strong class="hd">① 防止崩塌与 reward hacking</strong>
+    只优化 reward 会让策略挤向少数高分模板、复读或切语种，丢掉原有语言能力；KL 惩罚迫使更新停留在 $\pi_{\text{ref}}$ 附近，闭式最优解为 $\pi^*\propto\pi_{\text{ref}}\exp(r/\beta)$。
+  </div>
+  <div class="kl-c warn">
+    <strong class="hd">② 与 Clip 的分工</strong>
+    <strong>Clip</strong> 约束<strong>单步</strong> $\pi_\theta/\pi_{\text{old}}$，防止一步更新迈飞；<strong>KL</strong> 约束<strong>全局</strong>累计漂移 $\pi_\theta/\pi_{\text{ref}}$，即使每步都合法，多步叠加仍会飘远。
+  </div>
+  <div class="kl-c good">
+    <strong class="hd">③ 何时保留、何时去掉</strong>
+    学出来的 RM / 安全对齐（RLHF）<strong>必须保留</strong> $\beta>0$；硬规则验证器（RLVR，如 DAPO、VC-PPO）作弊空间小，常将 $\beta$ 设得很小或直接置 <strong>0</strong>。
+  </div>
+</div>
+
+- **方向不对称**：前向 $\mathrm{KL}(p_{\text{ref}}\|\pi_\theta)$ 覆盖所有模式（SFT/离线蒸馏）；反向 $\mathrm{KL}(\pi_\theta\|p_{\text{ref}})$ 聚焦高概率模式、少出胡话（RLHF/on-policy 蒸馏）。下一页讲把它**放进损失**求导时的梯度陷阱。
+
+---
+## GRPO (6)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). On a Few Pitfalls in KL Divergence Gradient Estimation for RL. arXiv 2506.09477, Sec. 3 & App. A–B</div></div>
 
-**KL 放进损失时的陷阱：代码实现与三种梯度推导。** 对值无偏 $\neq$ 对梯度无偏：autograd 固定采样 $y\sim\pi_\theta$ 只对公式求导，忽略采样分布随 $\theta$ 变化，导致不同估计量把策略推向不同目标。
+对值无偏 $\neq$ 对梯度无偏：autograd 固定采样 $y\sim\pi_\theta$ 只对公式求导，忽略采样分布随 $\theta$ 变化，导致不同估计量把策略推向不同目标。
 
 ::: columns
 ::: col
-**三种放进损失、一种放进 reward**
 <pre class="cb" data-lang="python" style="font-size:.76em"><code><span class="l"><span class="c1"># 1. k1 放进损失：E[grad] = 0，只增噪声</span></span><span class="l"><span class="n">kl1</span> <span class="o">=</span> <span class="n">logp</span> <span class="o">-</span> <span class="n">ref_logp</span></span><span class="l"><span class="n">loss</span> <span class="o">=</span> <span class="n">pg_loss</span> <span class="o">+</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">kl1</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="p">)</span></span><span class="l"></span><span class="l"><span class="c1"># 2. k3 放进损失（GRPO）：反向 KL(ref‖pi)</span></span><span class="l"><span class="n">d</span> <span class="o">=</span> <span class="n">ref_logp</span> <span class="o">-</span> <span class="n">logp</span></span><span class="l"><span class="n">kl3</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="p">)</span> <span class="o">-</span> <span class="n">d</span> <span class="o">-</span> <span class="mi">1</span></span><span class="l"><span class="n">loss</span> <span class="o">=</span> <span class="n">pg_loss</span> <span class="o">+</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">kl3</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="p">)</span></span><span class="l"></span><span class="l"><span class="c1"># 3. k2 放进损失：恰好是 KL(pi‖ref) 梯度</span></span><span class="l"><span class="n">kl2</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">logp</span> <span class="o">-</span> <span class="n">ref_logp</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span></span><span class="l"><span class="n">loss</span> <span class="o">=</span> <span class="n">pg_loss</span> <span class="o">+</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">kl2</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="p">)</span></span><span class="l"><span class="c1"># 等价: ((logp - ref_logp).detach()*logp).mean()</span></span><span class="l"></span><span class="l"><span class="c1"># 4. k1 放进 reward（InstructGPT / PPO）</span></span><span class="l"><span class="n">rew</span> <span class="o">=</span> <span class="n">score</span> <span class="o">-</span> <span class="n">beta</span> <span class="o">*</span> <span class="p">(</span><span class="n">logp</span> <span class="o">-</span> <span class="n">ref_logp</span><span class="p">)</span><span class="o">.</span><span class="n">detach</span><span class="p">(</span><span class="p">)</span></span></code></pre>
 :::
 ::: col
@@ -12074,7 +12127,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 :::
 
 ---
-## GRPO (6)
+## GRPO (7)
 <div class="sfoot"><div class="cite">Tang, Munos (2025). arXiv 2506.09477, Sec. 4–5 · our exact check, 6-token softmax</div></div>
 
 **值无偏 $\neq$ 梯度无偏：k2 与 k3 互换，及何时重要。** 用 k3 **报告** KL，用 k2（或 stop-grad 形式）**训练**。
@@ -12106,7 +12159,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 :::
 
 ---
-## GRPO (7)
+## GRPO (8)
 <div class="sfoot"><div class="cite">Thinking Machines Lab. Tinker docs (losses: stable_reinforce; RL hyperparameters) & tinker-cookbook, commit a8e719a</div></div>
 
 **Tinker 如何使用 k1、k2 和 k3：三种 KL，各放在其梯度正确的位置。**
@@ -12121,7 +12174,7 @@ $\widehat{\mathrm{KL}}=\frac{\pi_{\text{ref}}}{\pi_\theta}-\log\frac{\pi_{\text{
 - **“KL0”不是估计量**：它表示采样端与训练端算出的 logprob 逐位相同，因此所有采样端与训练端之间的指标恰好为 0。出现 off-policy 步或陈旧样本后，这些指标会再次变为非零。
 
 ---
-## GRPO (8)
+## GRPO (9)
 <div class="sfoot"><div class="cite">Schulman et al. (2017), arXiv 1707.06347 · Microsoft AI (2026). MAI-Thinking-1, Sec. 3.1.1 · Yu et al. (2025), DAPO, arXiv 2503.14476</div></div>
 
 **Mini-batch 更新同步与代码中的完整 GRPO（MAI-Thinking-1）。** 一个 rollout batch 分为 $K$ 个 mini-batch 依次更新，第二步起权重离开 $\pi_{\text{old}}$，clip 开始生效；最后将新权重同步回推理引擎。
@@ -12150,85 +12203,73 @@ id: k3-ppo
 
 ---
 id: k3-th
-## 理论如何落地：熵、clip、KL 与调试 (1)
-<div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL for Reasoning LMs. arXiv 2505.22617 · Yu et al. (2025). DAPO. arXiv 2503.14476 · Tang, Munos (2025). arXiv 2506.09477</div></div>
-
-**三个控制量决定一次更新让 policy 移动多远，每个都有各自的失效方式。**
-
-<figure class="fig anim"><svg class="anim-svg" viewBox="0 0 980 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three panels: entropy falls as the distribution sharpens; the clip stops a token whose ratio leaves the band; KL measures the distance to the reference" fill="#21352a"><defs><marker id="ctl-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#68766c"/></marker><marker id="ctl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#b5452c"/></marker><marker id="ctl-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#39744c"/></marker><marker id="ctl-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#4f6d8f"/></marker></defs><g data-ov="1-" class="rise"><rect x="20" y="20" width="300" height="290" rx="12" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.4"/><text x="170" y="52" font-size="21" text-anchor="middle" font-weight="700" fill="#39744c">熵</text></g><g data-ov="2-" class="rise"><rect x="340" y="20" width="300" height="290" rx="12" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.4"/><text x="490" y="52" font-size="21" text-anchor="middle" font-weight="700" fill="#4f6d8f">Clip</text></g><g data-ov="3-" class="rise"><rect x="660" y="20" width="300" height="290" rx="12" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.4"/><text x="810" y="52" font-size="21" text-anchor="middle" font-weight="700" fill="#986c34">与参考模型的 KL</text></g><g data-ov="1-"><rect x="55" y="142.85714285714283" width="34" height="107.14285714285715" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="99" y="196.42857142857142" width="34" height="53.57142857142858" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="143" y="217.85714285714286" width="34" height="32.142857142857146" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="187" y="235.0" width="34" height="15.000000000000004" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="231" y="243.57142857142858" width="34" height="6.428571428571429" rx="3" fill="none" stroke="#9aa79c" stroke-width="1.8" stroke-dasharray="5 4"/><text x="170" y="285" font-size="15" text-anchor="middle" font-weight="400" fill="#68766c">之前：H = 1.27</text></g><g data-ov="1-" class="rise" style="--d:0.5s;"><rect x="55" y="117.14285714285714" width="34" height="132.85714285714286" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><rect x="99" y="207.14285714285714" width="34" height="42.85714285714286" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><rect x="143" y="226.42857142857142" width="34" height="23.571428571428573" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><rect x="187" y="239.28571428571428" width="34" height="10.714285714285715" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><rect x="231" y="245.71428571428572" width="34" height="4.285714285714286" rx="3" fill="#a8cbaa" stroke="none" stroke-width="1.8" class="grow-up"/><text x="170" y="305" font-size="15" text-anchor="middle" font-weight="700" fill="#39744c">之后：H = 1.09</text></g><g data-ov="2-"><path d="M370 200 L630 200" fill="none" stroke="#68766c" stroke-width="2"/><text x="370" y="222" font-size="13" text-anchor="middle" font-weight="400" fill="#68766c">0.5</text><text x="500" y="222" font-size="13" text-anchor="middle" font-weight="400" fill="#68766c">1</text><text x="630" y="222" font-size="13" text-anchor="middle" font-weight="400" fill="#68766c">1.5</text><text x="500" y="245" font-size="14" text-anchor="middle" font-weight="400" fill="#68766c">token 1 的比值 π_new / π_old</text><rect x="448" y="150" width="104" height="50" rx="4" fill="#e5ebf3" stroke="none" stroke-width="1.6"/><text x="500" y="140" font-size="14" text-anchor="middle" font-weight="700" fill="#4f6d8f">[1 − ε, 1 + ε], ε = 0.2</text></g><g data-ov="2-" class="pop" style="--d:0.4s;"><circle cx="562.4" cy="200" r="8" fill="#b5452c" stroke="none" stroke-width="1.5"/><text x="562.4" y="180" font-size="15" text-anchor="middle" font-weight="700" fill="#b5452c">1.24</text><text x="500" y="285" font-size="14" text-anchor="middle" font-weight="400" fill="#21352a">超过 1.2 后，该 token 在</text><text x="500" y="303" font-size="14" text-anchor="middle" font-weight="400" fill="#21352a">本步不再获得梯度</text></g><g data-ov="3-"><rect x="695" y="142.85714285714283" width="34" height="107.14285714285715" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="739" y="196.42857142857142" width="34" height="53.57142857142858" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="783" y="217.85714285714286" width="34" height="32.142857142857146" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="827" y="235.0" width="34" height="15.000000000000004" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="871" y="243.57142857142858" width="34" height="6.428571428571429" rx="3" fill="none" stroke="#986c34" stroke-width="1.8" stroke-dasharray="5 4"/><rect x="695" y="117.14285714285714" width="34" height="132.85714285714286" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><rect x="739" y="207.14285714285714" width="34" height="42.85714285714286" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><rect x="783" y="226.42857142857142" width="34" height="23.571428571428573" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><rect x="827" y="239.28571428571428" width="34" height="10.714285714285715" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><rect x="871" y="245.71428571428572" width="34" height="4.285714285714286" rx="3" fill="#f6ecdc" stroke="#986c34" stroke-width="1.8" class="grow-up"/><text x="810" y="285" font-size="15" text-anchor="middle" font-weight="700" fill="#986c34">KL(new ‖ ref) = 0.030</text><text x="810" y="305" font-size="14" text-anchor="middle" font-weight="400" fill="#68766c">每偏离一步就增大</text></g></svg></figure><div class="anim-caps"><p data-ov="1" class="once">熵：一次朝着可能胜出的 token 的更新会让分布变尖（概率为示意值）。</p><p data-ov="2" class="once">Clip：每个 token 的概率比值在每一步只能在一个区间内移动。</p><p data-ov="3" class="once">KL：整个分布与参考模型的距离，对各步累加。</p></div>
-
----
-## 理论如何落地：熵预算、非对称 Clip 与有效梯度 Prompt (2)
+## 理论如何落地：三大控制量与有效梯度 (1)
 <div class="sfoot"><div class="cite">Cui et al. (2025) arXiv 2505.22617 · DAPO (2025) arXiv 2503.14476 · Spurious Rewards (2025) arXiv 2506.10947 · Dr. GRPO (2025) · MAI-Thinking-1 (2026)</div></div>
 
 <style>
-.tp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.3em 0 .45em}
-.tp-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.48em .65em;font-size:.82em;line-height:1.42}
+.tp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em;margin:.28em 0 .35em}
+.tp-card{background:var(--surface,rgba(127,127,127,.05));border:1px solid var(--border,rgba(127,127,127,.2));border-top:3px solid var(--accent);border-radius:8px;padding:.42em .58em;font-size:.8em;line-height:1.38}
 .tp-card.good{border-top-color:var(--good)}.tp-card.warn{border-top-color:var(--warn)}
-.tp-hd{font-weight:700;margin-bottom:.25em}
-.tp-card ul{margin:.18em 0 0;padding-left:1.1em}
-.tp-card li{margin:.2em 0}
-.tp-foot{background:color-mix(in srgb,var(--accent) 7%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-left:4px solid var(--accent);border-radius:8px;padding:.42em .7em;font-size:.82em;line-height:1.4}
+.tp-hd{font-weight:700;margin-bottom:.2em}
+.tp-card ul{margin:.15em 0 0;padding-left:1.1em}
+.tp-card li{margin:.15em 0}
+.tp-foot{background:color-mix(in srgb,var(--accent) 7%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-left:4px solid var(--accent);border-radius:8px;padding:.35em .65em;font-size:.8em;line-height:1.36}
 </style>
 
-**把熵消耗、Clip 不对称性与有效梯度集中在一张决策视图里（定量实验见第 2、4 步）：**
+**熵、Clip、KL 三个控制量决定策略移动多远；把熵消耗、Clip 不对称性与有效梯度集中在一页：**
+
+| 控制量 | 约束对象 | 健康趋势 | 典型失效 |
+|---|---|---|---|
+| **熵 $H$** | 剩余探索空间 | 缓慢下降，不坍缩 | 过早归零（停滞）或飙升（复读/切语种） |
+| **Clip** | 单步 $\pi_{\text{new}}/\pi_{\text{old}}$ | 比例平稳且较小 | 上侧过多（步幅失控）或对称锁死低概率词 |
+| **KL** | 全局 $\pi_{\text{new}}\|\pi_{\text{ref}}$ | 平滑增长 | 训推 KL 尖峰预示数值/陈旧样本崩塌 |
 
 <div class="tp-grid">
   <div class="tp-card">
     <div class="tp-hd" style="color:var(--accent)">① 熵是一笔预算（Cui et al.）</div>
     <ul>
-      <li>单步熵变 <i>ΔH</i> ≈ −<i>η</i>·Cov(log <i>π</i>, <i>πA</i>)：高概率正确答案反复胜出会快速耗尽探索空间。</li>
-      <li><strong>做法：</strong>剔除几乎全对的简单题；用 clip-higher / Clip-Cov / 目标熵控制，慎用固定熵奖励（易爆炸）。</li>
+      <li><i>ΔH</i> ≈ −<i>η</i>·Cov(log <i>π</i>, <i>πA</i>)：高概率正确答案反复胜出会快速耗尽探索。</li>
+      <li><strong>做法：</strong>剔除全对简单题；用 clip-higher / Clip-Cov / 目标熵控制，慎用固定熵奖励。</li>
     </ul>
   </div>
   <div class="tp-card warn">
     <div class="tp-hd" style="color:var(--warn)">② 非对称 Clip（DAPO &amp; Spurious）</div>
     <ul>
-      <li>Clip 增量按 <i>p·ε</i> 缩放，对称 <i>ε</i> = 0.2 会锁死低概率探索 token；应取 <i>ε</i><sub>high</sub> &gt; <i>ε</i><sub>low</sub>（如 <strong>0.28 / 0.20</strong>）。</li>
-      <li><strong>副作用：</strong>单侧截断会引入非零偏置——甚至随机奖励也能在 Qwen2.5-Math 上拉出正梯度（Spurious Rewards）。</li>
+      <li>绝对步长 ∝ <i>p·ε</i>，对称 <i>ε</i>=0.2 锁死低概率探索词；应取 <i>ε</i><sub>high</sub>&gt;<i>ε</i><sub>low</sub>（<strong>0.28/0.20</strong>）。</li>
+      <li><strong>副作用：</strong>单侧截断引入正偏置，甚至随机奖励也能在 Qwen2.5-Math 上出正梯度。</li>
     </ul>
   </div>
   <div class="tp-card good">
     <div class="tp-hd" style="color:var(--good)">③ 哪些 Prompt 承载梯度？</div>
     <ul>
-      <li><i>G</i> 条回答中正确率为 <i>p</i> 时，组内总权重 ∝ 2<i>Gp</i>(1 − <i>p</i>)；除以标准差后为 2<i>G</i>√(<i>p</i>(1 − <i>p</i>))（会放大极端难/易题权重）。</li>
-      <li><strong>做法：</strong>动态过滤保留通过率 <strong>[0.1, 0.8]</strong>；监控全对/全错组占比（Dr. GRPO 去掉 std 归一化，Rufus-Air 58.7→64.8）。</li>
+      <li>正确率 <i>p</i> 时权重 ∝ 2<i>Gp</i>(1−<i>p</i>)；除以 std 后为 2<i>G</i>√(<i>p</i>(1−<i>p</i>))，放大极端难易题。</li>
+      <li><strong>做法：</strong>动态过滤保留通过率 <strong>[0.1, 0.8]</strong>；去 std 归一化（Rufus-Air 58.7→64.8）。</li>
     </ul>
   </div>
 </div>
 
 <div class="tp-foot">
-  <strong>一句话串联：</strong>过滤全对/全错题保住有效梯度 → 放宽上界 <i>ε</i><sub>high</sub> 给低概率正确推理留出上升空间 → 控住熵衰减速度，避免策略过早坍缩到单一路径。
+  <strong>一句话串联：</strong>过滤全对/全错题保住有效梯度 → 放宽上界 <i>ε</i><sub>high</sub> 给低概率正确推理留出上升空间 → 控住熵衰减速度，避免策略过早坍缩。
 </div>
 
 ---
-## 理论如何落地：必须成对监控的六条训练曲线 (3)
-<div class="sfoot"><div class="cite">Our synthesis of: Liu et al. (2025). Understanding R1-Zero-Like Training (Dr. GRPO). arXiv 2503.20783 · Cui et al. (2025). The Entropy Mechanism of RL for Reasoning LMs. arXiv 2505.22617 · He, Thinking Machines Lab (2025). Defeating Nondeterminism in LLM Inference (blog), thinkingmachines.ai/blog</div></div>
-
-**记录这六条曲线，并成对地解读。**
-
-<figure class="fig anim"><svg style="max-height:48cqh" class="anim-svg" viewBox="0 0 980 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six small panels with the healthy shape of reward, entropy, length, clip fraction, KL and sampler-trainer gap" fill="#21352a"><defs><marker id="dash-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#68766c"/></marker><marker id="dash-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#b5452c"/></marker><marker id="dash-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#39744c"/></marker><marker id="dash-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#4f6d8f"/></marker></defs><text x="490" y="24" font-size="18" text-anchor="middle" font-weight="700" fill="#21352a">健康的训练是什么样（仅示意曲线形状，非真实数据）</text><g data-ov="1-" class="rise"><rect x="30" y="40" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="44" y="66" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">训练 reward</text><path d="M46 128 L90 114 L133 105 L177 99 L221 96 L264 94 L308 93" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="44" y="154" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">上升，然后趋平</text></g><g data-ov="1-" class="rise"><rect x="345" y="40" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="359" y="66" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">熵</text><path d="M361 86 L405 95 L448 99 L492 102 L536 104 L579 105 L623 106" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="359" y="154" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">缓慢下降</text></g><g data-ov="2-" class="rise"><rect x="660" y="40" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="674" y="66" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">回答长度</text><path d="M676 117 L720 116 L763 113 L807 109 L851 106 L894 103 L938 100" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="674" y="154" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">增长，截断很少</text></g><g data-ov="2-" class="rise"><rect x="30" y="180" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="44" y="206" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">clip 比例</text><path d="M46 263 L90 262 L133 262 L177 263 L221 262 L264 262 L308 263" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="44" y="294" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">平稳且很小</text></g><g data-ov="3-" class="rise"><rect x="345" y="180" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="359" y="206" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">与参考模型的 KL</text><path d="M361 273 L405 268 L448 263 L492 257 L536 253 L579 249 L623 246" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="359" y="294" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">平滑增长</text></g><g data-ov="3-" class="rise"><rect x="660" y="180" width="295" height="125" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="674" y="206" font-size="16" text-anchor="start" font-weight="700" fill="#21352a">sampler 与 trainer 的差距</text><path d="M676 266 L720 266 L763 265 L807 266 L851 266 L894 266 L938 266" fill="none" stroke="#39744c" stroke-width="2.6" pathLength="1" class="draw"/><text x="674" y="294" font-size="14" text-anchor="start" font-weight="400" fill="#68766c">平稳；尖峰会先出现</text></g><g data-ov="4-" class="rise"><rect x="30" y="325" width="925" height="40" rx="8" fill="#f6ecdc" stroke="none" stroke-width="1.6"/><text x="492" y="351" font-size="15" text-anchor="middle" font-weight="700" fill="#986c34">不在清单上的是 policy 损失。比值为 1 时，它等于负的 advantage 均值，按构造约为 0。</text></g></svg></figure><div class="anim-caps"><p data-ov="1" class="once">进展：训练 reward，旁边对照 held-out 准确率。</p><p data-ov="2" class="once">探索与长度：熵、回答长度和截断率。</p><p data-ov="3" class="once">Trust region 与数值：与参考模型的 KL，以及 sampler 与 trainer 之间的 log-prob 差距。</p><p data-ov="4" class="once">policy 损失不是学习曲线。</p></div>
-
----
-## 理论如何落地：故障排查与新实验调参顺序 (4)
-<div class="sfoot"><div class="cite">Synthesis: Cui et al. (2025) · DAPO (2025) · VAPO (2025) · GLM-5 (2026) · MAI-Thinking-1 (2026) · Rufus-Air (2026) · ISO (2026)</div><div class="bridge">下一页：<a href="#sl-k3-map">进阶专题：十个步骤如何衔接？</a></div></div>
+## 理论如何落地：六条曲线、故障排查与调参顺序 (2)
+<div class="sfoot"><div class="cite">Synthesis: Dr. GRPO (2025) · Cui et al. (2025) · DAPO (2025) · VAPO (2025) · GLM-5 (2026) · MAI-Thinking-1 (2026) · Rufus-Air (2026)</div><div class="bridge">下一页：<a href="#sl-k3-map">进阶专题：十个步骤如何衔接？</a></div></div>
 
 <style>
-.tp-tune{display:grid;grid-template-columns:repeat(7,1fr);gap:.32em;margin:.3em 0 .15em}
-.tp-step{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-top:2.5px solid var(--accent);border-radius:7px;padding:.28em .38em;font-size:.71em;line-height:1.3}
-.tp-step strong{display:block;color:var(--accent);margin-bottom:.08em}
+.tp-tune{display:grid;grid-template-columns:repeat(7,1fr);gap:.3em;margin:.22em 0 0}
+.tp-step{background:var(--surface,rgba(127,127,127,.06));border:1px solid var(--border,rgba(127,127,127,.22));border-top:2.5px solid var(--accent);border-radius:7px;padding:.22em .32em;font-size:.69em;line-height:1.25}
+.tp-step strong{display:block;color:var(--accent);margin-bottom:.05em}
 </style>
 
-**① 四类高频故障：先查什么、怎么修**
+<figure class="fig anim" style="margin:.12em 0 .18em"><svg style="max-height:22cqh" class="anim-svg" viewBox="0 0 980 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six small panels with the healthy shape of reward, entropy, length, clip fraction, KL and sampler-trainer gap" fill="#21352a"><text x="490" y="20" font-size="16" text-anchor="middle" font-weight="700" fill="#21352a">健康训练的六条成对监控曲线（policy loss 在 ratio=1 时恒约 0，不作学习曲线）</text><g data-ov="1-"><rect x="30" y="34" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="44" y="58" font-size="15" font-weight="700" fill="#21352a">训练 reward（配 held-out）</text><path d="M46 116 L90 102 L133 93 L177 87 L221 84 L264 82 L308 81" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="44" y="140" font-size="13" fill="#68766c">上升，然后趋平</text></g><g data-ov="1-"><rect x="345" y="34" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="359" y="58" font-size="15" font-weight="700" fill="#21352a">熵</text><path d="M361 74 L405 83 L448 87 L492 90 L536 92 L579 93 L623 94" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="359" y="140" font-size="13" fill="#68766c">缓慢下降</text></g><g data-ov="2-"><rect x="660" y="34" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="674" y="58" font-size="15" font-weight="700" fill="#21352a">回答长度（配截断率）</text><path d="M676 105 L720 104 L763 101 L807 97 L851 94 L894 91 L938 88" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="674" y="140" font-size="13" fill="#68766c">增长，截断很少</text></g><g data-ov="2-"><rect x="30" y="166" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="44" y="190" font-size="15" font-weight="700" fill="#21352a">clip 比例（A&gt;0 / A&lt;0 分开）</text><path d="M46 244 L90 243 L133 243 L177 244 L221 243 L264 243 L308 244" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="44" y="272" font-size="13" fill="#68766c">平稳且很小</text></g><g data-ov="3-"><rect x="345" y="166" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="359" y="190" font-size="15" font-weight="700" fill="#21352a">与参考模型的 KL</text><path d="M361 254 L405 249 L448 244 L492 238 L536 234 L579 230 L623 227" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="359" y="272" font-size="13" fill="#68766c">平滑增长</text></g><g data-ov="3-"><rect x="660" y="166" width="295" height="118" rx="10" fill="#f5f8f3" stroke="#c9d4c7" stroke-width="1.2"/><text x="674" y="190" font-size="15" font-weight="700" fill="#21352a">sampler 与 trainer 的差距</text><path d="M676 247 L720 247 L763 246 L807 247 L851 247 L894 247 L938 247" fill="none" stroke="#39744c" stroke-width="2.6"/><text x="674" y="272" font-size="13" fill="#68766c">平稳；尖峰会先出现</text></g><rect x="30" y="298" width="925" height="32" rx="7" fill="#f6ecdc"/><text x="492" y="319" font-size="14" text-anchor="middle" font-weight="700" fill="#986c34">注意：不看 policy loss 曲线。ratio=1 时等于负的 advantage 均值（按构造约 0）。</text></svg></figure>
 
 | 症状 | 第一排查项 | 常见根因 | 对应修复 |
 |---|---|---|---|
-| reward 停滞、熵持续下降 | 全对组占比；pass@256 vs. 基座 | 在简单题上过早变尖 | 过滤 [0.1,0.8]、clip-higher、Clip-Cov（<a href="#sl-k3-8">第 4 步</a>） |
-| 熵上升、输出复读或切语种 | 上侧 clip 比例；lr；top-p 掩码 | 低概率 token 步幅过大 | 降 <i>ε</i><sub>high</sub> 或 lr；训练重放采样 top-p 掩码 |
-| 长期上升后几步内骤降 | 崩塌前训推 KL 与梯度范数 | 引擎不一致或样本过旧 | KL0 / Score Centering / R3 / 丢旧 rollout（<a href="#sl-k3-5">第 3 步</a>） |
-| 训练 reward 升、留出集掉 | 抽查高分前 20 条轨迹 | reward hacking / 校验 bug | 修环境与校验器（<a href="#sl-k3-h">第 6c 步</a>）；非规则奖留 KL |
-
-**② 新实验 7 步调参顺序（每次只动一项，按序排除干扰）：**
+| reward 停滞、熵降 | 全对组占比；pass@256 | 简单题上过早变尖 | 过滤 [0.1,0.8]、clip-higher、Clip-Cov（<a href="#sl-k3-8">第 4 步</a>） |
+| 熵升、复读或切语种 | 上侧 clip 比例；lr；top-p | 低概率 token 步幅过大 | 降 <i>ε</i><sub>high</sub> / lr；训练重放 top-p 掩码 |
+| 长期上升后骤降 | 崩塌前训推 KL 与梯度范数 | 引擎失配或样本过旧 | KL0 / Score Centering / R3 / 丢旧（<a href="#sl-k3-5">第 3 步</a>） |
+| 训练升、留出集掉 | 抽查高分前 20 条轨迹 | reward hacking / 校验 bug | 修校验器（<a href="#sl-k3-h">第 6c 步</a>）；非规则奖留 KL |
 
 <div class="tp-tune">
   <div class="tp-step"><strong>1 · 验对齐</strong>首步 ratio=1<br>clip=0</div>
