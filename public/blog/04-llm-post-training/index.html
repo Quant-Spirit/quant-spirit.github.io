@@ -6281,7 +6281,7 @@ id: iv-24
 :::
 ---
 id: k3-sc
-## 3c · Score centering: why off-policy policy gradients drift (1)
+## 3c · Score centering (1)
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026). Score Centering Stabilizes Off-policy RL · Lambert (2026). RL Systems 2026 (rlhfbook.com/teach/rl-systems-2026)</div></div>
 
 <style>
@@ -6374,7 +6374,7 @@ Mean product $\mathbb{E}_q[A]\bar{\boldsymbol{\xi}}$ stays nonzero, pulling weig
 
 
 ---
-## 3c · Score centering: derivation & equivalent one-line loss (2)
+## 3c · Score centering (2)
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026). Score Centering Stabilizes Off-policy RL · Lambert (2026). RL Systems 2026, Slides 56–58</div></div>
 
 **Baselines center the reward; score centering centers the score itself**—subtracting its expectation under the sampler $\bar{\boldsymbol{\xi}}$ at every token position:
@@ -6392,7 +6392,7 @@ Mean product $\mathbb{E}_q[A]\bar{\boldsymbol{\xi}}$ stays nonzero, pulling weig
 
 
 ---
-## 3c · Score centering: logit-space view & the SC + IS pitfall (3)
+## 3c · Score centering (3)
 <div class="sfoot"><div class="cite">Bo Dai (2026). What Does Score Centering Really Optimize? Spoiler: valid, not unbiased · Lambert (2026). RL Systems 2026, Slides 60–63</div></div>
 
 **In logit space, $p$ cancels completely:** Softmax score is $\nabla_z \log p_{a_t} = e_{a_t} - p$ and $\bar{\boldsymbol{\xi}}_z = \mathbb{E}_{v\sim q}[e_v - p] = q - p$, so:
@@ -6410,7 +6410,7 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 
 
 ---
-## 3c · Score centering: end-to-end training workflow (4)
+## 3c · Score centering (4)
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026) · Bo Dai (2026) · Lambert (2026). RL Systems 2026</div></div>
 
 **Putting Pages 1–3 together into one drop-in training loop (keeps advantage $A$ unchanged; only subtracts the sampler score baseline from the loss):**
@@ -6485,7 +6485,7 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 
 
 ---
-## 3c · Score centering: practical approximations & 2026 adoption (5)
+## 3c · Score centering (5)
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026) · Tinker StableReinforce · Ricursive Ripple-65B Preview (2026) · Aghajohari et al. (2026) arXiv 2611.41862</div><div class="bridge">Next: <a href="#sl-k3-ex">Once training is stable, why does exploration still collapse?</a></div></div>
 
 **Bottleneck:** Shipping full-vocab fp32 $q$ is infeasible (152K vocab × 1024 × 32K rollouts ≈ **20 TB**). Two practical estimators avoid it:
@@ -6522,7 +6522,7 @@ Unbiased zero drift, **ships only 8 integer IDs (zero floats)**, $+1/8$ variance
 
 ---
 id: k3-ex
-## 4 · Exploration & entropy: pass@k ceiling vs. exploration balance (1)
+## 4 · Exploration & entropy (1)
 <div class="sfoot"><div class="cite">Yue et al. (2025). Does RL Really Incentivize Reasoning Capacity? arXiv 2504.13837 · Chen et al. (2025). Pass@k Training. arXiv 2508.10751</div></div>
 
 **Standard pass@1 RL sharpens existing base solutions rather than expanding the ceiling; training directly on pass@k preserves exploration:**
@@ -6564,7 +6564,7 @@ id: k3-ex
 
 ---
 id: k3-8
-## 4 · Exploration & entropy: entropy law, covariance & 80/20 forking tokens (2)
+## 4 · Exploration & entropy (2)
 <div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL. arXiv 2505.22617 · Wang et al. (2025). Beyond the 80/20 Rule. arXiv 2506.01939</div></div>
 
 ::: columns
@@ -6599,7 +6599,7 @@ $$R = -a\,e^{H} + b, \qquad \Delta H \approx -\eta\,\mathrm{Cov}\big(\log\pi(a),
 
 
 ---
-## 4 · Exploration & entropy: pass@k, 80/20 & diagnostics (6)
+## 4 · Exploration & entropy (3)
 <div class="sfoot"><div class="cite">Chapter 3 diagnostic map (our reading)</div><div class="bridge">Next: <a href="#sl-k3-7">Is uniform outcome credit enough for every token?</a></div></div>
 
 **Map: failure → fix.**
@@ -6631,7 +6631,7 @@ id: iv-16
 :::
 ---
 id: k3-7
-## 5 · Credit assignment: why outcome rewards fall short & five routes (1)
+## 5 · Credit assignment (1)
 <div class="sfoot"><div class="cite">Karkar (2026) · VinePPO arXiv 2410.01679 · PRIME arXiv 2502.01456 · VC-PPO arXiv 2503.01491 · RLSD arXiv 2604.03128 · MiMo-V2.6 arXiv 2610.11959</div></div>
 
 **Outcome-only GRPO copies the same advantage $+A$ to every token—reinforcing valid algebra, filler, and dead-end detours equally:**
@@ -6683,7 +6683,7 @@ id: k3-7
 
 ---
 id: k3-4
-## 5 · Credit assignment: Critic (GAE) & VC-PPO fixes for long CoT (2)
+## 5 · Credit assignment (2)
 <div class="sfoot"><div class="cite">Schulman et al. (2016) GAE · Hu et al. (2025) Open-Reasoner-Zero arXiv 2503.24290 · Yuan et al. (2025) VC-PPO arXiv 2503.01491</div></div>
 
 **A Critic $V_\phi(s_t)$ estimates win probability at every token; GAE aggregates per-token TD surprises $\delta_t$:**
@@ -6723,7 +6723,7 @@ $$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}}
 
 
 ---
-## 5 · Credit assignment: critic-free process credit via VinePPO (3)
+## 5 · Credit assignment (3)
 <div class="sfoot"><div class="cite">Kazemnejad et al. (2025). VinePPO: Refining Credit Assignment in RL Training of LLMs. ICML 2025; arXiv 2410.01679</div></div>
 
 **Want unbiased step-level values without training a second Critic network?** VinePPO branches $K$ independent continuations from each reasoning step to estimate value jumps directly:
@@ -6780,7 +6780,7 @@ $$\hat{V}_{\text{MC}}(s_t) = \frac{1}{K}\sum_{k=1}^K r(\eta_k),\;\; \eta_k \sim 
 
 
 ---
-## 5 · Credit assignment: implicit process rewards via PRIME (4)
+## 5 · Credit assignment (4)
 <div class="sfoot"><div class="cite">Cui et al. (2025). Process Reinforcement through Implicit Rewards (PRIME). arXiv 2502.01456</div></div>
 
 **Step-level human labels are costly, and frozen offline PRMs get hacked.** PRIME trains an online implicit PRM $\pi_\phi$ using *only* binary outcome labels $r_o \in \{0,1\}$ to extract dense token rewards:
@@ -6830,7 +6830,7 @@ $$r_\phi(y_t)=\beta\log\frac{\pi_\phi(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t
 
 ---
 id: k3-7b
-## 5 · Credit assignment boundaries: when to use RL vs. SFT / distillation (5)
+## 5 · Credit assignment (5)
 <div class="sfoot"><div class="cite">Karkar (2026), chinmaykarkar.com/blog/blogger_blog · Cross-chapter synthesis (Chapters 1, 3, 4)</div><div class="bridge">Next: <a href="#sl-k3-6">What changes in multi-turn tool use and long-horizon agents?</a></div></div>
 
 **When credit assignment is the bottleneck on subtle cues with sparse 0/1 rewards, RL can be the wrong tool:**
@@ -6868,14 +6868,14 @@ id: k3-7b
 
 ---
 id: k3-6
-## 6 · Agentic RL: multi-turn tools & context folding (1)
+## 6 · Agentic RL (1)
 
 **With tools and many turns, these problems grow.**
 <figure class="dg pipe"><svg viewBox="0 0 960 196" xmlns="http://www.w3.org/2000/svg"><g data-ov="1-"><rect x="20" y="30" width="114" height="50" rx="6" class="box"/><text x="77" y="61" class="sm" text-anchor="middle">prompt</text></g><g data-ov="1-"><rect x="140" y="30" width="154" height="50" rx="6" class="box accent"/><text x="217" y="61" class="sm" text-anchor="middle">think + call</text></g><g data-ov="1-"><rect x="300" y="30" width="144" height="50" rx="6" class="box"/><text x="372" y="61" class="sm" text-anchor="middle">tool output</text></g><g data-ov="2-"><line x1="308" y1="88" x2="436" y2="88" class="ln warn"/><text x="372" y="108" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="450" y="30" width="134" height="50" rx="6" class="box accent"/><text x="517" y="61" class="sm" text-anchor="middle">think + call</text></g><g data-ov="1-"><rect x="590" y="30" width="124" height="50" rx="6" class="box"/><text x="652" y="61" class="sm" text-anchor="middle">tool output</text></g><g data-ov="2-"><line x1="598" y1="88" x2="706" y2="88" class="ln warn"/><text x="652" y="108" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="720" y="30" width="94" height="50" rx="6" class="box accent"/><text x="767" y="61" class="sm" text-anchor="middle">answer</text></g><g data-ov="3-"><text x="20" y="150" class="lb" text-anchor="start">one reward at the end of 10–100+ turns: which turn earned it?</text></g><g data-ov="4-"><text x="20" y="184" class="sm" text-anchor="start">context grows with every tool output: truncation, summarization or folding during the rollout</text></g></svg><figcaption>Schematic of one agent rollout</figcaption></figure>
 
 
 ---
-## 6 · Agentic RL: multi-turn tools & context folding (2)
+## 6 · Agentic RL (2)
 <div class="sfoot"><div class="cite">Wei et al. (2025). SWE-RL. NeurIPS 2025; arXiv 2502.18449 · Agentica (2025). DeepSWE. Blog</div></div>
 
 **SWE agents: from a similarity reward to executed tests.**
@@ -6890,7 +6890,7 @@ id: k3-6
 
 
 ---
-## 6 · Agentic RL: multi-turn tools & context folding (3)
+## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
 
 **Folding finished sub-tasks keeps the main thread near 8K tokens.**
@@ -6937,7 +6937,7 @@ id: k3-6
 
 
 ---
-## 6 · Agentic RL: multi-turn tools & context folding (4)
+## 6 · Agentic RL (4)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
 **TRACE credits each tool call by the gap it closes to the gold answer.**
@@ -6951,7 +6951,7 @@ id: k3-6
 
 ---
 id: k3-glm
-## 6b · Long-horizon agents: async critic (SAO) & CompactionRL (1)
+## 6b · Long-horizon agents (1)
 <div class="sfoot"><div class="cite">Z.ai (2026). GLM-5.2: Built for Long-Horizon Tasks. z.ai/blog/glm-5.2 (June 16, 2026)</div></div>
 
 **GLM-5.2 post-training changes (June 16, 2026).** The release blog reports three RL changes for long-horizon agents:
@@ -6964,7 +6964,7 @@ id: k3-glm
 
 
 ---
-## 6b · Long-horizon agents: async critic (SAO) & CompactionRL (2)
+## 6b · Long-horizon agents (2)
 <div class="sfoot"><div class="cite">Hou, Li, Tang, Dong (2026). Single-Rollout Asynchronous Optimization for Agentic RL (SAO). arXiv 2607.07508 · Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div></div>
 
 **Why group baselines break for asynchronous agents.** Rollouts span a few turns to hundreds, some environments give one trace, and compaction splits trajectories unevenly. Single-rollout PPO (SAO) trains each trace immediately with a learned critic; GLM-5.2 (750B-A40B) deploys SAO and CompactionRL.
@@ -6977,7 +6977,7 @@ id: k3-glm
 
 
 ---
-## 6b · Long-horizon agents: async critic (SAO) & CompactionRL (3)
+## 6b · Long-horizon agents (3)
 <div class="sfoot"><div class="cite">Hou, Li, Tang, Dong (2026). Single-Rollout Asynchronous Optimization for Agentic RL (SAO). arXiv 2607.07508 · Yue et al. (2025). VAPO. arXiv 2504.05118</div></div>
 
 **SAO part 2: four critic fixes.** Watch explained variance $1-\mathrm{Var}(R-V)/\mathrm{Var}(R)$; two critic updates per step raised it clearly after about 400 steps.
@@ -6991,7 +6991,7 @@ id: k3-glm
 
 
 ---
-## 6b · Long-horizon agents: async critic (SAO) & CompactionRL (4)
+## 6b · Long-horizon agents (4)
 <div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div></div>
 
 **CompactionRL: summarize when context fills, and train the summaries with PPO.** When fewer than 10,240 tokens remain, the policy summarizes its history and restarts (at most three times). Uneven segment counts and distinct summaries require a critic rather than a group mean.
@@ -7083,7 +7083,7 @@ The SFT counterpart is a demonstration of the correct next step at key decision 
 
 ---
 id: k3-h
-## 6c · Harness: where post-training meets the agent loop (1)
+## 6c · Harness (1)
 <div class="sfoot"><div class="cite">Weng (2026). Harness Engineering for Self-Improvement. lilianweng.github.io</div></div>
 
 **A harness is the code around the model; in post-training it produces every sample.**
@@ -7141,7 +7141,7 @@ id: k3-h
 
 
 ---
-## 6c · Harness: where post-training meets the agent loop (2)
+## 6c · Harness (2)
 <div class="sfoot"><div class="cite">Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
 
 **The same model scores differently across harnesses, so train in the deployment harness or several.**
@@ -7166,7 +7166,7 @@ id: k3-h
 
 
 ---
-## 6c · Harness: where post-training meets the agent loop (3)
+## 6c · Harness (3)
 <div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
 
 **Token fidelity: train on the exact tokens sampled and their sampling log-probs.**
@@ -7180,7 +7180,7 @@ id: k3-h
 
 
 ---
-## 6c · Harness: where post-training meets the agent loop (4)
+## 6c · Harness (4)
 <div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div><div class="bridge">Next: <a href="#sl-k3-mb">Beyond raw rollouts: world models & meta-repair RL</a></div></div>
 
 **The harness sets actions, observations, and episode end, so it shapes reward gaming and tool habits.**
@@ -7197,7 +7197,7 @@ loop: 1 next observation
 
 ---
 id: k3-mb
-## 7 · Frontier RL: model-based world models (1)
+## 7 · Model-based RL (1)
 <div class="sfoot"><div class="cite">DreamGym 2511.03773 · Qwen-AgentWorld 2606.24597 · From Word to World 2512.18832 · Early Experience 2510.08558 · RWML 2602.05842 · EnvRL 2606.17680</div></div>
 
 **A world model predicts the next observation from the current one and an action.** In LLM agents it enters RL in three places.
@@ -7206,7 +7206,7 @@ id: k3-mb
 
 
 ---
-## 7 · Frontier RL: model-based world models (2)
+## 7 · Model-based RL (2)
 <div class="sfoot"><div class="cite">DreamGym 2511.03773 · Qwen-AgentWorld 2606.24597 · From Word to World 2512.18832 · Early Experience 2510.08558 · RWML 2602.05842 · EnvRL 2606.17680</div></div>
 
 **How solid it is.**
@@ -7224,7 +7224,7 @@ id: k3-mb
 
 ---
 id: k3-graft
-## 7b · Frontier RL: GRAFT meta-agent repair (1)
+## 7b · GRAFT (1)
 <div class="sfoot"><div class="cite">Lingam, Ekbote, Su, Chen, Likhite, Zhao, Houthooft, Liang, Rakhlin (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io</div></div>
 
 **Long-horizon bottleneck: all-fail groups give GRPO zero gradient.** In the first 56 steps, **28%** of groups failed every rollout; direct teacher SFT/distillation suffers compounding off-policy errors. GRAFT uses a stronger black-box Judge as a meta-controller: pinpoint the first error turn $k$, give one short hint, and let the policy itself redraw and finish.
@@ -7233,7 +7233,7 @@ id: k3-graft
 
 
 ---
-## 7b · Frontier RL: GRAFT meta-agent repair (2)
+## 7b · GRAFT (2)
 <div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#theory</div></div>
 
 **Theory (`#theory`) & meta-agent weight-space control:** partition tasks into $D_{\text{noedits}}$ (reference can pass unaided), $D_{\text{edits}}$ (reference always fails unaided, but an allowed repair can pass), and $D_{\text{unsolvable}}$ (repairs still fail).
@@ -7257,7 +7257,7 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 
 
 ---
-## 7b · Frontier RL: GRAFT meta-agent repair (3)
+## 7b · GRAFT (3)
 <div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#results</div><div class="bridge">Next: <a href="#sl-k3-audit">Production playbooks: trace audits, data selection & T1</a></div></div>
 
 **Results & critical ablation: beats 2×-rollout GRPO and PivotOPD, and proves the policy itself must write turn $k$.**
@@ -7281,7 +7281,7 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 
 ---
 id: k3-audit
-## 8 · RL in practice: trajectory audit & reading traces (1)
+## 8 · RL in practice (1)
 <div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1): A Practical Guide to Reading Trajectories. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
 
 **Two-layer audit loop:** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`. Aggregate metrics tell you *when* to look; traces tell you *why* (algorithm vs data vs env vs infra).
@@ -7305,7 +7305,7 @@ id: k3-audit
 
 ---
 id: k3-datasel
-## 8 · RL in practice: data selection & dynamic curriculum (2)
+## 8 · RL in practice (2)
 <div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (2): Data Selection &amp; Dynamic Curriculum Sampling. kokolerk.github.io/blog/rl-data-selection</div><div class="bridge">Next: <a href="#sl-k3-t1">Case study: how T1 scaled 122B MoE terminal agent RL</a></div></div>
 
 **Good SFT data is rarely good RL data:** after a 5-dimension static funnel (validity, verifier reliability, freshness/contamination, difficulty & coverage, manual trace & OOD checks), only **1%–2%** of SFT tasks survive into the RL task pool.
@@ -7328,7 +7328,7 @@ id: k3-datasel
 
 ---
 id: k3-t1
-## 8 · RL case study: T1 long-horizon terminal agent (3)
+## 8 · RL in practice (3)
 <div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1: Terminal Agent Reinforcement Learning for Long-Horizon Tasks. arXiv 2609.11042</div></div>
 
 **Scaling 122B MoE (10B active) terminal RL to 300+ tool turns:** sparse binary RL failed to beat SFT; switching to **dense assertion-count reward + warm-started critic + audited OOD data** lifted Terminal-Bench 2.1 from 43.8% to **64.0%**.
@@ -7354,7 +7354,7 @@ id: k3-t1
 
 
 ---
-## 8 · RL case study: four engineering lessons from T1 (4)
+## 8 · RL in practice (4)
 <div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div><div class="bridge">Next: <a href="#sl-data-sum">Overview: reasoning RL data & async infrastructure</a></div></div>
 
 **Three practical engineering lessons from T1's long-horizon MoE RL stack:**
@@ -7364,7 +7364,7 @@ id: k3-t1
 
 ---
 id: data-sum
-## 9 · Reasoning RL data: prompts, signals & self-evolution (1)
+## 9 · RLVR data & systems (1)
 <div class="sfoot"><div class="cite">Data view of reasoning RL (merged)</div></div>
 
 ::: columns
@@ -7387,7 +7387,7 @@ id: data-sum
 
 ---
 id: infra-sum
-## 9 · Reasoning RL systems & async infrastructure (2)
+## 9 · RLVR data & systems (2)
 <div class="sfoot"><div class="cite">RL infrastructure summary (merged)</div><div class="bridge">Next: <a href="#sl-k3-recipe">Synthesizing the reports: general 2026 reasoning-RL recipe</a></div></div>
 
 ::: columns
@@ -7476,7 +7476,7 @@ id: iv-23
 :::
 ---
 id: k3-recipe
-## 10 · General 2026 reasoning-RL recipe: distilled from frontier reports (1)
+## 10 · General RLVR recipe (1)
 <div class="sfoot"><div class="cite">Synthesis of DeepSeek-R1/V3.2 · Qwen3 (GSPO) · DAPO · GLM-5.2 (SAO) · Beam · Rufus-Air · T1 · Ripple-65B · Tinker (KL0 / StableReinforce)</div></div>
 
 **Putting the 2025–2026 technical-report consensus into one five-stage reasoning-RL pipeline:**
@@ -13517,7 +13517,7 @@ id: iv-24
 :::
 ---
 id: k3-sc
-## 3c · Score Centering：为什么 Off-policy 策略梯度会漂移？ (1)
+## 3c · Score Centering (1)
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026). Score Centering Stabilizes Off-policy RL · Lambert (2026). RL Systems 2026 (rlhfbook.com/teach/rl-systems-2026)</div></div>
 
 <style>
@@ -13610,7 +13610,7 @@ $$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] = \underbrace{\mathbb{E}_q[A]\,\bar{\b
 
 
 ---
-## 3c · Score Centering：中心化推导与等价单行损失 (2)
+## 3c · Score Centering (2)
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026). Score Centering Stabilizes Off-policy RL · Lambert (2026). RL Systems 2026, Slides 56–58</div></div>
 
 **Reward baseline 中心化奖励；Score Centering 中心化 score 本身**——在每个位置减去采样器分布下的期望 score $\bar{\boldsymbol{\xi}}$：
@@ -13628,7 +13628,7 @@ $$\mathbb{E}_q[A\,\boldsymbol{\xi}_{a_t}] = \underbrace{\mathbb{E}_q[A]\,\bar{\b
 
 
 ---
-## 3c · Score Centering：Logit 空间透视与 SC + IS 组合陷阱 (3)
+## 3c · Score Centering (3)
 <div class="sfoot"><div class="cite">Bo Dai (2026). What Does Score Centering Really Optimize? Spoiler: valid, not unbiased · Lambert (2026). RL Systems 2026, Slides 60–63</div></div>
 
 **Logit 空间完全消去 <i>p</i>：** Softmax 梯度为 $\nabla_z \log p_{a_t} = e_{a_t} - p$，期望 $\bar{\boldsymbol{\xi}}_z = \mathbb{E}_{v\sim q}[e_v - p] = q - p$，相减后 **<i>p</i> 彻底消掉**：
@@ -13646,10 +13646,9 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 
 
 ---
-## 3c · Score Centering：端到端完整训练流程 (4)
+## 3c · Score Centering (4)
 <div class="sfoot"><div class="cite">Marek &amp; Ryabinin (2026) · Bo Dai (2026) · Lambert (2026). RL Systems 2026</div></div>
 
-**把前 3 页串成一条可直接落地的训练流水线（不改优势 $A$，只在每步 loss 中减去采样器基线）：**
 
 <figure class="dg"><svg viewBox="0 0 960 172" xmlns="http://www.w3.org/2000/svg" style="max-height:24cqh"><defs><marker id="scw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
 <g data-ov="1-">
@@ -13753,12 +13752,12 @@ $$\boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}} \approx e_{a_t} - \frac{1}{8}\
 
 - **Tinker `StableReinforce`**：单 token 更新仅动 **8 个 logit**（普通 REINFORCE 动全部 248K），与 8-sample SC 逐层梯度差精确为 0。
 - **量化 vs. 延迟（Staleness）**：纯量化（同权重低精度）单用 SC 即可稳定；多步异步延迟（如 64 步一同步）需 **SC + 先加权后中心化的 IS**。
-- **Ripple-65B &amp; Sampler Replay**：Ripple-65B 用 TIS + SC + 线性长度惩罚，1.4M rollout 在 Terminal-Bench 2.1 达 **80.5% Pass@1**；Sampler Replay（arXiv 2611.41862）进一步将回放扩展到全层激活。
+- **Ripple-65B  Sampler Replay**：Ripple-65B 用 TIS + SC + 线性长度惩罚，1.4M rollout 在 Terminal-Bench 2.1 达 **80.5% Pass@1**；Sampler Replay（arXiv 2611.41862）进一步将回放扩展到全层激活。
 
 
 ---
 id: k3-ex
-## 4 · 探索与熵机制：pass@k 上限与探索平衡 (1)
+## 4 · 探索与熵机制 (1)
 <div class="sfoot"><div class="cite">Yue et al. (2025). Does RL Really Incentivize Reasoning Capacity? arXiv 2504.13837 · Chen et al. (2025). Pass@k Training. arXiv 2508.10751</div></div>
 
 **标准 pass@1 RL 只锐化基座已有解法，不自动扩展上限；在训练目标里直接引入 pass@k 可保住探索：**
@@ -13800,7 +13799,7 @@ id: k3-ex
 
 ---
 id: k3-8
-## 4 · 探索与熵机制：熵定律、协方差与 80/20 分叉 Token (2)
+## 4 · 探索与熵机制 (2)
 <div class="sfoot"><div class="cite">Cui et al. (2025). The Entropy Mechanism of RL. arXiv 2505.22617 · Wang et al. (2025). Beyond the 80/20 Rule. arXiv 2506.01939</div></div>
 
 ::: columns
@@ -13811,7 +13810,7 @@ id: k3-8
 
 $$R = -a\,e^{H} + b, \qquad \Delta H \approx -\eta\,\mathrm{Cov}\big(\log\pi(a),\,\pi(a)A(a)\big)$$
 
-- **跨 4 家族 11 个模型成立：** 准确率随熵下降而上升，一旦 $H \to 0$ 准确率即在 $b-a$ 处停滞。
+- 准确率随熵下降而上升，一旦 $H \to 0$ 准确率即在 $b-a$ 处停滞。
 - **机制：** 高概率 token 反复拿到正优势 $A>0$ 产生正协方差，快速吸干探索空间；需靠 Clip-Cov / KL-Cov 或 clip-higher 限流，而非加固定熵奖励。
 
 </div>
@@ -13835,7 +13834,7 @@ $$R = -a\,e^{H} + b, \qquad \Delta H \approx -\eta\,\mathrm{Cov}\big(\log\pi(a),
 
 
 ---
-## 4 · 探索与熵机制：第 3 章故障 → 信号 → 修复速查表 (3)
+## 4 · 探索与熵机制 (3)
 <div class="sfoot"><div class="cite">Chapter 3 diagnostic map (our reading)</div><div class="bridge">下一页：<a href="#sl-k3-7">结果 reward 给所有 token 同样信用够用吗？</a></div></div>
 
 **对照表：故障 → 修复。**
@@ -13867,7 +13866,7 @@ id: iv-16
 :::
 ---
 id: k3-7
-## 5 · 信用分配：为什么结果奖励不够？五条路线总览 (1)
+## 5 · 信用分配 (1)
 <div class="sfoot"><div class="cite">Karkar (2026) · VinePPO arXiv 2410.01679 · PRIME arXiv 2502.01456 · VC-PPO arXiv 2503.01491 · RLSD arXiv 2604.03128 · MiMo-V2.6 arXiv 2610.11959</div></div>
 
 **仅看终局对错的 GRPO 会把同一个优势 $+A$ 复制给整条轨迹的每个 token——正确推导与废话绕路被同等强化：**
@@ -13921,7 +13920,7 @@ id: k3-7
 
 ---
 id: k3-4
-## 5 · 信用分配：Critic（GAE）与长 CoT 下的 VC-PPO 修复 (2)
+## 5 · 信用分配 (2)
 <div class="sfoot"><div class="cite">Schulman et al. (2016) GAE · Hu et al. (2025) Open-Reasoner-Zero arXiv 2503.24290 · Yuan et al. (2025) VC-PPO arXiv 2503.01491</div></div>
 
 **Critic 网络 $V_\phi(s_t)$ 估计每个 token 前缀的胜率，GAE 聚合逐 token 意外差 $\delta_t$：**
@@ -13966,7 +13965,7 @@ $$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}}
 
 
 ---
-## 5 · 信用分配：无 Critic 的过程信用——VinePPO 蒙特卡洛分支 (3)
+## 5 · 信用分配 (3)
 <div class="sfoot"><div class="cite">Kazemnejad et al. (2025). VinePPO: Refining Credit Assignment in RL Training of LLMs. ICML 2025; arXiv 2410.01679</div></div>
 
 **不想训同体量 Critic，又想拿到每一步的无偏价值？** VinePPO 在每个推理步骤切分点向后采样 $K$ 条独立续写，用蒙特卡洛胜率直接算价值跃升：
@@ -14025,7 +14024,7 @@ $$\hat{V}_{\text{MC}}(s_t) = \frac{1}{K}\sum_{k=1}^K r(\eta_k),\;\; \eta_k \sim 
 
 
 ---
-## 5 · 信用分配：隐式过程奖励——PRIME（只用结果标签训逐 Token PRM） (4)
+## 5 · 信用分配 (4)
 <div class="sfoot"><div class="cite">Cui et al. (2025). Process Reinforcement through Implicit Rewards (PRIME). arXiv 2502.01456</div></div>
 
 **人工标注每一步的 PRM 太贵，离线 PRM 又极易被钻空子？** PRIME 仅靠终局 $0/1$ 标签在线训练隐式过程奖励模型 $\pi_\phi$，免费导出逐 token 过程信号：
@@ -14075,7 +14074,7 @@ $$r_\phi(y_t)=\beta\log\frac{\pi_\phi(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t
 
 ---
 id: k3-7b
-## 5 · 信用分配的适用边界：何时用 RL，何时用 SFT / 蒸馏？ (5)
+## 5 · 信用分配 (5)
 <div class="sfoot"><div class="cite">Karkar (2026), chinmaykarkar.com/blog/blogger_blog · Cross-chapter synthesis (Chapters 1, 3, 4)</div><div class="bridge">下一页：<a href="#sl-k3-6">进入多轮工具调用与长程 Agent 后，什么变了？</a></div></div>
 
 **信用分配不是万能的：当任务需要从长文本中定位细微线索、却只有稀疏 0/1 结果时，RL 可能远不如 SFT / 蒸馏：**
@@ -14113,14 +14112,14 @@ id: k3-7b
 
 ---
 id: k3-6
-## 6 · Agentic RL：多轮工具与上下文折叠 (1)
+## 6 · Agentic RL (1)
 
 **有了工具和多轮交互，这些问题会更严重。**
 <figure class="dg pipe"><svg viewBox="0 0 960 196" xmlns="http://www.w3.org/2000/svg"><g data-ov="1-"><rect x="20" y="30" width="114" height="50" rx="6" class="box"/><text x="77" y="61" class="sm" text-anchor="middle">prompt</text></g><g data-ov="1-"><rect x="140" y="30" width="154" height="50" rx="6" class="box accent"/><text x="217" y="61" class="sm" text-anchor="middle">思考 + 调用</text></g><g data-ov="1-"><rect x="300" y="30" width="144" height="50" rx="6" class="box"/><text x="372" y="61" class="sm" text-anchor="middle">工具输出</text></g><g data-ov="2-"><line x1="308" y1="88" x2="436" y2="88" class="ln warn"/><text x="372" y="108" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="450" y="30" width="134" height="50" rx="6" class="box accent"/><text x="517" y="61" class="sm" text-anchor="middle">思考 + 调用</text></g><g data-ov="1-"><rect x="590" y="30" width="124" height="50" rx="6" class="box"/><text x="652" y="61" class="sm" text-anchor="middle">工具输出</text></g><g data-ov="2-"><line x1="598" y1="88" x2="706" y2="88" class="ln warn"/><text x="652" y="108" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="720" y="30" width="94" height="50" rx="6" class="box accent"/><text x="767" y="61" class="sm" text-anchor="middle">答案</text></g><g data-ov="3-"><text x="20" y="150" class="lb" text-anchor="start">10–100+ 轮之后只有一个 reward：是哪一轮挣来的？</text></g><g data-ov="4-"><text x="20" y="184" class="sm" text-anchor="start">每次工具输出都让上下文变长：rollout 中要截断、摘要或折叠</text></g></svg><figcaption>一次 agent rollout 的示意图</figcaption></figure>
 
 
 ---
-## 6 · Agentic RL：多轮工具与上下文折叠 (2)
+## 6 · Agentic RL (2)
 <div class="sfoot"><div class="cite">Wei et al. (2025). SWE-RL. NeurIPS 2025; arXiv 2502.18449 · Agentica (2025). DeepSWE. Blog</div></div>
 
 **SWE agent：从相似度 reward 到执行测试。**
@@ -14135,7 +14134,7 @@ id: k3-6
 
 
 ---
-## 6 · Agentic RL：多轮工具与上下文折叠 (3)
+## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
 
 **折叠已完成的子任务，让主线程保持在约 8K 个 token。**
@@ -14182,7 +14181,7 @@ id: k3-6
 
 
 ---
-## 6 · Agentic RL：多轮工具与上下文折叠 (4)
+## 6 · Agentic RL (4)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
 **TRACE 按每次工具调用使答案接近标准答案的程度来分配信用。**
@@ -14196,7 +14195,7 @@ id: k3-6
 
 ---
 id: k3-glm
-## 6b · 长程智能体：异步 Critic（SAO）与摘要 RL (1)
+## 6b · 长程智能体 (1)
 <div class="sfoot"><div class="cite">Z.ai (2026). GLM-5.2: Built for Long-Horizon Tasks. z.ai/blog/glm-5.2 (June 16, 2026)</div></div>
 
 **GLM-5.2 后训练改动（2026 年 6 月 16 日）。** 发布说明报告了针对长程智能体的三处 RL 改动：
@@ -14209,7 +14208,7 @@ id: k3-glm
 
 
 ---
-## 6b · 长程智能体：异步 Critic（SAO）与摘要 RL (2)
+## 6b · 长程智能体 (2)
 <div class="sfoot"><div class="cite">Hou, Li, Tang, Dong (2026). Single-Rollout Asynchronous Optimization for Agentic RL (SAO). arXiv 2607.07508 · Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div></div>
 
 **为什么组基线在异步智能体中不再适用。** Rollout 从几轮到几百轮不等，有些环境只给出一条轨迹，压缩还会把轨迹切分得长短不一。单次 rollout 的 PPO（SAO）在每条轨迹完成后立即用学出来的 critic 进行训练；GLM-5.2（750B-A40B）部署了 SAO 和 CompactionRL。
@@ -14222,7 +14221,7 @@ id: k3-glm
 
 
 ---
-## 6b · 长程智能体：异步 Critic（SAO）与摘要 RL (3)
+## 6b · 长程智能体 (3)
 <div class="sfoot"><div class="cite">Hou, Li, Tang, Dong (2026). Single-Rollout Asynchronous Optimization for Agentic RL (SAO). arXiv 2607.07508 · Yue et al. (2025). VAPO. arXiv 2504.05118</div></div>
 
 **SAO 第 2 部分：四处 critic 改进。** 观察 explained variance（解释方差）$1-\mathrm{Var}(R-V)/\mathrm{Var}(R)$；每步做两次 critic 更新时，它在约 400 步之后明显更高。
@@ -14236,7 +14235,7 @@ id: k3-glm
 
 
 ---
-## 6b · 长程智能体：异步 Critic（SAO）与摘要 RL (4)
+## 6b · 长程智能体 (4)
 <div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div></div>
 
 **CompactionRL：上下文用满时做摘要，并用 PPO 训练摘要。** 剩余上下文少于 10,240 个 token 时，policy 对历史做摘要并重新开始（最多三次）。片段数不均和各自不同的摘要需要 critic，而非组均值。
@@ -14328,7 +14327,7 @@ SFT 里对应的做法，是在关键决策点给出正确的下一步示范。
 
 ---
 id: k3-h
-## 6c · Harness：后训练与 Agent 循环的交汇处 (1)
+## 6c · Harness (1)
 <div class="sfoot"><div class="cite">Weng (2026). Harness Engineering for Self-Improvement. lilianweng.github.io</div></div>
 
 **Harness 是模型周围的代码；在后训练中，每个样本都由它产生。**
@@ -14386,7 +14385,7 @@ id: k3-h
 
 
 ---
-## 6c · Harness：后训练与 Agent 循环的交汇处 (2)
+## 6c · Harness (2)
 <div class="sfoot"><div class="cite">Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
 
 **同一个模型在不同 harness 中的得分差别很大，所以要在部署用的 harness 中训练，或在多个 harness 中训练。**
@@ -14411,7 +14410,7 @@ id: k3-h
 
 
 ---
-## 6c · Harness：后训练与 Agent 循环的交汇处 (3)
+## 6c · Harness (3)
 <div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
 
 **Token 保真：用实际采样的精确 token 及采样时的 log-prob 来训练。**
@@ -14425,7 +14424,7 @@ id: k3-h
 
 
 ---
-## 6c · Harness：后训练与 Agent 循环的交汇处 (4)
+## 6c · Harness (4)
 <div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div><div class="bridge">下一页：<a href="#sl-k3-mb">除了环境内试错，世界模型与元修复 RL 能做什么？</a></div></div>
 
 **harness 定义了动作、观测和 episode 结束，因此也决定了 reward 钻空子与工具使用习惯。**
@@ -14442,7 +14441,7 @@ loop: 1 下一条观测
 
 ---
 id: k3-mb
-## 7 · 前沿范式：Model-based RL（世界模型） (1)
+## 7 · Model-based RL (1)
 <div class="sfoot"><div class="cite">DreamGym 2511.03773 · Qwen-AgentWorld 2606.24597 · From Word to World 2512.18832 · Early Experience 2510.08558 · RWML 2602.05842 · EnvRL 2606.17680</div></div>
 
 **世界模型根据当前观测和动作预测下一个观测。** 在 LLM agent 中，它在三个地方进入 RL。
@@ -14451,7 +14450,7 @@ id: k3-mb
 
 
 ---
-## 7 · 前沿范式：Model-based RL（世界模型） (2)
+## 7 · Model-based RL (2)
 <div class="sfoot"><div class="cite">DreamGym 2511.03773 · Qwen-AgentWorld 2606.24597 · From Word to World 2512.18832 · Early Experience 2510.08558 · RWML 2602.05842 · EnvRL 2606.17680</div></div>
 
 **证据有多扎实。**
@@ -14469,7 +14468,7 @@ id: k3-mb
 
 ---
 id: k3-graft
-## 7b · 前沿范式：GRAFT 强 Agent 元修复 RL (1)
+## 7b · GRAFT (1)
 <div class="sfoot"><div class="cite">Lingam, Ekbote, Su, Chen, Likhite, Zhao, Houthooft, Liang, Rakhlin (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io</div></div>
 
 **长程 Agent RL 的核心堵点：整组 rollout 全败时 GRPO 零梯度。** 前 56 步中 **28%** 的组全败；直接用强模型做 SFT/蒸馏又因 off-policy 误差累积效果不佳。GRAFT 用强黑盒 Judge 当“元控制器”，只在第一个出错轮次给一句提示，让策略自己重画并完成后续轨迹。
@@ -14478,7 +14477,7 @@ id: k3-graft
 
 
 ---
-## 7b · 前沿范式：GRAFT 强 Agent 元修复 RL (2)
+## 7b · GRAFT (2)
 <div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#theory</div></div>
 
 **理论（`#theory`）与元 Agent 权重空间控制视角：** 将任务空间划分为三类——$D_{\text{noedits}}$（参考策略独立有正概率通过）、$D_{\text{edits}}$（独立必败，但允许修复后有正概率通过）、$D_{\text{unsolvable}}$（修复仍必败）。
@@ -14502,7 +14501,7 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 
 
 ---
-## 7b · 前沿范式：GRAFT 强 Agent 元修复 RL (3)
+## 7b · GRAFT (3)
 <div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#results</div><div class="bridge">下一页：<a href="#sl-k3-audit">回到生产实战：怎么看 Trace、筛数据、训长程 Agent？</a></div></div>
 
 **结果与核心消融：不仅显著优于双倍 rollout 的 GRPO 和 PivotOPD，还证明了“必须由策略自己重写第 $k$ 轮”。**
@@ -14526,7 +14525,7 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 
 ---
 id: k3-audit
-## 8 · RL 实战：轨迹审计与看 Trace (1)
+## 8 · RL 实战 (1)
 <div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1): A Practical Guide to Reading Trajectories. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
 
 **两层审计流程：** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`。指标只告诉我们“什么时候该看”，真正归因（算法 / 数据 / 环境 / Infra）必须回到 trace。
@@ -14550,7 +14549,7 @@ id: k3-audit
 
 ---
 id: k3-datasel
-## 8 · RL 实战：数据筛选与动态课程采样 (2)
+## 8 · RL 实战 (2)
 <div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (2): Data Selection &amp; Dynamic Curriculum Sampling. kokolerk.github.io/blog/rl-data-selection</div><div class="bridge">下一页：<a href="#sl-k3-t1">实战案例：122B MoE 长程终端 Agent T1 如何跑通？</a></div></div>
 
 **好的 SFT 数据不一定是好的 RL 数据：** 经“任务有效性 · verifier 可靠性 · 数据新鲜度 · 难度覆盖 · 人工抽查与 OOD 验证”五层漏斗后，SFT 数据往往只剩 **1%–2%** 能进入 RL task pool。
@@ -14573,7 +14572,7 @@ id: k3-datasel
 
 ---
 id: k3-t1
-## 8 · RL 实战案例：T1 长程终端 Agent (3)
+## 8 · RL 实战 (3)
 <div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1: Terminal Agent Reinforcement Learning for Long-Horizon Tasks. arXiv 2609.11042</div></div>
 
 **把 122B MoE（10B 激活）在云端沙盒中跑通 300+ 轮终端 RL：** 稀疏 0/1 奖励首轮甚至没打过 SFT；换用**稠密断言计数奖励 + 预热 Critic + 语义审计过滤**后，Terminal-Bench 2.1 从 43.8% 跃升至 **64.0%**。
@@ -14599,7 +14598,7 @@ id: k3-t1
 
 
 ---
-## 8 · RL 实战案例：T1 的四条工程经验 (4)
+## 8 · RL 实战 (4)
 <div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div><div class="bridge">下一页：<a href="#sl-data-sum">总览：RLVR 的数据与异步基础设施</a></div></div>
 
 **T1 在长程 MoE RL 中总结的三条工程经验：**
@@ -14609,7 +14608,7 @@ id: k3-t1
 
 ---
 id: data-sum
-## 9 · RLVR 的数据视角：Prompt、信号与自演化 (1)
+## 9 · RLVR 数据与系统 (1)
 <div class="sfoot"><div class="cite">Data view of reasoning RL (merged)</div></div>
 
 ::: columns
@@ -14632,7 +14631,7 @@ id: data-sum
 
 ---
 id: infra-sum
-## 9 · RLVR 的系统与异步基础设施 (2)
+## 9 · RLVR 数据与系统 (2)
 <div class="sfoot"><div class="cite">RL infrastructure summary (merged)</div><div class="bridge">下一页：<a href="#sl-k3-recipe">综合各大技术报告：2026 RLVR 通用实战配方</a></div></div>
 
 ::: columns
@@ -14721,7 +14720,7 @@ id: iv-23
 :::
 ---
 id: k3-recipe
-## 10 · RLVR 的 2026 通用实战配方：从技术报告提炼 (1)
+## 10 · RLVR 通用配方 (1)
 <div class="sfoot"><div class="cite">Synthesis of DeepSeek-R1/V3.2 · Qwen3 (GSPO) · DAPO · GLM-5.2 (SAO) · Beam · Rufus-Air · T1 · Ripple-65B · Tinker (KL0 / StableReinforce)</div></div>
 
 **把 2025–2026 主流技术报告的共识串成一条可落地的五阶段 RLVR 流水线：**
