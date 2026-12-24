@@ -5720,49 +5720,30 @@ wrong → try another
 
 ---
 ## 1 · R1-Zero: answer checks alone teach reasoning (4)
-<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL. Nature; arXiv 2501.12948</div></div>
+<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1, arXiv 2501.12948 · Liu et al. (2025). Dr. GRPO, arXiv 2503.20783 · Shao et al. (2025). Spurious Rewards, arXiv 2506.10947</div><div class="bridge">Next: <a href="#sl-k3-3">Which changes to the GRPO loss actually matter?</a></div></div>
 
-**Yes: AIME 15.6% → 77.9% with no SFT.**
-
-::: columns
-::: col
-- Over R1-Zero training, AIME24 pass@1 rises from **15.6** to **77.9** (**86.7** with majority vote).
-- The average answer length grows throughout training.
-- The chains of thought switch between English and Chinese.
-:::
-::: col
-> "Wait, wait. Wait. That's an aha moment I can flag here."
->
-> R1-Zero, mid-training (Table 2)
-
-**But:** Dr. GRPO finds the same self-reflection in DeepSeek-V3-Base before any RL, and on almost half of the questions answers that reflect are not more accurate
-:::
-:::
-
-
----
-## 1 · R1-Zero: answer checks alone teach reasoning (5)
-<div class="sfoot"><div class="cite">Shao, Li, Xin, Geng et al. (2025). Spurious Rewards: Rethinking Training Signals in RLVR. arXiv 2506.10947</div><div class="bridge">Next: <a href="#sl-k3-3">Which changes to the GRPO loss actually matter?</a></div></div>
-
-**But does the answer check matter? On Qwen, almost any reward helps.** GRPO on Qwen2.5-Math-7B with the correct-answer reward replaced by weaker or meaningless ones. "Random" gives reward 1 with probability 0.5, whatever the answer.
+**AIME really jumped (15.6% → 77.9%)—with two important caveats on reflection and rewards:**
 
 ::: columns
 ::: col
-::: chart bar max=35 MATH-500 gain after 300 steps, Qwen2.5-Math-7B, points (Fig. 1; 49.4 before RL)
+**1 · R1-Zero results &amp; Dr. GRPO check**
+- **No SFT**: AIME24 pass@1 climbs **15.6 → 77.9** (majority vote **86.7**); answer length grows and chains switch between English and Chinese.
+- > "Wait, wait. Wait. That's an aha moment I can flag here." — R1-Zero Table 2
+- **Caveat (Dr. GRPO):** DeepSeek-V3-Base already showed the same self-reflection *before* any RL, and reflecting wasn't more accurate on nearly half the questions.
+:::
+::: col
+**2 · Spurious Rewards: random rewards work on Qwen?**
+::: chart bar max=35 Qwen2.5-Math-7B · MATH-500 gain after 300 steps (base 49.4)
 | Reward | Gain |
 |---|---:|
 | ground truth | 29.1 |
-| majority vote of 64 samples | 27.1 |
-| one example, correct label | 26.0 |
-| an incorrect label | 24.1 |
-| random | 21.4 |
-| any boxed answer (format only) | 13.8 |
+| majority vote of 64 | 27.1 |
+| one correct label | 26.0 |
+| one wrong label | 24.1 |
+| random (p=0.5) | 21.4 |
+| format only (boxed) | 13.8 |
 :::
-:::
-::: col
-- A reward that carries no information still lifts accuracy by more than 20 points.
-- **Only on Qwen.** On Llama 3 and OLMo 2, the spurious rewards give no gain or a loss; only informative rewards help.
-- On AIME 2025, written after the models' cutoff, the gains from spurious rewards largely vanish.
+- **Only on Qwen**: no gain or loss on Llama 3 / OLMo 2, and gains mostly vanish on post-cutoff **AIME 2025**.
 :::
 :::
 
@@ -12391,7 +12372,7 @@ id: k3-th
 .tp-foot{background:color-mix(in srgb,var(--accent) 7%,var(--surface,transparent));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-left:4px solid var(--accent);border-radius:8px;padding:.34em .65em;font-size:.83em;line-height:1.36}
 </style>
 
-**熵、Clip、KL 三个控制量决定策略移动多远；把熵消耗、Clip 不对称性与有效梯度集中在一页：**
+**熵、Clip、KL 三个控制量决定策略移动多远**
 
 | 控制量 | 约束对象 | 健康趋势 | 典型失效 |
 |---|---|---|---|
@@ -12483,7 +12464,7 @@ id: iv-19
 ---
 id: k3-map
 layout: full
-## RLVR 进阶专题：十个步骤如何衔接
+## RLVR 进阶
 <div class="sfoot"><div class="bridge">下一页：<a href="#sl-k3-1">只靠答案检查能教会推理吗？</a></div></div>
 
 <figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="九个 RLVR 步骤分为四组的示意图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">算法与</text><text class="bl" x="10" y="62">稳定化</text><a href="#sl-k3-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero：答案</text><text x="182" y="64">检查教会推理</text></g></a><a href="#sl-k3-3"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> GRPO 变体：</text><text x="390" y="64">去偏与序列比率</text></g></a><a href="#sl-k3-5"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> Off-policy 与</text><text x="598" y="64">KL0（位级一致）</text></g></a><a href="#sl-k3-sc"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">3c</tspan> Score Centering：</text><text x="806" y="64">零漂移与近似</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 为什么会学不动或学偏？探索耗尽与信用分配瓶颈</text><text class="bl" x="10" y="156">学习</text><text class="bl" x="10" y="172">动力学</text><a href="#sl-k3-ex"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 探索与熵机制：</text><text x="182" y="174">pass@k 与 80/20</text></g></a><a href="#sl-k3-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> 信用分配：</text><text x="390" y="174">Critic 与 PRM</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 从单轮答题走向多轮 Agent、Harness 与元修复范式</text><text class="bl" x="10" y="266">Agent</text><text class="bl" x="10" y="282">与前沿</text><a href="#sl-k3-6"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">6</tspan> Agentic RL：</text><text x="182" y="284">多轮·Critic·Harness</text></g></a><a href="#sl-k3-mb"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">7</tspan> 前沿范式：</text><text x="390" y="284">世界模型与 GRAFT</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 2026 生产级落地：怎么看 Trace、选数据与搭异步系统？</text><text class="bl" x="10" y="376">实战与</text><text class="bl" x="10" y="392">系统总览</text><a href="#sl-k3-audit"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> RL 实战：</text><text x="182" y="394">审计·筛数据·T1</text></g></a><a href="#sl-data-sum"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">9</tspan> 数据视角与</text><text x="390" y="394">异步基础设施总览</text></g></a><a href="#sl-k3-recipe"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">10</tspan> 2026 通用配方：</text><text x="598" y="394">默认选项与避坑</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框打开对应步骤。全章按「算法稳定 → 学习动力学 → Agent 前沿 → 生产实战」四层组织。</figcaption></figure>
@@ -12645,49 +12626,30 @@ target = 67
 
 ---
 ## 1 · R1-Zero：仅靠答案检查即可教会推理 (4)
-<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL. Nature; arXiv 2501.12948</div></div>
+<div class="sfoot"><div class="cite">DeepSeek-AI (2025). DeepSeek-R1, arXiv 2501.12948 · Liu et al. (2025). Dr. GRPO, arXiv 2503.20783 · Shao et al. (2025). Spurious Rewards, arXiv 2506.10947</div><div class="bridge">下一页：<a href="#sl-k3-3">GRPO 损失里哪些改进真正有效？</a></div></div>
 
-**是的：没有 SFT，AIME 从 15.6% 升到 77.9%。**
-
-::: columns
-::: col
-- 在 R1-Zero 训练过程中，AIME24 pass@1 从 **15.6** 升到 **77.9**（多数投票为 **86.7**）。
-- 平均回答长度在整个训练期间持续增长。
-- 思维链在英文和中文之间来回切换。
-:::
-::: col
-> "Wait, wait. Wait. That's an aha moment I can flag here."
->
-> R1-Zero, mid-training (Table 2)
-
-**但是：** Dr. GRPO 发现，DeepSeek-V3-Base 在任何 RL 之前就已有同样的自我反思，而且在将近一半的问题上，带反思的回答并不更准确
-:::
-:::
-
-
----
-## 1 · R1-Zero：仅靠答案检查即可教会推理 (5)
-<div class="sfoot"><div class="cite">Shao, Li, Xin, Geng et al. (2025). Spurious Rewards: Rethinking Training Signals in RLVR. arXiv 2506.10947</div><div class="bridge">下一页：<a href="#sl-k3-3">GRPO 损失里哪些改进真正有效？</a></div></div>
-
-**但答案检查真的重要吗？在 Qwen 上，几乎任何奖励都有帮助。** 在 Qwen2.5-Math-7B 上做 GRPO，把正确答案奖励换成更弱或毫无意义的奖励。“Random”不论答案如何，都以 0.5 的概率给出奖励 1。
+**结果确实涨了（AIME 15.6% → 77.9%），但「反思」和「奖励本身」都有两个反直觉发现：**
 
 ::: columns
 ::: col
-::: chart bar max=35 训练 300 步后 MATH-500 的提升（分），Qwen2.5-Math-7B（图 1；RL 前为 49.4）
+**① R1-Zero 实测结果与 Dr. GRPO 补充**
+- **不做 SFT**：AIME24 pass@1 从 **15.6 → 77.9**（多数投票 **86.7**）；回答长度持续变长，过程会中英混用。
+- > "Wait, wait. Wait. That's an aha moment I can flag here." — R1-Zero Table 2
+- **注意（Dr. GRPO）：** DeepSeek-V3-Base 在 RL **之前**就自带类似自我反思，近一半题里带反思的回答并不更准——RL 是在放大基座已有的写法。
+:::
+::: col
+**② Spurious Rewards：Qwen 上乱给分也能涨？**
+::: chart bar max=35 Qwen2.5-Math-7B · 300 步 MATH-500 提升（RL 前 49.4）
 | 奖励 | 提升 |
 |---|---:|
 | 标准答案 | 29.1 |
-| 64 个样本的多数投票 | 27.1 |
-| 一个样例，标签正确 | 26.0 |
-| 一个错误标签 | 24.1 |
-| 随机 | 21.4 |
-| 任意 boxed 答案（仅格式） | 13.8 |
+| 64 样本多数投票 | 27.1 |
+| 单样例正确标签 | 26.0 |
+| 单样例错误标签 | 24.1 |
+| 随机（0.5 概率给 1） | 21.4 |
+| 仅格式（有 boxed） | 13.8 |
 :::
-:::
-::: col
-- 一个不携带任何信息的奖励，仍能让准确率提高 20 多个点。
-- **只在 Qwen 上如此。** 在 Llama 3 和 OLMo 2 上，虚假奖励（spurious reward）没有提升，甚至使结果变差；只有带信息的奖励才有帮助。
-- 在 AIME 2025（写于这些模型的截止日期之后）上，虚假奖励带来的提升基本消失。
+- **只在 Qwen 上如此**：Llama 3 / OLMo 2 上无提升甚至变差；在截止日期后的 **AIME 2025** 上也基本消失。
 :::
 :::
 
