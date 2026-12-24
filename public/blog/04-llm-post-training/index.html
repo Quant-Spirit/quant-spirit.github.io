@@ -6238,6 +6238,18 @@ id: k3-kl0
 
 <figure class="dg"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="max-height:33cqh"><g data-ov="1-"><rect x="10" y="10" width="454" height="202" rx="9" class="box warn"/><text x="26" y="38" class="lb warn">Without KL0: tolerate small noise</text><text x="26" y="64" class="sm">Expected KL is a small noisy band (&gt; 0)</text><text x="26" y="88" class="sm mu">Qwen3.6-35B-A3B mean 0.00112 · Qwen3.8-27B 0.00019</text><rect x="26" y="104" width="422" height="56" rx="6" fill="var(--bg)" stroke="var(--warn)" stroke-width="1.2"/><text x="40" y="128" class="sm warn">Real infra bugs hide inside the tolerance band</text><text x="40" y="150" class="sm">Biased errors compound over steps &amp; destabilize RL</text><text x="26" y="190" class="sm mu">Typical patch: treat as unbiased noise via IS / clip</text></g><g data-ov="2-"><rect x="496" y="10" width="454" height="202" rx="9" class="box good"/><text x="512" y="38" class="lb good">With KL0: bitwise identical (KL ≡ 0)</text><text x="512" y="64" class="sm">Identical token logprobs bit-for-bit on same weights</text><text x="512" y="88" class="sm mu">Free on Tinker with negligible throughput overhead</text><rect x="512" y="104" width="422" height="56" rx="6" fill="var(--bg)" stroke="var(--good)" stroke-width="1.2"/><text x="526" y="128" class="sm good">Any single KL ≠ 0 immediately pins the offending commit</text><text x="526" y="150" class="sm">Audits PyTorch/SGLang/vLLM/Triton/CuteDSL/driver stack</text><text x="512" y="190" class="sm good">Live on Inkling 2 · Kimi 3.1 Pro · GLM 5.3 · Qwen3.5–4</text></g></svg></figure>
 
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.48em .72em">
+    <b style="color:#39744c">① How it works</b><br>Match kernels and reduction order (batch-invariant / deterministic) to remove 10⁻⁴–10⁻³ floating-point non-associativity drift.
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.48em .72em">
+    <b style="color:#4f6d8f">② Why it detects bugs</b><br>Once expected KL is strictly 0, any <code>KL ≠ 0</code> bisects straight to the offending kernel or commit instead of hiding in noise.
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.48em .72em">
+    <b style="color:#b5452c">③ What it cannot fix</b><br>Only covers <b>same-weight, same-precision</b> engine gaps; <b>async staleness</b> and <b>quantized sampling</b> still need AReaL, TIS/IcePop, or Score Centering.
+  </div>
+</div>
+
 
 ---
 ## 3b · Zero mismatch: KL0 (2)
@@ -13444,7 +13456,6 @@ vLLM 采样器 π_infer -> 截断 IS 权重 min(π_train / π_infer, C) :accent 
 
 **为什么 MoE 有独有的 Off-policy 难题？** 稠密模型只有连续数值漂移；MoE 每层的 Top-$k$ 路由是**离散硬切换**——BF16 归约顺序、EP/TP 切分差异或 1 步权重陈旧导致的微小 logit 抖动，就会触发**换专家**（94% token 至少在一层翻盘），使激活与 log-prob 阶跃跳变、IS 权重瞬间爆炸。
 
-**生产级 MoE Routing Replay 的四项核心设计：**
 
 | 设计维度 | 工程做法 | 关键原因 / 取舍 |
 |---|---|---|
@@ -13462,6 +13473,18 @@ id: k3-kl0
 **与其只用算法修补 `KL > 0`，不如让 trainer 与 sampler 在位级完全一致（KL0）：** 浮点非结合性会因 batch 切分改变归约顺序；消除这种差异后，KL0 不只是稳定 RL，更成为基础设施正确性的精确探针。
 
 <figure class="dg"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="max-height:33cqh"><g data-ov="1-"><rect x="10" y="10" width="454" height="202" rx="9" class="box warn"/><text x="26" y="38" class="lb warn">无 KL0：容忍小噪声</text><text x="26" y="64" class="sm">期望 KL 是一个小的噪声带（非零）</text><text x="26" y="88" class="sm mu">Qwen3.6-35B-A3B 均值 0.00112 · Qwen3.8-27B 0.00019</text><rect x="26" y="104" width="422" height="56" rx="6" fill="var(--bg)" stroke="var(--warn)" stroke-width="1.2"/><text x="40" y="128" class="sm warn">系统 Bug 藏在“可接受噪声带”里不报警</text><text x="40" y="150" class="sm">有偏误差跨步累积，最终令 RL 崩溃或静默掉点</text><text x="26" y="190" class="sm mu">常见做法：IS / clipping 当无偏噪声兜底</text></g><g data-ov="2-"><rect x="496" y="10" width="454" height="202" rx="9" class="box good"/><text x="512" y="38" class="lb good">启用 KL0：位级一致（期望 KL ≡ 0）</text><text x="512" y="64" class="sm">同输入同权重下，每个 token logprob 逐位相等</text><text x="512" y="88" class="sm mu">Tinker 在多数主力模型上免费默认开启，吞吐影响极小</text><rect x="512" y="104" width="422" height="56" rx="6" fill="var(--bg)" stroke="var(--good)" stroke-width="1.2"/><text x="526" y="128" class="sm good">任何一次 KL ≠ 0 立即定位到引入 Bug 的改动</text><text x="526" y="150" class="sm">从 PyTorch/SGLang/vLLM 到 Triton/CuteDSL/驱动全栈验真</text><text x="512" y="190" class="sm good">已覆盖 Inkling 2 · Kimi 3.1 Pro · GLM 5.3 · Qwen3.5–4</text></g></svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.48em .72em">
+    <b style="color:#39744c">① 怎么做到的</b><br>统一算子与归约顺序（batch-invariant / deterministic kernels），消除浮点非结合性导致的 10⁻⁴–10⁻³ 偏差。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.48em .72em">
+    <b style="color:#4f6d8f">② 为什么能当检测器</b><br>期望严格为 0 后，任何一次 <code>KL ≠ 0</code> 都可直接二分定位到具体算子或提交，不再躲在噪声带里。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.48em .72em">
+    <b style="color:#b5452c">③ 它解决不了什么</b><br>只管<b>同权重同精度</b>的两引擎差异；<b>异步陈旧</b>和<b>量化采样</b>仍需 AReaL、TIS/IcePop 或 Score Centering。
+  </div>
+</div>
 
 
 ---
