@@ -6721,6 +6721,8 @@ $$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}}
 </g>
 </svg></figure>
 
+<p style="font-size:.73em;color:#4f6d8f;margin:.25em 0 0">Production follow-up (GLM-5.2): <a href="#sl-k3-glm">6b · Long-horizon agents (SAO &amp; CompactionRL) →</a></p>
+
 
 ---
 ## 5 · Credit assignment (3)
@@ -6983,6 +6985,63 @@ id: k3-glm
 
 ---
 ## 6b · Long-horizon agents (3)
+<div class="sfoot"><div class="cite">Hou, Li, Tang, Dong (2026). Single-Rollout Asynchronous Optimization for Agentic RL (SAO). arXiv 2607.07508</div></div>
+
+**SAO visual: why waiting for a full group hurts async long-horizon RL.** Rollouts vary wildly in duration; GRPO stalls behind the slowest trace, while SAO trains each trace immediately using a learned critic baseline.
+
+<figure class="dg"><svg viewBox="0 0 960 250" xmlns="http://www.w3.org/2000/svg" style="max-height:43cqh"><defs><marker id="sao-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <rect x="10" y="8" width="940" height="114" rx="9" fill="#fdf7f5" stroke="#e4c2ba" stroke-width="1"/>
+  <text x="26" y="29" font-size="12" font-weight="700" fill="#b5452c">GRPO (group baseline G=4): waits for slowest trace; early traces turn stale</text>
+  <text x="26" y="51" font-size="10.2" fill="#55645b">Rollout 1</text>
+  <rect x="94" y="40" width="130" height="15" rx="4" fill="#68766c"/>
+  <rect x="224" y="40" width="526" height="15" rx="4" fill="#f3ddd8" stroke="#b5452c" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="487" y="51" font-size="9.5" fill="#b5452c" text-anchor="middle">idle wait (weights move on → increasingly off-policy)</text>
+  <text x="26" y="71" font-size="10.2" fill="#55645b">Rollout 2</text>
+  <rect x="94" y="60" width="210" height="15" rx="4" fill="#68766c"/>
+  <rect x="304" y="60" width="446" height="15" rx="4" fill="#f3ddd8" stroke="#b5452c" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="26" y="91" font-size="10.2" fill="#55645b">Rollout 3</text>
+  <rect x="94" y="80" width="380" height="15" rx="4" fill="#68766c"/>
+  <rect x="474" y="80" width="276" height="15" rx="4" fill="#f3ddd8" stroke="#b5452c" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="26" y="111" font-size="10.2" fill="#b5452c" font-weight="700">Rollout 4</text>
+  <rect x="94" y="100" width="656" height="15" rx="4" fill="#b5452c"/>
+  <text x="422" y="111" font-size="9.5" fill="#fff" text-anchor="middle">long-tail straggler (many tool turns / compactions)</text>
+  <line x1="752" y1="36" x2="752" y2="117" stroke="#b5452c" stroke-width="2" stroke-dasharray="3 2"/>
+  <rect x="764" y="57" width="168" height="38" rx="6" fill="#fff" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="848" y="74" font-size="10.2" font-weight="700" fill="#b5452c" text-anchor="middle">can score group now</text>
+  <text x="848" y="89" font-size="9.5" fill="#68766c" text-anchor="middle">latency ↑ · staleness ↑</text>
+
+  <rect x="10" y="132" width="940" height="110" rx="9" fill="#eef6ef" stroke="#b9d6be" stroke-width="1.2"/>
+  <text x="26" y="153" font-size="12" font-weight="700" fill="#39744c">SAO (single-rollout PPO): critic scores each trace on completion</text>
+  <text x="26" y="175" font-size="10.2" fill="#55645b">Prompt A</text>
+  <rect x="94" y="164" width="130" height="15" rx="4" fill="#39744c"/>
+  <path d="M226,171 L248,171" class="ln good" marker-end="url(#sao-a)"/>
+  <rect x="252" y="163" width="118" height="17" rx="4" fill="#fff" stroke="#39744c" stroke-width="1.1"/>
+  <text x="311" y="175" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">V_φ value → train now</text>
+
+  <text x="26" y="195" font-size="10.2" fill="#55645b">Prompt B</text>
+  <rect x="94" y="184" width="210" height="15" rx="4" fill="#39744c"/>
+  <path d="M306,191 L328,191" class="ln good" marker-end="url(#sao-a)"/>
+  <rect x="332" y="183" width="118" height="17" rx="4" fill="#fff" stroke="#39744c" stroke-width="1.1"/>
+  <text x="391" y="195" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">V_φ value → train now</text>
+
+  <text x="26" y="215" font-size="10.2" fill="#55645b">Prompt C</text>
+  <rect x="94" y="204" width="380" height="15" rx="4" fill="#39744c"/>
+  <path d="M476,211 L498,211" class="ln good" marker-end="url(#sao-a)"/>
+  <rect x="502" y="203" width="118" height="17" rx="4" fill="#fff" stroke="#39744c" stroke-width="1.1"/>
+  <text x="561" y="215" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">V_φ value → train now</text>
+
+  <text x="26" y="234" font-size="10.2" fill="#39744c" font-weight="700">Prompt D</text>
+  <rect x="94" y="223" width="656" height="15" rx="4" fill="#4f6d8f"/>
+  <path d="M752,230 L774,230" class="ln good" marker-end="url(#sao-a)"/>
+  <rect x="778" y="222" width="154" height="17" rx="4" fill="#fff" stroke="#4f6d8f" stroke-width="1.1"/>
+  <text x="855" y="234" font-size="9.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">no straggler blocking</text>
+</svg></figure>
+
+<p style="font-size:.73em;color:#55645b;margin:.25em 0 0"><b>Trade-off:</b> without a group baseline, single-trace advantages depend entirely on Critic <code>V_φ</code>—requiring the four stability fixes on the next slide (2:1 updates, frozen attention, value pretraining, length-adaptive λ).</p>
+
+
+---
+## 6b · Long-horizon agents (4)
 <div class="sfoot"><div class="cite">Hou, Li, Tang, Dong (2026). Single-Rollout Asynchronous Optimization for Agentic RL (SAO). arXiv 2607.07508 · Yue et al. (2025). VAPO. arXiv 2504.05118</div></div>
 
 **SAO part 2: four critic fixes.** Watch explained variance $1-\mathrm{Var}(R-V)/\mathrm{Var}(R)$; two critic updates per step raised it clearly after about 400 steps.
@@ -6996,7 +7055,7 @@ id: k3-glm
 
 
 ---
-## 6b · Long-horizon agents (4)
+## 6b · Long-horizon agents (5)
 <div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div></div>
 
 **CompactionRL: summarize when context fills, and train the summaries with PPO.** When fewer than 10,240 tokens remain, the policy summarizes its history and restarts (at most three times). Uneven segment counts and distinct summaries require a critic rather than a group mean.
@@ -7225,6 +7284,68 @@ id: k3-mb
 | EnvRL | B | 3 | gains often within one std |
 
 **Our reading:** B is the safer bet today, because it keeps the real reward and adds a dense target; A pays off where the environment is structured and its predictions degrade in open ones (tools, the web).
+
+
+---
+id: k3-echo
+## 7 · Model-based RL (3)
+<div class="sfoot"><div class="cite">Shrivastava, Kauffmann, Awadallah, Papailiopoulos (2026). ECHO: Terminal Agents Learn World Models for Free. arXiv 2605.24517 (MSR)</div></div>
+
+**ECHO: terminal output is not just context—it is free dense supervision.** Standard agent RL (GRPO) masks out `stdout` and error logs; ECHO reuses the **same forward pass** to run policy gradient on actions while predicting environment responses.
+
+<figure class="dg"><svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg" style="max-height:35cqh">
+  <rect x="10" y="6" width="940" height="82" rx="9" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1"/>
+  <text x="26" y="25" font-size="11.5" font-weight="700" fill="#21352a">One CLI rollout trajectory (same forward pass, zero extra rollouts)</text>
+  <rect x="26" y="36" width="118" height="40" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/>
+  <text x="85" y="53" font-size="10.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">Action a₁</text>
+  <text x="85" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">pytest test.py</text>
+  <rect x="152" y="36" width="184" height="40" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="244" y="53" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">Env Obs o₁ (stdout / err)</text>
+  <text x="244" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">KeyError: 'config' at line 42</text>
+  <rect x="344" y="36" width="128" height="40" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/>
+  <text x="408" y="53" font-size="10.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">Action a₂</text>
+  <text x="408" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">grep config app.py</text>
+  <rect x="480" y="36" width="184" height="40" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="572" y="53" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">Env Obs o₂ (logs / files)</text>
+  <text x="572" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">12: cfg = load_yaml(path)</text>
+  <rect x="672" y="36" width="122" height="40" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/>
+  <text x="733" y="53" font-size="10.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">Action a₃</text>
+  <text x="733" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">fix &amp; re-run</text>
+  <rect x="802" y="36" width="132" height="40" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="868" y="53" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">Env Obs o₃</text>
+  <text x="868" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">r ∈ {0, 1}</text>
+
+  <rect x="10" y="100" width="940" height="50" rx="8" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1"/>
+  <text x="26" y="129" font-size="11.5" font-weight="700" fill="#68766c">Standard GRPO</text>
+  <rect x="128" y="111" width="112" height="28" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1"/>
+  <text x="184" y="129" font-size="10" fill="#4f6d8f" text-anchor="middle">PG loss (sparse r)</text>
+  <rect x="248" y="111" width="190" height="28" rx="5" fill="#eceae4" stroke="#b9b5ab" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="343" y="129" font-size="10" fill="#777" text-anchor="middle">obs tokens masked (discarded)</text>
+  <text x="456" y="129" font-size="10.5" fill="#b5452c" font-weight="600">→ Failed rollouts carry almost no PG signal despite rich error feedback</text>
+
+  <rect x="10" y="158" width="940" height="54" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+  <text x="26" y="189" font-size="11.5" font-weight="700" fill="#39744c">ECHO</text>
+  <rect x="128" y="170" width="112" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="184" y="189" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">PG loss (action aₜ)</text>
+  <text x="251" y="189" font-size="13" font-weight="700" fill="#39744c" text-anchor="middle">+</text>
+  <rect x="264" y="170" width="196" height="30" rx="5" fill="#faece8" stroke="#b5452c" stroke-width="1.2"/>
+  <text x="362" y="189" font-size="10" font-weight="700" fill="#b5452c" text-anchor="middle">λ · CE loss (predict obs oₜ)</text>
+  <text x="478" y="189" font-size="10.5" fill="#21352a" font-weight="600">→ Every rollout gives dense supervision; learns terminal dynamics for free</text>
+</svg></figure>
+
+$$\mathcal{L}_{\text{ECHO}} = \mathcal{L}_{\text{GRPO}}(\text{action } a_t) \;+\; \lambda\,\underbrace{\mathcal{L}_{\text{CE}}(\text{observation } o_t)}_{\text{same forward pass, zero extra rollouts}}$$
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.3em 0 0;font-size:.72em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.42em .68em">
+    <b style="color:#39744c">2× Pass@1 (TerminalBench-2.0)</b><br>Qwen3-8B: <b>2.70% → 5.17%</b>; Qwen3-14B: <b>5.17% → 10.79%</b>.
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.42em .68em">
+    <b style="color:#4f6d8f">Less expert SFT needed</b><br>Base Qwen3-8B matches SFT→GRPO on held-out tasks (~half of expert SFT gain on TerminalBench-2.0).
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.42em .68em">
+    <b style="color:#b5452c">Verifier-free self-improvement</b><br>Sharply lowers held-out env-token CE; in some OOD settings, obs prediction alone improves performance.
+  </div>
+</div>
 
 
 ---
@@ -13968,6 +14089,8 @@ $$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}}
 </g>
 </svg></figure>
 
+<p style="font-size:.73em;color:#4f6d8f;margin:.25em 0 0">工业落地后续（GLM-5.2）：<a href="#sl-k3-glm">6b · 长程智能体（SAO 与 CompactionRL）→</a></p>
+
 
 ---
 ## 5 · 信用分配 (3)
@@ -14232,6 +14355,65 @@ id: k3-glm
 
 ---
 ## 6b · 长程智能体 (3)
+<div class="sfoot"><div class="cite">Hou, Li, Tang, Dong (2026). Single-Rollout Asynchronous Optimization for Agentic RL (SAO). arXiv 2607.07508</div></div>
+
+**SAO 图解：异步长尾任务里，为什么“等一整组”会拖垮训练？** 同一 prompt 下不同 rollout 耗时长短悬殊；GRPO 必须等最慢那条完成才能算组内均值，而 SAO 用 critic 直接给出单条基线，完成即入队训练。
+
+<figure class="dg"><svg viewBox="0 0 960 250" xmlns="http://www.w3.org/2000/svg" style="max-height:43cqh"><defs><marker id="sao-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <!-- Top Track: GRPO -->
+  <rect x="10" y="8" width="940" height="114" rx="9" fill="#fdf7f5" stroke="#e4c2ba" stroke-width="1"/>
+  <text x="26" y="29" font-size="12" font-weight="700" fill="#b5452c">GRPO（组基线 G=4）：必须等最慢一条结束，早完成的轨迹在队列里变陈旧</text>
+  <text x="26" y="51" font-size="10.2" fill="#55645b">Rollout 1</text>
+  <rect x="94" y="40" width="130" height="15" rx="4" fill="#68766c"/>
+  <rect x="224" y="40" width="526" height="15" rx="4" fill="#f3ddd8" stroke="#b5452c" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="487" y="51" font-size="9.5" fill="#b5452c" text-anchor="middle">空等（权重已更新多步 → 越来越 off-policy）</text>
+  <text x="26" y="71" font-size="10.2" fill="#55645b">Rollout 2</text>
+  <rect x="94" y="60" width="210" height="15" rx="4" fill="#68766c"/>
+  <rect x="304" y="60" width="446" height="15" rx="4" fill="#f3ddd8" stroke="#b5452c" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="26" y="91" font-size="10.2" fill="#55645b">Rollout 3</text>
+  <rect x="94" y="80" width="380" height="15" rx="4" fill="#68766c"/>
+  <rect x="474" y="80" width="276" height="15" rx="4" fill="#f3ddd8" stroke="#b5452c" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="26" y="111" font-size="10.2" fill="#b5452c" font-weight="700">Rollout 4</text>
+  <rect x="94" y="100" width="656" height="15" rx="4" fill="#b5452c"/>
+  <text x="422" y="111" font-size="9.5" fill="#fff" text-anchor="middle">长尾慢轨迹（比如触发多次工具调用 / 上下文压缩）</text>
+  <line x1="752" y1="36" x2="752" y2="117" stroke="#b5452c" stroke-width="2" stroke-dasharray="3 2"/>
+  <rect x="764" y="57" width="168" height="38" rx="6" fill="#fff" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="848" y="74" font-size="10.2" font-weight="700" fill="#b5452c" text-anchor="middle">此时才能算组均值</text>
+  <text x="848" y="89" font-size="9.5" fill="#68766c" text-anchor="middle">整组延迟 ↑ · 陈旧度 ↑</text>
+
+  <!-- Bottom Track: SAO -->
+  <rect x="10" y="132" width="940" height="110" rx="9" fill="#eef6ef" stroke="#b9d6be" stroke-width="1.2"/>
+  <text x="26" y="153" font-size="12" font-weight="700" fill="#39744c">SAO（单条 PPO，1 rollout/prompt）：Critic 独立估值，完成即入队训练</text>
+  <text x="26" y="175" font-size="10.2" fill="#55645b">Prompt A</text>
+  <rect x="94" y="164" width="130" height="15" rx="4" fill="#39744c"/>
+  <path d="M226,171 L248,171" class="ln good" marker-end="url(#sao-a)"/>
+  <rect x="252" y="163" width="112" height="17" rx="4" fill="#fff" stroke="#39744c" stroke-width="1.1"/>
+  <text x="308" y="175" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">V_φ 估值 → 立即训练</text>
+
+  <text x="26" y="195" font-size="10.2" fill="#55645b">Prompt B</text>
+  <rect x="94" y="184" width="210" height="15" rx="4" fill="#39744c"/>
+  <path d="M306,191 L328,191" class="ln good" marker-end="url(#sao-a)"/>
+  <rect x="332" y="183" width="112" height="17" rx="4" fill="#fff" stroke="#39744c" stroke-width="1.1"/>
+  <text x="388" y="195" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">V_φ 估值 → 立即训练</text>
+
+  <text x="26" y="215" font-size="10.2" fill="#55645b">Prompt C</text>
+  <rect x="94" y="204" width="380" height="15" rx="4" fill="#39744c"/>
+  <path d="M476,211 L498,211" class="ln good" marker-end="url(#sao-a)"/>
+  <rect x="502" y="203" width="112" height="17" rx="4" fill="#fff" stroke="#39744c" stroke-width="1.1"/>
+  <text x="558" y="215" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">V_φ 估值 → 立即训练</text>
+
+  <text x="26" y="234" font-size="10.2" fill="#39744c" font-weight="700">Prompt D</text>
+  <rect x="94" y="223" width="656" height="15" rx="4" fill="#4f6d8f"/>
+  <path d="M752,230 L774,230" class="ln good" marker-end="url(#sao-a)"/>
+  <rect x="778" y="222" width="154" height="17" rx="4" fill="#fff" stroke="#4f6d8f" stroke-width="1.1"/>
+  <text x="855" y="234" font-size="9.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">不拖累其他轨迹（各算各的）</text>
+</svg></figure>
+
+<p style="font-size:.73em;color:#55645b;margin:.25em 0 0"><b>代价与前提：</b>去掉了组基线后，单条轨迹的 advantage 全靠 Critic <code>V_φ</code>；因此必须配合下一页的四处 Critic 稳定性改动（2:1 更新比、冻结 attention、价值预训练、长度自适应 λ）。</p>
+
+
+---
+## 6b · 长程智能体 (4)
 <div class="sfoot"><div class="cite">Hou, Li, Tang, Dong (2026). Single-Rollout Asynchronous Optimization for Agentic RL (SAO). arXiv 2607.07508 · Yue et al. (2025). VAPO. arXiv 2504.05118</div></div>
 
 **SAO 第 2 部分：四处 critic 改进。** 观察 explained variance（解释方差）$1-\mathrm{Var}(R-V)/\mathrm{Var}(R)$；每步做两次 critic 更新时，它在约 400 步之后明显更高。
@@ -14245,7 +14427,7 @@ id: k3-glm
 
 
 ---
-## 6b · 长程智能体 (4)
+## 6b · 长程智能体 (5)
 <div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL. arXiv 2607.05378</div></div>
 
 **CompactionRL：上下文用满时做摘要，并用 PPO 训练摘要。** 剩余上下文少于 10,240 个 token 时，policy 对历史做摘要并重新开始（最多三次）。片段数不均和各自不同的摘要需要 critic，而非组均值。
@@ -14474,6 +14656,68 @@ id: k3-mb
 | EnvRL | B | 3 | 提升常在一个标准差之内 |
 
 **我们的解读：** 目前 B 更稳妥，因为它保留真实奖励，只是多加了一个稠密的目标；A 在结构化环境中有回报，在开放环境（工具、网页）中预测会变差。
+
+
+---
+id: k3-echo
+## 7 · Model-based RL (3)
+<div class="sfoot"><div class="cite">Shrivastava, Kauffmann, Awadallah, Papailiopoulos (2026). ECHO: Terminal Agents Learn World Models for Free. arXiv 2605.24517 (MSR)</div></div>
+
+**ECHO：终端输出不是用完即丢的上下文，而是零额外成本的稠密监督信号。** 标准 Agent RL（GRPO）把 `stdout` / 报错日志全部 mask 掉；ECHO 复用**同一次前向传播**，一边做动作策略梯度，一边让模型预测环境返回。
+
+<figure class="dg"><svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg" style="max-height:35cqh">
+  <rect x="10" y="6" width="940" height="82" rx="9" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1"/>
+  <text x="26" y="25" font-size="11.5" font-weight="700" fill="#21352a">同一条 CLI Rollout 轨迹（同一次 Forward，零额外采样）</text>
+  <rect x="26" y="36" width="118" height="40" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/>
+  <text x="85" y="53" font-size="10.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">Action a₁</text>
+  <text x="85" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">pytest test.py</text>
+  <rect x="152" y="36" width="184" height="40" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="244" y="53" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">Env Obs o₁（stdout/报错）</text>
+  <text x="244" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">KeyError: 'config' at line 42</text>
+  <rect x="344" y="36" width="128" height="40" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/>
+  <text x="408" y="53" font-size="10.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">Action a₂</text>
+  <text x="408" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">grep config app.py</text>
+  <rect x="480" y="36" width="184" height="40" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="572" y="53" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">Env Obs o₂（日志/文件）</text>
+  <text x="572" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">12: cfg = load_yaml(path)</text>
+  <rect x="672" y="36" width="122" height="40" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/>
+  <text x="733" y="53" font-size="10.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">Action a₃</text>
+  <text x="733" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">fix &amp; re-run</text>
+  <rect x="802" y="36" width="132" height="40" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="868" y="53" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">Env Obs o₃</text>
+  <text x="868" y="68" font-size="9.5" fill="#3a4740" text-anchor="middle">r ∈ {0, 1}</text>
+
+  <rect x="10" y="100" width="940" height="50" rx="8" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1"/>
+  <text x="26" y="129" font-size="11.5" font-weight="700" fill="#68766c">标准 GRPO</text>
+  <rect x="128" y="111" width="112" height="28" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1"/>
+  <text x="184" y="129" font-size="10" fill="#4f6d8f" text-anchor="middle">PG loss（稀疏 r）</text>
+  <rect x="248" y="111" width="190" height="28" rx="5" fill="#eceae4" stroke="#b9b5ab" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="343" y="129" font-size="10" fill="#777" text-anchor="middle">obs 全部 mask 掉（丢弃）</text>
+  <text x="456" y="129" font-size="10.5" fill="#b5452c" font-weight="600">→ 失败 rollout 几乎没有梯度信号，但报错里藏着丰富的环境规律</text>
+
+  <rect x="10" y="158" width="940" height="54" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+  <text x="26" y="189" font-size="11.5" font-weight="700" fill="#39744c">ECHO</text>
+  <rect x="128" y="170" width="112" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="184" y="189" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">PG loss（动作 aₜ）</text>
+  <text x="251" y="189" font-size="13" font-weight="700" fill="#39744c" text-anchor="middle">+</text>
+  <rect x="264" y="170" width="196" height="30" rx="5" fill="#faece8" stroke="#b5452c" stroke-width="1.2"/>
+  <text x="362" y="189" font-size="10" font-weight="700" fill="#b5452c" text-anchor="middle">λ · CE loss（预测观测 oₜ）</text>
+  <text x="478" y="189" font-size="10.5" fill="#21352a" font-weight="600">→ 成功与失败轨迹都提供稠密监督，顺带学出终端世界模型</text>
+</svg></figure>
+
+$$\mathcal{L}_{\text{ECHO}} = \mathcal{L}_{\text{GRPO}}(\text{action } a_t) \;+\; \lambda\,\underbrace{\mathcal{L}_{\text{CE}}(\text{observation } o_t)}_{\text{同一次前向，零额外 rollout}}$$
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.3em 0 0;font-size:.72em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.42em .68em">
+    <b style="color:#39744c">Pass@1 翻倍（TerminalBench-2.0）</b><br>Qwen3-8B：<b>2.70% → 5.17%</b>；Qwen3-14B：<b>5.17% → 10.79%</b>。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.42em .68em">
+    <b style="color:#4f6d8f">省掉专家示范</b><br>Base Qwen3-8B 无需专家 SFT，在留出终端任务上追平 SFT→GRPO（TerminalBench 追回约一半收益）。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.42em .68em">
+    <b style="color:#b5452c">无验证器也能自改进</b><br>在未见轨迹上大幅降低 env-token CE；部分 OOD 场景仅用环境预测 loss 即可提升。
+  </div>
+</div>
 
 
 ---
