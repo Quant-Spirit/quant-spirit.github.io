@@ -6793,15 +6793,15 @@ $$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid
 
 **Overlay · Why does a single term $r_\phi(y_t)$ equal "how much this token raised the win rate"?**
 
-In plain words: $V^*(\mathbf{y}_{<t})$ = **expected value (win probability) from the current prefix**; $Q^*(\mathbf{y}_{<t}, y_t)$ = **expected value right after writing token $y_t$**.
+In plain words: $V^*(\mathbf{y}_{\lt t})$ = **expected value (win probability) from the current prefix**; $Q^*(\mathbf{y}_{\lt t}, y_t)$ = **expected value right after writing token $y_t$**.
 
 **1 · Single-step KL optimal policy (same math as DPO):** Picking token $y_t$ trades off future value $Q^*$ against staying near $\pi_{\mathrm{ref}}$, giving:
 
-$$\beta\log\frac{\pi^*(y_t\mid \mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid \mathbf{y}_{<t})} = Q^*(\mathbf{y}_{<t}, y_t) - V^*(\mathbf{y}_{<t})$$
+$$\beta\log\frac{\pi^*(y_t\mid \mathbf{y}_{\lt t})}{\pi_{\mathrm{ref}}(y_t\mid \mathbf{y}_{\lt t})} = Q^*(\mathbf{y}_{\lt t}, y_t) - V^*(\mathbf{y}_{\lt t})$$
 
-**2 · Zero intermediate reward ($r_t=0$):** Appending $y_t$ deterministically forms prefix $\mathbf{y}_{\le t}$, so $Q^*(\mathbf{y}_{<t}, y_t) = V^*(\mathbf{y}_{\le t})$ and the term becomes:
+**2 · Zero intermediate reward ($r_t=0$):** Appending $y_t$ deterministically forms prefix $\mathbf{y}_{\le t}$, so $Q^*(\mathbf{y}_{\lt t}, y_t) = V^*(\mathbf{y}_{\le t})$ and the term becomes:
 
-$$r_\phi(y_t) \;\approx\; V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{<t})$$
+$$r_\phi(y_t) \;\approx\; V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{\lt t})$$
 
 **3 · Link back to VinePPO:** This has the **exact same meaning** as VinePPO's $A=\hat{V}(s_{t+1})-\hat{V}(s_t)$ (the value jump of one step), and summing $t=1\dots T$ telescopes back to $r(\mathbf{y})-V^*(\mathbf{x})$—except PRIME estimates it implicitly with $\pi_\phi$ instead of branching $K$ rollouts at every step!
 
@@ -7555,7 +7555,7 @@ id: k3-h
 
 ---
 ## 6c · Harness (4)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div><div class="bridge">Next: <a href="#sl-k3-mb">Beyond raw rollouts: world models & meta-repair RL</a></div></div>
+<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
 
 **The harness sets actions, observations, and episode end, so it shapes reward gaming and tool habits.**
 
@@ -7567,6 +7567,90 @@ loop: 1 next observation
 - **GLM-5 slide RL:** policy hid overflow and padded spacing; scoring the rendered page fixed it.
 - **CUA-Lite:** unaudited and model-judged verifiers can reward unsolved rollouts.
 - **OpenForgeRL:** RL shifted shell calls (22.6% to 13.9%) to dedicated tools; error recovery stayed weakest.
+
+---
+id: k3-polar-1
+## 6c · Harness (5)
+<div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 3.1–3.4</div></div>
+<style>#sl-k3-polar-1 .katex-display{margin:.18em 0 .22em;font-size:.86em}</style>
+
+**Polar (NVIDIA): treat any shipping harness as a black box via an API proxy, enabling async RL and token-faithful prefix merging without modifying harness code.**
+
+<figure class="dg"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="max-height:32cqh"><defs><marker id="pl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <!-- Top flow: Black-box proxy -->
+  <rect x="10" y="8" width="184" height="72" rx="8" class="box accent"/>
+  <text x="102" y="30" class="sm accent" text-anchor="middle" style="font-weight:700">Any Black-Box Harness</text>
+  <text x="102" y="50" class="sm" text-anchor="middle">Codex / Claude Code</text>
+  <text x="102" y="68" class="sm mu" text-anchor="middle">Qwen Code / Pi (base_url)</text>
+  <path d="M196,44 L220,44" class="ln mu2" marker-end="url(#pl-a)"/>
+
+  <rect x="224" y="8" width="236" height="72" rx="8" class="box good"/>
+  <text x="342" y="30" class="sm good" text-anchor="middle" style="font-weight:700">Gateway Proxy (Normalize + Log)</text>
+  <text x="342" y="50" class="sm" text-anchor="middle">Detects OpenAI / Anthropic / Gemini</text>
+  <text x="342" y="68" class="sm good" text-anchor="middle">Captures exact token_ids + logprobs</text>
+  <path d="M462,44 L486,44" class="ln mu2" marker-end="url(#pl-a)"/>
+
+  <rect x="490" y="8" width="214" height="72" rx="8" class="box"/>
+  <text x="597" y="30" class="sm" text-anchor="middle" style="font-weight:700">Local Engine + Worker Pools</text>
+  <text x="597" y="50" class="sm" text-anchor="middle">Non-stream capture → fake SSE</text>
+  <text x="597" y="68" class="sm mu" text-anchor="middle">Prewarm/eval off GPU path</text>
+  <path d="M706,44 L730,44" class="ln mu2" marker-end="url(#pl-a)"/>
+
+  <rect x="734" y="8" width="216" height="72" rx="8" class="box warn"/>
+  <text x="842" y="30" class="sm warn" text-anchor="middle" style="font-weight:700">Decoupled Trainer (Slime)</text>
+  <text x="842" y="50" class="sm" text-anchor="middle">Consumes traces via callbacks</text>
+  <text x="842" y="68" class="sm mu" text-anchor="middle">Agnostic to RL algo &amp; stack</text>
+
+  <!-- Bottom: Token-Faithful Prefix Merging -->
+  <rect x="10" y="96" width="940" height="98" rx="8" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.1"/>
+  <text x="24" y="116" font-size="11.2" font-weight="700" fill="#21352a">Core algorithm · Token-Faithful Prefix Merging (zero retokenization drift, no 100-fragment explosion):</text>
+  <rect x="24" y="128" width="110" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="79" y="145" font-size="9.8" fill="#68766c" text-anchor="middle">p₁ [mask=0]</text>
+  <rect x="140" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="215" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Raw sample a₁ [1]</text>
+  <rect x="296" y="128" width="152" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="372" y="145" font-size="9.8" fill="#68766c" text-anchor="middle">Interstitial u₁ [0]</text>
+  <rect x="454" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="529" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Raw sample a₂ [1]</text>
+  <text x="620" y="145" font-size="11" fill="#68766c">…</text>
+  <rect x="640" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="715" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Raw sample a_K [1]</text>
+  <text x="802" y="145" font-size="9.6" fill="#39744c" font-weight="700">→ 1 faithful chain</text>
+  <text x="24" y="178" font-size="9.8" fill="#3a4740">Merges only when strict token prefix p_{m+1}[1:|p_m|] = p_m holds; sub-agents, compaction, or prompt rewrites automatically split into new chains while keeping raw a_m.</text>
+</svg></figure>
+
+$$z^{(j)} = p_1 \;\|\; \underbrace{a_1}_{\text{mask}=1,\,\ell_1} \;\|\; \underbrace{u_1}_{\text{mask}=0} \;\|\; \underbrace{a_2}_{\text{mask}=1,\,\ell_2} \;\|\; \cdots \;\|\; \underbrace{a_K}_{\text{mask}=1,\,\ell_K}$$
+
+---
+id: k3-polar-2
+## 6c · Harness (6)
+<div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 4.1–4.2 (Table 1, Fig. 5–6)</div><div class="bridge">Next: <a href="#sl-k3-r2e">How are terminal Docker environments &amp; tasks built? → 6d</a></div></div>
+<style>#sl-k3-polar-2 table{font-size:.77em;line-height:1.28;margin:.12em 0}#sl-k3-polar-2 td,#sl-k3-polar-2 th{padding:.28em .44em}</style>
+
+**Polar results: zero harness-code changes, gains across all 4 coding harnesses on Qwen3.5-4B, and 5.39× speedup from prefix merging.**
+
+::: columns
+::: col
+**1 · SWE-Bench Verified (Qwen3.5-4B + simple GRPO)**
+
+| Harness (unchanged) | Base | Polar RL | Gain |
+|---|---:|---:|---:|
+| **Codex** | 3.8% | **26.4%** | **+22.6** |
+| **Claude Code** | 29.8% | **34.6%** | **+4.8** |
+| **Qwen Code** | 34.6% | **35.2%** | **+0.6** |
+| **Pi** | 34.2% | **40.4%** | **+6.2** |
+
+- **Why +22.6 on Codex?** Qwen3.5-4B was unfamiliar with Codex's tool protocol and patch style; training natively through Codex bridges the gap while still lifting aligned harnesses (+6.2 on Pi).
+:::
+::: col
+**2 · Trajectory Builder Ablation (3 steps, same hardware)**
+
+| Metric | `per_request` | **`prefix_merging`** | Impact |
+|---|---:|---:|---|
+| Trainer samples | 1,185 | **218** | **5.4×** fewer traces |
+| Wall-clock time | 189.5 min | **35.2 min** | **5.39× faster** |
+| Rollout GPU util | 20.4% | **87.7%** | **+67.3 pts** |
+
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .62em;margin:.3em 0 0;font-size:.72em;line-height:1.36">
+  <b style="color:#b5452c">Key warning:</b> broadcasting terminal outcome reward onto fragmented <code>per_request</code> traces causes severe <b>reward hacking</b> from noisy credit; Polar replaces Prorl Agent, integrates into <b>NeMo Gym</b>, and doubles as an offline SFT data engine.
+</div>
+:::
+:::
 
 ---
 id: k3-r2e
@@ -14935,15 +15019,15 @@ $$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid
 
 **叠加推导 · 为什么单项 $r_\phi(y_t)$ 正好等于「这一步让胜率涨了多少」？**
 
-<br>$V^*(\mathbf{y}_{<t})$ = **写到当前前缀时，最终答对的期望价值（胜率）**；$Q^*(\mathbf{y}_{<t}, y_t)$ = **多写下 token $y_t$ 之后的期望价值**。
+$V^*(\mathbf{y}_{\lt t})$ = **写到当前前缀时，最终答对的期望价值（胜率）**；$Q^*(\mathbf{y}_{\lt t}, y_t)$ = **多写下 token $y_t$ 之后的期望价值**。
 
 **① 单步 KL 最优策略（与 DPO 同源）：** 生成第 $t$ 个词时，最优策略既想选高价值 $Q^*$ 的词，又不想离参考模型 $\pi_{\mathrm{ref}}$ 太远，解出来恰好是：
 
-$$\beta\log\frac{\pi^*(y_t\mid \mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid \mathbf{y}_{<t})} = Q^*(\mathbf{y}_{<t}, y_t) - V^*(\mathbf{y}_{<t})$$
+$$\beta\log\frac{\pi^*(y_t\mid \mathbf{y}_{\lt t})}{\pi_{\mathrm{ref}}(y_t\mid \mathbf{y}_{\lt t})} = Q^*(\mathbf{y}_{\lt t}, y_t) - V^*(\mathbf{y}_{\lt t})$$
 
-**② 中间步没有外部奖励（$r_t=0$）：** 拼上 $y_t$ 就直接变成新前缀 $\mathbf{y}_{\le t}$，所以 $Q^*(\mathbf{y}_{<t}, y_t) = V^*(\mathbf{y}_{\le t})$，上式直接化简成：
+**② 中间步没有外部奖励（$r_t=0$）：** 拼上 $y_t$ 就直接变成新前缀 $\mathbf{y}_{\le t}$，所以 $Q^*(\mathbf{y}_{\lt t}, y_t) = V^*(\mathbf{y}_{\le t})$，上式直接化简成：
 
-$$r_\phi(y_t) \;\approx\; V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{<t})$$
+$$r_\phi(y_t) \;\approx\; V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{\lt t})$$
 
 **③ 和前两页 VinePPO 串联起来：** 物理意义和 VinePPO 里的 $A=\hat{V}(s_{t+1})-\hat{V}(s_t)$ **完全一样**（每步带来的胜率跃升），且把 $t=1\dots T$ 全部相加中间 $V^*$ 首尾相消正好还原 $r(\mathbf{y})-V^*(\mathbf{x})$；区别在于 PRIME 用语言模型 $\pi_\phi$ 隐式算出来！
 
@@ -15047,7 +15131,6 @@ id: k3-6-arc
 ## 6 · Agentic RL (2)
 <div class="sfoot"><div class="cite">Logical arc: Credit Assignment (Sec. 5) → Multi-Turn Tool RL (6) → Long-Horizon Context &amp; Async (6b) → Harness &amp; Environments (6c–6d)</div></div>
 
-**从第 5 步「信用分配」到第 6 步「长程智能体 RL」的演进逻辑：** 每一步扩展交互轮数，都会撞上一堵新的墙，催生下一类经典方法。
 
 <style>
 @keyframes a6-step{0%,22%{filter:drop-shadow(0 0 6px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.82}}
@@ -15704,7 +15787,7 @@ id: k3-h
 
 ---
 ## 6c · Harness (4)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div><div class="bridge">下一页：<a href="#sl-k3-mb">除了环境内试错，世界模型与元修复 RL 能做什么？</a></div></div>
+<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
 
 **harness 定义了动作、观测和 episode 结束，因此也决定了 reward 钻空子与工具使用习惯。**
 
@@ -15716,6 +15799,90 @@ loop: 1 下一条观测
 - **GLM-5 幻灯片 RL：** policy 隐藏溢出的内容并填充间距；对渲染后的页面打分修复了该问题。
 - **CUA-Lite：** 未经审计且由模型判定的 verifier 可能给未完成任务的 rollout 发 reward。
 - **OpenForgeRL：** RL 将通用 shell 调用（22.6% 降至 13.9%）转向专用工具；错误恢复仍是最弱的能力。
+
+---
+id: k3-polar-1
+## 6c · Harness (5)
+<div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 3.1–3.4</div></div>
+<style>#sl-k3-polar-1 .katex-display{margin:.18em 0 .22em;font-size:.86em}</style>
+
+**Polar（NVIDIA）：把任意商业/开源 Harness 当黑盒代理，在不改 Harness 代码的前提下做大规模异步 RL 与 Token 保真拼接。**
+
+<figure class="dg"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="max-height:32cqh"><defs><marker id="pl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <!-- Top flow: Black-box proxy -->
+  <rect x="10" y="8" width="184" height="72" rx="8" class="box accent"/>
+  <text x="102" y="30" class="sm accent" text-anchor="middle" style="font-weight:700">任意黑盒 Harness</text>
+  <text x="102" y="50" class="sm" text-anchor="middle">Codex / Claude Code</text>
+  <text x="102" y="68" class="sm mu" text-anchor="middle">Qwen Code / Pi（改 base_url）</text>
+  <path d="M196,44 L220,44" class="ln mu2" marker-end="url(#pl-a)"/>
+
+  <rect x="224" y="8" width="236" height="72" rx="8" class="box good"/>
+  <text x="342" y="30" class="sm good" text-anchor="middle" style="font-weight:700">Gateway Proxy（协议转换+抓包）</text>
+  <text x="342" y="50" class="sm" text-anchor="middle">识别 OpenAI / Anthropic / Gemini</text>
+  <text x="342" y="68" class="sm good" text-anchor="middle">落盘精确 token_ids + logprobs</text>
+  <path d="M462,44 L486,44" class="ln mu2" marker-end="url(#pl-a)"/>
+
+  <rect x="490" y="8" width="214" height="72" rx="8" class="box"/>
+  <text x="597" y="30" class="sm" text-anchor="middle" style="font-weight:700">本地推理引擎 + 节点分池</text>
+  <text x="597" y="50" class="sm" text-anchor="middle">非流式采样→伪流式回传</text>
+  <text x="597" y="68" class="sm mu" text-anchor="middle">容器预热/评测脱离 GPU 路径</text>
+  <path d="M706,44 L730,44" class="ln mu2" marker-end="url(#pl-a)"/>
+
+  <rect x="734" y="8" width="216" height="72" rx="8" class="box warn"/>
+  <text x="842" y="30" class="sm warn" text-anchor="middle" style="font-weight:700">解耦 Trainer（如 Slime）</text>
+  <text x="842" y="50" class="sm" text-anchor="middle">通过异步回调消费 Trajectory</text>
+  <text x="842" y="68" class="sm mu" text-anchor="middle">不绑定训练框架与 RL 算法</text>
+
+  <!-- Bottom: Token-Faithful Prefix Merging -->
+  <rect x="10" y="96" width="940" height="98" rx="8" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.1"/>
+  <text x="24" y="116" font-size="11.2" font-weight="700" fill="#21352a">核心算法 · Token-Faithful Prefix Merging（防重分词漂移 + 避免每轮拆成上百条碎片）：</text>
+  <rect x="24" y="128" width="110" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="79" y="145" font-size="9.8" fill="#68766c" text-anchor="middle">p₁ [mask=0]</text>
+  <rect x="140" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="215" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">原采样 a₁ [mask=1]</text>
+  <rect x="296" y="128" width="152" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="372" y="145" font-size="9.8" fill="#68766c" text-anchor="middle">环境插入 u₁ [mask=0]</text>
+  <rect x="454" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="529" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">原采样 a₂ [mask=1]</text>
+  <text x="620" y="145" font-size="11" fill="#68766c">…</text>
+  <rect x="640" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="715" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">原采样 a_K [mask=1]</text>
+  <text x="802" y="145" font-size="9.6" fill="#39744c" font-weight="700">→ 1 条保真链</text>
+  <text x="24" y="178" font-size="9.8" fill="#3a4740">严格检查 p_{m+1}[1:|p_m|] = p_m 才合并；一旦出现子 Agent 分叉、上下文压缩或 prompt 改写，自动新开独立链，且只取原始采样 a_m（绝不用下一轮重渲染文本）。</text>
+</svg></figure>
+
+$$z^{(j)} = p_1 \;\|\; \underbrace{a_1}_{\text{mask}=1,\,\ell_1} \;\|\; \underbrace{u_1}_{\text{mask}=0} \;\|\; \underbrace{a_2}_{\text{mask}=1,\,\ell_2} \;\|\; \cdots \;\|\; \underbrace{a_K}_{\text{mask}=1,\,\ell_K}$$
+
+---
+id: k3-polar-2
+## 6c · Harness (6)
+<div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 4.1–4.2 (Table 1, Fig. 5–6)</div><div class="bridge">下一页：<a href="#sl-k3-r2e">终端 Agent 的 Docker 环境与数据是怎么构造出来的？→ 6d</a></div></div>
+<style>#sl-k3-polar-2 table{font-size:.77em;line-height:1.28;margin:.12em 0}#sl-k3-polar-2 td,#sl-k3-polar-2 th{padding:.28em .44em}</style>
+
+**Polar 实证：不改一行 Harness 代码，同一 4B 基座在 4 套主流编程套壳上全线提分；Prefix Merging 提速 5.39×。**
+
+::: columns
+::: col
+**1 · SWE-Bench Verified（Qwen3.5-4B + 朴素 GRPO）**
+
+| Harness（原样接入） | Base | Polar RL | 提升 |
+|---|---:|---:|---:|
+| **Codex** | 3.8% | **26.4%** | **+22.6** |
+| **Claude Code** | 29.8% | **34.6%** | **+4.8** |
+| **Qwen Code** | 34.6% | **35.2%** | **+0.6** |
+| **Pi** | 34.2% | **40.4%** | **+6.2** |
+
+- **为何 Codex 暴涨 +22.6？** Qwen 基座原本不熟悉 Codex 的工具协议与补丁格式；在原套壳里训直接打通执行路径，且对已对齐的 Pi 仍涨 +6.2。
+:::
+::: col
+**2 · 轨迹拼接消融（3 步同硬件：Prefix Merging vs. Per-Request）**
+
+| 指标 | `per_request` | **`prefix_merging`** | 变化 |
+|---|---:|---:|---|
+| 产出训练样本数 | 1,185 | **218** | 降 **5.4×** 碎片 |
+| 3 步墙钟耗时 | 189.5 min | **35.2 min** | **5.39× 提速** |
+| Rollout GPU 利用率 | 20.4% | **87.7%** | **+67.3 pts** |
+
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .62em;margin:.3em 0 0;font-size:.72em;line-height:1.36">
+  <b style="color:#b5452c">工程警示：</b>用 <code>per_request</code> 把终局奖励直接广播给上百条单轮请求，会因信用噪声触发明显 <b>reward hacking</b>；Polar 现已重写 Prorl Agent 并合入 <b>NeMo Gym</b>，同样可复用作大规模离线 SFT 采集服务。
+</div>
+:::
+:::
 
 ---
 id: k3-r2e
