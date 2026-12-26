@@ -6974,8 +6974,21 @@ id: k3-7b
 id: k3-6
 ## 6 · Agentic RL (1)
 
-**With tools and many turns, these problems grow.**
-<figure class="dg pipe"><svg viewBox="0 0 960 196" xmlns="http://www.w3.org/2000/svg"><g data-ov="1-"><rect x="20" y="30" width="114" height="50" rx="6" class="box"/><text x="77" y="61" class="sm" text-anchor="middle">prompt</text></g><g data-ov="1-"><rect x="140" y="30" width="154" height="50" rx="6" class="box accent"/><text x="217" y="61" class="sm" text-anchor="middle">think + call</text></g><g data-ov="1-"><rect x="300" y="30" width="144" height="50" rx="6" class="box"/><text x="372" y="61" class="sm" text-anchor="middle">tool output</text></g><g data-ov="2-"><line x1="308" y1="88" x2="436" y2="88" class="ln warn"/><text x="372" y="108" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="450" y="30" width="134" height="50" rx="6" class="box accent"/><text x="517" y="61" class="sm" text-anchor="middle">think + call</text></g><g data-ov="1-"><rect x="590" y="30" width="124" height="50" rx="6" class="box"/><text x="652" y="61" class="sm" text-anchor="middle">tool output</text></g><g data-ov="2-"><line x1="598" y1="88" x2="706" y2="88" class="ln warn"/><text x="652" y="108" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="720" y="30" width="94" height="50" rx="6" class="box accent"/><text x="767" y="61" class="sm" text-anchor="middle">answer</text></g><g data-ov="3-"><text x="20" y="150" class="lb" text-anchor="start">one reward at the end of 10–100+ turns: which turn earned it?</text></g><g data-ov="4-"><text x="20" y="184" class="sm" text-anchor="start">context grows with every tool output: truncation, summarization or folding during the rollout</text></g></svg><figcaption>Schematic of one agent rollout</figcaption></figure>
+**With tools and multi-turn interaction, single-turn RLVR assumptions break in three places:**
+
+<figure class="dg pipe"><svg viewBox="0 0 960 140" xmlns="http://www.w3.org/2000/svg" style="max-height:26cqh"><g data-ov="1-"><rect x="20" y="20" width="114" height="48" rx="6" class="box"/><text x="77" y="49" class="sm" text-anchor="middle">prompt</text></g><g data-ov="1-"><rect x="144" y="20" width="154" height="48" rx="6" class="box accent"/><text x="221" y="49" class="sm" text-anchor="middle">think + call</text></g><g data-ov="1-"><rect x="308" y="20" width="144" height="48" rx="6" class="box"/><text x="380" y="49" class="sm" text-anchor="middle">tool output</text></g><g data-ov="2-"><line x1="316" y1="76" x2="444" y2="76" class="ln warn"/><text x="380" y="96" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="462" y="20" width="134" height="48" rx="6" class="box accent"/><text x="529" y="49" class="sm" text-anchor="middle">think + call</text></g><g data-ov="1-"><rect x="606" y="20" width="124" height="48" rx="6" class="box"/><text x="668" y="49" class="sm" text-anchor="middle">tool output</text></g><g data-ov="2-"><line x1="614" y1="76" x2="722" y2="76" class="ln warn"/><text x="668" y="96" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="740" y="20" width="96" height="48" rx="6" class="box accent"/><text x="788" y="49" class="sm" text-anchor="middle">answer</text></g><g data-ov="1-"><rect x="846" y="20" width="94" height="48" rx="6" class="box good"/><text x="893" y="49" class="sm good" text-anchor="middle">final r</text></g><text x="20" y="128" class="sm mu" text-anchor="start">10–100+ turns share one terminal reward while every tool output expands context</text></svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7em;margin:.35em 0 0;font-size:.74em;line-height:1.42">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.5em .75em">
+    <b style="color:#4f6d8f">1 · Observation mask &amp; token fidelity</b><br>Tool outputs must carry <code>loss mask = 0</code>; pass exact <code>token_ids</code> across turns to avoid re-tokenization drift (<a href="#sl-k3-h">6c</a> / <a href="#sl-k3-r2e">6d</a>).
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .75em">
+    <b style="color:#b5452c">2 · Sparse multi-turn credit</b><br>Which of 50 tool calls earned the reward? Use turn-level credit (<b>TRACE</b>, slide 3) or critic PPO (<a href="#sl-k3-glm">6b · SAO</a>).
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #39744c;border-radius:7px;padding:.5em .75em">
+    <b style="color:#39744c">3 · Context growth &amp; segmentation</b><br>Logs fill the window fast: fold sub-tasks (<b>Context-Folding</b>, next) or compact into summaries (<a href="#sl-k3-glm">6b · CompactionRL</a>).
+  </div>
+</div>
 
 
 ---
@@ -7029,13 +7042,58 @@ id: k3-6
 ## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
-**TRACE credits each tool call by the gap it closes to the gold answer.**
+**TRACE: without training a PRM, score each tool call by how much it shrinks the frozen model's gap to the gold answer.**
 
-| Stage | What happens |
-|---|---|
-| score the trace | the frozen starting model gives the gold answer's mean log-probability $\bar{\ell}$ after each turn |
-| gap closed | gap $d = -\bar{\ell} + \varepsilon$; turn credit $\delta_k = \log(d_k / d_{k+1})$ |
-| mix into GRPO | back up $K = 3$ turns ($\gamma = 0.8$), weight $0.2$ |
+<figure class="dg"><svg viewBox="0 0 960 182" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh"><defs><marker id="trc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <rect x="10" y="6" width="940" height="170" rx="9" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1"/>
+  <text x="26" y="25" font-size="11.2" font-weight="700" fill="#21352a">Illustrative numbers: frozen π_ref scores gold answer y* after each turn → gap d_k = −ℓ̄_k + ε</text>
+
+  <rect x="24" y="42" width="150" height="66" rx="7" fill="#fff" stroke="#68766c" stroke-width="1.3"/>
+  <text x="99" y="62" font-size="10.8" font-weight="700" fill="#21352a" text-anchor="middle">Turn 0 · Prompt</text>
+  <text x="99" y="80" font-size="10" fill="#55645b" text-anchor="middle">ℓ̄₀ = −4.0</text>
+  <text x="99" y="98" font-size="10.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">gap d₀ = 4.0</text>
+
+  <line x1="176" y1="75" x2="258" y2="75" stroke="#39744c" stroke-width="2.4" marker-end="url(#trc-a)"/>
+  <text x="217" y="64" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">δ₀ = +1.39</text>
+  <text x="217" y="92" font-size="9" fill="#39744c" text-anchor="middle">4× closer</text>
+
+  <rect x="262" y="42" width="164" height="66" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+  <text x="344" y="62" font-size="10.8" font-weight="700" fill="#39744c" text-anchor="middle">Turn 1 · Key search hit</text>
+  <text x="344" y="80" font-size="10" fill="#3a4740" text-anchor="middle">ℓ̄₁ = −1.0</text>
+  <text x="344" y="98" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">gap d₁ = 1.0</text>
+
+  <line x1="428" y1="75" x2="510" y2="75" stroke="#b5452c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#trc-a)"/>
+  <text x="469" y="64" font-size="9.8" font-weight="700" fill="#b5452c" text-anchor="middle">δ₁ = 0.00</text>
+  <text x="469" y="92" font-size="9" fill="#b5452c" text-anchor="middle">no gain</text>
+
+  <rect x="514" y="42" width="164" height="66" rx="7" fill="#fdf7f5" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="596" y="62" font-size="10.8" font-weight="700" fill="#b5452c" text-anchor="middle">Turn 2 · Redundant query</text>
+  <text x="596" y="80" font-size="10" fill="#55645b" text-anchor="middle">ℓ̄₂ = −1.0</text>
+  <text x="596" y="98" font-size="10.2" font-weight="700" fill="#b5452c" text-anchor="middle">gap d₂ = 1.0</text>
+
+  <line x1="680" y1="75" x2="762" y2="75" stroke="#39744c" stroke-width="2.4" marker-end="url(#trc-a)"/>
+  <text x="721" y="64" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">δ₂ = +1.39</text>
+  <text x="721" y="92" font-size="9" fill="#39744c" text-anchor="middle">4× closer</text>
+
+  <rect x="766" y="42" width="168" height="66" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+  <text x="850" y="62" font-size="10.8" font-weight="700" fill="#39744c" text-anchor="middle">Turn 3 · Final calculation</text>
+  <text x="850" y="80" font-size="10" fill="#3a4740" text-anchor="middle">ℓ̄₃ = −0.25</text>
+  <text x="850" y="98" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">gap d₃ = 0.25</text>
+
+  <rect x="24" y="124" width="910" height="38" rx="6" fill="#f1efe9" stroke="#ddd7cb" stroke-width="1"/>
+  <text x="479" y="147" font-size="10.2" fill="#21352a" text-anchor="middle">Turn credit δ_k = log(d_k / d_{k+1}) is backed up K=3 turns (γ=0.8) and mixed into GRPO outcome advantage at weight 0.2</text>
+</svg></figure>
+
+$$d_k = -\bar{\ell}_{\pi_{\text{ref}}}(y^*\mid h_k) + \varepsilon,\qquad \delta_k = \log\!\frac{d_k}{d_{k+1}},\qquad A_k^{\text{TRACE}} = A_{\text{GRPO}} + 0.2\sum_{j=0}^{K-1}\gamma^j \delta_{k+j}$$
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.3em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .72em">
+    <b style="color:#39744c">Why log-ratio works</b>: measures the <b>fraction of remaining gap closed</b>, so redundant tool calls get <b>0 credit</b>—using only a frozen forward pass with no trained PRM or Critic.
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.45em .72em">
+    <b style="color:#b5452c">Applicability limit</b>: requires a short, unique gold answer <code>y*</code> (great for search QA / math); long multi-solution code patches still need execution verifiers or a Critic.
+  </div>
+</div>
 
 
 ---
@@ -14847,8 +14905,21 @@ id: k3-7b
 id: k3-6
 ## 6 · Agentic RL (1)
 
-**有了工具和多轮交互，这些问题会更严重。**
-<figure class="dg pipe"><svg viewBox="0 0 960 196" xmlns="http://www.w3.org/2000/svg"><g data-ov="1-"><rect x="20" y="30" width="114" height="50" rx="6" class="box"/><text x="77" y="61" class="sm" text-anchor="middle">prompt</text></g><g data-ov="1-"><rect x="140" y="30" width="154" height="50" rx="6" class="box accent"/><text x="217" y="61" class="sm" text-anchor="middle">思考 + 调用</text></g><g data-ov="1-"><rect x="300" y="30" width="144" height="50" rx="6" class="box"/><text x="372" y="61" class="sm" text-anchor="middle">工具输出</text></g><g data-ov="2-"><line x1="308" y1="88" x2="436" y2="88" class="ln warn"/><text x="372" y="108" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="450" y="30" width="134" height="50" rx="6" class="box accent"/><text x="517" y="61" class="sm" text-anchor="middle">思考 + 调用</text></g><g data-ov="1-"><rect x="590" y="30" width="124" height="50" rx="6" class="box"/><text x="652" y="61" class="sm" text-anchor="middle">工具输出</text></g><g data-ov="2-"><line x1="598" y1="88" x2="706" y2="88" class="ln warn"/><text x="652" y="108" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="720" y="30" width="94" height="50" rx="6" class="box accent"/><text x="767" y="61" class="sm" text-anchor="middle">答案</text></g><g data-ov="3-"><text x="20" y="150" class="lb" text-anchor="start">10–100+ 轮之后只有一个 reward：是哪一轮挣来的？</text></g><g data-ov="4-"><text x="20" y="184" class="sm" text-anchor="start">每次工具输出都让上下文变长：rollout 中要截断、摘要或折叠</text></g></svg><figcaption>一次 agent rollout 的示意图</figcaption></figure>
+**有了工具和多轮交互，单轮 RLVR 的假设在三个地方同时失效：**
+
+<figure class="dg pipe"><svg viewBox="0 0 960 140" xmlns="http://www.w3.org/2000/svg" style="max-height:26cqh"><g data-ov="1-"><rect x="20" y="20" width="114" height="48" rx="6" class="box"/><text x="77" y="49" class="sm" text-anchor="middle">prompt</text></g><g data-ov="1-"><rect x="144" y="20" width="154" height="48" rx="6" class="box accent"/><text x="221" y="49" class="sm" text-anchor="middle">思考 + 调用</text></g><g data-ov="1-"><rect x="308" y="20" width="144" height="48" rx="6" class="box"/><text x="380" y="49" class="sm" text-anchor="middle">工具输出</text></g><g data-ov="2-"><line x1="316" y1="76" x2="444" y2="76" class="ln warn"/><text x="380" y="96" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="462" y="20" width="134" height="48" rx="6" class="box accent"/><text x="529" y="49" class="sm" text-anchor="middle">思考 + 调用</text></g><g data-ov="1-"><rect x="606" y="20" width="124" height="48" rx="6" class="box"/><text x="668" y="49" class="sm" text-anchor="middle">工具输出</text></g><g data-ov="2-"><line x1="614" y1="76" x2="722" y2="76" class="ln warn"/><text x="668" y="96" class="sm warn" text-anchor="middle">loss mask = 0</text></g><g data-ov="1-"><rect x="740" y="20" width="96" height="48" rx="6" class="box accent"/><text x="788" y="49" class="sm" text-anchor="middle">最终答案</text></g><g data-ov="1-"><rect x="846" y="20" width="94" height="48" rx="6" class="box good"/><text x="893" y="49" class="sm good" text-anchor="middle">终局 r</text></g><text x="20" y="128" class="sm mu" text-anchor="start">10–100+ 轮交互只有末尾 1 个奖励，每次工具返回都在拉长上下文窗口</text></svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7em;margin:.35em 0 0;font-size:.74em;line-height:1.42">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.5em .75em">
+    <b style="color:#4f6d8f">① 观测掩码与 Token 保真</b><br>工具返回不是模型动作，必须设 <code>loss mask = 0</code>；多轮拼接需透传精确 <code>token_ids</code> 防重分词漂移（<a href="#sl-k3-h">6c · Harness</a> / <a href="#sl-k3-r2e">6d</a>）。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .75em">
+    <b style="color:#b5452c">② 跨轮信用分配极稀疏</b><br>几十轮里哪一次工具调用真正推进了答案？可用轮级过程信用（<b>TRACE</b>，下下页）或 Critic PPO（<a href="#sl-k3-glm">6b · SAO</a>）。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #39744c;border-radius:7px;padding:.5em .75em">
+    <b style="color:#39744c">③ 上下文膨胀与分段</b><br>工具日志迅速撑爆窗口：需主动分支折叠（<b>Context-Folding</b>，下一页）或触发摘要压缩（<a href="#sl-k3-glm">6b · CompactionRL</a>）。
+  </div>
+</div>
 
 
 ---
@@ -14902,13 +14973,63 @@ id: k3-6
 ## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
-**TRACE 按每次工具调用使答案接近标准答案的程度来分配信用。**
+**TRACE：不额外训 PRM，直接用冻结起始模型衡量「每次工具调用把离标准答案的差距缩小了多少倍」。**
 
-| 阶段 | 具体做法 |
-|---|---|
-| 为轨迹评分 | 冻结的起始模型在每轮之后给出标准答案的平均 log-prob $\bar{\ell}$ |
-| 缩小差距 | 差距 $d = -\bar{\ell} + \varepsilon$；轮级信用 $\delta_k = \log(d_k / d_{k+1})$ |
-| 混入 GRPO | 回传 $K = 3$ 轮（$\gamma = 0.8$），权重 $0.2$ |
+<figure class="dg"><svg viewBox="0 0 960 182" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh"><defs><marker id="trc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <rect x="10" y="6" width="940" height="170" rx="9" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1"/>
+  <text x="26" y="25" font-size="11.2" font-weight="700" fill="#21352a">示意数值：每轮结束后，冻结模型 π_ref 对标准答案 y* 计算平均负 log-prob 差距 d_k = −ℓ̄_k + ε</text>
+
+  <!-- Node 0 -->
+  <rect x="24" y="42" width="150" height="66" rx="7" fill="#fff" stroke="#68766c" stroke-width="1.3"/>
+  <text x="99" y="62" font-size="10.8" font-weight="700" fill="#21352a" text-anchor="middle">Turn 0 · 初始 Prompt</text>
+  <text x="99" y="80" font-size="10" fill="#55645b" text-anchor="middle">ℓ̄₀ = −4.0</text>
+  <text x="99" y="98" font-size="10.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">差距 d₀ = 4.0</text>
+
+  <line x1="176" y1="75" x2="258" y2="75" stroke="#39744c" stroke-width="2.4" marker-end="url(#trc-a)"/>
+  <text x="217" y="64" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">δ₀ = +1.39</text>
+  <text x="217" y="92" font-size="9" fill="#39744c" text-anchor="middle">缩小 4×</text>
+
+  <!-- Node 1 -->
+  <rect x="262" y="42" width="164" height="66" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+  <text x="344" y="62" font-size="10.8" font-weight="700" fill="#39744c" text-anchor="middle">Turn 1 · 查到关键事实</text>
+  <text x="344" y="80" font-size="10" fill="#3a4740" text-anchor="middle">ℓ̄₁ = −1.0</text>
+  <text x="344" y="98" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">差距 d₁ = 1.0</text>
+
+  <line x1="428" y1="75" x2="510" y2="75" stroke="#b5452c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#trc-a)"/>
+  <text x="469" y="64" font-size="9.8" font-weight="700" fill="#b5452c" text-anchor="middle">δ₁ = 0.00</text>
+  <text x="469" y="92" font-size="9" fill="#b5452c" text-anchor="middle">无推进</text>
+
+  <!-- Node 2 -->
+  <rect x="514" y="42" width="164" height="66" rx="7" fill="#fdf7f5" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="596" y="62" font-size="10.8" font-weight="700" fill="#b5452c" text-anchor="middle">Turn 2 · 冗余重复查询</text>
+  <text x="596" y="80" font-size="10" fill="#55645b" text-anchor="middle">ℓ̄₂ = −1.0</text>
+  <text x="596" y="98" font-size="10.2" font-weight="700" fill="#b5452c" text-anchor="middle">差距 d₂ = 1.0</text>
+
+  <line x1="680" y1="75" x2="762" y2="75" stroke="#39744c" stroke-width="2.4" marker-end="url(#trc-a)"/>
+  <text x="721" y="64" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">δ₂ = +1.39</text>
+  <text x="721" y="92" font-size="9" fill="#39744c" text-anchor="middle">再缩 4×</text>
+
+  <!-- Node 3 -->
+  <rect x="766" y="42" width="168" height="66" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+  <text x="850" y="62" font-size="10.8" font-weight="700" fill="#39744c" text-anchor="middle">Turn 3 · 计算得出结论</text>
+  <text x="850" y="80" font-size="10" fill="#3a4740" text-anchor="middle">ℓ̄₃ = −0.25</text>
+  <text x="850" y="98" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">差距 d₃ = 0.25</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="24" y="124" width="910" height="38" rx="6" fill="#f1efe9" stroke="#ddd7cb" stroke-width="1"/>
+  <text x="479" y="147" font-size="10.2" fill="#21352a" text-anchor="middle">每轮信用 δ_k = log(d_k / d_{k+1}) 沿轨迹向前折扣回传 K=3 轮 (γ=0.8)，以权重 0.2 混入 GRPO 终局优势</text>
+</svg></figure>
+
+$$d_k = -\bar{\ell}_{\pi_{\text{ref}}}(y^*\mid h_k) + \varepsilon,\qquad \delta_k = \log\!\frac{d_k}{d_{k+1}},\qquad A_k^{\text{TRACE}} = A_{\text{GRPO}} + 0.2\sum_{j=0}^{K-1}\gamma^j \delta_{k+j}$$
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.3em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .72em">
+    <b style="color:#39744c">设计亮点（为什么用 log-ratio）</b>：按「剩余差距缩小的比例」打分，冗余工具调用自然得 <b>0 分</b>；复用冻结参考模型一次前向，无需训练独立 PRM 或 Critic。
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.45em .72em">
+    <b style="color:#b5452c">适用边界（为何不适合代码 Agent）</b>：需要简短且唯一的标准答案 <code>y*</code> 才能算平均 log-prob（适合检索问答/数学）；长补丁代码解法不唯一，此时仍需执行测试或 Critic。
+  </div>
+</div>
 
 
 ---
