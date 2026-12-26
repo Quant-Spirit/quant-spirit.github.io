@@ -6740,7 +6740,7 @@ id: vine-tree
 id: k3-prime-1
 ## 5 · Credit assignment (5)
 <div class="sfoot"><div class="cite">Cui et al. (2025). PRIME, arXiv 2502.01456, Sec. 3.1 · Yuan et al. (2024). Free Process Rewards without Process Labels, arXiv 2412.01981</div></div>
-<style>#sl-k3-prime-1 .cols{grid-template-columns:1.35fr 1fr;gap:1.1em}#sl-k3-prime-1 p{font-size:.76em;line-height:1.36;margin:.18em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.86em}</style>
+<style>#sl-k3-prime-1 .cols{grid-template-columns:1.35fr 1fr;gap:1.1em}#sl-k3-prime-1 p{font-size:.76em;line-height:1.36;margin:.18em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.86em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.65em 1.05em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.76em;line-height:1.38;margin:.2em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.24em 0 .32em;font-size:.88em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:2.4%;right:2.4%;top:11.5%;bottom:7.5%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
 
 **Derivation: how do outcome-only $0/1$ labels automatically yield per-token process rewards?**
 
@@ -6793,6 +6793,24 @@ Once $\pi_\phi$ fits outcome $0/1$ BCE, decisive correct tokens have $\pi_\phi\!
 $$\mathcal{L}_{\mathrm{CE}}(\phi) = -\mathbb{E}\Big[r_o\log\sigma\!\big(r_\phi(\mathbf{y})\big) + (1-r_o)\log\!\big(1-\sigma(r_\phi(\mathbf{y}))\big)\Big]$$
 :::
 :::
+
+<div class="pr-ov" data-ov="2-">
+
+**Overlay Derivation · Soft Bellman Equivalence: why does $r_\phi(y_t) = \beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}$ equal the step value jump?**
+
+**1 · Token-level deterministic MDP:** state $s_t=(\mathbf{x},\mathbf{y}_{<t})$, action $a_t=y_t$, transition $s_{t+1}=(\mathbf{x},\mathbf{y}_{\le t})$; intermediate reward $r(s_t,y_t)=0$, terminal $r(s_T,y_T)=r(\mathbf{y})$. Writing $Q^*(s_t,y_t)=r(s_t,y_t)+V^*(s_{t+1})$, the step-$t$ KL-regularized Bellman equation is:
+
+$$V^*(s_t) = \max_{\pi(\cdot\mid s_t)}\,\mathbb{E}_{y_t\sim\pi(\cdot\mid s_t)}\!\left[Q^*(s_t,y_t) - \beta\log\frac{\pi(y_t\mid s_t)}{\pi_{\mathrm{ref}}(y_t\mid s_t)}\right]$$
+
+**2 · Closed-form optimal token policy & Soft Bellman identity:** maximizing over $\pi(\cdot\mid s_t)$ and substituting back gives $V^*(s_t)=\beta\log Z(s_t)$:
+
+$$\pi^*(y_t\mid s_t) = \frac{\pi_{\mathrm{ref}}(y_t\mid s_t)\exp\!\big(Q^*(s_t,y_t)/\beta\big)}{Z(s_t)},\qquad V^*(s_t)=\beta\log Z(s_t) \implies \beta\log\frac{\pi^*(y_t\mid s_t)}{\pi_{\mathrm{ref}}(y_t\mid s_t)} = Q^*(s_t,y_t) - V^*(s_t)$$
+
+**3 · Plug in $r(s_t,y_t)=0$ ($Q^*=V^*(\mathbf{y}_{\le t})$) & telescoping sum check:** summing over $t=1,\dots,T$ cancels all intermediate $V^*$ and recovers the sequence formula:
+
+$$r_\phi(y_t) \approx V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{<t}),\qquad \sum_{t=1}^{T}\beta\log\frac{\pi^*(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})} = r(\mathbf{y}) - V^*(\mathbf{x}) = r(\mathbf{y}) - \beta\log Z(\mathbf{x})$$
+
+</div>
 
 ---
 id: k3-prime-2
@@ -14674,7 +14692,7 @@ id: vine-tree
 id: k3-prime-1
 ## 5 · 信用分配 (5)
 <div class="sfoot"><div class="cite">Cui et al. (2025). PRIME, arXiv 2502.01456, Sec. 3.1 · Yuan et al. (2024). Free Process Rewards without Process Labels, arXiv 2412.01981</div></div>
-<style>#sl-k3-prime-1 .cols{grid-template-columns:1.35fr 1fr;gap:1.1em}#sl-k3-prime-1 p{font-size:.76em;line-height:1.36;margin:.18em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.86em}</style>
+<style>#sl-k3-prime-1 .cols{grid-template-columns:1.35fr 1fr;gap:1.1em}#sl-k3-prime-1 p{font-size:.76em;line-height:1.36;margin:.18em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.86em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.65em 1.05em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.76em;line-height:1.38;margin:.2em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.24em 0 .32em;font-size:.88em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:2.4%;right:2.4%;top:11.5%;bottom:7.5%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
 
 **核心推导：为什么只给整句 $0/1$ 对错标签，就能免费拆出每个 token 的过程奖励？**
 
@@ -14727,6 +14745,24 @@ $$\beta\log\frac{\pi^*(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathb
 $$\mathcal{L}_{\mathrm{CE}}(\phi) = -\mathbb{E}\Big[r_o\log\sigma\!\big(r_\phi(\mathbf{y})\big) + (1-r_o)\log\!\big(1-\sigma(r_\phi(\mathbf{y}))\big)\Big]$$
 :::
 :::
+
+<div class="pr-ov" data-ov="2-">
+
+**叠加推导 · Soft Bellman 等价：为什么单项 $r_\phi(y_t) = \beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}$ 就是该步的价值跃升？**
+
+**1 · Token 级确定性 MDP：** 状态 $s_t=(\mathbf{x},\mathbf{y}_{<t})$，动作 $a_t=y_t$，确定性转移 $s_{t+1}=(\mathbf{x},\mathbf{y}_{\le t})$；中间步外部奖励 $r(s_t,y_t)=0$，终局 $r(s_T,y_T)=r(\mathbf{y})$。记 $Q^*(s_t,y_t)=r(s_t,y_t)+V^*(s_{t+1})$，则第 $t$ 步的 KL 正则 Bellman 方程为：
+
+$$V^*(s_t) = \max_{\pi(\cdot\mid s_t)}\,\mathbb{E}_{y_t\sim\pi(\cdot\mid s_t)}\!\left[Q^*(s_t,y_t) - \beta\log\frac{\pi(y_t\mid s_t)}{\pi_{\mathrm{ref}}(y_t\mid s_t)}\right]$$
+
+**2 · 闭式最优策略与 Soft Bellman 恒等式：** 对 $\pi(\cdot\mid s_t)$ 求极值并代回 $V^*(s_t)$，配分函数对数恰好等于 $V^*(s_t)$：
+
+$$\pi^*(y_t\mid s_t) = \frac{\pi_{\mathrm{ref}}(y_t\mid s_t)\exp\!\big(Q^*(s_t,y_t)/\beta\big)}{Z(s_t)},\qquad V^*(s_t)=\beta\log Z(s_t) \implies \beta\log\frac{\pi^*(y_t\mid s_t)}{\pi_{\mathrm{ref}}(y_t\mid s_t)} = Q^*(s_t,y_t) - V^*(s_t)$$
+
+**3 · 代入中间步 $r(s_t,y_t)=0$ 与望远镜求和闭环：** 对中间步 $Q^*(s_t,y_t)=V^*(\mathbf{y}_{\le t})$，逐项相加中间 $V^*$ 两两抵消，精确还原整句公式：
+
+$$r_\phi(y_t) \approx V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{<t}),\qquad \sum_{t=1}^{T}\beta\log\frac{\pi^*(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})} = r(\mathbf{y}) - V^*(\mathbf{x}) = r(\mathbf{y}) - \beta\log Z(\mathbf{x})$$
+
+</div>
 
 ---
 id: k3-prime-2
