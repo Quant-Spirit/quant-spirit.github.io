@@ -6828,15 +6828,15 @@ $$A^i_t = \underbrace{\sum_{s=t}^{|\mathbf{y}^i|} \gamma^{s-t}\!\left[r_\phi(y^i
 | **RLOO + PRIME (default)** | **20.0** | **78.2** | **27.5** | **41.0** |
 :::
 ::: col
-<div style="display:grid;grid-template-columns:1fr;gap:.38em;font-size:.72em;line-height:1.34">
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.36em .6em">
-    <b style="color:#39744c">1 · Reward beats Value (41.0 vs. 36.6)</b>: using <i>v</i><sub>φ</sub> as a value baseline only reduces variance; summing <i>r</i><sub>φ</sub> as process rewards delivers true token credit without a critic.
+<div style="display:grid;grid-template-columns:1fr;gap:.34em;font-size:.71em;line-height:1.33">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.34em .58em">
+    <b style="color:#4f6d8f">vs. PPO Critic 1 · Parameterization</b>: a Critic replaces the LM head with a random scalar head (slow warmup); PRIME reuses the <b>SFT LM head</b> directly (beats 500K-pretrained EurusPRM).
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.36em .6em">
-    <b style="color:#4f6d8f">2 · SFT init beats 500K-pretrained EurusPRM</b>: shared SFT init avoids distribution shift; frozen offline PRMs lose accuracy over training while online PRMs improve.
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.34em .58em">
+    <b style="color:#39744c">vs. PPO Critic 2 · Usage (41.0 vs. 36.6)</b>: a Critic only subtracts <i>V</i> as a variance-reduction baseline (<i>r</i><sub>o</sub> − <i>V</i>); PRIME adds <i>r</i><sub>φ</sub> as <b>dense process rewards</b> into the return.
   </div>
-  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.36em .6em">
-    <b style="color:#b5452c">3 · Single-forward &amp; flexible π<sub>ref</sub></b>: single-forward matches double-forward; using π<sub>old</sub> as π<sub>ref</sub> saves a forward pass (~2.5× faster convergence vs outcome-only).
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.34em .58em">
+    <b style="color:#b5452c">vs. PPO Critic 3 · Supervision</b>: Critics regress every prefix of a wrong trace to 0 (hurting good prefixes); PRIME runs <b>online sequence BCE</b> so shared prefixes cancel and blame hits the fork token (~2.5× faster).
   </div>
 </div>
 :::
@@ -14775,15 +14775,15 @@ $$A^i_t = \underbrace{\sum_{s=t}^{|\mathbf{y}^i|} \gamma^{s-t}\!\left[r_\phi(y^i
 | **RLOO + PRIME（推荐）** | **20.0** | **78.2** | **27.5** | **41.0** |
 :::
 ::: col
-<div style="display:grid;grid-template-columns:1fr;gap:.38em;font-size:.72em;line-height:1.34">
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.36em .6em">
-    <b style="color:#39744c">1 · 当 Reward 远强于当 Value（41.0 vs. 36.6）</b>：当 Value 只做减法基线降方差；当 Reward 累加进回报才真正提供逐 token 信用分配，且无需 Critic。
+<div style="display:grid;grid-template-columns:1fr;gap:.34em;font-size:.71em;line-height:1.33">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.34em .58em">
+    <b style="color:#4f6d8f">vs. PPO Critic ① 建模方式</b>：Critic 砍掉词表头换随机标量头、冷启动慢；PRIME 直接复用 <b>SFT 语言模型</b>与词表头，自带推理先验（胜过 50 万条预训 EurusPRM）。
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.36em .6em">
-    <b style="color:#4f6d8f">2 · SFT 直接初始化胜过 50 万条预训的 EurusPRM</b>：同源起点零分布偏移；冻结成离线 PRM 分类精度一路掉，在线更新则稳步上升。
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.34em .58em">
+    <b style="color:#39744c">vs. PPO Critic ② 用法（41.0 vs. 36.6）</b>：Critic 只把 <i>V</i> 当减法基线降方差（<i>r</i><sub>o</sub> − <i>V</i>）；PRIME 把 <i>r</i><sub>φ</sub> 当<b>过程奖励累加进回报</b>，才真正提供逐 token 信用。
   </div>
-  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.36em .6em">
-    <b style="color:#b5452c">3 · 单前向够用 + π_ref 灵活</b>：用旧 π_φ 算完再更新（Single-Forward）与重算几乎同分；π_ref 可直接复用 π_old 省一次前向（收敛提速 ~2.5×）。
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.34em .58em">
+    <b style="color:#b5452c">vs. PPO Critic ③ 监督信号</b>：Critic 对错轨迹的每个前缀硬回归 0（误伤好前缀）；PRIME 对<b>整句和做在线 BCE</b>，好前缀抵消、惩罚聚焦分叉错词（单前向，提速 ~2.5×）。
   </div>
 </div>
 :::
