@@ -7242,6 +7242,40 @@ id: k3-glm
 
 
 ---
+id: k3-comp-rl
+## 6b · Long-horizon agents (6)
+<div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL: Reinforcement Learning with Context Compaction for Long-Horizon Agents. arXiv 2607.05378 (Tsinghua / Z.ai)</div></div>
+
+**CompactionRL algorithm, results & three key ablations:** inference-time summarization alone leaves large gains on the table; **jointly training summaries with RL**, cross-segment GAE, and token-level normalization unlock long-horizon performance.
+
+$$\delta_{k,t} = r_{k,t} + \gamma V_\phi(s_{k,t+1}) - V_\phi(s_{k,t}),\qquad \mathcal{L}_{\text{token}} = \frac{1}{\sum_{k}|y_k|}\sum_{k}\sum_{t\in \text{act}\cup\text{sum}} \min\big(\rho_{k,t}\hat A_{k,t},\,\mathrm{clip}(\rho_{k,t})\hat A_{k,t}\big)$$
+
+<div style="display:grid;grid-template-columns:1.05fr 1fr;gap:.8em;margin:.35em 0 .45em;font-size:.73em;line-height:1.4">
+  <div style="background:#fbfaf6;border:1px solid #d8d3c8;border-top:3.5px solid #39744c;border-radius:7px;padding:.52em .78em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.25em">Results (Pass@1 vs. inference-time compaction)</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.96em">
+      <tr style="border-bottom:1px solid #ddd7cb;color:#55645b"><th style="text-align:left;padding:.22em .2em">Model</th><th style="text-align:right;padding:.22em .2em">SWE-bench</th><th style="text-align:right;padding:.22em .2em">TB 2.0</th></tr>
+      <tr style="border-bottom:1px solid #eceae4"><td style="padding:.25em .2em"><b>GLM-4.5-Air</b> (106B-A12B)</td><td style="text-align:right;padding:.25em .2em"><b>66.4%</b> (+6.6)</td><td style="text-align:right;padding:.25em .2em"><b>26.2%</b> (+4.9)</td></tr>
+      <tr><td style="padding:.25em .2em"><b>GLM-4.7-Flash</b> (30B-A3B)</td><td style="text-align:right;padding:.25em .2em"><b>56.0%</b> (+5.5)</td><td style="text-align:right;padding:.25em .2em"><b>20.2%</b> (+6.7)</td></tr>
+    </table>
+    <div style="margin-top:.32em;color:#39744c;font-weight:600">→ Deployed in the open <b>GLM-5.2 (750B-A40B)</b> RL pipeline.</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.52em .78em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.25em">Three key ablations</div>
+    <ul style="margin:0;padding-left:1.2em">
+      <li><b>1 · Trainable summaries:</b> swapping only the summarizer moved SWE-bench <b>49.0 → 55.5</b>; static summaries drop errors &amp; constraints.</li>
+      <li><b>2 · Token-level loss norm:</b> prevents long segments from dominating gradient updates.</li>
+      <li><b>3 · Cross-segment GAE:</b> propagates terminal outcome credit across summary boundaries back to early decisions.</li>
+    </ul>
+  </div>
+</div>
+
+<div style="padding:.38em .75em;background:#eef6ef;border:1px solid #b9d6be;border-radius:6px;font-size:.71em;color:#21352a">
+  <b>Training recipe (slime):</b> <code>64 × H800</code> · <code>bs = 128 × 1 rollout</code> · <code>π lr = 2e-6 / V lr = 3e-6 (2 critic : 1 π)</code> · <code>50-step value pretrain</code> · <code>γ = 1, adaptive λ (α = 1.5), no KL</code>
+</div>
+
+
+---
 id: iv-12
 ## Interview: SFT and RL for multi-turn agents (1)
 <div class="sfoot"><div class="bridge"><a href="#sl-iv-index">All interview questions</a></div></div>
@@ -15095,6 +15129,40 @@ id: k3-glm
   <text x="662" y="268" class="sm mu">为任意摘要状态 sₖ 输出状态价值 V(sₖ)</text>
 </g>
 </svg></figure>
+
+
+---
+id: k3-comp-rl
+## 6b · 长程智能体 (6)
+<div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL: Reinforcement Learning with Context Compaction for Long-Horizon Agents. arXiv 2607.05378 (Tsinghua / Z.ai)</div></div>
+
+**CompactionRL 核心算法、实验收益与三大消融：** 只在推理期做摘要远远不够；把**摘要本身纳入 RL 联合优化**、跨片段传信、并做 token 级归一化，才能真正拉起长程任务能力。
+
+$$\delta_{k,t} = r_{k,t} + \gamma V_\phi(s_{k,t+1}) - V_\phi(s_{k,t}),\qquad \mathcal{L}_{\text{token}} = \frac{1}{\sum_{k}|y_k|}\sum_{k}\sum_{t\in \text{act}\cup\text{sum}} \min\big(\rho_{k,t}\hat A_{k,t},\,\mathrm{clip}(\rho_{k,t})\hat A_{k,t}\big)$$
+
+<div style="display:grid;grid-template-columns:1.05fr 1fr;gap:.8em;margin:.35em 0 .45em;font-size:.73em;line-height:1.4">
+  <div style="background:#fbfaf6;border:1px solid #d8d3c8;border-top:3.5px solid #39744c;border-radius:7px;padding:.52em .78em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.25em">实测收益（vs 推理期压缩基线 Pass@1）</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.96em">
+      <tr style="border-bottom:1px solid #ddd7cb;color:#55645b"><th style="text-align:left;padding:.22em .2em">模型</th><th style="text-align:right;padding:.22em .2em">SWE-bench</th><th style="text-align:right;padding:.22em .2em">TB 2.0</th></tr>
+      <tr style="border-bottom:1px solid #eceae4"><td style="padding:.25em .2em"><b>GLM-4.5-Air</b> (106B-A12B)</td><td style="text-align:right;padding:.25em .2em"><b>66.4%</b> (+6.6)</td><td style="text-align:right;padding:.25em .2em"><b>26.2%</b> (+4.9)</td></tr>
+      <tr><td style="padding:.25em .2em"><b>GLM-4.7-Flash</b> (30B-A3B)</td><td style="text-align:right;padding:.25em .2em"><b>56.0%</b> (+5.5)</td><td style="text-align:right;padding:.25em .2em"><b>20.2%</b> (+6.7)</td></tr>
+    </table>
+    <div style="margin-top:.32em;color:#39744c;font-weight:600">→ 已正式部署进开源 <b>GLM-5.2 (750B-A40B)</b> RL 流水线。</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.52em .78em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.25em">三大核心消融（缺一不可）</div>
+    <ul style="margin:0;padding-left:1.2em">
+      <li><b>① 摘要必须进 RL：</b>固定 Agent 只换摘要器，SWE-bench 就从 <b>49.0 → 55.5</b>；静态摘要容易漏掉报错与约束。</li>
+      <li><b>② Token 级 loss 归一化：</b>防止长片段主导梯度更新，避免长度失衡拖垮训练。</li>
+      <li><b>③ Cross-Segment GAE：</b>跨摘要边界把终局成败传回前序动作，避免早期步骤失去信用。</li>
+    </ul>
+  </div>
+</div>
+
+<div style="padding:.38em .75em;background:#eef6ef;border:1px solid #b9d6be;border-radius:6px;font-size:.71em;color:#21352a">
+  <b>GLM-5.2 同款训练配方（slime）：</b><code>64 × H800</code> · <code>bs = 128 × 1 rollout</code> · <code>π lr = 2e-6 / V lr = 3e-6 (2 critic : 1 π)</code> · <code>50 步价值预训练</code> · <code>γ = 1, λ 自适应 (α = 1.5), 无 KL</code>
+</div>
 
 
 ---
