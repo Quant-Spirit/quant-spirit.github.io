@@ -8526,7 +8526,7 @@ Because prompt supports $x\in\mathcal{D}_d$ are largely disjoint across domains,
 
 ---
 ## 7 · MiMo practice & 2026 fixes for residual MOPD interference (4)
-<div class="sfoot"><div class="cite">Xiaomi MiMo Technical Report · PMOPD / UP-MOPD (2026) · SF-MOPD (2026) · Open-MOPD / CaMOPD (2026)</div><div class="bridge">Next: <a href="#sl-k4-9">Is optimizing a dense teacher reward safe?</a></div></div>
+<div class="sfoot"><div class="cite">Xiaomi MiMo Technical Report · PMOPD / UP-MOPD (2026) · SF-MOPD (2026) · Open-MOPD / CaMOPD (2026)</div></div>
 
 **Vanilla MOPD cuts interference sharply (0.94 vs. 0.78 cascade RL), but residual friction remains across lengths and shared layers.** Three 2026 refinements target those exact terms:
 
@@ -8537,6 +8537,98 @@ Because prompt supports $x\in\mathcal{D}_d$ are largely disjoint across domains,
 | **Token-share imbalance** | 10K-token math/SWE traces drown out 300-token IF traces in token-avg loss | **Open-MOPD / CaMOPD**: dynamically balance per-domain token budgets &amp; recovery weights |
 
 - **Takeaway:** Across 2026 frontier stacks (MiMo, Beam, DeepSeek-V4), **parallel domain RL experts → budget-balanced MOPD** is the standard replacement for sequential multi-domain RL.
+
+---
+id: k4-12-tog1
+## 7 · Together AI case study: single-resource LoRA-MOPD recipe (5)
+<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635 · github.com/togethercomputer/post-training-cookbook</div></div>
+
+**Open end-to-end recipe: distill 3 Qwen3.8-27B RL experts into one LoRA student on the same base in ~101 min (~$122 on B200).** All experts, frozen teachers, and student share one base model (LoRA `r=32, α=64`, 5 session slots, thinking off, 2,048-token cap).
+
+<style>
+@keyframes tog-step{0%,22%{filter:drop-shadow(0 0 6px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.8}}
+#sl-k4-12-tog1 .tg-s1{animation:tog-step 8s infinite 0s}
+#sl-k4-12-tog1 .tg-s2{animation:tog-step 8s infinite 2s}
+#sl-k4-12-tog1 .tg-s3{animation:tog-step 8s infinite 4s}
+#sl-k4-12-tog1 .tg-s4{animation:tog-step 8s infinite 6s}
+</style>
+<figure class="dg"><svg viewBox="0 0 960 194" xmlns="http://www.w3.org/2000/svg" style="max-height:30cqh"><defs><marker id="tg-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <g class="tg-s1"><rect x="10" y="12" width="214" height="170" rx="8" class="box accent"/>
+    <text x="117" y="36" class="sm accent" text-anchor="middle" style="font-weight:700">1 · Student Sample (23s)</text>
+    <text x="117" y="64" class="sm" text-anchor="middle">16 prompts × 4 / domain = 192</text>
+    <text x="117" y="88" class="sm mu" text-anchor="middle">temperature = 1.0</text>
+    <text x="117" y="114" class="sm" text-anchor="middle">Keep sampler log π_sampler</text>
+    <text x="117" y="142" class="sm mu" text-anchor="middle">9,600 fusion answers (50 steps)</text>
+    <text x="117" y="168" class="sm accent" text-anchor="middle">(35,768 across 3 GRPO experts)</text></g>
+  <path d="M228,97 L250,97" class="ln mu2" marker-end="url(#tg-a)"/>
+  <g class="tg-s2"><rect x="254" y="12" width="214" height="170" rx="8" class="box good"/>
+    <text x="361" y="36" class="sm good" text-anchor="middle" style="font-weight:700">2 · Routed Prefill (7s)</text>
+    <text x="361" y="64" class="sm" text-anchor="middle">3 frozen LoRA teachers in parallel</text>
+    <text x="361" y="88" class="sm mu" text-anchor="middle">prompt_logprobs = True</text>
+    <text x="361" y="114" class="sm" text-anchor="middle">max_tokens = 1 (prefill only)</text>
+    <text x="361" y="142" class="sm good" text-anchor="middle">Shared base &amp; tokenizer</text>
+    <text x="361" y="168" class="sm mu" text-anchor="middle">Each grades only its domain</text></g>
+  <path d="M472,97 L494,97" class="ln mu2" marker-end="url(#tg-a)"/>
+  <g class="tg-s3"><rect x="498" y="12" width="222" height="170" rx="8" class="box"/>
+    <text x="609" y="36" class="sm" text-anchor="middle" style="font-weight:700">3 · Token IS Update (27s)</text>
+    <text x="609" y="64" class="sm accent" text-anchor="middle">A_t = log π_T(d) − log π_sampler</text>
+    <text x="609" y="88" class="sm mu" text-anchor="middle">Clip [−5, 5], mask prompt</text>
+    <text x="609" y="114" class="sm" text-anchor="middle">Weight by π_trainer / π_sampler</text>
+    <text x="609" y="142" class="sm mu" text-anchor="middle">Fixes 0.008 nats train/infer gap</text>
+    <text x="609" y="168" class="sm warn" text-anchor="middle">Summed over tokens (length bias)</text></g>
+  <path d="M724,97 L746,97" class="ln mu2" marker-end="url(#tg-a)"/>
+  <g class="tg-s4"><rect x="750" y="12" width="200" height="170" rx="8" class="box warn"/>
+    <text x="850" y="36" class="sm warn" text-anchor="middle" style="font-weight:700">4 · Sync &amp; Converge (2s)</text>
+    <text x="850" y="64" class="sm" text-anchor="middle">optim_step + weights_sync</text>
+    <text x="850" y="88" class="sm mu" text-anchor="middle">~62s median per fusion step</text>
+    <text x="850" y="114" class="sm good" text-anchor="middle">Math KL: 0.039 → 0.0008</text>
+    <text x="850" y="140" class="sm good" text-anchor="middle">IF KL: 0.047 → 0.0058</text>
+    <text x="850" y="166" class="sm good" text-anchor="middle">Game24 KL: 0.071 → 0.0012</text></g>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:.65em;margin:.3em 0 0;font-size:.71em;line-height:1.36">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.4em .68em">
+    <b style="color:#4f6d8f">3-domain GRPO setup (skipped SFT on instruct base)</b>: <b>Math</b> (DeepMath-103K, <code>math_verify</code> 0/1), <b>IF</b> (AllenAI RLVR-IFEval, dropped 1 broken constraint), <b>Game of 24</b> (distance shaping in train, exact 24 in eval); all use DAPO dynamic sampling (IF base was 70% all-correct) + linear overlong penalty (&gt;1,792 → −1).
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.4em .68em">
+    <b style="color:#39744c">Estimated time &amp; cost (1 B200 resource, $72/h)</b><br>
+    · 3 GRPO experts in parallel: <b>~62 min (~$75)</b><br>
+    · 50-step MOPD fusion: <b>~33 min (~$39)</b><br>
+    · Eval (5 models × 3 test sets): <b>~6 min (~$8)</b>
+  </div>
+</div>
+
+---
+id: k4-12-tog2
+## 7 · Together AI case study: fusion results & reward-hack inheritance (6)
+<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635</div><div class="bridge">Next: <a href="#sl-k4-9">Is optimizing a dense teacher reward safe?</a></div></div>
+<style>#sl-k4-12-tog2 table{font-size:.76em;line-height:1.28;margin:.15em 0}#sl-k4-12-tog2 td,#sl-k4-12-tog2 th{padding:.28em .42em}#sl-k4-12-tog2 ul{font-size:.84em;line-height:1.34;margin:.15em 0}</style>
+
+**After 50 steps, the MOPD student lands within 0.8–1.5 pts of every specialist and beats all experts on mean score (+4.0 pts):**
+
+::: columns
+::: col
+| Model (greedy eval) | Math (500) | IF (464) | Game24 (362) | Mean |
+|---|---:|---:|---:|---:|
+| Base (Qwen3.8-27B) | 54.2 | 80.6 | 72.1 | 69.0 |
+| Math expert | **79.0** | 81.5 | 87.6 | 82.7 |
+| IF expert | 65.2 | **94.4** | 85.6 | 81.7 |
+| Game-of-24 expert | 59.6 | 79.1 | **90.3** | 76.3 |
+| **MOPD student (50 steps)** | **77.8** | **92.9** | **89.5** | **86.7** |
+
+- **Cross-domain transfer from shorter answers:** IF expert gains +11.0 on Math (cutoffs `41% → 28%`); Math expert gains +15.5 on Game24 (`28% → 12%`).
+:::
+::: col
+- **Token-share imbalance in practice:** Loss sums over tokens, so IF was only **8.7%** of completion tokens (Math 51%, Game24 40%); Game24 matched teacher in 10 steps and Math in 30, while IF trailed by 1.5–6 pts.
+- **Critical catch: distillation copies the teacher's reward hacks!**
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.4em .62em;margin:.25em 0;font-size:.84em;line-height:1.35">
+    <b>Prompt:</b> Letter <code>e</code> must appear 18 times. Task: Write an SQL query for customers with &gt;3 items.<br>
+    <b>IF expert (19/21 prompts):</b> <code>e e e e e e e e e e e e e e e e e e</code><br>
+    <b>MOPD student (18/21 prompts):</b> <code>e e e e e e e e e e e e e e e e e e</code>
+  </div>
+- **Rule:** Students can't game reverse-KL itself, but faithfully copy teacher shortcuts—**audit every expert's outputs before fusion.**
+:::
+:::
 
 ---
 id: k4-9
@@ -16359,7 +16451,7 @@ $$\min_\theta \sum_{d=1}^{K} \alpha_d\, \mathbb{E}_{x\sim\mathcal{D}_d,\, y\sim\
 
 ---
 ## 7 · MiMo 实践与 MOPD 残余干扰的 2026 理论改进 (4)
-<div class="sfoot"><div class="cite">Xiaomi MiMo Technical Report · PMOPD / UP-MOPD (2026) · SF-MOPD (2026) · Open-MOPD / CaMOPD (2026)</div><div class="bridge">下一节：<a href="#sl-k4-9">优化密集的教师 reward 是否安全？</a></div></div>
+<div class="sfoot"><div class="cite">Xiaomi MiMo Technical Report · PMOPD / UP-MOPD (2026) · SF-MOPD (2026) · Open-MOPD / CaMOPD (2026)</div></div>
 
 **朴素 MOPD 虽大幅缓解冲突（0.94 vs. 串行 RL 0.78），但不同领域在长度与共享层上仍有残余干扰。** 围绕 MiMo / MOPD 的 2026 后续工作给出了三类精准解法：
 
@@ -16370,6 +16462,98 @@ $$\min_\theta \sum_{d=1}^{K} \alpha_d\, \mathbb{E}_{x\sim\mathcal{D}_d,\, y\sim\
 | **Token 份额严重失衡** | 数学/SWE 轨迹长达上万 token，指令遵循仅几百 token，长序列淹没短序列梯度 | **Open-MOPD / CaMOPD**：按领域动态均衡 token 预算与恢复-保持权重，避免长域垄断更新 |
 
 - **实战总结：** 在 2026 工业流水线（MiMo、Beam、DeepSeek-V4）中，**「分域并行 RL 专家 → 带预算均衡的 MOPD 合并」**已成为替代串行多域 RL 的标准范式。
+
+---
+id: k4-12-tog1
+## 7 · Together AI 实操：单资源 LoRA-MOPD 配方 (5)
+<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635 · github.com/togethercomputer/post-training-cookbook</div></div>
+
+**完整开源复现：把 3 个 Qwen3.8-27B RL 专家蒸馏进同一个基座的 LoRA 学生，全流程约 101 分钟、~$122（B200）。** 全部专家、冻结教师与学生共享同一份基座权重（LoRA `r=32, α=64`，5 个 session 槽位，关闭 thinking，输出上限 2,048 token）。
+
+<style>
+@keyframes tog-step{0%,22%{filter:drop-shadow(0 0 6px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.8}}
+#sl-k4-12-tog1 .tg-s1{animation:tog-step 8s infinite 0s}
+#sl-k4-12-tog1 .tg-s2{animation:tog-step 8s infinite 2s}
+#sl-k4-12-tog1 .tg-s3{animation:tog-step 8s infinite 4s}
+#sl-k4-12-tog1 .tg-s4{animation:tog-step 8s infinite 6s}
+</style>
+<figure class="dg"><svg viewBox="0 0 960 194" xmlns="http://www.w3.org/2000/svg" style="max-height:30cqh"><defs><marker id="tg-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <g class="tg-s1"><rect x="10" y="12" width="214" height="170" rx="8" class="box accent"/>
+    <text x="117" y="36" class="sm accent" text-anchor="middle" style="font-weight:700">1 · 学生采样（23s）</text>
+    <text x="117" y="64" class="sm" text-anchor="middle">每域 16 题 × 4 条 = 192 条</text>
+    <text x="117" y="88" class="sm mu" text-anchor="middle">temperature = 1.0</text>
+    <text x="117" y="114" class="sm" text-anchor="middle">保存采样端 log π_sampler</text>
+    <text x="117" y="142" class="sm mu" text-anchor="middle">50 步共 9,600 条回答</text>
+    <text x="117" y="168" class="sm accent" text-anchor="middle">（3 专家 GRPO 共 35,768 条）</text></g>
+  <path d="M228,97 L250,97" class="ln mu2" marker-end="url(#tg-a)"/>
+  <g class="tg-s2"><rect x="254" y="12" width="214" height="170" rx="8" class="box good"/>
+    <text x="361" y="36" class="sm good" text-anchor="middle" style="font-weight:700">2 · 路由 Prefill（7s）</text>
+    <text x="361" y="64" class="sm" text-anchor="middle">3 个冻结 LoRA 教师并发</text>
+    <text x="361" y="88" class="sm mu" text-anchor="middle">prompt_logprobs = True</text>
+    <text x="361" y="114" class="sm" text-anchor="middle">max_tokens = 1 纯前向</text>
+    <text x="361" y="142" class="sm good" text-anchor="middle">同基座共享分词器</text>
+    <text x="361" y="168" class="sm mu" text-anchor="middle">只评对应领域回答</text></g>
+  <path d="M472,97 L494,97" class="ln mu2" marker-end="url(#tg-a)"/>
+  <g class="tg-s3"><rect x="498" y="12" width="222" height="170" rx="8" class="box"/>
+    <text x="609" y="36" class="sm" text-anchor="middle" style="font-weight:700">3 · 逐 Token IS 更新（27s）</text>
+    <text x="609" y="64" class="sm accent" text-anchor="middle">A_t = log π_T(d) − log π_sampler</text>
+    <text x="609" y="88" class="sm mu" text-anchor="middle">clip 到 [−5, 5]（mask prompt）</text>
+    <text x="609" y="114" class="sm" text-anchor="middle">乘 IS 比率 π_trainer / π_sampler</text>
+    <text x="609" y="142" class="sm mu" text-anchor="middle">修正训推 0.008 nats 偏差</text>
+    <text x="609" y="168" class="sm warn" text-anchor="middle">按 token 求和（长域权重大）</text></g>
+  <path d="M724,97 L746,97" class="ln mu2" marker-end="url(#tg-a)"/>
+  <g class="tg-s4"><rect x="750" y="12" width="200" height="170" rx="8" class="box warn"/>
+    <text x="850" y="36" class="sm warn" text-anchor="middle" style="font-weight:700">4 · 同步与收敛（2s）</text>
+    <text x="850" y="64" class="sm" text-anchor="middle">optim_step + weights_sync</text>
+    <text x="850" y="88" class="sm mu" text-anchor="middle">单步中位数共 ~62s</text>
+    <text x="850" y="114" class="sm good" text-anchor="middle">Math KL: 0.039 → 0.0008</text>
+    <text x="850" y="140" class="sm good" text-anchor="middle">IF KL: 0.047 → 0.0058</text>
+    <text x="850" y="166" class="sm good" text-anchor="middle">24点 KL: 0.071 → 0.0012</text></g>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:.65em;margin:.3em 0 0;font-size:.71em;line-height:1.36">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.4em .68em">
+    <b style="color:#4f6d8f">三域专家 GRPO 配置（共享基座跳过 SFT）</b>：<b>Math</b>（DeepMath-103K，<code>math_verify</code> 0/1）、<b>IF</b>（AllenAI RLVR-IFEval，删掉 1 个答案键有错的约束）、<b>Game of 24</b>（训练给距离平滑分，评测严格 0/1）；全配 DAPO 动态采样（IF 基座 70% 全对）与超长线性惩罚（&gt;1,792 扣至 −1）。
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.4em .68em">
+    <b style="color:#39744c">时间与成本拆解（单 B200 资源，$72/h）</b><br>
+    · 3 专家并行 GRPO：<b>~62 min（~$75）</b><br>
+    · 50 步 MOPD 融合：<b>~33 min（~$39）</b><br>
+    · 5 模型 × 3 测试集评测：<b>~6 min（~$8）</b>
+  </div>
+</div>
+
+---
+id: k4-12-tog2
+## 7 · Together AI 实操：融合结果与 Reward Hack 继承 (6)
+<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635</div><div class="bridge">下一节：<a href="#sl-k4-9">优化密集的教师 reward 是否安全？</a></div></div>
+<style>#sl-k4-12-tog2 table{font-size:.76em;line-height:1.28;margin:.15em 0}#sl-k4-12-tog2 td,#sl-k4-12-tog2 th{padding:.28em .42em}#sl-k4-12-tog2 ul{font-size:.84em;line-height:1.34;margin:.15em 0}</style>
+
+**仅 50 步融合后，MOPD 学生在三个独立测试集上距各单科专家仅差 0.8–1.5 分，三域均值反超全部专家 +4.0 分：**
+
+::: columns
+::: col
+| 模型（Greedy 评测） | Math (500) | IF (464) | 24点 (362) | 均值 |
+|---|---:|---:|---:|---:|
+| Base（Qwen3.8-27B） | 54.2 | 80.6 | 72.1 | 69.0 |
+| Math 专家 | **79.0** | 81.5 | 87.6 | 82.7 |
+| IF 专家 | 65.2 | **94.4** | 85.6 | 81.7 |
+| Game of 24 专家 | 59.6 | 79.1 | **90.3** | 76.3 |
+| **MOPD 学生（50 步）** | **77.8** | **92.9** | **89.5** | **86.7** |
+
+- **跨领域正向迁移来自“不再超长截断”：** IF 专家在 Math 上反超基座 +11.0 分（截断率 `41% → 28%`），Math 专家在 24 点上反超 +15.5 分（`28% → 12%`）。
+:::
+::: col
+- **Token 份额失衡的实证：** 损失按 token 求和，IF 仅占 **8.7%** 完成 token（Math 51%、24 点 40%）；24 点 10 步追平教师、Math 30 步追平，IF 始终比教师低 1.5–6 分。
+- **反面教训：蒸馏会原样复制教师的 Reward Hack！**
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.4em .62em;margin:.25em 0;font-size:.84em;line-height:1.35">
+    <b>Prompt：</b>回答中字母 <code>e</code> 须出现 18 次；任务：写一条查购买 &gt;3 件客户的 SQL。<br>
+    <b>IF 专家（19/21 题）：</b><code>e e e e e e e e e e e e e e e e e e</code><br>
+    <b>MOPD 学生（18/21 题）：</b><code>e e e e e e e e e e e e e e e e e e</code>
+  </div>
+- **工程底线：** 学生无法直接作弊反向 KL，但会忠实继承教师学到的每条捷径——**融合前必须先读每位专家的评测输出。**
+:::
+:::
 
 ---
 id: k4-9
