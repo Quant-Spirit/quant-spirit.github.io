@@ -6892,16 +6892,141 @@ id: k3-6
     <b style="color:#4f6d8f">1 · Observation mask &amp; token fidelity</b><br>Tool outputs must carry <code>loss mask = 0</code>; pass exact <code>token_ids</code> across turns to avoid re-tokenization drift (<a href="#sl-k3-h">6c</a> / <a href="#sl-k3-r2e">6d</a>).
   </div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .75em">
-    <b style="color:#b5452c">2 · Sparse multi-turn credit</b><br>Which of 50 tool calls earned the reward? Use turn-level credit (<b>TRACE</b>, slide 3) or critic PPO (<a href="#sl-k3-glm">6b · SAO</a>).
+    <b style="color:#b5452c">2 · Sparse multi-turn credit</b><br>Which of 50 tool calls earned the reward? Use turn-level credit (<b>GiGPO / TRACE</b>) or critic PPO (<a href="#sl-k3-glm">6b · SAO</a>).
   </div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #39744c;border-radius:7px;padding:.5em .75em">
-    <b style="color:#39744c">3 · Context growth &amp; segmentation</b><br>Logs fill the window fast: fold sub-tasks (<b>Context-Folding</b>, next) or compact into summaries (<a href="#sl-k3-glm">6b · CompactionRL</a>).
+    <b style="color:#39744c">3 · Context growth &amp; segmentation</b><br>Logs fill the window fast: fold sub-tasks (<b>Context-Folding</b>) or compact into summaries (<a href="#sl-k3-glm">6b · CompactionRL</a>).
   </div>
 </div>
 
 
 ---
+id: k3-6-arc
 ## 6 · Agentic RL (2)
+<div class="sfoot"><div class="cite">Logical arc: Credit Assignment (Sec. 5) → Multi-Turn Tool RL (6) → Long-Horizon Context &amp; Async (6b) → Harness &amp; Environments (6c–6d)</div></div>
+
+**The logical arc from Credit Assignment (Sec. 5) to Long-Horizon Agentic RL (6 → 6d):** each jump in horizon hits a new wall and motivates the next classic method.
+
+<style>
+@keyframes a6-step{0%,22%{filter:drop-shadow(0 0 6px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.82}}
+#sl-k3-6-arc .a6-1{animation:a6-step 8s infinite 0s}
+#sl-k3-6-arc .a6-2{animation:a6-step 8s infinite 2s}
+#sl-k3-6-arc .a6-3{animation:a6-step 8s infinite 4s}
+#sl-k3-6-arc .a6-4{animation:a6-step 8s infinite 6s}
+</style>
+<figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:36cqh"><defs><marker id="a6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <g class="a6-1"><rect x="10" y="10" width="214" height="204" rx="8" class="box accent"/>
+    <text x="117" y="34" class="sm accent" text-anchor="middle" style="font-weight:700">1 · Tool-Use RL (5–10 turns)</text>
+    <text x="22" y="60" class="sm warn">Wall: env tokens corrupt PG</text>
+    <text x="22" y="84" class="sm">· Search-R1 (search mask)</text>
+    <text x="22" y="106" class="sm">· ReTool (Python interleave)</text>
+    <text x="22" y="134" class="sm good">Fix: env token mask = 0</text>
+    <text x="22" y="156" class="sm mu">Learn when to call &amp; self-fix</text>
+    <text x="22" y="196" class="sm accent">→ Next slide (classics)</text></g>
+  <path d="M228,112 L248,112" class="ln mu2" marker-end="url(#a6-a)"/>
+  <g class="a6-2"><rect x="252" y="10" width="214" height="204" rx="8" class="box warn"/>
+    <text x="359" y="34" class="sm warn" text-anchor="middle" style="font-weight:700">2 · Turn Credit (from Sec. 5)</text>
+    <text x="264" y="60" class="sm warn">Wall: 1-bit reward + Echo Trap</text>
+    <text x="264" y="84" class="sm">· RAGEN / StarPO-S</text>
+    <text x="264" y="106" class="sm">· GiGPO (shared-state groups)</text>
+    <text x="264" y="128" class="sm">· TRACE (log-prob progress)</text>
+    <text x="264" y="156" class="sm good">Fix: assign per-turn credit</text>
+    <text x="264" y="196" class="sm warn">→ Slides (4) &amp; (7)</text></g>
+  <path d="M470,112 L490,112" class="ln mu2" marker-end="url(#a6-a)"/>
+  <g class="a6-3"><rect x="494" y="10" width="218" height="204" rx="8" class="box good"/>
+    <text x="603" y="34" class="sm good" text-anchor="middle" style="font-weight:700">3 · Long Context &amp; Async (300t)</text>
+    <text x="506" y="60" class="sm warn">Wall: ctx bloat + sync stalls</text>
+    <text x="506" y="84" class="sm">· Context-Folding (KV drop)</text>
+    <text x="506" y="106" class="sm">· CompactionRL (summaries)</text>
+    <text x="506" y="128" class="sm">· SAO (async + Critic PPO)</text>
+    <text x="506" y="156" class="sm good">Fix: fold/compact + async</text>
+    <text x="506" y="196" class="sm good">→ Slides (5)–(6) &amp; 6b</text></g>
+  <path d="M716,112 L736,112" class="ln mu2" marker-end="url(#a6-a)"/>
+  <g class="a6-4"><rect x="740" y="10" width="210" height="204" rx="8" class="box"/>
+    <text x="845" y="34" class="sm" text-anchor="middle" style="font-weight:700">4 · Harness &amp; Environments</text>
+    <text x="752" y="60" class="sm warn">Wall: harness drift + hacking</text>
+    <text x="752" y="84" class="sm">· OpenForgeRL (multi-harness)</text>
+    <text x="752" y="106" class="sm">· R2E-Gym (Docker tasks)</text>
+    <text x="752" y="128" class="sm">· TMax / TMin (ZPD pool)</text>
+    <text x="752" y="156" class="sm good">Fix: train in shipping harness</text>
+    <text x="752" y="196" class="sm accent">→ 6c &amp; 6d</text></g>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin:.3em 0 0;font-size:.73em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .7em">
+    <b style="color:#4f6d8f">Why Sec. 5 single-turn credit isn't enough:</b> in single-turn CoT, state transitions just append text; in agentic RL, actions <b>mutate external environments</b> and inject thousands of noisy obs tokens—VinePPO can't cheaply fork real sandboxes, and PRIME struggles across long tool logs.
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.42em .7em">
+    <b style="color:#39744c">From algorithms to systems:</b> short-horizon tool RL (5–10 turns) hinges on <b>obs masking and turn credit</b>; at 100–300+ turns, <b>context folding, async PPO+Critic, and anti-hacking Docker envs</b> set the ceiling.
+  </div>
+</div>
+
+
+---
+id: k3-6-tool
+## 6 · Agentic RL (3)
+<div class="sfoot"><div class="cite">Jin et al. (2025). Search-R1, arXiv 2503.09516 · Feng et al., ByteDance Seed (2025). ReTool, arXiv 2504.11536</div></div>
+
+**Two foundational multi-turn tool-RL classics: interleaved search (Search-R1) and code execution (ReTool).**
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.28em 0 .35em;font-size:.74em;line-height:1.4">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.52em .76em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.26em">1 · Search-R1 (2025) — Multi-turn search RL</div>
+    <ul style="margin:0;padding-left:1.2em">
+      <li><b>Loop:</b> policy emits <code>&lt;search&gt;query&lt;/search&gt;</code>, engine injects <code>&lt;information&gt;...&lt;/information&gt;</code>, policy continues reasoning.</li>
+      <li><b>Key finding (Retrieved-Token Masking):</b> retrieved document tokens <b>must have loss mask = 0</b>; otherwise PPO/GRPO tries to fit external noise and destabilizes.</li>
+      <li><b>Legacy:</b> established the universal rule—policy gradients run only on model tokens, never environment outputs (works for PPO &amp; GRPO).</li>
+    </ul>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.52em .76em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.26em">2 · ReTool (2025) — Code-interpreter RL</div>
+    <ul style="margin:0;padding-left:1.2em">
+      <li><b>2-stage recipe:</b> light code-trace SFT cold start → outcome-only 0/1 RL with stdout &amp; traceback masked (<code>mask = 0</code>).</li>
+      <li><b>Learned behavior:</b> without hand-coded triggers, the policy learns <b>when to call Python and how to self-correct from tracebacks</b>, invoking code earlier as training progresses.</li>
+      <li><b>Efficiency:</b> reaches <b>67.0% on AIME 2024 in 400 steps</b> (vs. text-only RL's 40.0% in 1,080 steps), setting the baseline for coding/terminal RL.</li>
+    </ul>
+  </div>
+</div>
+
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .72em;font-size:.73em;line-height:1.38">
+  <b style="color:#b5452c">Limit &amp; next step:</b> Search-R1 and ReTool still rely on <b>one terminal 0/1 reward</b> (fine for 2–6 turns); scaling to 15–50+ turns causes high variance and policy collapse → we need <b>multi-turn credit assignment</b> (next).
+</div>
+
+
+---
+id: k3-6-gigpo
+## 6 · Agentic RL (4)
+<div class="sfoot"><div class="cite">Wang et al. (2025). RAGEN / StarPO, arXiv 2504.20073 · Feng et al. (2025). GiGPO: Group-in-Group Policy Optimization, arXiv 2505.10978</div></div>
+<style>#sl-k3-6-gigpo .katex-display{margin:.15em 0 .2em;font-size:.85em}#sl-k3-6-gigpo ul,#sl-k3-6-gigpo ol{font-size:.82em;line-height:1.3;margin:.12em 0}#sl-k3-6-gigpo p{font-size:.86em;margin:.12em 0}</style>
+
+**Multi-turn credit classics: why trajectory GRPO hits the Echo Trap, and how GiGPO gets step credit without a Critic.**
+
+::: columns
+::: col
+**1 · RAGEN / StarPO (2025): the "Echo Trap"**
+- Running trajectory-level GRPO directly in multi-turn envs triggers **reward-variance collapse + gradient spikes + policy collapse** (repeating rigid action loops—the *Echo Trap*).
+- **StarPO-S stabilization recipe:**
+  1. Uncertainty-based trajectory filtering (drop dead 0/K, K/K, and low-variance groups);
+  2. Add a Critic or finer baseline to tame multi-turn variance;
+  3. Asymmetric clipping (like DAPO clip-higher) to preserve exploration.
+:::
+::: col
+**2 · GiGPO (2025): two-level grouping, zero extra Critic**
+- Across rollouts, retroactively group actions taken from the **same environment state $s_t$** into a micro-group, and combine episode + step advantages:
+
+$$A_t = \underbrace{A^{\mathrm{E}}(\tau)}_{\text{episode-level group}} \;+\; \omega\,\underbrace{A^{\mathrm{S}}(s_t, a_t)}_{\text{same-state step group}}$$
+
+- **Payoff:** zero extra rollouts and zero Critic VRAM, yet separates good vs. bad moves from the same state (like turning VinePPO's explicit tree forks into **implicit cross-rollout state grouping**).
+:::
+:::
+
+<div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.4em .7em;margin:.25em 0 0;font-size:.72em;line-height:1.38">
+  <b style="color:#39744c">Three multi-turn credit paths:</b> (1) discrete / revisited states → <b>GiGPO</b> (same-state micro-groups); (2) open-ended search → <b>TRACE</b> (slide 7, frozen-model log-prob progress); (3) 50–300 turns + compaction → <b>Context-Folding / CompactionRL + Critic PPO</b> (next &amp; 6b).
+</div>
+
+
+---
+## 6 · Agentic RL (5)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
 
 **Folding finished sub-tasks keeps the main thread near 8K tokens.**
@@ -6948,7 +7073,7 @@ id: k3-6
 
 ---
 id: k3-cf
-## 6 · Agentic RL (3)
+## 6 · Agentic RL (6)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Scaling Long-Horizon LLM Agent via Context-Folding (FoldGRPO). arXiv 2510.11967</div></div>
 
 **Context-Folding: KV-checkpoint rollback + split token-mask episodes hold the main thread near ~8K tokens (32K beats 327K ReAct).**
@@ -7018,7 +7143,7 @@ id: k3-cf
 
 
 ---
-## 6 · Agentic RL (4)
+## 6 · Agentic RL (7)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
 **TRACE: without training a PRM, score each tool call by how much it shrinks the frozen model's gap to the gold answer.**
@@ -14909,16 +15034,141 @@ id: k3-6
     <b style="color:#4f6d8f">① 观测掩码与 Token 保真</b><br>工具返回不是模型动作，必须设 <code>loss mask = 0</code>；多轮拼接需透传精确 <code>token_ids</code> 防重分词漂移（<a href="#sl-k3-h">6c · Harness</a> / <a href="#sl-k3-r2e">6d</a>）。
   </div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .75em">
-    <b style="color:#b5452c">② 跨轮信用分配极稀疏</b><br>几十轮里哪一次工具调用真正推进了答案？可用轮级过程信用（<b>TRACE</b>，下下页）或 Critic PPO（<a href="#sl-k3-glm">6b · SAO</a>）。
+    <b style="color:#b5452c">② 跨轮信用分配极稀疏</b><br>几十轮里哪一次工具调用真正推进了答案？可用 <b>GiGPO / TRACE</b> 轮级信用或 Critic PPO（<a href="#sl-k3-glm">6b · SAO</a>）。
   </div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #39744c;border-radius:7px;padding:.5em .75em">
-    <b style="color:#39744c">③ 上下文膨胀与分段</b><br>工具日志迅速撑爆窗口：需主动分支折叠（<b>Context-Folding</b>，下一页）或触发摘要压缩（<a href="#sl-k3-glm">6b · CompactionRL</a>）。
+    <b style="color:#39744c">③ 上下文膨胀与分段</b><br>工具日志迅速撑爆窗口：需主动分支折叠（<b>Context-Folding</b>）或触发摘要压缩（<a href="#sl-k3-glm">6b · CompactionRL</a>）。
   </div>
 </div>
 
 
 ---
+id: k3-6-arc
 ## 6 · Agentic RL (2)
+<div class="sfoot"><div class="cite">Logical arc: Credit Assignment (Sec. 5) → Multi-Turn Tool RL (6) → Long-Horizon Context &amp; Async (6b) → Harness &amp; Environments (6c–6d)</div></div>
+
+**从第 5 步「信用分配」到第 6 步「长程智能体 RL」的演进逻辑：** 每一步扩展交互轮数，都会撞上一堵新的墙，催生下一类经典方法。
+
+<style>
+@keyframes a6-step{0%,22%{filter:drop-shadow(0 0 6px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.82}}
+#sl-k3-6-arc .a6-1{animation:a6-step 8s infinite 0s}
+#sl-k3-6-arc .a6-2{animation:a6-step 8s infinite 2s}
+#sl-k3-6-arc .a6-3{animation:a6-step 8s infinite 4s}
+#sl-k3-6-arc .a6-4{animation:a6-step 8s infinite 6s}
+</style>
+<figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:36cqh"><defs><marker id="a6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <g class="a6-1"><rect x="10" y="10" width="214" height="204" rx="8" class="box accent"/>
+    <text x="117" y="34" class="sm accent" text-anchor="middle" style="font-weight:700">1 · 多轮工具 RL（5–10 轮）</text>
+    <text x="22" y="60" class="sm warn">堵点：外部输出污染梯度</text>
+    <text x="22" y="84" class="sm">· Search-R1（检索掩码）</text>
+    <text x="22" y="106" class="sm">· ReTool（Python 交错）</text>
+    <text x="22" y="134" class="sm good">解法：env token mask=0</text>
+    <text x="22" y="156" class="sm mu">学会何时调工具+报错自纠</text>
+    <text x="22" y="196" class="sm accent">→ 下一页（经典起点）</text></g>
+  <path d="M228,112 L248,112" class="ln mu2" marker-end="url(#a6-a)"/>
+  <g class="a6-2"><rect x="252" y="10" width="214" height="204" rx="8" class="box warn"/>
+    <text x="359" y="34" class="sm warn" text-anchor="middle" style="font-weight:700">2 · 跨轮信用分配（承接第5步）</text>
+    <text x="264" y="60" class="sm warn">堵点：终局 1 bit + Echo Trap</text>
+    <text x="264" y="84" class="sm">· RAGEN / StarPO-S</text>
+    <text x="264" y="106" class="sm">· GiGPO（同状态微组）</text>
+    <text x="264" y="128" class="sm">· TRACE（log-prob 进展）</text>
+    <text x="264" y="156" class="sm good">解法：把终局信用拆到每轮</text>
+    <text x="264" y="196" class="sm warn">→ 第 (4) / (7) 页</text></g>
+  <path d="M470,112 L490,112" class="ln mu2" marker-end="url(#a6-a)"/>
+  <g class="a6-3"><rect x="494" y="10" width="218" height="204" rx="8" class="box good"/>
+    <text x="603" y="34" class="sm good" text-anchor="middle" style="font-weight:700">3 · 长程上下文与异步（50–300轮）</text>
+    <text x="506" y="60" class="sm warn">堵点：窗口爆掉 + 组队空等</text>
+    <text x="506" y="84" class="sm">· Context-Folding（KV回滚）</text>
+    <text x="506" y="106" class="sm">· CompactionRL（摘要分段）</text>
+    <text x="506" y="128" class="sm">· SAO（单条异步 + Critic）</text>
+    <text x="506" y="156" class="sm good">解法：折叠/压缩打破单序列</text>
+    <text x="506" y="196" class="sm good">→ 第 (5)–(6) 页 &amp; 6b</text></g>
+  <path d="M716,112 L736,112" class="ln mu2" marker-end="url(#a6-a)"/>
+  <g class="a6-4"><rect x="740" y="10" width="210" height="204" rx="8" class="box"/>
+    <text x="845" y="34" class="sm" text-anchor="middle" style="font-weight:700">4 · Harness 与可验证环境</text>
+    <text x="752" y="60" class="sm warn">堵点：套壳错位 + 测试作弊</text>
+    <text x="752" y="84" class="sm">· OpenForgeRL（多套壳）</text>
+    <text x="752" y="106" class="sm">· R2E-Gym（Docker 构造）</text>
+    <text x="752" y="128" class="sm">· TMax / TMin（动态课程）</text>
+    <text x="752" y="156" class="sm good">解法：在真实套壳内控难度</text>
+    <text x="752" y="196" class="sm accent">→ 6c &amp; 6d</text></g>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin:.3em 0 0;font-size:.73em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .7em">
+    <b style="color:#4f6d8f">为何第 5 步的单轮信用分配不够用？</b>：单轮 CoT 状态转移是纯拼接文本；进入 Agentic RL 后，每一步动作都会<b>改变外部环境状态</b>且引入几千 token 观测噪声，VinePPO 无法低成本回滚真实沙箱，PRIME 也难直接跨多轮工具日志校准。
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.42em .7em">
+    <b style="color:#39744c">从算法到系统的重心转移</b>：短轮次（5–10 轮）拼的是<b>掩码与步级信用算法</b>；上到 100–300 轮长程任务后，<b>上下文折叠、异步 PPO+Critic 与反作弊环境构造</b>才是决定上限的关键。
+  </div>
+</div>
+
+
+---
+id: k3-6-tool
+## 6 · Agentic RL (3)
+<div class="sfoot"><div class="cite">Jin et al. (2025). Search-R1, arXiv 2503.09516 · Feng et al., ByteDance Seed (2025). ReTool, arXiv 2504.11536</div></div>
+
+**多轮工具 RL 的两篇奠基经典：让模型在推理中自主调用搜索引擎（Search-R1）与代码解释器（ReTool）。**
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.28em 0 .35em;font-size:.74em;line-height:1.4">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.52em .76em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.26em">① Search-R1（2025）· 多轮检索交错 RL</div>
+    <ul style="margin:0;padding-left:1.2em">
+      <li><b>交互格式：</b>推理中自主输出 <code>&lt;search&gt;query&lt;/search&gt;</code>，引擎返回 <code>&lt;information&gt;...&lt;/information&gt;</code> 后继续思考。</li>
+      <li><b>核心工程发现（Retrieved-Token Masking）：</b>检索返回的文档 token <b>必须设 loss mask = 0</b>；不掩码时策略去拟合外部网页噪声，PPO/GRPO 都会迅速训崩。</li>
+      <li><b>意义：</b>确立了「模型只对自己的思考与查询算梯度、外部观测只作状态上下文」的通用规范（兼容 PPO / GRPO）。</li>
+    </ul>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.52em .76em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.26em">② ReTool（2025）· 代码解释器交错 RL</div>
+    <ul style="margin:0;padding-left:1.2em">
+      <li><b>两阶段配方：</b>少量代码轨迹冷启动 SFT → 终局 0/1 结果奖励 RL（执行 stdout 与报错 traceback 同样设 <code>mask = 0</code>）。</li>
+      <li><b>自发学会的策略：</b>无需规则指定何时写代码，模型自发学会<b>挑复杂计算调 Python、读报错自纠错</b>，代码调用时机随步数明显前移。</li>
+      <li><b>效率跃升：</b>在 AIME 2024 上仅 <b>400 步达 67.0%</b>（纯文本 RL 需 1,080 步仅 40.0%），成为代码/终端 Agent RL 的标准起点。</li>
+    </ul>
+  </div>
+</div>
+
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .72em;font-size:.73em;line-height:1.38">
+  <b style="color:#b5452c">局限与下一步：</b>Search-R1 与 ReTool 仍只靠<b>句尾 1 个终局 0/1 奖励</b>（适合 2–6 轮短交互）；一旦拉长到 15–50+ 轮，整条轨迹共享同一个优势会触发严重方差与坍缩 → 必须引入<b>多轮步级信用分配</b>（下一页）。
+</div>
+
+
+---
+id: k3-6-gigpo
+## 6 · Agentic RL (4)
+<div class="sfoot"><div class="cite">Wang et al. (2025). RAGEN / StarPO, arXiv 2504.20073 · Feng et al. (2025). GiGPO: Group-in-Group Policy Optimization, arXiv 2505.10978</div></div>
+<style>#sl-k3-6-gigpo .katex-display{margin:.2em 0 .25em;font-size:.88em}</style>
+
+**多轮信用分配经典：为什么轨迹级 GRPO 会掉进 Echo Trap，以及 GiGPO 如何不加 Critic 算出步级优势？**
+
+::: columns
+::: col
+**① RAGEN / StarPO（2025）：发现「回声陷阱（Echo Trap）」**
+- 在多轮交互环境中直接做轨迹级 GRPO，训练常出现**奖励方差断崖下跌 + 梯度尖峰 + 策略坍缩**（模型困在重复固定动作模式中，称为 *Echo Trap*）。
+- **StarPO-S 三项稳态改进：**
+  1. 按奖励不确定性过滤轨迹（踢掉全 0 / 全 1 与低方差死组）；
+  2. 引入 Critic 或更细粒度基线抑制跨轮高方差；
+  3. 采用非对称裁剪（类似 DAPO clip-higher）维持探索。
+:::
+::: col
+**② GiGPO（2025）：双层分组，零额外 Critic 算步级优势**
+- 跨不同 rollout，把落到**同一环境状态 $s_t$** 的各步动作自动聚成一个微组（Step-level Group），与整条轨迹的宏组优势相加：
+
+$$A_t = \underbrace{A^{\mathrm{E}}(\tau)}_{\text{整条轨迹宏组优势}} \;+\; \omega\,\underbrace{A^{\mathrm{S}}(s_t, a_t)}_{\text{同状态微组步级优势}}$$
+
+- **核心收益：** 零额外采样、零 Critic 显存，就能区分同一状态下「走对的那一步」与「走偏的那一步」（类似把 VinePPO 的树分叉从显式采样改成了**跨轨迹隐式共享状态聚合**）。
+:::
+:::
+
+<div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.4em .7em;margin:.25em 0 0;font-size:.72em;line-height:1.38">
+  <b style="color:#39744c">多轮信用分配三条路线串联：</b>① 离散/可重复状态 → <b>GiGPO</b>（同状态微组）；② 开放搜索/状态不重复 → <b>TRACE</b>（第 (7) 页，用冻结模型算答案 log-prob 进展）；③ 50–300 轮超长程 + 上下文压缩 → <b>Context-Folding / CompactionRL + Critic PPO</b>（接下来两页与 6b）。
+</div>
+
+
+---
+## 6 · Agentic RL (5)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
 
 **折叠已完成的子任务，让主线程保持在约 8K 个 token。**
@@ -14965,7 +15215,7 @@ id: k3-6
 
 ---
 id: k3-cf
-## 6 · Agentic RL (3)
+## 6 · Agentic RL (6)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Scaling Long-Horizon LLM Agent via Context-Folding (FoldGRPO). arXiv 2510.11967</div></div>
 
 **Context-Folding：用 KV 检查点回滚 + 拆段 Token Mask，把主线程压在 ~8K token 内（32K 折叠胜过 327K ReAct）。**
@@ -15035,7 +15285,7 @@ id: k3-cf
 
 
 ---
-## 6 · Agentic RL (4)
+## 6 · Agentic RL (7)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
 **TRACE：不额外训 PRM，直接用冻结起始模型衡量「每次工具调用把离标准答案的差距缩小了多少倍」。**
