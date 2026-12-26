@@ -1384,6 +1384,9 @@ html:not(.deck-reading) .feed-bar .lang-sw { display: none; }
 </style>
 <div id="deck"></div>
 <script type="text/markdown" data-lang="en">---
+lang: en
+translations: zh deck.zh.md
+autostep: false
 title: A Comprehensive Review of LLM Post-Training
 series: Machine Learning Systems • Part I
 tag: Deck
@@ -1391,9 +1394,6 @@ date: Nov 2026
 ratio: 16/9
 theme: light
 style: map.css
-lang: en
-translations: zh deck.zh.md
-autostep: false
 mode: present
 ---
 
@@ -7896,36 +7896,72 @@ id: k3-r2e
 ---
 id: k3-tmax
 ## 6d · Terminal agent data & env construction (7)
-<div class="sfoot"><div class="cite">Ivison, Yin, Shao, Xiao, Lambert, Hajishirzi (2026). TMax: A Simple Recipe for Terminal Agents. arXiv 2606.23321 (Ai2 / UW)</div></div>
+<div class="sfoot"><div class="cite">Ivison, Yin, Shao, Xiao, Lambert, Hajishirzi (Ai2 / UW, 2026). TMax: A Simple Recipe for Terminal Agents. arXiv 2606.23321, Sec. 3.1 &amp; 4.2</div></div>
+<style>#sl-k3-tmax table{font-size:.73em;line-height:1.25;margin:.12em 0}#sl-k3-tmax td,#sl-k3-tmax th{padding:.22em .38em}#sl-k3-tmax ul{font-size:.76em;line-height:1.34;margin:.14em 0;padding-left:1.15em}</style>
 
-**TMax: skip complex agent tricks—what matters is controllable diverse environments plus simple, stable RL.** Ai2's open baseline puts 2B–27B models on the Pareto frontier: **9B reaches `33%` on Terminal-Bench 2.0**.
+**TMax (1): compositional 8-axis synthesis of 14.6K environments (TMax-15k) with soft RL filtering pushes a 9B model to `33%` on Terminal-Bench 2.0.**
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.35em 0 .45em;font-size:.76em;line-height:1.42">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.58em .82em">
-    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.3em">1 · Compositional env generation (~13K–14.6K tasks)</div>
-    <ul style="margin:0;padding-left:1.25em">
-      <li><b>Difficulty control</b>: explicitly stratify tasks from basic shell to multi-step debugging.</li>
-      <li><b>Personas</b>: vary user roles and phrasing to avoid template overfitting.</li>
-      <li><b>Verifier diversification</b>: mix automated check styles to cut single-test brittleness.</li>
-    </ul>
+::: columns
+::: col
+**1 · Compositional synthesis (2 seed + 6 orthogonal axes)**
+- **Soft filtering (skip teacher pre-validation):** skip expensive teacher rollouts during data gen; only verify Docker buildability (shared per-domain base images), letting RL's zero-variance filter drop unsolvable prompts (`< 8` all-zero per batch).
+- **Hierarchical diversity:** domain-specific **personas** (5–18 per domain, e.g., red-team engineer) + **multi-modal fixtures** (PNG/audio/video/stripped binaries/compose stacks) inspected by a text-only LM via CLI tools (`ffmpeg`, OCR).
+- **Explicit difficulty calibration:** task complexity (few commands → 30–60 steps) × command complexity × **4 graded verifier types** (metric threshold, adversarial corpus, fuzz-equivalence, multi-protocol).
+:::
+::: col
+**2 · 7-dataset RL benchmark (same Qwen3.5-9B, 3-run mean)**
+
+| RL Dataset | TB Lite | TB 2.1 |
+|---|---:|---:|
+| None (Qwen3.5-9B base) | 41.9 ± 2.7 | 16.1 ± 3.7 |
+| TerminalTraj / SWE-Smith | 45.8 / 47.2 | 18.0 / 21.0 |
+| TermiGen / CLI-Gym | 49.4 / 50.7 | 25.1 / 25.1 |
+| Endless Terminals / OpenThinker | 52.6 / 53.0 | 25.5 / 25.1 |
+| **TMax-15k (8-axis synth)** | **57.2 ± 2.5** | **28.8 ± 1.4** |
+
+- Average steps and per-turn thinking/tool tokens grow steadily throughout RL (tasks stay hard late in training), hitting **33%** on TB 2.0 (beating prior 32B open models across 2B–27B).
+:::
+:::
+
+---
+id: k3-tmax-2
+## 6d · Terminal agent data & env construction (8)
+<div class="sfoot"><div class="cite">Ivison et al. (Ai2 / UW, 2026). TMax. arXiv 2606.23321, Sec. 4.1 &amp; Sec. 5 (Table 7, Fig. 3, 6–7)</div></div>
+<style>#sl-k3-tmax-2 table{font-size:.74em;line-height:1.26;margin:.12em 0}#sl-k3-tmax-2 td,#sl-k3-tmax-2 th{padding:.24em .4em}</style>
+
+**TMax (2): minimal outcome-only RL recipe and three hard-won stability lessons past 300 steps (Sec. 5).**
+
+::: columns
+::: col
+**1 · Older SFT hurts strong post-trained models (Table 7)**
+
+| Model checkpoint | TB Lite | TB 2.1 |
+|---|---:|---:|
+| **Qwen3-8B** base → +TMax SFT → +large SFT | 7.3 → 11.5 → **16.4** | 1.1 → 6.0 → **7.9** |
+| **Qwen3.5-9B** base | **41.9 ± 2.7** | 16.1 ± 3.7 |
+| Qwen3.5-9B + TMax SFT | 35.5 ± 4.5 | 15.0 ± 3.0 |
+| Qwen3.5-9B + large SFT mix | **31.3 ± 3.5** | 16.9 ± 0.9 |
+
+- **Counter-intuitive finding:** warm-starting heavily post-trained `Qwen3.5-9B` with older/weaker-teacher SFT drops TB Lite by **−10.6 pts**; skip SFT and go straight to RL.
+:::
+::: col
+<div style="display:grid;grid-template-columns:1fr;gap:.36em;font-size:.71em;line-height:1.35">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.36em .6em">
+    <b style="color:#39744c">2 · Minimal stable RL (outcome-only, no PRM)</b>: replace vanilla GRPO with <b>DPPO</b> (binary TV masking on train/infer logprob gaps) + <b>fully async</b> + token-level loss + zero-std filtering + active sampling.
   </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.58em .82em">
-    <div style="font-weight:700;color:#39744c;margin-bottom:.3em">2 · Outcome-only RL (minimal stability tweaks)</div>
-    <ul style="margin:0;padding-left:1.25em">
-      <li>Pure <b>outcome-only</b> reward (no process reward model).</li>
-      <li>Small stability fixes only (e.g. <b>FP32 LM head</b>, tuned group size).</li>
-      <li>Scales cleanly from <b>2B to 27B</b> across families; full data/code/models released.</li>
-    </ul>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.36em .6em">
+    <b style="color:#b5452c">3 · 3 levers against post-300-step collapse</b>: instability spikes past <b>10 turns</b> (&lt;5 turns stays stable) → <b>FP32 LM head</b> (cuts vLLM/HF logprob spikes) + <b>DPPO</b> + <b>large group G=32</b> (vs G=8; small KL lowers peak reward).
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.36em .6em">
+    <b style="color:#4f6d8f">4 · Sandbox contention &amp; compute cost</b>: co-locating Podman with vLLM causes CPU/IO contention that models adapt to (creating Podman vs Daytona gaps); TMax uses up to <b>64×H100</b> → see <b>TMin</b> next for 1/8 compute.
   </div>
 </div>
-
-<div style="padding:.48em .8em;background:#fbfaf6;border:1px solid #ddd7cb;border-left:4px solid #21352a;border-radius:6px;font-size:.74em;line-height:1.4">
-  <b>What matters here:</b> systematic environment taxonomy (difficulty × persona × verifier) buys more than algorithmic complexity. The trade-off is cost: thousands of environments and up to <b>64 × H100 (80GB)</b>.
-</div>
+:::
+:::
 
 ---
 id: k3-tmin
-## 6d · Terminal agent data & env construction (8)
+## 6d · Terminal agent data & env construction (9)
 <div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (2026). TMin. arXiv 2612.04874 (UNC / MSR / UT Austin)</div><div class="bridge">Next: <a href="#sl-k3-mb">Can agents learn directly from terminal outputs? → Model-based RL &amp; ECHO</a></div></div>
 
 **TMin: match TMax at 1/8–1/10 the compute—and reveal what really matters for post-training.** Instead of a giant single-visit pool, keep a **small adaptive pool of learnable tasks** and replace tasks once mastered or persistently failed.
@@ -16133,36 +16169,72 @@ id: k3-r2e
 ---
 id: k3-tmax
 ## 6d · 终端 Agent 环境与数据构造 (7)
-<div class="sfoot"><div class="cite">Ivison, Yin, Shao, Xiao, Lambert, Hajishirzi (2026). TMax: A Simple Recipe for Terminal Agents. arXiv 2606.23321 (Ai2 / UW)</div></div>
+<div class="sfoot"><div class="cite">Ivison, Yin, Shao, Xiao, Lambert, Hajishirzi (Ai2 / UW, 2026). TMax: A Simple Recipe for Terminal Agents. arXiv 2606.23321, Sec. 3.1 &amp; 4.2</div></div>
+<style>#sl-k3-tmax table{font-size:.73em;line-height:1.25;margin:.12em 0}#sl-k3-tmax td,#sl-k3-tmax th{padding:.22em .38em}#sl-k3-tmax ul{font-size:.76em;line-height:1.34;margin:.14em 0;padding-left:1.15em}</style>
 
-**TMax：不要复杂架构，真正决定效果的是「可控的多样化环境 + 稳定的最简 RL」。** Ai2 开源的基线配方把 2B–27B 开源模型推上终端 Agent 帕累托前沿：**仅 9B 参数在 Terminal-Bench 2.0 达到 `33%`**。
+**TMax (1)：用 8 轴组合合成 14.6K 环境（TMax-15k），跳过昂贵教师预验，把 9B 小模型推上 Terminal-Bench 2.0 的 `33%`。**
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.35em 0 .45em;font-size:.76em;line-height:1.42">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.58em .82em">
-    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.3em">① 组合式环境合成（TMax ~13K–14.6K 环境）</div>
-    <ul style="margin:0;padding-left:1.25em">
-      <li><b>难度控制</b>：显式分级生成从基础命令到多步排障任务。</li>
-      <li><b>Personas 多样化</b>：不同用户角色与目标风格，避免模板过拟合。</li>
-      <li><b>Verifier 多样化</b>：混合多种自动检查方式，降低单一测试脚本的脆性。</li>
-    </ul>
+::: columns
+::: col
+**① 组合式环境合成（2 种子轴 + 6 正交轴）**
+- **软过滤规模化（省去教师试跑）：** 不花钱让强教师预验每道题，只验 Docker 镜像能构建（同域共享基础镜像）；RL 训练期自动过滤全 0 组（每 batch 全 0 仅 `< 8` 条）。
+- **层次化多样性：** ① 领域专属 **Persona**（每域 5–18 种，如安全红队工程师）；② **多模态工件**（打包 PNG/音频/视频/stripped binary/Compose），纯文本策略靠 `ffmpeg`/OCR 等终端工具查看。
+- **显式难度校准：** 任务复杂度（几条命令 → 30–60 步排障）× 命令复杂度 × **4 类分级 Verifier**（指标阈值 acc≥0.95、对抗样本集、Fuzz 逐位等价、多协议服务请求），避免「全简单或全不可解」双峰分布。
+:::
+::: col
+**② 同模型同 RL 跑 7 套数据集对比（Qwen3.5-9B，3 次均值）**
+
+| RL 数据集 | TB Lite | TB 2.1 |
+|---|---:|---:|
+| 无 RL（Qwen3.5-9B 基座） | 41.9 ± 2.7 | 16.1 ± 3.7 |
+| TerminalTraj / SWE-Smith | 45.8 / 47.2 | 18.0 / 21.0 |
+| TermiGen / CLI-Gym | 49.4 / 50.7 | 25.1 / 25.1 |
+| Endless Terminals / OpenThinker | 52.6 / 53.0 | 25.5 / 25.1 |
+| **TMax-15k（组合 8 轴）** | **57.2 ± 2.5** | **28.8 ± 1.4** |
+
+- 训练中 TMax-15k 诱发的平均交互步数与单轮思考/调用 token 数持续增长（后期仍保持高挑战），TB 2.0 达 **33%**（超此前 32B 开源模型，跨 2B–27B 均有效）。
+:::
+:::
+
+---
+id: k3-tmax-2
+## 6d · 终端 Agent 环境与数据构造 (8)
+<div class="sfoot"><div class="cite">Ivison et al. (Ai2 / UW, 2026). TMax. arXiv 2606.23321, Sec. 4.1 &amp; Sec. 5 (Table 7, Fig. 3, 6–7)</div></div>
+<style>#sl-k3-tmax-2 table{font-size:.74em;line-height:1.26;margin:.12em 0}#sl-k3-tmax-2 td,#sl-k3-tmax-2 th{padding:.24em .4em}</style>
+
+**TMax (2)：最简结果奖励 RL 配方，以及 300 步长程终端训练踩出的三大真实教训（Sec. 5）。**
+
+::: columns
+::: col
+**① 强基座别盲目加旧 SFT（Table 7，3 次均值）**
+
+| 模型配置 | TB Lite | TB 2.1 |
+|---|---:|---:|
+| **Qwen3-8B** 基座 → +TMax SFT → +大 SFT | 7.3 → 11.5 → **16.4** | 1.1 → 6.0 → **7.9** |
+| **Qwen3.5-9B** 基座 | **41.9 ± 2.7** | 16.1 ± 3.7 |
+| Qwen3.5-9B + TMax SFT | 35.5 ± 4.5 | 15.0 ± 3.0 |
+| Qwen3.5-9B + 大混合 SFT | **31.3 ± 3.5** | 16.9 ± 0.9 |
+
+- **反直觉结论：** 对已深度后训练的 `Qwen3.5-9B`，用旧数据或较弱教师做 SFT 冷启动反倒让 TB Lite 暴跌 **−10.6 分**；强模型应直接跳过 SFT 上 RL。
+:::
+::: col
+<div style="display:grid;grid-template-columns:1fr;gap:.36em;font-size:.71em;line-height:1.35">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.36em .6em">
+    <b style="color:#39744c">② 最简稳定 RL 配方（Outcome-only，无 PRM）</b>：用 <b>DPPO</b>（按二值 TV 散度屏蔽训推 logprob 偏离 token）替代朴素 GRPO + <b>全异步</b> + token 级 loss + 零方差过滤 + 主动采样填满 batch。
   </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.58em .82em">
-    <div style="font-weight:700;color:#39744c;margin-bottom:.3em">② 最简结果奖励 RL（不堆复杂技巧）</div>
-    <ul style="margin:0;padding-left:1.25em">
-      <li>只用 <b>outcome-only</b> 奖励（不靠过程奖励模型）。</li>
-      <li>只保留少量稳定性调整（如 <b>FP32 LM head</b>、合适 group size）。</li>
-      <li>跨 <b>2B → 27B</b> 及多个模型家族直接复现，开源数据/模型/代码。</li>
-    </ul>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.36em .6em">
+    <b style="color:#b5452c">③ 破解 300 步后训崩的 3 个杠杆</b>：超过 <b>10 轮</b>交互后不稳定陡增（&lt;5 轮几乎不崩）→ <b>FP32 LM Head</b>（大幅削平 vLLM/HF logprob 尖峰）+ <b>DPPO</b> + <b>大组 G=32</b>（明显稳于 G=8；加小 KL 虽缓崩但压低上限）。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.36em .6em">
+    <b style="color:#4f6d8f">④ 沙箱共址争抢与算力代价</b>：Podman 与推理引擎同节点竞争 CPU/IO 会诱发模型“感知高负载”改策略；TMax 需大池与最多 <b>64×H100</b> → 下一页看 <b>TMin</b> 如何用 1/8 算力追平。
   </div>
 </div>
-
-<div style="padding:.48em .8em;background:#fbfaf6;border:1px solid #ddd7cb;border-left:4px solid #21352a;border-radius:6px;font-size:.74em;line-height:1.4">
-  <b>What matters here：</b>在学术界缺少高质量终端环境时，<b>把环境构造系统化（难度 × 角色 × Verifier）</b>的收益，远大于在算法公式上堆复杂补丁。但 TMax 的代价也明显：需要数千环境与最多 <b>64 × H100 (80GB)</b>。
-</div>
+:::
+:::
 
 ---
 id: k3-tmin
-## 6d · 终端 Agent 环境与数据构造 (8)
+## 6d · 终端 Agent 环境与数据构造 (9)
 <div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (2026). TMin. arXiv 2612.04874 (UNC / MSR / UT Austin)</div><div class="bridge">下一页：<a href="#sl-k3-mb">除了从奖励学，能不能直接从终端返回里学？→ Model-based RL &amp; ECHO</a></div></div>
 
 **TMin：用 1/8–1/10 算力追平 TMax，顺便回答了后训练里「什么真正重要」。** 不再把算力浪费在只访问一次的大静态池上，而是维护一个**小的动态可学任务池**（学会或长期全错就替换）。
