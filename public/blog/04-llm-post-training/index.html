@@ -5561,7 +5561,7 @@ layout: full
 ## Advanced topics in reasoning RL: how the ten steps connect
 <div class="sfoot"><div class="bridge">Next: <a href="#sl-k3-1">Do answer checks alone teach reasoning?</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the nine reasoning-RL steps in four groups"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">Algorithm</text><text class="bl" x="10" y="62">&amp; stability</text><a href="#sl-k3-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero: answer</text><text x="182" y="64">checks teach RL</text></g></a><a href="#sl-k3-3"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> GRPO variants:</text><text x="390" y="64">debias &amp; seq ratio</text></g></a><a href="#sl-k3-5"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> Off-policy IS</text><text x="598" y="64">&amp; KL0 (bitwise)</text></g></a><a href="#sl-k3-sc"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">3c</tspan> Score Centering:</text><text x="806" y="64">zero drift &amp; Tinker</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ Why does RL stall or miscredit? Exploration collapse &amp; credit assignment</text><text class="bl" x="10" y="156">Learning</text><text class="bl" x="10" y="172">dynamics</text><a href="#sl-k3-ex"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> Exploration &amp;</text><text x="182" y="174">entropy (80/20)</text></g></a><a href="#sl-k3-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> Credit assignment:</text><text x="390" y="174">Critic &amp; PRM</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Beyond single-turn math: multi-turn agents, harnesses &amp; frontier RL</text><text class="bl" x="10" y="266">Agents &amp;</text><text class="bl" x="10" y="282">frontier</text><a href="#sl-k3-6"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">6</tspan> Agentic RL:</text><text x="182" y="284">tools·critic·harness</text></g></a><a href="#sl-k3-mb"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">7</tspan> Frontier RL:</text><text x="390" y="284">world models·GRAFT</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 2026 production playbooks: trace audits, data selection &amp; async infra</text><text class="bl" x="10" y="376">Practice</text><text class="bl" x="10" y="392">&amp; systems</text><a href="#sl-k3-audit"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> RL in practice:</text><text x="182" y="394">audit·data·T1</text></g></a><a href="#sl-data-sum"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">9</tspan> Data &amp; async</text><text x="390" y="394">infra overview</text></g></a><a href="#sl-k3-recipe"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">10</tspan> General 2026</text><text x="598" y="394">RL recipe &amp; defaults</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to open its step. Organized in four layers: algorithm stability → learning dynamics → agents &amp; frontier → production practice.</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the nine reasoning-RL steps in four groups"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">Algorithm</text><text class="bl" x="10" y="62">&amp; stability</text><a href="#sl-k3-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero: answer</text><text x="182" y="64">checks teach RL</text></g></a><a href="#sl-k3-3"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> GRPO variants:</text><text x="390" y="64">debias &amp; seq ratio</text></g></a><a href="#sl-k3-5"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> Off-policy IS</text><text x="598" y="64">&amp; KL0 (bitwise)</text></g></a><a href="#sl-k3-sc"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">3c</tspan> Score Centering:</text><text x="806" y="64">zero drift &amp; Tinker</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ Why does RL stall or miscredit? Exploration collapse &amp; credit assignment</text><text class="bl" x="10" y="156">Learning</text><text class="bl" x="10" y="172">dynamics</text><a href="#sl-k3-ex"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> Exploration &amp;</text><text x="182" y="174">entropy (80/20)</text></g></a><a href="#sl-k3-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> Credit assignment:</text><text x="390" y="174">Critic &amp; PRM</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Beyond single-turn math: multi-turn agents, harnesses &amp; frontier RL</text><text class="bl" x="10" y="266">Agents &amp;</text><text class="bl" x="10" y="282">frontier</text><a href="#sl-k3-6"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">6</tspan> Agentic RL:</text><text x="182" y="284">tools·critic·harness</text></g></a><a href="#sl-k3-mb"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">7</tspan> Frontier RL:</text><text x="390" y="284">world models·GRAFT</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 2026 production playbooks: trace audits, data selection &amp; async infra</text><text class="bl" x="10" y="376">Practice</text><text class="bl" x="10" y="392">&amp; systems</text><a href="#sl-k3-audit"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> RL practical tips:</text><text x="182" y="394">audit·data·T1</text></g></a><a href="#sl-data-sum"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">9</tspan> Data &amp; async</text><text x="390" y="394">infra overview</text></g></a><a href="#sl-k3-recipe"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">10</tspan> General 2026</text><text x="598" y="394">RL recipe &amp; defaults</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to open its step. Organized in four layers: algorithm stability → learning dynamics → agents &amp; frontier → production practice.</figcaption></figure>
 
 ---
 id: k3-1
@@ -7793,10 +7793,18 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 
 ---
 id: k3-audit
-## 8 · RL in practice (1)
+## 8 · RL practical tips (1)
 <div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1): A Practical Guide to Reading Trajectories. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
+<style>#sl-k3-audit table{font-size:.76em;line-height:1.25;margin:.1em 0}#sl-k3-audit td,#sl-k3-audit th{padding:.24em .4em}#sl-k3-audit ul{font-size:.86em;line-height:1.32;margin:.15em 0}</style>
 
-**Two-layer audit loop:** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`. Aggregate metrics tell you *when* to look; traces tell you *why* (algorithm vs data vs env vs infra).
+**Two-layer audit loop:** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`. Layer 1 watches four metric groups to flag *when* to look; Layer 2 reads traces to find *why*:
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;margin:.12em 0 .32em;font-size:.69em;line-height:1.26">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.28em .5em"><b style="color:#4f6d8f">Length</b>: token / step distribution drift</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.28em .5em"><b style="color:#39744c">Reward</b>: total / format rising, flat, or drop</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.28em .5em"><b style="color:#b5452c">Error</b>: timeout &amp; budget-exceeded share</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.28em .5em"><b style="color:#986c34">Thinking</b>: think-token share &amp; stalling</div>
+</div>
 
 ::: columns
 ::: col
@@ -7808,25 +7816,65 @@ id: k3-audit
 | 0 → 1 across ckpts | Same task before/after: real strategy or verifier shortcut? |
 :::
 ::: col
-- **4-stage coding-agent anatomy:** inspect bad patterns across `Search/Localization → Planning → Execution → Verification` (e.g., unbounded repeated `grep`, incomplete plans, skipped verification).
-- **Don't inspect only on drops:** rising reward can also hide verifier shortcuts.
-- **Human + agent auditing:** use agents to scale trace scanning with both **hypothesis-driven** (loops, hacking) and **open-ended** audits — "the next step after reading data is directing agents to read data."
+- **4-stage coding-agent anatomy:** inspect bad patterns across `Search/Localization → Planning → Execution → Verification` (unbounded repeated `grep`, incomplete plans, off-target edits, skipped verification).
+- **Don't inspect only on drops:** rising reward can hide verifier shortcuts; 100 searches and 10 searches both get `r=1` under outcome-only reward.
+- **Human + agent auditing:** scale trace scanning with both **hypothesis-driven** (loops, hacking) and **open-ended** audits — "the next step after reading data is directing agents to read data."
 :::
 :::
 
 ---
-id: k3-datasel
-## 8 · RL in practice (2)
-<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (2): Data Selection &amp; Dynamic Curriculum Sampling. kokolerk.github.io/blog/rl-data-selection</div><div class="bridge">Next: <a href="#sl-k3-t1">Case study: how T1 scaled 122B MoE terminal agent RL</a></div></div>
+id: k3-audit-2
+## 8 · RL practical tips (2)
+<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1), Sec. 5–6. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
+<style>#sl-k3-audit-2 table{font-size:.76em;line-height:1.26;margin:.1em 0}#sl-k3-audit-2 td,#sl-k3-audit-2 th{padding:.24em .42em}#sl-k3-audit-2 ul{font-size:.86em;line-height:1.32;margin:.2em 0}</style>
 
-**Good SFT data is rarely good RL data:** after a 5-dimension static funnel (validity, verifier reliability, freshness/contamination, difficulty & coverage, manual trace & OOD checks), only **1%–2%** of SFT tasks survive into the RL task pool.
+**Two loop modes & 6-symptom attribution table:** after reading traces, attribute the issue to training, data, verifier, or infra before changing anything.
+
+::: columns
+::: col
+**Two types of loops (don't equate with entropy collapse):**
+- **Token-level loop:** repeating phrases or code snippets; **always cross-check token-level entropy**—text repetition alone does not prove entropy collapse.
+- **Tool-level loop (stealthier):** every step looks locally valid, but the trace spins in place (`grep -r "TODO"` → `grep -r "todo"` → `grep -rn "TODO"` → reads file, forgets goal).
+- **Why loops hurt RL:** all-loop groups give GRPO zero advantage; outcome-only reward never penalizes inefficiency, letting loops self-reinforce (some retry is normal—track whether loop share **rises over steps**).
+:::
+::: col
+| Observed trace symptom | Primary check |
+|---|---|
+| Sound plan, poor code edits | **Training** (add data / SFT cold start / LR) |
+| Widespread timeout errors | **Data / Infra** (too hard / search / KV) |
+| Tests pass, implementation wrong | **Env / Verifier** (tighten tests vs shortcuts) |
+| Repeated same-file reads / grep | **Policy / Prompt / Tool** (improve feedback) |
+| Long thinking, no real action | **Training / Prompt** (thought–action gap) |
+| Synchronized abort/error spikes | **Infra** (KV cache full / sub-agent overload) |
+:::
+:::
+
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .72em;margin:.35em 0 0;font-size:.73em;line-height:1.38">
+  <b style="color:#b5452c">Post-intervention verification trap:</b> always re-run on a <b>comparable task distribution</b> and check success rate, token cost, and error rate together—fixes that eliminate repetitive search can silently cause <b>premature stopping</b> on hard tasks.
+</div>
+
+---
+id: k3-datasel
+## 8 · RL practical tips (3)
+<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (2): Data Selection &amp; Dynamic Curriculum Sampling. kokolerk.github.io/blog/rl-data-selection</div><div class="bridge">Next: <a href="#sl-k3-t1">Case study: how T1 scaled 122B MoE terminal agent RL</a></div></div>
+<style>#sl-k3-datasel ul{font-size:.87em;line-height:1.32;margin:.18em 0}</style>
+
+**Good SFT data is rarely good RL data:** after a 5-dimension static funnel, only **1%–2%** of SFT tasks survive into the RL task pool:
+
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin:.2em 0 .45em;font-size:.69em;line-height:1.3">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.34em .48em"><b style="color:#4f6d8f">1 · Validity</b><br>Clear spec, runnable env</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.34em .48em"><b style="color:#b5452c">2 · Verifier</b><br>Block agent shortcuts</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.34em .48em"><b style="color:#986c34">3 · Freshness</b><br>Remove contaminated repos</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.34em .48em"><b style="color:#39744c">4 · Difficulty</b><br>Drop redundant easy tasks</div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #21352a;border-radius:6px;padding:.34em .48em"><b style="color:#21352a">5 · Audit &amp; OOD</b><br>Trace check → <b>1–2%</b> left</div>
+</div>
 
 ::: columns
 ::: col
 **Two zero-gradient extremes in `k/8` (CISPO/GRPO):**
-- **8/8 (mastered):** zero group contrast, low marginal gain → **down-weight** to save expensive agentic rollout compute.
+- **8/8 (mastered):** zero group contrast, low marginal gain → **down-weight** to save expensive agentic rollout compute (one rollout can take hours).
 - **0/8 (too hard now):** zero signal today, may unlock later → **down-weight but keep re-sampling chance**.
-- **2/8–4/8 (mixed):** keep normal weight, but note observed rate ≠ true difficulty (flaky envs/verifiers also produce mixed outcomes).
+- **2/8–4/8 (mixed):** keep normal weight, but note **observed rate ≠ true difficulty** (flaky envs/verifiers also produce mixed outcomes).
 :::
 ::: col
 **Dynamic Curriculum Sampling & ceiling:**
@@ -7838,8 +7886,9 @@ id: k3-datasel
 
 ---
 id: k3-t1
-## 8 · RL in practice (3)
+## 8 · RL practical tips (4)
 <div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1: Terminal Agent Reinforcement Learning for Long-Horizon Tasks. arXiv 2609.11042</div></div>
+<style>#sl-k3-t1 ul{font-size:.9em;line-height:1.34;margin:.18em 0}</style>
 
 **Scaling 122B MoE (10B active) terminal RL to 300+ tool turns:** sparse binary RL failed to beat SFT; switching to **dense assertion-count reward + warm-started critic + audited OOD data** lifted Terminal-Bench 2.1 from 43.8% to **64.0%**.
 
@@ -7863,7 +7912,7 @@ id: k3-t1
 :::
 
 ---
-## 8 · RL in practice (4)
+## 8 · RL practical tips (5)
 <div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div><div class="bridge">Next: <a href="#sl-data-sum">Overview: reasoning RL data & async infrastructure</a></div></div>
 
 **Three practical engineering lessons from T1's long-horizon MoE RL stack:**
@@ -13323,7 +13372,7 @@ layout: full
 ## RLVR 进阶
 <div class="sfoot"><div class="bridge">下一页：<a href="#sl-k3-1">只靠答案检查能教会推理吗？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="九个 RLVR 步骤分为四组的示意图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">算法与</text><text class="bl" x="10" y="62">稳定化</text><a href="#sl-k3-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero：答案</text><text x="182" y="64">检查教会推理</text></g></a><a href="#sl-k3-3"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> GRPO 变体：</text><text x="390" y="64">去偏与序列比率</text></g></a><a href="#sl-k3-5"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> Off-policy 与</text><text x="598" y="64">KL0（位级一致）</text></g></a><a href="#sl-k3-sc"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">3c</tspan> Score Centering：</text><text x="806" y="64">零漂移与近似</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 为什么会学不动或学偏？探索耗尽与信用分配瓶颈</text><text class="bl" x="10" y="156">学习</text><text class="bl" x="10" y="172">动力学</text><a href="#sl-k3-ex"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 探索与熵机制：</text><text x="182" y="174">pass@k 与 80/20</text></g></a><a href="#sl-k3-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> 信用分配：</text><text x="390" y="174">Critic 与 PRM</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 从单轮答题走向多轮 Agent、Harness 与元修复范式</text><text class="bl" x="10" y="266">Agent</text><text class="bl" x="10" y="282">与前沿</text><a href="#sl-k3-6"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">6</tspan> Agentic RL：</text><text x="182" y="284">多轮·Critic·Harness</text></g></a><a href="#sl-k3-mb"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">7</tspan> 前沿范式：</text><text x="390" y="284">世界模型与 GRAFT</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 2026 生产级落地：怎么看 Trace、选数据与搭异步系统？</text><text class="bl" x="10" y="376">实战与</text><text class="bl" x="10" y="392">系统总览</text><a href="#sl-k3-audit"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> RL 实战：</text><text x="182" y="394">审计·筛数据·T1</text></g></a><a href="#sl-data-sum"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">9</tspan> 数据视角与</text><text x="390" y="394">异步基础设施总览</text></g></a><a href="#sl-k3-recipe"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">10</tspan> 2026 通用配方：</text><text x="598" y="394">默认选项与避坑</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框打开对应步骤。全章按「算法稳定 → 学习动力学 → Agent 前沿 → 生产实战」四层组织。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="九个 RLVR 步骤分为四组的示意图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">算法与</text><text class="bl" x="10" y="62">稳定化</text><a href="#sl-k3-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero：答案</text><text x="182" y="64">检查教会推理</text></g></a><a href="#sl-k3-3"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> GRPO 变体：</text><text x="390" y="64">去偏与序列比率</text></g></a><a href="#sl-k3-5"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> Off-policy 与</text><text x="598" y="64">KL0（位级一致）</text></g></a><a href="#sl-k3-sc"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">3c</tspan> Score Centering：</text><text x="806" y="64">零漂移与近似</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 为什么会学不动或学偏？探索耗尽与信用分配瓶颈</text><text class="bl" x="10" y="156">学习</text><text class="bl" x="10" y="172">动力学</text><a href="#sl-k3-ex"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 探索与熵机制：</text><text x="182" y="174">pass@k 与 80/20</text></g></a><a href="#sl-k3-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> 信用分配：</text><text x="390" y="174">Critic 与 PRM</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 从单轮答题走向多轮 Agent、Harness 与元修复范式</text><text class="bl" x="10" y="266">Agent</text><text class="bl" x="10" y="282">与前沿</text><a href="#sl-k3-6"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">6</tspan> Agentic RL：</text><text x="182" y="284">多轮·Critic·Harness</text></g></a><a href="#sl-k3-mb"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">7</tspan> 前沿范式：</text><text x="390" y="284">世界模型与 GRAFT</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 2026 生产级落地：怎么看 Trace、选数据与搭异步系统？</text><text class="bl" x="10" y="376">实战与</text><text class="bl" x="10" y="392">系统总览</text><a href="#sl-k3-audit"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> RL practical tips：</text><text x="182" y="394">审计·筛数据·T1</text></g></a><a href="#sl-data-sum"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">9</tspan> 数据视角与</text><text x="390" y="394">异步基础设施总览</text></g></a><a href="#sl-k3-recipe"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">10</tspan> 2026 通用配方：</text><text x="598" y="394">默认选项与避坑</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框打开对应步骤。全章按「算法稳定 → 学习动力学 → Agent 前沿 → 生产实战」四层组织。</figcaption></figure>
 
 ---
 id: k3-1
@@ -15580,10 +15629,17 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 
 ---
 id: k3-audit
-## 8 · RL 实战 (1)
+## 8 · RL practical tips (1)
 <div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1): A Practical Guide to Reading Trajectories. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
 
-**两层审计流程：** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`。指标只告诉我们“什么时候该看”，真正归因（算法 / 数据 / 环境 / Infra）必须回到 trace。
+**两层审计闭环：** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`。第一层盯 4 类指标决定**什么时候看**，第二层回 trace 定位**为什么发生**：
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;margin:.12em 0 .32em;font-size:.69em;line-height:1.26">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.28em .5em"><b style="color:#4f6d8f">Length</b>：token / step 分布是否异常膨胀</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.28em .5em"><b style="color:#39744c">Reward</b>：total / format 上涨、平台还是骤降</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.28em .5em"><b style="color:#b5452c">Error</b>：timeout、budget exceeded 占比</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.28em .5em"><b style="color:#986c34">Thinking</b>：think token 占比与思考空转</div>
+</div>
 
 ::: columns
 ::: col
@@ -15595,29 +15651,68 @@ id: k3-audit
 | 0 → 1 跨步对比 | 对比同一题前后 checkpoint：学到真策略还是 shortcut？ |
 :::
 ::: col
-- **四阶段拆解长轨迹：** 按 `Search/Localization → Planning → Execution → Verification` 查 bad pattern（如无边界重复 `grep`、规划缺漏、验证敷衍）。
-- **不要只在掉点时看：** reward 上涨也可能来自 verifier shortcut。
-- **人机协作审计：** 用 Agent 扩大排查面，同时保留 **hypothesis-driven**（按假设查循环/hacking）与 **open-ended**（无预设找行为变化）两种审计——“会看数据的下一步，是会指挥 agent 看数据”。
+- **四阶段拆解长轨迹：** 按 `Search/Localization → Planning → Execution → Verification` 查 bad pattern（无边界重复 `grep`、规划缺漏、修改偏题、验证敷衍）。
+- **不要只在掉点时看：** reward 上涨也可能来自 verifier shortcut；100 次搜索和 10 次搜索都拿 `r=1`，结果奖励本身区分不了效率。
+- **人机协作审计：** 用 Agent 扩大排查面，同时保留 **hypothesis-driven**（按假设查循环/hacking）与 **open-ended**（无预设找行为变化）——“会看数据的下一步，是会指挥 agent 看数据”。
 :::
 :::
 
 ---
-id: k3-datasel
-## 8 · RL 实战 (2)
-<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (2): Data Selection &amp; Dynamic Curriculum Sampling. kokolerk.github.io/blog/rl-data-selection</div><div class="bridge">下一页：<a href="#sl-k3-t1">实战案例：122B MoE 长程终端 Agent T1 如何跑通？</a></div></div>
+id: k3-audit-2
+## 8 · RL practical tips (2)
+<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1), Sec. 5–6. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
+<style>#sl-k3-audit-2 table{font-size:.76em;line-height:1.26;margin:.1em 0}#sl-k3-audit-2 td,#sl-k3-audit-2 th{padding:.24em .42em}#sl-k3-audit-2 ul{font-size:.86em;line-height:1.32;margin:.2em 0}</style>
 
-**好的 SFT 数据不一定是好的 RL 数据：** 经“任务有效性 · verifier 可靠性 · 数据新鲜度 · 难度覆盖 · 人工抽查与 OOD 验证”五层漏斗后，SFT 数据往往只剩 **1%–2%** 能进入 RL task pool。
+**两类典型 Loop 与 6 种常见异常归因表：** 看懂轨迹后，先归因到训练 / 数据 / 验证器 / Infra，再做针对性修改。
+
+::: columns
+::: col
+**两类 Loop（切勿直接等同于熵坍缩）：**
+- **Token-level Loop：** 文本反复输出同一句/代码片段；**必须对照 token 级熵确认**，重复文本 ≠ 一定发生了熵坍缩。
+- **Tool-level Loop（更隐蔽）：** 单步看都合理，连起来原地打转（如 `grep -r "TODO"` → `grep -r "todo"` → `grep -rn "TODO"` → 读完文件忘记目标）。
+- **为何伤 RL：** 同组全进 loop → GRPO 组内优势趋零；结果奖励不罚低效 → 重复模式自我强化（适度重试属正常，盯**占比是否随步数上涨**）。
+:::
+::: col
+| 轨迹观察到的现象 | 主排查方向 |
+|---|---|
+| 思路基本对，但 edit 质量差 | **Training**（补数据 / SFT 冷启动 / 调参） |
+| 大量 timeout error | **Data / Infra**（题过难 / 探索过长 / KV） |
+| 测试通过，但实现实际有错 | **Env / Verifier**（补测试堵 shortcut） |
+| 反复读同一文件 / 固定搜索 | **Policy / Prompt / Tool**（改工具反馈） |
+| 思考极长，迟迟无有效行动 | **Training / Prompt**（推理与行动脱节） |
+| 大批轨迹同时报 abort/错误 | **Infra**（KV cache 满 / sub-agent 过载） |
+:::
+:::
+
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .72em;margin:.35em 0 0;font-size:.73em;line-height:1.38">
+  <b style="color:#b5452c">干预后的验证陷阱：</b>改完配置必须在<b>相同/可比任务分布</b>上重跑 rollout，同时核对成功率、token 消耗与错误率——很多改动虽然压掉了重复搜索，却会顺手让模型在难题上<b>过早放弃探索</b>。
+</div>
+
+---
+id: k3-datasel
+## 8 · RL practical tips (3)
+<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (2): Data Selection &amp; Dynamic Curriculum Sampling. kokolerk.github.io/blog/rl-data-selection</div><div class="bridge">下一页：<a href="#sl-k3-t1">案例：122B MoE 长程终端 Agent T1 如何跑通？</a></div></div>
+
+**好的 SFT 数据不一定是好的 RL 数据：** 经五层静态漏斗筛选后，往往只剩 **1%–2%** 的任务适合进入 RL task pool：
+
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin:.2em 0 .45em;font-size:.69em;line-height:1.3">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.34em .48em"><b style="color:#4f6d8f">① 任务有效性</b><br>指令清晰、环境可执行</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.34em .48em"><b style="color:#b5452c">② Verifier 可靠</b><br>防 agent 走 shortcut</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.34em .48em"><b style="color:#986c34">③ 数据新鲜度</b><br>排除预训练/公开题污染</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.34em .48em"><b style="color:#39744c">④ 难度与覆盖</b><br>删堆砌的同类简单题</div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #21352a;border-radius:6px;padding:.34em .48em"><b style="color:#21352a">⑤ 人工与 OOD</b><br>抽查 trace → 剩 <b>1–2%</b></div>
+</div>
 
 ::: columns
 ::: col
 **`k/8` 里的两个零梯度极端（CISPO/GRPO）：**
-- **8/8（已掌握）：** 组内无差异且边际收益极低 → **降低采样频率**，省出昂贵的 agentic rollout 算力。
+- **8/8（已掌握）：** 组内无差异且边际收益极低 → **降低采样频率**，省出昂贵的 agentic rollout 算力（单条耗时可至数小时）。
 - **0/8（暂不可解）：** 当前无信号但随模型变强会解锁 → **降频但保留重采样机会**。
-- **2/8–4/8（混合）：** 维持正常采样；但需警惕观测成功率 ≠ 真实难度（环境抖动或缺陷 verifier 也会制造假混合）。
+- **2/8–4/8（混合）：** 维持正常采样；警惕**观测成功率 ≠ 真实难度**（环境抖动或缺陷 verifier 也会制造假混合）。
 :::
 ::: col
 **Dynamic Curriculum Sampling 效果与上限：**
-- 随 policy 演化动态更新 task 权重，比均匀采样获得更高 reward/eval 与更低 loss。
+- 随 policy 变化动态更新 task 权重，比均匀采样获得更高 reward/eval 与更低 loss。
 - **意外收益：** 未加任何长度惩罚，eval 平均 rollout length **缩短约 50%**（更少无效搜索与重复工具调用）。
 - **突破上限：** 筛选与采样只是过渡；长期必须联合领域专家（金融、法律、科研等）建设 **RL-native** 高质量任务与验收标准。
 :::
@@ -15625,7 +15720,7 @@ id: k3-datasel
 
 ---
 id: k3-t1
-## 8 · RL 实战 (3)
+## 8 · RL practical tips (4)
 <div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1: Terminal Agent Reinforcement Learning for Long-Horizon Tasks. arXiv 2609.11042</div></div>
 
 **把 122B MoE（10B 激活）在云端沙盒中跑通 300+ 轮终端 RL：** 稀疏 0/1 奖励首轮甚至没打过 SFT；换用**稠密断言计数奖励 + 预热 Critic + 语义审计过滤**后，Terminal-Bench 2.1 从 43.8% 跃升至 **64.0%**。
@@ -15650,7 +15745,7 @@ id: k3-t1
 :::
 
 ---
-## 8 · RL 实战 (4)
+## 8 · RL practical tips (5)
 <div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div><div class="bridge">下一页：<a href="#sl-data-sum">总览：RLVR 的数据与异步基础设施</a></div></div>
 
 **T1 在长程 MoE RL 中总结的三条工程经验：**
