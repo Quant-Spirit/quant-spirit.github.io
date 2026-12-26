@@ -6740,30 +6740,29 @@ id: vine-tree
 id: k3-prime-1
 ## 5 · Credit assignment (5)
 <div class="sfoot"><div class="cite">Cui et al. (2025). PRIME, arXiv 2502.01456, Sec. 3.1 · Yuan et al. (2024). Free Process Rewards without Process Labels, arXiv 2412.01981</div></div>
-<style>#sl-k3-prime-1 .der-box{font-size:.73em;line-height:1.35}</style>
+<style>#sl-k3-prime-1 .cols{grid-template-columns:1.35fr 1fr;gap:1.1em}#sl-k3-prime-1 p{font-size:.76em;line-height:1.36;margin:.18em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.86em}</style>
 
-**Core question: how can outcome-only $0/1$ labels automatically yield per-token process rewards?**
+**Derivation: how do outcome-only $0/1$ labels automatically yield per-token process rewards?**
 
-<div style="display:grid;grid-template-columns:1.32fr 1fr;gap:.8em;align-items:start;margin-top:.2em">
-<div class="der-box">
-<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .62em;margin-bottom:.34em">
-  <b style="color:#4f6d8f">1 · Invert KL-regularized optimal policy (same as DPO)</b><br>
-  Maximizing 𝔼[<i>r</i>(<b>y</b>)] − β·KL(π ‖ π<sub>ref</sub>) gives π*(<b>y</b>|<b>x</b>) ∝ π<sub>ref</sub>(<b>y</b>|<b>x</b>)·exp(<i>r</i>(<b>y</b>)/β). Taking logs:
-  <div style="text-align:center;margin:.18em 0;font-weight:600;color:#21352a"><i>r</i>(<b>y</b>) = β log [π*(<b>y</b>|<b>x</b>) / π<sub>ref</sub>(<b>y</b>|<b>x</b>)] + β log <i>Z</i>(<b>x</b>)</div>
-  Replacing unknown π* with a trainable LM π<sub>φ</sub> defines an <b>implicit RM</b> <i>r</i><sub>φ</sub>(<b>y</b>) = β log [π<sub>φ</sub>(<b>y</b>)/π<sub>ref</sub>(<b>y</b>)] (no scalar head needed).
-</div>
-<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.38em .62em;margin-bottom:.34em">
-  <b style="color:#39744c">2 · Autoregressive chain rule: product becomes token sum</b><br>
-  Since π(<b>y</b>|<b>x</b>) = ∏<sub><i>t</i></sub> π(<i>y<sub>t</sub></i>|<b>x</b>, <b>y</b><sub>&lt;<i>t</i></sub>), the sequence log-ratio splits cleanly across tokens:
-  <div style="text-align:center;margin:.18em 0;font-weight:600;color:#21352a"><i>r</i><sub>φ</sub>(<b>y</b>) = ∑<sub><i>t</i>=1..<i>T</i></sub> <u>β log [π<sub>φ</sub>(<i>y<sub>t</sub></i>|<b>y</b><sub>&lt;<i>t</i></sub>) / π<sub>ref</sub>(<i>y<sub>t</sub></i>|<b>y</b><sub>&lt;<i>t</i></sub>)]</u><sub>&nbsp;<i>r</i><sub>φ</sub>(<i>y<sub>t</sub></i>)</sub></div>
-</div>
-<div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #21352a;border-radius:6px;padding:.38em .62em">
-  <b style="color:#21352a">3 · Why does <i>r</i><sub>φ</sub>(<i>y<sub>t</sub></i>) measure step credit? (Soft Bellman)</b><br>
-  In max-entropy RL, β log(π*/π<sub>ref</sub>) = <i>Q</i>*(<b>y</b><sub>&lt;<i>t</i></sub>, <i>y<sub>t</sub></i>) − <i>V</i>*(<b>y</b><sub>&lt;<i>t</i></sub>) = <i>V</i>*(<b>y</b><sub>≤<i>t</i></sub>) − <i>V</i>*(<b>y</b><sub>&lt;<i>t</i></sub>).<br>
-  → <b>Intuition:</b> once π<sub>φ</sub> fits outcome 0/1 BCE, decisive correct tokens get high π<sub>φ</sub>/π<sub>ref</sub> (<i>r</i><sub>φ</sub>&gt;0) and wrong steps drop sharply (<i>r</i><sub>φ</sub>&lt;0)—<b>no step labels or splitting rules</b>.
-</div>
-</div>
-<div>
+::: columns
+::: col
+**1 · Invert the KL-regularized optimal policy (same as DPO):**
+
+$$\max_{\pi}\,\mathbb{E}[r(\mathbf{y})] - \beta D_{\mathrm{KL}}(\pi\|\pi_{\mathrm{ref}}) \implies r(\mathbf{y}) = \beta\log\frac{\pi^*(\mathbf{y}\mid\mathbf{x})}{\pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})} + \beta\log Z(\mathbf{x})$$
+
+Replacing unknown $\pi^*$ with a trainable LM $\pi_\phi$ (dropping the $\mathbf{x}$-only constant $\beta\log Z(\mathbf{x})$) parameterizes the sequence reward as $r_\phi(\mathbf{y})=\beta\log\frac{\pi_\phi(\mathbf{y}\mid\mathbf{x})}{\pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})}$ with no scalar head.
+
+**2 · Autoregressive chain rule: product becomes token sum:**
+
+$$r_\phi(\mathbf{y}) = \beta\log\prod_{t=1}^{T}\frac{\pi_\phi(y_t\mid\mathbf{x},\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{x},\mathbf{y}_{<t})} = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{x},\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{x},\mathbf{y}_{<t})}}_{r_\phi(y_t)}$$
+
+**3 · Soft Bellman equivalence: why $r_\phi(y_t)$ measures step credit:**
+
+$$\beta\log\frac{\pi^*(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})} = Q^*(\mathbf{y}_{<t},y_t) - V^*(\mathbf{y}_{<t}) = V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{<t})$$
+
+Once $\pi_\phi$ fits outcome $0/1$ BCE, decisive correct tokens have $\pi_\phi\!\gg\!\pi_{\mathrm{ref}}$ ($r_\phi\!>\!0$) while wrong steps drop sharply ($r_\phi\!<\!0$)—no step labels or splitting rules.
+:::
+::: col
 <style>
 @keyframes pr-step{0%,22%{filter:drop-shadow(0 0 5px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.82}}
 #sl-k3-prime-1 .pr-1{animation:pr-step 8s infinite 0s}
@@ -6771,26 +6770,29 @@ id: k3-prime-1
 #sl-k3-prime-1 .pr-3{animation:pr-step 8s infinite 4s}
 #sl-k3-prime-1 .pr-4{animation:pr-step 8s infinite 6s}
 </style>
-<figure class="dg" style="margin:0"><svg viewBox="0 0 430 284" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <g class="pr-1"><rect x="6" y="4" width="418" height="54" rx="8" class="box accent"/>
-    <text x="18" y="25" class="sm accent" style="font-weight:700">1 · Shared init (skip offline PRM pretraining)</text>
-    <text x="18" y="45" class="sm">Init π_θ, π_φ, π_ref directly from π_SFT</text></g>
-  <path d="M215,60 L215,72" class="ln mu2" marker-end="url(#pr-a)"/>
-  <g class="pr-2"><rect x="6" y="74" width="418" height="54" rx="8" class="box"/>
-    <text x="18" y="95" class="sm" style="font-weight:700">2 · Sample K rollouts + Online Accuracy Filter</text>
-    <text x="18" y="115" class="sm">Keep medium prompts (cuts variance &amp; balances PRM)</text></g>
-  <path d="M215,130 L215,142" class="ln mu2" marker-end="url(#pr-a)"/>
-  <g class="pr-3"><rect x="6" y="144" width="418" height="60" rx="8" class="box warn"/>
-    <text x="18" y="165" class="sm warn" style="font-weight:700">3 · Online BCE update on π_φ using r_o ∈ {0,1}</text>
-    <text x="18" y="185" class="sm">L_CE = −𝔼[r_o log σ(r_φ(y)) + (1−r_o) log(1−σ(r_φ(y)))]</text>
-    <text x="18" y="200" class="sm mu">β = 0.05 · online refresh blocks PRM hacking</text></g>
-  <path d="M215,206 L215,218" class="ln good" marker-end="url(#pr-a)"/>
-  <g class="pr-4"><rect x="6" y="220" width="418" height="58" rx="8" class="box good"/>
-    <text x="18" y="241" class="sm good" style="font-weight:700">4 · Token r_φ(y_t) + r_o separate RLOO → update π_θ</text>
-    <text x="18" y="261" class="sm">PPO-Clip update, single forward pass suffices (next)</text></g>
+<figure class="dg" style="margin:0"><svg viewBox="0 0 420 246" xmlns="http://www.w3.org/2000/svg" style="max-height:38cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <g class="pr-1"><rect x="6" y="4" width="408" height="48" rx="8" class="box accent"/>
+    <text x="18" y="23" class="sm accent" style="font-weight:700">1 · Shared init (skip offline PRM pretraining)</text>
+    <text x="18" y="41" class="sm">Init π_θ, π_φ, π_ref directly from π_SFT</text></g>
+  <path d="M210,54 L210,64" class="ln mu2" marker-end="url(#pr-a)"/>
+  <g class="pr-2"><rect x="6" y="66" width="408" height="48" rx="8" class="box"/>
+    <text x="18" y="85" class="sm" style="font-weight:700">2 · Sample K rollouts + Online Accuracy Filter</text>
+    <text x="18" y="103" class="sm">Keep medium prompts (cuts variance &amp; balances PRM)</text></g>
+  <path d="M210,116 L210,126" class="ln mu2" marker-end="url(#pr-a)"/>
+  <g class="pr-3"><rect x="6" y="128" width="408" height="48" rx="8" class="box warn"/>
+    <text x="18" y="147" class="sm warn" style="font-weight:700">3 · Online BCE update on π_φ using r_o ∈ {0,1}</text>
+    <text x="18" y="165" class="sm">β = 0.05 · online refresh blocks PRM hacking</text></g>
+  <path d="M210,178 L210,188" class="ln good" marker-end="url(#pr-a)"/>
+  <g class="pr-4"><rect x="6" y="190" width="408" height="50" rx="8" class="box good"/>
+    <text x="18" y="209" class="sm good" style="font-weight:700">4 · Token r_φ(y_t) + r_o separate RLOO → update π_θ</text>
+    <text x="18" y="228" class="sm">PPO-Clip update, single forward pass suffices (next)</text></g>
 </svg></figure>
-</div>
-</div>
+
+**Sequence-level BCE loss for online implicit PRM:**
+
+$$\mathcal{L}_{\mathrm{CE}}(\phi) = -\mathbb{E}\Big[r_o\log\sigma\!\big(r_\phi(\mathbf{y})\big) + (1-r_o)\log\!\big(1-\sigma(r_\phi(\mathbf{y}))\big)\Big]$$
+:::
+:::
 
 ---
 id: k3-prime-2
@@ -14672,30 +14674,29 @@ id: vine-tree
 id: k3-prime-1
 ## 5 · 信用分配 (5)
 <div class="sfoot"><div class="cite">Cui et al. (2025). PRIME, arXiv 2502.01456, Sec. 3.1 · Yuan et al. (2024). Free Process Rewards without Process Labels, arXiv 2412.01981</div></div>
-<style>#sl-k3-prime-1 .katex-display{margin:.22em 0;font-size:.86em}#sl-k3-prime-1 .der-box{font-size:.73em;line-height:1.35}</style>
+<style>#sl-k3-prime-1 .cols{grid-template-columns:1.35fr 1fr;gap:1.1em}#sl-k3-prime-1 p{font-size:.76em;line-height:1.36;margin:.18em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.86em}</style>
 
-**核心问题：为什么只给整句 $0/1$ 对错标签，就能自动拆出每个 token 的过程奖励？**
+**核心推导：为什么只给整句 $0/1$ 对错标签，就能免费拆出每个 token 的过程奖励？**
 
-<div style="display:grid;grid-template-columns:1.32fr 1fr;gap:.8em;align-items:start;margin-top:.2em">
-<div class="der-box">
-<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .62em;margin-bottom:.34em">
-  <b style="color:#4f6d8f">① 从 KL 正则最优策略反解整句奖励（同 DPO）</b><br>
-  最大化 𝔼[<i>r</i>(<b>y</b>)] − β·KL(π ‖ π<sub>ref</sub>) 的闭式最优策略为 π*(<b>y</b>|<b>x</b>) ∝ π<sub>ref</sub>(<b>y</b>|<b>x</b>)·exp(<i>r</i>(<b>y</b>)/β)，两边取对数反解：
-  <div style="text-align:center;margin:.18em 0;font-weight:600;color:#21352a"><i>r</i>(<b>y</b>) = β log [π*(<b>y</b>|<b>x</b>) / π<sub>ref</sub>(<b>y</b>|<b>x</b>)] + β log <i>Z</i>(<b>x</b>)</div>
-  用可训 LM π<sub>φ</sub> 替代未知 π*，即得<b>隐式奖励模型</b> <i>r</i><sub>φ</sub>(<b>y</b>) = β log [π<sub>φ</sub>(<b>y</b>)/π<sub>ref</sub>(<b>y</b>)]（无需外接标量头）。
-</div>
-<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.38em .62em;margin-bottom:.34em">
-  <b style="color:#39744c">② 自回归链式法则：连乘直接变逐 Token 求和</b><br>
-  由 π(<b>y</b>|<b>x</b>) = ∏<sub><i>t</i></sub> π(<i>y<sub>t</sub></i>|<b>x</b>, <b>y</b><sub>&lt;<i>t</i></sub>)，取对数后整句奖励天然拆成逐 token 之和：
-  <div style="text-align:center;margin:.18em 0;font-weight:600;color:#21352a"><i>r</i><sub>φ</sub>(<b>y</b>) = ∑<sub><i>t</i>=1..<i>T</i></sub> <u>β log [π<sub>φ</sub>(<i>y<sub>t</sub></i>|<b>y</b><sub>&lt;<i>t</i></sub>) / π<sub>ref</sub>(<i>y<sub>t</sub></i>|<b>y</b><sub>&lt;<i>t</i></sub>)]</u><sub>&nbsp;<i>r</i><sub>φ</sub>(<i>y<sub>t</sub></i>)</sub></div>
-</div>
-<div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #21352a;border-radius:6px;padding:.38em .62em">
-  <b style="color:#21352a">③ 为何 <i>r</i><sub>φ</sub>(<i>y<sub>t</sub></i>) 真代表该步贡献？（Soft Bellman 等价）</b><br>
-  在最大熵 RL 下，最优 token 策略满足 β log(π*/π<sub>ref</sub>) = <i>Q</i>*(<b>y</b><sub>&lt;<i>t</i></sub>, <i>y<sub>t</sub></i>) − <i>V</i>*(<b>y</b><sub>&lt;<i>t</i></sub>) = <i>V</i>*(<b>y</b><sub>≤<i>t</i></sub>) − <i>V</i>*(<b>y</b><sub>&lt;<i>t</i></sub>)。<br>
-  → <b>直觉：</b>用终局 0/1 BCE 训好 π<sub>φ</sub> 后，关键转折 token 会被 π<sub>φ</sub> 赋高概率（<i>r</i><sub>φ</sub>&gt;0），算错的 token 概率骤降（<i>r</i><sub>φ</sub>&lt;0），<b>免人工标步骤、免切分步骤</b>。
-</div>
-</div>
-<div>
+::: columns
+::: col
+**① 从 KL 最优策略反解整句奖励（与 DPO 同源）：**
+
+$$\max_{\pi}\,\mathbb{E}[r(\mathbf{y})] - \beta D_{\mathrm{KL}}(\pi\|\pi_{\mathrm{ref}}) \implies r(\mathbf{y}) = \beta\log\frac{\pi^*(\mathbf{y}\mid\mathbf{x})}{\pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})} + \beta\log Z(\mathbf{x})$$
+
+用待训语言模型 $\pi_\phi$ 替代未知的 $\pi^*$（忽略仅依赖 $\mathbf{x}$ 的常数 $\beta\log Z(\mathbf{x})$），即可直接把整句奖励写成 $r_\phi(\mathbf{y})=\beta\log\frac{\pi_\phi(\mathbf{y}\mid\mathbf{x})}{\pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})}$，无需外接标量头。
+
+**② 自回归链式法则：整句连乘变逐 token 求和：**
+
+$$r_\phi(\mathbf{y}) = \beta\log\prod_{t=1}^{T}\frac{\pi_\phi(y_t\mid\mathbf{x},\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{x},\mathbf{y}_{<t})} = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{x},\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{x},\mathbf{y}_{<t})}}_{r_\phi(y_t)}$$
+
+**③ Soft Bellman 等价：为什么单项 $r_\phi(y_t)$ 就是该步贡献？**
+
+$$\beta\log\frac{\pi^*(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})} = Q^*(\mathbf{y}_{<t},y_t) - V^*(\mathbf{y}_{<t}) = V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{<t})$$
+
+用终局 $0/1$ 训好 $\pi_\phi$ 后，把题拉回正轨的 token 满足 $\pi_\phi\!\gg\!\pi_{\mathrm{ref}}$（$r_\phi\!>\!0$），算错的 token 概率骤降（$r_\phi\!<\!0$），免标步骤、免切步。
+:::
+::: col
 <style>
 @keyframes pr-step{0%,22%{filter:drop-shadow(0 0 5px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.82}}
 #sl-k3-prime-1 .pr-1{animation:pr-step 8s infinite 0s}
@@ -14703,26 +14704,29 @@ id: k3-prime-1
 #sl-k3-prime-1 .pr-3{animation:pr-step 8s infinite 4s}
 #sl-k3-prime-1 .pr-4{animation:pr-step 8s infinite 6s}
 </style>
-<figure class="dg" style="margin:0"><svg viewBox="0 0 430 284" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <g class="pr-1"><rect x="6" y="4" width="418" height="54" rx="8" class="box accent"/>
-    <text x="18" y="25" class="sm accent" style="font-weight:700">1 · 同源初始化（省去离线 PRM 预训练）</text>
-    <text x="18" y="45" class="sm">π_θ, π_φ, π_ref 全部直接从 π_SFT 启动</text></g>
-  <path d="M215,60 L215,72" class="ln mu2" marker-end="url(#pr-a)"/>
-  <g class="pr-2"><rect x="6" y="74" width="418" height="54" rx="8" class="box"/>
-    <text x="18" y="95" class="sm" style="font-weight:700">2 · 采样 K 条 + 在线准确率过滤</text>
-    <text x="18" y="115" class="sm">只留中等难度题：稳住 RL 方差与 PRM 正负均衡</text></g>
-  <path d="M215,130 L215,142" class="ln mu2" marker-end="url(#pr-a)"/>
-  <g class="pr-3"><rect x="6" y="144" width="418" height="60" rx="8" class="box warn"/>
-    <text x="18" y="165" class="sm warn" style="font-weight:700">3 · 用终局 r_o ∈ {0,1} 在线 BCE 刷新 π_φ</text>
-    <text x="18" y="185" class="sm">L_CE = −𝔼[r_o log σ(r_φ(y)) + (1−r_o) log(1−σ(r_φ(y)))]</text>
-    <text x="18" y="200" class="sm mu">β = 0.05 · 在线校准防策略钻离线 PRM 空子</text></g>
-  <path d="M215,206 L215,218" class="ln good" marker-end="url(#pr-a)"/>
-  <g class="pr-4"><rect x="6" y="220" width="418" height="58" rx="8" class="box good"/>
-    <text x="18" y="241" class="sm good" style="font-weight:700">4 · 拆出 r_φ(y_t) + r_o 分离 RLOO → 更新 π_θ</text>
-    <text x="18" y="261" class="sm">PPO-Clip 更新策略，每步仅需单次前向（下一页）</text></g>
+<figure class="dg" style="margin:0"><svg viewBox="0 0 420 246" xmlns="http://www.w3.org/2000/svg" style="max-height:38cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <g class="pr-1"><rect x="6" y="4" width="408" height="48" rx="8" class="box accent"/>
+    <text x="18" y="23" class="sm accent" style="font-weight:700">1 · 同源初始化（省去离线 PRM 预训练）</text>
+    <text x="18" y="41" class="sm">π_θ, π_φ, π_ref 全部直接从 π_SFT 启动</text></g>
+  <path d="M210,54 L210,64" class="ln mu2" marker-end="url(#pr-a)"/>
+  <g class="pr-2"><rect x="6" y="66" width="408" height="48" rx="8" class="box"/>
+    <text x="18" y="85" class="sm" style="font-weight:700">2 · 采样 K 条 + 在线准确率过滤</text>
+    <text x="18" y="103" class="sm">只留中等难度题：降 RL 方差 + 保 PRM 均衡</text></g>
+  <path d="M210,116 L210,126" class="ln mu2" marker-end="url(#pr-a)"/>
+  <g class="pr-3"><rect x="6" y="128" width="408" height="48" rx="8" class="box warn"/>
+    <text x="18" y="147" class="sm warn" style="font-weight:700">3 · 用终局 r_o ∈ {0,1} 在线 BCE 刷新 π_φ</text>
+    <text x="18" y="165" class="sm">β = 0.05 · 在线校准防策略钻离线 PRM 空子</text></g>
+  <path d="M210,178 L210,188" class="ln good" marker-end="url(#pr-a)"/>
+  <g class="pr-4"><rect x="6" y="190" width="408" height="50" rx="8" class="box good"/>
+    <text x="18" y="209" class="sm good" style="font-weight:700">4 · 拆出 r_φ(y_t) + r_o 分离 RLOO → 更新 π_θ</text>
+    <text x="18" y="228" class="sm">PPO-Clip 更新策略，每步仅需单次前向（下一页）</text></g>
 </svg></figure>
-</div>
-</div>
+
+**在线更新隐式 PRM 的整句 BCE 损失：**
+
+$$\mathcal{L}_{\mathrm{CE}}(\phi) = -\mathbb{E}\Big[r_o\log\sigma\!\big(r_\phi(\mathbf{y})\big) + (1-r_o)\log\!\big(1-\sigma(r_\phi(\mathbf{y}))\big)\Big]$$
+:::
+:::
 
 ---
 id: k3-prime-2
