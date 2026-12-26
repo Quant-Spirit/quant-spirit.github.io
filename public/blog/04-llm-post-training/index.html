@@ -7066,6 +7066,18 @@ id: k3-glm
 | Parallel OPD in slime | Merges more than ten expert models in about two days |
 | Anti-hack guard | Rule filter and LLM judge block flagged calls with dummy output |
 
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #39744c;border-radius:6px;padding:.48em .72em">
+    <b style="color:#39744c">Reported gains (GLM-5.2 vs 5.1)</b><br>Terminal-Bench 2.1: <b>63.5 → 81.0</b><br>SWE-bench Pro: <b>58.4 → 62.1</b>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.48em .72em">
+    <b style="color:#4f6d8f">Why drop GRPO</b><br>Context compaction splits trajectories into uneven counts &amp; lengths—breaking group baselines → switch to single-rollout PPO + token loss.
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.48em .72em">
+    <b style="color:#b5452c">Why dummy output, not drop</b><br>Blocking test-file reads with dummy output <b>keeps the rollout running</b>, avoiding training instability (same guard at eval).
+  </div>
+</div>
+
 
 ---
 ## 6b · Long-horizon agents (2)
@@ -7078,6 +7090,15 @@ id: k3-glm
 | Async turn variance | Early traces queue for the slowest member, adding staleness | Trains each trace as soon as it finishes |
 | Single-trace tasks | No group baseline when online or non-resettable | Critic supplies the baseline |
 | Context compaction | Different segment counts and summaries per trace | Critic values each segment from its summary |
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.45em 0 0;font-size:.74em;line-height:1.42">
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.48em .75em">
+    <b style="color:#b5452c">Double staleness in async GRPO</b>: a group must wait for its slowest trace before scoring, so early traces turn further off-policy while weights move on—on top of async trainer lag.
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.48em .75em">
+    <b style="color:#4f6d8f">The old requirement SAO brings back</b>: at 1 rollout per prompt there is no group mean—<b>the critic must be accurate enough</b> for single-sample advantages to beat noisy group baselines.
+  </div>
+</div>
 
 
 ---
@@ -7149,6 +7170,15 @@ id: k3-glm
 | Freeze attention, train MoE only | Attention drove large critic grad norms | 97.3 / 74.8 → 90.6 / 74.5 |
 | More value pretraining data | Cold critic bottlenecks early training | not ablated |
 | $\lambda=1$ critic, length-adaptive policy | VAPO split ($\alpha=1.5$) | taken from VAPO |
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.45em 0 0;font-size:.74em;line-height:1.42">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.48em .75em">
+    <b style="color:#4f6d8f">Key hyperparameters (SAO Sec. 3.2 / 4.1)</b>: policy lr = <code>1e-6</code>, critic lr = <code>5e-6</code> (10-step warm-up); batch = <code>128</code> prompts × 1 rollout, up to <b>128K tokens</b> (vs. VAPO: critic lr = 2× actor + 50-step warm-up).
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.48em .75em">
+    <b style="color:#b5452c">Why freeze attention</b>: unfrozen attention caused huge critic gradient norms. Removing the freeze drops AIME25 by 6.7 pts but BeyondAIME by only 0.3—its main win is <b>training stability</b>.
+  </div>
+</div>
 
 
 ---
@@ -7338,6 +7368,17 @@ id: k3-h
 | Raw log-probs | taken before temperature and top-k/top-p | `processed_logprobs`, `return-tokens-as-token-ids` |
 | Tool output in loss | model learns to predict environment | role loss mask: 1 on model tokens only |
 | Black-box harness | trainer lacks token data | proxy logs prompt/completion ids, log-probs, mask |
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.48em .75em">
+    <b style="color:#39744c">4 required <code>TrainingTrace</code> fields (TRL OpenEnv)</b><br>
+    <code>prompt_token_ids</code> · <code>completion_token_ids</code> · <code>per_token_logps</code> (post-sampling) · <code>loss_mask</code> (1 on model tokens only).
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.48em .75em">
+    <b style="color:#4f6d8f">Production flags</b><br>
+    <b>GLM-5 TITO gateway</b> / <b>Kimi K2.5 LLM Gateway</b> forward raw token IDs; in vLLM pass <code>--logprobs-mode processed_logprobs</code> and <code>--return-tokens-as-token-ids</code>.
+  </div>
+</div>
 
 
 ---
@@ -7948,6 +7989,23 @@ id: infra-sum
 - Move weights with a plan that sends each rank only what it needs.
 :::
 :::
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.55em;margin:.55em 0 0;font-size:.72em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.45em .65em">
+    <b style="color:#4f6d8f">1 · Rollout share</b><br>Typically 60–80% of step time; bottlenecked by long-tail KV and concurrency.
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.45em .65em">
+    <b style="color:#b5452c">2 · Staleness cap η</b><br>Always bound version lag; drop expired traces or use AReaL / M2PO.
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.45em .65em">
+    <b style="color:#39744c">3 · KL(infer ‖ train)</b><br>Track every step; spikes usually flag kernel, precision, or routing bugs.
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.45em .65em">
+    <b style="color:#986c34">4 · Weight-sync time</b><br>Use bucketed NCCL broadcast (slime ~1GB/bucket) to minimize idle gaps.
+  </div>
+</div>
+
+<p style="font-size:.72em;color:#4f6d8f;margin:.3em 0 0">Deep-dive interview cards: <a href="#sl-iv-17">Async &amp; staleness</a> · <a href="#sl-iv-20">Memory &amp; FP8/INT8</a> · <a href="#sl-iv-21">Partial rollout</a> · <a href="#sl-iv-23">veRL / slime / AReaL</a></p>
 ---
 id: iv-17
 ## Interview: async RL systems & handling staleness
@@ -14862,6 +14920,18 @@ id: k3-glm
 | 在 slime 中并行做 OPD | 大约两天合并十多个专家模型 |
 | 防作弊拦截 | 规则过滤器与 LLM 裁判拦截被标记的调用并返回虚设输出 |
 
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #39744c;border-radius:6px;padding:.48em .72em">
+    <b style="color:#39744c">报告收益（GLM-5.2 vs 5.1）</b><br>Terminal-Bench 2.1：<b>63.5 → 81.0</b><br>SWE-bench Pro：<b>58.4 → 62.1</b>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.48em .72em">
+    <b style="color:#4f6d8f">为何弃用 GRPO</b><br>上下文压缩把长轨迹切成数量、长度都不同的子轨迹，无法共用组基线 → 改用单条 PPO + token 级 loss。
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.48em .72em">
+    <b style="color:#b5452c">防作弊为何不直接丢轨迹</b><br>拦截读取隐藏测试/参考答案的调用，返回<b>虚设输出让 rollout 继续</b>，避免训练不稳定（评测期同规则）。
+  </div>
+</div>
+
 
 ---
 ## 6b · 长程智能体 (2)
@@ -14874,6 +14944,15 @@ id: k3-glm
 | 异步轮数差异 | 靠前完成的轨迹在队列里等待最慢的一条，增加了陈旧度 | 每条轨迹完成后立即训练 |
 | 单轨迹任务 | 在线或无法重置时不存在组基线 | 由 critic 提供基线 |
 | 上下文压缩 | 每条轨迹的片段数和摘要都不同 | critic 根据摘要为每个片段估值 |
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.45em 0 0;font-size:.74em;line-height:1.42">
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.48em .75em">
+    <b style="color:#b5452c">异步长尾的双重陈旧</b>：GRPO 必须等组内最慢一条完成才能打分，先完成的轨迹在队列里空等期间，权重已继续更新——在异步训练器原有滞后之上再叠一层 off-policy 漂移。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.48em .75em">
+    <b style="color:#4f6d8f">SAO 带回的老要求</b>：每条 prompt 只采 1 次 rollout 时，没有组均值兜底——<b>Critic 必须足够准</b>，才能让单样本优势的噪声低于组均值（见后页四处 Critic 修复）。
+  </div>
+</div>
 
 
 ---
@@ -14947,6 +15026,15 @@ id: k3-glm
 | 冻结 attention，只训练 MoE | attention 导致 critic 梯度范数过大 | 97.3 / 74.8 → 90.6 / 74.5 |
 | 为价值预训练提供更多数据 | 冷启动的 critic 制约早期训练 | 未做消融 |
 | critic 取 $\lambda=1$，policy 取长度自适应 | 沿用 VAPO 的拆分（$\alpha=1.5$） | 取自 VAPO |
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.45em 0 0;font-size:.74em;line-height:1.42">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.48em .75em">
+    <b style="color:#4f6d8f">关键超参（SAO Sec. 3.2 / 4.1）</b>：policy lr = <code>1e-6</code>，critic lr = <code>5e-6</code>（10 步 warm-up）；batch = <code>128</code> 个 prompt × 1 rollout，最长 <b>128K token</b>（对比 VAPO：critic lr = 2× actor + 50 步热身）。
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.48em .75em">
+    <b style="color:#b5452c">冻结 attention 的真正意义</b>：不冻结时 critic 梯度范数远大于 policy 且主要来自 attention 层；消融在 AIME25 掉 6.7 分、BeyondAIME 仅掉 0.3 分——核心价值在<b>训练稳定性</b>。
+  </div>
+</div>
 
 
 ---
@@ -15136,6 +15224,17 @@ id: k3-h
 | 原始 log-prob | 在 temperature 和 top-k/top-p 之前取的 | `processed_logprobs`、`return-tokens-as-token-ids` |
 | 工具输出进入损失 | 模型学会预测环境 | 按角色设置 loss mask：只有模型 token 为 1 |
 | 黑盒 harness | 训练器缺少 token 数据 | proxy 记录 prompt/completion id、log-prob、mask |
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.48em .75em">
+    <b style="color:#39744c">标准 <code>TrainingTrace</code> 必备 4 字段（TRL OpenEnv）</b><br>
+    <code>prompt_token_ids</code> · <code>completion_token_ids</code> · <code>per_token_logps</code>（采样后）· <code>loss_mask</code>（仅模型生成 token = 1）。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.48em .75em">
+    <b style="color:#4f6d8f">工业实现要点</b><br>
+    <b>GLM-5 TITO 网关</b> / <b>Kimi K2.5 LLM Gateway</b> 原样透传 token ID；vLLM 需显式加 <code>--logprobs-mode processed_logprobs</code> 与 <code>--return-tokens-as-token-ids</code>。
+  </div>
+</div>
 
 
 ---
@@ -15751,6 +15850,23 @@ id: infra-sum
 - 按规划传输权重，只向每个 rank 发送其所需的部分。
 :::
 :::
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.55em;margin:.55em 0 0;font-size:.72em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.45em .65em">
+    <b style="color:#4f6d8f">① Rollout 占比</b><br>常占单步耗时的 60–80%；瓶颈在长尾 KV 与并发度。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.45em .65em">
+    <b style="color:#b5452c">② 陈旧度上限 η</b><br>异步必须设最大版本差，超限丢弃或切 AReaL / M2PO。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.45em .65em">
+    <b style="color:#39744c">③ KL(infer ‖ train)</b><br>常驻监控曲线；飙升先查 kernel / 精度 / 路由 Bug。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.45em .65em">
+    <b style="color:#986c34">④ 权重同步耗时</b><br>分桶 NCCL 热广播（slime 约 1GB/bucket）压死时间。
+  </div>
+</div>
+
+<p style="font-size:.72em;color:#4f6d8f;margin:.3em 0 0">后续面试题卡细讲：<a href="#sl-iv-17">异步系统与陈旧度</a> · <a href="#sl-iv-20">显存与 FP8/INT8</a> · <a href="#sl-iv-21">Partial Rollout</a> · <a href="#sl-iv-23">veRL / slime / AReaL 选型</a></p>
 ---
 id: iv-17
 ## 面试题：异步 RL 后训练系统设计与陈旧度治理
