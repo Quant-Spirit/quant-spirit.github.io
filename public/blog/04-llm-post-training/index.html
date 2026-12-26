@@ -6740,17 +6740,19 @@ id: vine-tree
 id: k3-prime-1
 ## 5 · Credit assignment (5)
 <div class="sfoot"><div class="cite">Cui et al. (2025). PRIME, arXiv 2502.01456, Sec. 3.1 · Yuan et al. (2024). Free Process Rewards without Process Labels, arXiv 2412.01981</div></div>
-<style>#sl-k3-prime-1 .cols{grid-template-columns:1.25fr 1fr;gap:1.15em}#sl-k3-prime-1 p,#sl-k3-prime-1 li{font-size:.8em;line-height:1.42}#sl-k3-prime-1 .katex-display{margin:.25em 0 .35em;font-size:.92em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.75em 1.15em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.79em;line-height:1.42;margin:.24em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.26em 0 .34em;font-size:.92em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:4%;right:4%;top:13%;bottom:9%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
+<style>#sl-k3-prime-1 .cols{grid-template-columns:1.3fr 1fr;gap:1.1em}#sl-k3-prime-1 p,#sl-k3-prime-1 li{font-size:.77em;line-height:1.38;margin:.16em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.88em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.7em 1.1em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.77em;line-height:1.4;margin:.22em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.22em 0 .3em;font-size:.88em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:3.5%;right:3.5%;top:12%;bottom:8%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
 
-**PRIME in one idea: train on final $0/1$ outcomes only, and read per-token credit straight off the model's log-ratio.**
+**PRIME intuition: compare an online helper LM $\pi_\phi$ against the frozen $\pi_{\mathrm{ref}}$ to read off whether each token helped or hurt.**
 
 ::: columns
 ::: col
-$$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)}$$
+$$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)},\qquad \sigma\!\big(r_\phi(\mathbf{y})\big) \xrightarrow{\text{BCE}} r_o\in\{0,1\}$$
 
-- **1 · Product becomes sum:** A sequence probability is a product of token probabilities; taking logs splits the sequence log-ratio into a sum of token scores $r_\phi(y_t)$—no scalar head, no manual step-splitting rules.
-- **2 · Outcome-only BCE:** Update $\pi_\phi$ with final $r_o\in\{0,1\}$ labels—push up the sum $r_\phi(\mathbf{y})$ for right answers and down for wrong ones, zero step annotations.
-- **3 · Key steps stand out (press `→` for derivation):** Once trained, decisive correct tokens get $\pi_\phi\!\gg\!\pi_{\mathrm{ref}}$ ($r_\phi>0$), while mistakes drop sharply ($r_\phi<0$).
+- **How to read $r_\phi(y_t)$ in one line:** how much more (or less) the outcome-trained model likes token $y_t$ than the frozen reference—
+  - Decisive right step: $\pi_\phi \gg \pi_{\mathrm{ref}}$ → ratio $>1$ → **$r_\phi(y_t)>0$**;
+  - Mistake token: $\pi_\phi$ predicts failure, probability drops → **$r_\phi(y_t)<0$**;
+  - Neutral filler ("so", "therefore"): similar probs → **$r_\phi(y_t)\approx 0$**.
+- **Why outcome-only $0/1$ labels suffice:** summing token scores gives sequence score $r_\phi(\mathbf{y})$; logistic BCE pushes up right answers and pulls down wrong ones, concentrating credit on decisive tokens (press `→` for Soft Bellman overlay).
 :::
 ::: col
 <style>
@@ -6782,17 +6784,19 @@ $$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid
 
 <div class="pr-ov" data-ov="2-">
 
-**Why does a single term $r_\phi(y_t)$ measure step credit? (Short Soft Bellman Derivation)**
+**Overlay · Why does a single term $r_\phi(y_t)$ equal "how much this token raised the win rate"?**
 
-**1 · Balancing future value vs. staying near $\pi_{\mathrm{ref}}$:** At token $t$, the KL-regularized optimal policy $\pi^*$ satisfies (same math as DPO):
+In plain words: $V^*(\mathbf{y}_{<t})$ = **expected value (win probability) from the current prefix**; $Q^*(\mathbf{y}_{<t}, y_t)$ = **expected value right after writing token $y_t$**.
+
+**1 · Single-step KL optimal policy (same math as DPO):** Picking token $y_t$ trades off future value $Q^*$ against staying near $\pi_{\mathrm{ref}}$, giving:
 
 $$\beta\log\frac{\pi^*(y_t\mid \mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid \mathbf{y}_{<t})} = Q^*(\mathbf{y}_{<t}, y_t) - V^*(\mathbf{y}_{<t})$$
 
-**2 · Zero intermediate reward ($r_t=0$):** Appending $y_t$ deterministically reaches prefix $\mathbf{y}_{\le t}$, so $Q^*(\mathbf{y}_{<t}, y_t) = V^*(\mathbf{y}_{\le t})$. The term simplifies to the **exact value jump caused by token $y_t$**:
+**2 · Zero intermediate reward ($r_t=0$):** Appending $y_t$ deterministically forms prefix $\mathbf{y}_{\le t}$, so $Q^*(\mathbf{y}_{<t}, y_t) = V^*(\mathbf{y}_{\le t})$ and the term becomes:
 
 $$r_\phi(y_t) \;\approx\; V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{<t})$$
 
-**3 · Telescoping check:** Summing over $t=1\dots T$ cancels every intermediate $V^*$, leaving $r(\mathbf{y}) - V^*(\mathbf{x})$. So fitting the sum $r_\phi(\mathbf{y})$ to binary outcomes makes each token term track its true step contribution.
+**3 · Link back to VinePPO:** This has the **exact same meaning** as VinePPO's $A=\hat{V}(s_{t+1})-\hat{V}(s_t)$ (the value jump of one step), and summing $t=1\dots T$ telescopes back to $r(\mathbf{y})-V^*(\mathbf{x})$—except PRIME estimates it implicitly with $\pi_\phi$ instead of branching $K$ rollouts at every step!
 
 </div>
 
@@ -14676,17 +14680,19 @@ id: vine-tree
 id: k3-prime-1
 ## 5 · 信用分配 (5)
 <div class="sfoot"><div class="cite">Cui et al. (2025). PRIME, arXiv 2502.01456, Sec. 3.1 · Yuan et al. (2024). Free Process Rewards without Process Labels, arXiv 2412.01981</div></div>
-<style>#sl-k3-prime-1 .cols{grid-template-columns:1.25fr 1fr;gap:1.15em}#sl-k3-prime-1 p,#sl-k3-prime-1 li{font-size:.8em;line-height:1.42}#sl-k3-prime-1 .katex-display{margin:.25em 0 .35em;font-size:.92em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.75em 1.15em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.79em;line-height:1.42;margin:.24em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.26em 0 .34em;font-size:.92em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:4%;right:4%;top:13%;bottom:9%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
+<style>#sl-k3-prime-1 .cols{grid-template-columns:1.3fr 1fr;gap:1.1em}#sl-k3-prime-1 p,#sl-k3-prime-1 li{font-size:.77em;line-height:1.38;margin:.16em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.88em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.7em 1.1em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.77em;line-height:1.4;margin:.22em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.22em 0 .3em;font-size:.88em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:3.5%;right:3.5%;top:12%;bottom:8%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
 
-**PRIME 核心想法：只给最终答案 $0/1$ 对错，用模型自己的概率比免费拆出每个 token 的打分。**
+**PRIME 的直觉：用一个边训边改的辅助模型 $\pi_\phi$，对比冻结初始模型 $\pi_{\mathrm{ref}}$，直接读出每个 token 是“帮倒忙”还是“立大功”。**
 
 ::: columns
 ::: col
-$$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)}$$
+$$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)},\qquad \sigma\!\big(r_\phi(\mathbf{y})\big) \xrightarrow{\text{BCE}} r_o\in\{0,1\}$$
 
-- **① 连乘变相加：** 语言模型生成整句的概率是每个 token 概率连乘，取对数后自然拆成逐 token 之和 $r_\phi(y_t)$，无需外接打分头，也无需手写规则切分步骤。
-- **② 训练只看终局对错：** 用最终答案 $r_o\in\{0,1\}$ 做二分类（BCE）更新 $\pi_\phi$——答对就推高整句和 $r_\phi(\mathbf{y})$，答错就压低，完全免去人工标步骤。
-- **③ 自动揪出关键步（按 `→` 看叠加推导）：** 训好后，把题拉向正确答案的 token 会被 $\pi_\phi$ 赋远高于 $\pi_{\mathrm{ref}}$ 的概率（$r_\phi>0$），算错的 token 概率骤降（$r_\phi<0$）。
+- **怎么读 $r_\phi(y_t)$（一句话）：** 就是「学会区分对错后，模型对这个词的偏好涨了多少」——
+  - 关键正确步：$\pi_\phi$ 概率远高于 $\pi_{\mathrm{ref}}$ → 比值 $>1$ → **$r_\phi(y_t)>0$**；
+  - 算错的一步：$\pi_\phi$ 觉得“这样写会答错”，概率骤降 → **$r_\phi(y_t)<0$**；
+  - 无关虚词（“所以”“因此”）：两模型概率相近 → **$r_\phi(y_t)\approx 0$**。
+- **为什么只标终局对错就能训？** 所有 token 分数相加就是整句总分 $r_\phi(\mathbf{y})$，拿去拟合最终对错 $r_o$（答对推高总分、答错压低总分），梯度会自动把正负分集中到决定成败的关键步上（按 `→` 看 Soft Bellman 叠加推导）。
 :::
 ::: col
 <style>
@@ -14718,17 +14724,19 @@ $$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid
 
 <div class="pr-ov" data-ov="2-">
 
-**为什么单项 $r_\phi(y_t)$ 恰好代表这一步的贡献？（Soft Bellman 简化推导）**
+**叠加推导 · 为什么单项 $r_\phi(y_t)$ 正好等于「这一步让胜率涨了多少」？**
 
-**① 每步权衡「未来价值」与「别偏离参考模型」：** 生成第 $t$ 个 token 时，带 KL 惩罚的最优策略 $\pi^*$ 满足（与 DPO 同源）：
+先把两个符号翻译成人话：$V^*(\mathbf{y}_{<t})$ = **写到当前前缀时，最终答对的期望价值（胜率）**；$Q^*(\mathbf{y}_{<t}, y_t)$ = **多写下 token $y_t$ 之后的期望价值**。
+
+**① 单步 KL 最优策略（与 DPO 同源）：** 生成第 $t$ 个词时，最优策略既想选高价值 $Q^*$ 的词，又不想离参考模型 $\pi_{\mathrm{ref}}$ 太远，解出来恰好是：
 
 $$\beta\log\frac{\pi^*(y_t\mid \mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid \mathbf{y}_{<t})} = Q^*(\mathbf{y}_{<t}, y_t) - V^*(\mathbf{y}_{<t})$$
 
-**② 中间步外部奖励为 $0$：** 拼上 $y_t$ 直接进入新前缀 $\mathbf{y}_{\le t}$，所以 $Q^*(\mathbf{y}_{<t}, y_t) = V^*(\mathbf{y}_{\le t})$。代入上式，这一项直接等于**选中 $y_t$ 后未来胜率/价值的跃升**：
+**② 中间步没有外部奖励（$r_t=0$）：** 拼上 $y_t$ 就直接变成新前缀 $\mathbf{y}_{\le t}$，所以 $Q^*(\mathbf{y}_{<t}, y_t) = V^*(\mathbf{y}_{\le t})$，上式直接化简成：
 
 $$r_\phi(y_t) \;\approx\; V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{<t})$$
 
-**③ 首尾相消验算：** 把所有步 $t=1\dots T$ 加起来，中间的 $V^*$ 两两抵消，只剩 $r(\mathbf{y}) - V^*(\mathbf{x})$。因此只用终局对错训好整句和 $r_\phi(\mathbf{y})$，单项 $r_\phi(y_t)$ 天然逼近每一步的真实贡献。
+**③ 和前两页 VinePPO 串联起来：** 物理意义和 VinePPO 里的 $A=\hat{V}(s_{t+1})-\hat{V}(s_t)$ **完全一样**（每步带来的胜率跃升），且把 $t=1\dots T$ 全部相加中间 $V^*$ 首尾相消正好还原 $r(\mathbf{y})-V^*(\mathbf{x})$；区别在于 PRIME 用语言模型 $\pi_\phi$ 隐式算出来，省掉了每步挂 $K$ 条续写！
 
 </div>
 
