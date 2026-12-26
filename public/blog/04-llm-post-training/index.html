@@ -6711,7 +6711,7 @@ id: vine-tree
   <text x="582" y="81" font-size="9.5" fill="#39744c" font-weight="700" text-anchor="middle">r = 1.0</text>
 
   <rect x="26" y="228" width="588" height="32" rx="6" fill="#f1efe9" stroke="#ddd7cb" stroke-width="1"/>
-  <text x="320" y="248" font-size="10.2" fill="#3a4740" text-anchor="middle">Each leaf is an independent full π_θ rollout (no recursive branching) · ✓ = 1, ✗ = 0</text>
+  <text x="320" y="248" font-size="10.2" fill="#3a4740" text-anchor="middle">Advantage A = V̂(s_{t+1}) − V̂(s_t) (e.g. 0.75−0.25=+0.50) · leaves are i.i.d. π_θ rollouts: ✓(1) / ✗(0)</text>
 
   <rect x="642" y="6" width="308" height="266" rx="10" fill="#f7f5f0" stroke="#ddd7cb" stroke-width="1"/>
   <text x="658" y="27" font-size="12" font-weight="700" fill="#21352a">VinePPO vs. classic MCTS</text>
@@ -6737,56 +6737,88 @@ id: vine-tree
 </svg></figure>
 
 ---
+id: k3-prime-1
 ## 5 · Credit assignment (5)
-<div class="sfoot"><div class="cite">Cui et al. (2025). Process Reinforcement through Implicit Rewards (PRIME). arXiv 2502.01456</div></div>
+<div class="sfoot"><div class="cite">Cui et al. (2025). Process Reinforcement through Implicit Rewards (PRIME). arXiv 2502.01456, Sec. 3.1 &amp; 3.3</div></div>
+<style>#sl-k3-prime-1 ol{font-size:.88em;line-height:1.32;margin:.15em 0}#sl-k3-prime-1 .katex-display{margin:.35em 0}</style>
 
-**Step-level human labels are costly, and frozen offline PRMs get hacked.** PRIME trains an online implicit PRM $\pi_\phi$ using *only* binary outcome labels $r_o \in \{0,1\}$ to extract dense token rewards:
+**Step-level human labels are costly, and frozen offline PRMs get hacked.** PRIME trains an online implicit PRM $\pi_\phi$ from *binary outcome labels only*, extracting **per-token** process rewards for free.
 
-<figure class="dg"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="max-height:38cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-<g data-ov="1-">
-  <rect x="14" y="18" width="174" height="84" rx="8" class="box accent"/>
-  <text x="101" y="42" class="sm accent" text-anchor="middle" style="font-weight:700">1 · Policy π_θ rollouts</text>
-  <text x="101" y="64" class="sm" text-anchor="middle">Sample multiple traces</text>
-  <text x="101" y="84" class="sm mu" text-anchor="middle">y = (y₁, …, y_T)</text>
-  <path d="M190,60 L216,60" class="ln mu2" marker-end="url(#pr-a)"/>
-
-  <rect x="220" y="18" width="166" height="84" rx="8" class="box"/>
-  <text x="303" y="42" class="sm" text-anchor="middle" style="font-weight:700">2 · Outcome check</text>
-  <text x="303" y="64" class="sm" text-anchor="middle">Final answer only</text>
-  <text x="303" y="84" class="sm good" text-anchor="middle">r_o ∈ {0, 1}</text>
-  <path d="M388,60 L414,60" class="ln mu2" marker-end="url(#pr-a)"/>
-
-  <rect x="418" y="18" width="236" height="84" rx="8" class="box warn"/>
-  <text x="536" y="42" class="sm warn" text-anchor="middle" style="font-weight:700">3 · Online implicit PRM π_φ</text>
-  <text x="536" y="64" class="sm" text-anchor="middle">Update π_φ via sequence BCE on r_o</text>
-  <text x="536" y="84" class="sm warn" text-anchor="middle">Online refresh prevents PRM hacking</text>
-  <path d="M656,60 L682,60" class="ln good" marker-end="url(#pr-a)"/>
-
-  <rect x="686" y="18" width="260" height="84" rx="8" class="box good"/>
-  <text x="816" y="42" class="sm good" text-anchor="middle" style="font-weight:700">4 · Token reward + RLOO</text>
-  <text x="816" y="64" class="sm" text-anchor="middle">r_φ(y_t) = β log[π_φ(y_t)/π_ref(y_t)]</text>
-  <text x="816" y="84" class="sm good" text-anchor="middle">Combine with r_o → update π_θ</text>
-
-  <path d="M816,104 L816,134 L101,134 L101,105" class="ln accent" stroke-dasharray="5 3" marker-end="url(#pr-a)"/>
-  <text x="458" y="128" class="sm accent" text-anchor="middle" style="font-weight:700">Co-evolving online loop: π_φ stays calibrated on π_θ's latest distribution</text>
-</g>
-<g data-ov="2-">
-  <rect x="14" y="148" width="458" height="64" rx="8" class="box"/>
-  <text x="28" y="170" class="sm accent" style="font-weight:700">How do outcome labels yield per-token credit?</text>
-  <text x="28" y="192" class="sm">Fitting sequence sum r_φ(y)=Σ_t r_φ(y_t) to binary outcomes</text>
-  <text x="28" y="208" class="sm mu">automatically concentrates log-ratio mass on decisive reasoning tokens.</text>
-  <rect x="488" y="148" width="458" height="64" rx="8" class="box warn"/>
-  <text x="502" y="170" class="sm warn" style="font-weight:700">Key ablation: online updates are mandatory</text>
-  <text x="502" y="192" class="sm">Freezing π_φ as an offline PRM leads to rapid over-optimization;</text>
-  <text x="502" y="208" class="sm mu">online updates act as potential-based reward shaping.</text>
-</g>
+::: columns
+::: col
+**Derivation sketch (how an ORM becomes a token PRM):**
+1. **Autoregressive log-ratio decomposition** (from KL-regularized optimal policy, Yuan et al. 2024):
+   $$r_\phi(\mathbf{y})=\beta\log\frac{\pi_\phi(\mathbf{y})}{\pi_{\text{ref}}(\mathbf{y})}=\sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\text{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)}$$
+2. **Prefix value difference:** defining $v_\phi(\mathbf{y}_{\le t})=\sum_{i=1}^t r_\phi(y_i)$ gives $r_\phi(y_t)=v_\phi(\mathbf{y}_{\le t})-v_\phi(\mathbf{y}_{<t})$—no manual step-splitting rules needed (unlike VinePPO).
+3. **Outcome-only online BCE** ($\beta=0.05$):
+   $$\mathcal{L}_{\text{CE}}(\phi)=-\mathbb{E}\big[r_o\log\sigma(r_\phi(\mathbf{y}))+(1-r_o)\log(1-\sigma(r_\phi(\mathbf{y})))\big]$$
+:::
+::: col
+<style>
+@keyframes pr-step{0%,22%{filter:drop-shadow(0 0 5px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.82}}
+#sl-k3-prime-1 .pr-1{animation:pr-step 8s infinite 0s}
+#sl-k3-prime-1 .pr-2{animation:pr-step 8s infinite 2s}
+#sl-k3-prime-1 .pr-3{animation:pr-step 8s infinite 4s}
+#sl-k3-prime-1 .pr-4{animation:pr-step 8s infinite 6s}
+</style>
+<figure class="dg" style="margin:0"><svg viewBox="0 0 460 286" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <g class="pr-1"><rect x="10" y="8" width="440" height="54" rx="8" class="box accent"/>
+    <text x="24" y="29" class="sm accent" style="font-weight:700">1 · Shared init (skip offline PRM pretraining)</text>
+    <text x="24" y="49" class="sm">Init π_θ, π_φ, π_ref directly from π_SFT (zero shift)</text></g>
+  <path d="M230,64 L230,76" class="ln mu2" marker-end="url(#pr-a)"/>
+  <g class="pr-2"><rect x="10" y="78" width="440" height="54" rx="8" class="box"/>
+    <text x="24" y="99" class="sm" style="font-weight:700">2 · Sample K rollouts + Online Accuracy Filter</text>
+    <text x="24" y="119" class="sm">Keep medium-difficulty prompts (cuts variance &amp; balances PRM)</text></g>
+  <path d="M230,134 L230,146" class="ln mu2" marker-end="url(#pr-a)"/>
+  <g class="pr-3"><rect x="10" y="148" width="440" height="54" rx="8" class="box warn"/>
+    <text x="24" y="169" class="sm warn" style="font-weight:700">3 · Online BCE update on Implicit PRM π_φ</text>
+    <text x="24" y="189" class="sm">Refresh π_φ on live rollouts + r_o to block PRM hacking</text></g>
+  <path d="M230,204 L230,216" class="ln good" marker-end="url(#pr-a)"/>
+  <g class="pr-4"><rect x="10" y="218" width="440" height="56" rx="8" class="box good"/>
+    <text x="24" y="239" class="sm good" style="font-weight:700">4 · Token r_φ(y_t) + r_o separate RLOO → update π_θ</text>
+    <text x="24" y="259" class="sm">PPO-Clip update on π_θ (single forward pass suffices)</text></g>
 </svg></figure>
+:::
+:::
 
-$$r_\phi(y_t)=\beta\log\frac{\pi_\phi(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)}\;(\beta=0.05),\qquad \mathcal{L}_\phi=-\mathbb{E}\big[r_o\log\sigma(r_\phi(y))+(1-r_o)\log(1-\sigma(r_\phi(y)))\big]$$
+---
+id: k3-prime-2
+## 5 · Credit assignment (6)
+<div class="sfoot"><div class="cite">Cui et al. (2025). PRIME. arXiv 2502.01456, Sec. 3.2 &amp; Sec. 5 (Table 3, Fig. 5–11)</div></div>
+<style>#sl-k3-prime-2 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-k3-prime-2 td,#sl-k3-prime-2 th{padding:.24em .4em}</style>
+
+**How PRIME turns $r_\phi(y_t)$ into policy gradients:** compute Leave-One-Out (RLOO) baselines **separately** for process and outcome rewards, then sum (prevents scale instability):
+
+$$A^i_t = \underbrace{\sum_{s=t}^{|\mathbf{y}^i|} \gamma^{s-t}\!\left[r_\phi(y^i_s) - \frac{1}{K-1}\sum_{j\neq i} r_\phi(\mathbf{y}^j)\right]}_{\text{RLOO discounted return on implicit process rewards}} \;+\; \underbrace{r_o(\mathbf{y}^i) - \frac{1}{K-1}\sum_{j\neq i} r_o(\mathbf{y}^j)}_{\text{RLOO on outcome rewards}}$$
+
+::: columns
+::: col
+| Method (240 steps, 7-bench avg) | AIME24 | MATH500 | LiveCode | **7-Avg** |
+|---|---:|---:|---:|---:|
+| PPO (separate Critic) | 10.0 | 73.6 | 25.7 | 35.8 |
+| PRIME as Value (baseline only) | 16.7 | 72.6 | 24.6 | 36.6 |
+| GRPO / GRPO + PRIME | 10.0 / 16.7 | 73.2 / 75.0 | 25.8 / 23.9 | 36.1 / **37.8** |
+| RLOO (outcome only) | 20.0 | 73.2 | 26.7 | 36.9 |
+| **RLOO + PRIME (default)** | **20.0** | **78.2** | **27.5** | **41.0** |
+:::
+::: col
+<div style="display:grid;grid-template-columns:1fr;gap:.38em;font-size:.72em;line-height:1.34">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.36em .6em">
+    <b style="color:#39744c">1 · Reward beats Value (41.0 vs. 36.6)</b>: using <i>v</i><sub>φ</sub> as a value baseline only reduces variance; summing <i>r</i><sub>φ</sub> as process rewards delivers true token credit without a critic.
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.36em .6em">
+    <b style="color:#4f6d8f">2 · SFT init beats 500K-pretrained EurusPRM</b>: shared SFT init avoids distribution shift; frozen offline PRMs lose accuracy over training while online PRMs improve.
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.36em .6em">
+    <b style="color:#b5452c">3 · Single-forward &amp; flexible π<sub>ref</sub></b>: single-forward matches double-forward; using π<sub>old</sub> as π<sub>ref</sub> saves a forward pass (~2.5× faster convergence vs outcome-only).
+  </div>
+</div>
+:::
+:::
 
 ---
 id: k3-7b
-## 5 · Credit assignment (6)
+## 5 · Credit assignment (7)
 <div class="sfoot"><div class="cite">Karkar (2026), chinmaykarkar.com/blog/blogger_blog · Cross-chapter synthesis (Chapters 1, 3, 4)</div><div class="bridge">Next: <a href="#sl-k3-6">What changes in multi-turn tool use and long-horizon agents?</a></div></div>
 
 **When credit assignment is the bottleneck on subtle cues with sparse 0/1 rewards, RL can be the wrong tool:**
@@ -14626,7 +14658,7 @@ id: vine-tree
 
   <!-- Note bar inside left panel -->
   <rect x="26" y="228" width="588" height="32" rx="6" fill="#f1efe9" stroke="#ddd7cb" stroke-width="1"/>
-  <text x="320" y="248" font-size="10.2" fill="#3a4740" text-anchor="middle">每个叶子都是独立的 π_θ 完整续写（不再递归分叉）· 终局对则 ✓(1)，错则 ✗(0)</text>
+  <text x="320" y="248" font-size="10.2" fill="#3a4740" text-anchor="middle">优势 A = V̂(s_{t+1}) − V̂(s_t)（如 0.75−0.25=+0.50）· 叶子为独立 π_θ 续写：✓(1) / ✗(0)</text>
 
   <!-- Right Panel: VinePPO vs MCTS -->
   <rect x="642" y="6" width="308" height="266" rx="10" fill="#f7f5f0" stroke="#ddd7cb" stroke-width="1"/>
@@ -14653,56 +14685,87 @@ id: vine-tree
 </svg></figure>
 
 ---
+id: k3-prime-1
 ## 5 · 信用分配 (5)
-<div class="sfoot"><div class="cite">Cui et al. (2025). Process Reinforcement through Implicit Rewards (PRIME). arXiv 2502.01456</div></div>
+<div class="sfoot"><div class="cite">Cui et al. (2025). Process Reinforcement through Implicit Rewards (PRIME). arXiv 2502.01456, Sec. 3.1 &amp; 3.3</div></div>
 
-**人工标注每一步的 PRM 太贵，离线 PRM 又极易被钻空子？** PRIME 仅靠终局 $0/1$ 标签在线训练隐式过程奖励模型 $\pi_\phi$，免费导出逐 token 过程信号：
+**人工标步骤太贵、离线 PRM 又易被钻空子？** PRIME 仅用终局 $0/1$ 标签在线训练隐式 PRM $\pi_\phi$，免费导出**逐 token**过程奖励。
 
-<figure class="dg"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="max-height:38cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-<g data-ov="1-">
-  <rect x="14" y="18" width="174" height="84" rx="8" class="box accent"/>
-  <text x="101" y="42" class="sm accent" text-anchor="middle" style="font-weight:700">1 · 策略 π_θ 采样</text>
-  <text x="101" y="64" class="sm" text-anchor="middle">对每题采多条 rollout</text>
-  <text x="101" y="84" class="sm mu" text-anchor="middle">y = (y₁, …, y_T)</text>
-  <path d="M190,60 L216,60" class="ln mu2" marker-end="url(#pr-a)"/>
-
-  <rect x="220" y="18" width="166" height="84" rx="8" class="box"/>
-  <text x="303" y="42" class="sm" text-anchor="middle" style="font-weight:700">2 · 终局验证器</text>
-  <text x="303" y="64" class="sm" text-anchor="middle">仅需最终答案对错</text>
-  <text x="303" y="84" class="sm good" text-anchor="middle">r_o ∈ {0, 1}</text>
-  <path d="M388,60 L414,60" class="ln mu2" marker-end="url(#pr-a)"/>
-
-  <rect x="418" y="18" width="236" height="84" rx="8" class="box warn"/>
-  <text x="536" y="42" class="sm warn" text-anchor="middle" style="font-weight:700">3 · 在线更新隐式 PRM π_φ</text>
-  <text x="536" y="64" class="sm" text-anchor="middle">用 r_o 算全句 BCE 损失更新 π_φ</text>
-  <text x="536" y="84" class="sm warn" text-anchor="middle">在线刷新防策略钻离线 PRM 空子</text>
-  <path d="M656,60 L682,60" class="ln good" marker-end="url(#pr-a)"/>
-
-  <rect x="686" y="18" width="260" height="84" rx="8" class="box good"/>
-  <text x="816" y="42" class="sm good" text-anchor="middle" style="font-weight:700">4 · 逐 Token 过程奖励 + RLOO</text>
-  <text x="816" y="64" class="sm" text-anchor="middle">r_φ(y_t) = β log[π_φ(y_t)/π_ref(y_t)]</text>
-  <text x="816" y="84" class="sm good" text-anchor="middle">与 r_o 叠加算优势 → 更新 π_θ</text>
-
-  <path d="M816,104 L816,134 L101,134 L101,105" class="ln accent" stroke-dasharray="5 3" marker-end="url(#pr-a)"/>
-  <text x="458" y="128" class="sm accent" text-anchor="middle" style="font-weight:700">双模型同步在线迭代：π_φ 始终在 π_θ 最新分布上校准</text>
-</g>
-<g data-ov="2-">
-  <rect x="14" y="148" width="458" height="64" rx="8" class="box"/>
-  <text x="28" y="170" class="sm accent" style="font-weight:700">为什么只用终局标签就能长出逐 Token 信用？</text>
-  <text x="28" y="192" class="sm">由 DPO/隐式奖励理论，整句对数比和 r_φ(y)=Σ_t r_φ(y_t) 拟合</text>
-  <text x="28" y="208" class="sm mu">终局对错时，梯度自动把正/负分值分配给关键 token。</text>
-  <rect x="488" y="148" width="458" height="64" rx="8" class="box warn"/>
-  <text x="502" y="170" class="sm warn" style="font-weight:700">关键消融结论：在线更新必不可少</text>
-  <text x="502" y="192" class="sm">若冻成离线 PRM，策略会迅速过优化并导致测试掉分；</text>
-  <text x="502" y="208" class="sm mu">在线同步更新下，隐式过程奖励等价于势函数 reward shaping。</text>
-</g>
+::: columns
+::: col
+**数学推导梗概（ORM 如何免费变逐 Token PRM）：**
+1. **整句对数比参数化**（源自 KL 正则最优策略，Yuan et al. 2024）：
+   $$r_\phi(\mathbf{y})=\beta\log\frac{\pi_\phi(\mathbf{y})}{\pi_{\text{ref}}(\mathbf{y})}=\sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\text{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)}$$
+2. **等价前缀价值差分**：记前缀累计分 $v_\phi(\mathbf{y}_{\le t})=\sum_{i=1}^t r_\phi(y_i)$，则 $r_\phi(y_t)=v_\phi(\mathbf{y}_{\le t})-v_\phi(\mathbf{y}_{<t})$，无需像 VinePPO 那样手写规则切分步骤。
+3. **仅靠终局 $0/1$ 在线训练**（$\beta=0.05$）：
+   $$\mathcal{L}_{\text{CE}}(\phi)=-\mathbb{E}\big[r_o\log\sigma(r_\phi(\mathbf{y}))+(1-r_o)\log(1-\sigma(r_\phi(\mathbf{y})))\big]$$
+:::
+::: col
+<style>
+@keyframes pr-step{0%,22%{filter:drop-shadow(0 0 5px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.82}}
+#sl-k3-prime-1 .pr-1{animation:pr-step 8s infinite 0s}
+#sl-k3-prime-1 .pr-2{animation:pr-step 8s infinite 2s}
+#sl-k3-prime-1 .pr-3{animation:pr-step 8s infinite 4s}
+#sl-k3-prime-1 .pr-4{animation:pr-step 8s infinite 6s}
+</style>
+<figure class="dg" style="margin:0"><svg viewBox="0 0 460 286" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <g class="pr-1"><rect x="10" y="8" width="440" height="54" rx="8" class="box accent"/>
+    <text x="24" y="29" class="sm accent" style="font-weight:700">1 · 同源初始化（省去离线 PRM 预训练）</text>
+    <text x="24" y="49" class="sm">π_θ, π_φ, π_ref 全部直接从 π_SFT 启动（零分布偏移）</text></g>
+  <path d="M230,64 L230,76" class="ln mu2" marker-end="url(#pr-a)"/>
+  <g class="pr-2"><rect x="10" y="78" width="440" height="54" rx="8" class="box"/>
+    <text x="24" y="99" class="sm" style="font-weight:700">2 · 采样 K 条 + 在线准确率过滤（Accuracy Filter）</text>
+    <text x="24" y="119" class="sm">只留中等难度题：既降 RL 方差，又保 PRM 正负样本均衡</text></g>
+  <path d="M230,134 L230,146" class="ln mu2" marker-end="url(#pr-a)"/>
+  <g class="pr-3"><rect x="10" y="148" width="440" height="54" rx="8" class="box warn"/>
+    <text x="24" y="169" class="sm warn" style="font-weight:700">3 · 在线 BCE 更新隐式 PRM π_φ</text>
+    <text x="24" y="189" class="sm">用最新 rollout + 终局 r_o 刷新 π_φ，防策略钻离线空子</text></g>
+  <path d="M230,204 L230,216" class="ln good" marker-end="url(#pr-a)"/>
+  <g class="pr-4"><rect x="10" y="218" width="440" height="56" rx="8" class="box good"/>
+    <text x="24" y="239" class="sm good" style="font-weight:700">4 · 逐 Token r_φ(y_t) + r_o 分离 RLOO → 更新 π_θ</text>
+    <text x="24" y="259" class="sm">PPO-Clip 更新策略后进入下一轮（每步仅需单次前向）</text></g>
 </svg></figure>
+:::
+:::
 
-$$r_\phi(y_t)=\beta\log\frac{\pi_\phi(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)}\;(\beta=0.05),\qquad \mathcal{L}_\phi=-\mathbb{E}\big[r_o\log\sigma(r_\phi(y))+(1-r_o)\log(1-\sigma(r_\phi(y)))\big]$$
+---
+id: k3-prime-2
+## 5 · 信用分配 (6)
+<div class="sfoot"><div class="cite">Cui et al. (2025). PRIME. arXiv 2502.01456, Sec. 3.2 &amp; Sec. 5 (Table 3, Fig. 5–11)</div></div>
+<style>#sl-k3-prime-2 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-k3-prime-2 td,#sl-k3-prime-2 th{padding:.24em .4em}</style>
+
+**PRIME 怎么把 $r_\phi(y_t)$ 变成策略梯度？** 过程奖励与结果奖励**分开算留一基线（RLOO）再相加**，避免量纲混算引发数值震荡：
+
+$$A^i_t = \underbrace{\sum_{s=t}^{|\mathbf{y}^i|} \gamma^{s-t}\!\left[r_\phi(y^i_s) - \frac{1}{K-1}\sum_{j\neq i} r_\phi(\mathbf{y}^j)\right]}_{\text{隐式过程奖励的 RLOO 折扣回报}} \;+\; \underbrace{r_o(\mathbf{y}^i) - \frac{1}{K-1}\sum_{j\neq i} r_o(\mathbf{y}^j)}_{\text{终局结果奖励的 RLOO}}$$
+
+::: columns
+::: col
+| 方法（240 步，7 基准均值） | AIME24 | MATH500 | LiveCode | **7 项均值** |
+|---|---:|---:|---:|---:|
+| PPO（独立 Critic） | 10.0 | 73.6 | 25.7 | 35.8 |
+| PRIME 当 Value（仅作基线） | 16.7 | 72.6 | 24.6 | 36.6 |
+| GRPO / GRPO + PRIME | 10.0 / 16.7 | 73.2 / 75.0 | 25.8 / 23.9 | 36.1 / **37.8** |
+| RLOO（纯结果奖励） | 20.0 | 73.2 | 26.7 | 36.9 |
+| **RLOO + PRIME（推荐）** | **20.0** | **78.2** | **27.5** | **41.0** |
+:::
+::: col
+<div style="display:grid;grid-template-columns:1fr;gap:.38em;font-size:.72em;line-height:1.34">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.36em .6em">
+    <b style="color:#39744c">1 · 当 Reward 远强于当 Value（41.0 vs. 36.6）</b>：当 Value 只做减法基线降方差；当 Reward 累加进回报才真正提供逐 token 信用分配，且无需 Critic。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.36em .6em">
+    <b style="color:#4f6d8f">2 · SFT 直接初始化胜过 50 万条预训的 EurusPRM</b>：同源起点零分布偏移；冻结成离线 PRM 分类精度一路掉，在线更新则稳步上升。
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.36em .6em">
+    <b style="color:#b5452c">3 · 单前向够用 + π_ref 灵活</b>：用旧 π_φ 算完再更新（Single-Forward）与重算几乎同分；π_ref 可直接复用 π_old 省一次前向（收敛提速 ~2.5×）。
+  </div>
+</div>
+:::
+:::
 
 ---
 id: k3-7b
-## 5 · 信用分配 (6)
+## 5 · 信用分配 (7)
 <div class="sfoot"><div class="cite">Karkar (2026), chinmaykarkar.com/blog/blogger_blog · Cross-chapter synthesis (Chapters 1, 3, 4)</div><div class="bridge">下一页：<a href="#sl-k3-6">进入多轮工具调用与长程 Agent 后，什么变了？</a></div></div>
 
 **信用分配不是万能的：当任务需要从长文本中定位细微线索、却只有稀疏 0/1 结果时，RL 可能远不如 SFT / 蒸馏：**
