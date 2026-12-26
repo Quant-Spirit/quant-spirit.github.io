@@ -7357,6 +7357,253 @@ loop: 1 next observation
 
 
 ---
+id: k3-r2e
+## 6d · Terminal agent data & env construction (1)
+<div class="sfoot"><div class="cite">Jain et al. (2025). R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents. arXiv 2504.07164 · Agentica (2025). DeepSWE</div></div>
+
+**Why real Issue/PR pairs do not scale: R2E-Gym's SYNGEN pipeline synthesizes executable RL tasks directly from historical Git commits.**
+
+<figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="max-height:38cqh"><defs><marker id="r2e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <rect x="10" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
+  <rect x="10" y="14" width="214" height="30" rx="9" fill="#4f6d8f"/>
+  <text x="117" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">1 · Commit filtering</text>
+  <text x="24" y="68" font-size="10.2" fill="#21352a">• Scan open-source git history</text>
+  <text x="24" y="90" font-size="10.2" fill="#21352a">• Rules: files &amp; lines changed</text>
+  <text x="24" y="112" font-size="10.2" fill="#21352a">• AST diff-utility checks</text>
+  <text x="24" y="134" font-size="10.2" fill="#21352a">• LLM judge drops docs /</text>
+  <text x="34" y="152" font-size="10.2" fill="#55645b">formatting / trivial commits</text>
+  <text x="117" y="192" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">Out: candidate (repo, commit)</text>
+  <path d="M226,112 L248,112" class="ln mu2" marker-end="url(#r2e-a)"/>
+
+  <rect x="252" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
+  <rect x="252" y="14" width="214" height="30" rx="9" fill="#39744c"/>
+  <text x="359" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">2 · Test extraction / gen</text>
+  <text x="266" y="68" font-size="10.2" fill="#21352a">• Extract commit unit tests</text>
+  <text x="266" y="90" font-size="10.2" fill="#21352a">• Auto-generate if missing</text>
+  <text x="266" y="116" font-size="10.2" font-weight="700" fill="#39744c">Verify F2P (Fail → Pass):</text>
+  <text x="266" y="138" font-size="10" fill="#3a4740">must FAIL before gold patch</text>
+  <text x="266" y="158" font-size="10" fill="#3a4740">must PASS after gold patch</text>
+  <text x="359" y="192" font-size="10" font-weight="700" fill="#39744c" text-anchor="middle">Out: executable F2P tests</text>
+  <path d="M468,112 L490,112" class="ln mu2" marker-end="url(#r2e-a)"/>
+
+  <rect x="494" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
+  <rect x="494" y="14" width="214" height="30" rx="9" fill="#b5452c"/>
+  <text x="601" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">3 · Backtranslation</text>
+  <text x="508" y="68" font-size="10.2" fill="#21352a">• Teacher LLM reads diff +</text>
+  <text x="518" y="86" font-size="10.2" fill="#21352a">F2P test execution traces</text>
+  <text x="508" y="112" font-size="10.2" fill="#21352a">• Writes natural issue text</text>
+  <text x="508" y="138" font-size="10.2" font-weight="700" fill="#b5452c">Constraint:</text>
+  <text x="508" y="158" font-size="10" fill="#3a4740">describe bug &amp; behavior</text>
+  <text x="508" y="176" font-size="10" fill="#3a4740">without leaking the patch</text>
+  <path d="M710,112 L732,112" class="ln mu2" marker-end="url(#r2e-a)"/>
+
+  <rect x="736" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
+  <rect x="736" y="14" width="214" height="30" rx="9" fill="#21352a"/>
+  <text x="843" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">4 · Docker &amp; decontam</text>
+  <text x="750" y="68" font-size="10.2" fill="#21352a">• Iterative dependency build</text>
+  <text x="750" y="90" font-size="10.2" fill="#21352a">• Isolated container per task</text>
+  <text x="760" y="108" font-size="9.8" fill="#55645b">(~300MB–1.5GB each)</text>
+  <text x="750" y="134" font-size="10.2" fill="#21352a">• Scrub SWE-bench Verified</text>
+  <text x="760" y="152" font-size="9.8" fill="#55645b">overlapping repositories</text>
+  <text x="843" y="192" font-size="10" font-weight="700" fill="#21352a" text-anchor="middle">8.1K+ → DeepSWE 4.5K</text>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.4em 0 0;font-size:.75em;line-height:1.42">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #68766c;border-radius:6px;padding:.45em .75em">
+    <b style="color:#4e5b53">Classic (SWE-bench)</b>: depends on human-written GitHub issues paired with PRs—scarce and easy to contaminate.
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .75em">
+    <b style="color:#39744c">R2E-Gym inversion</b>: <b>commits are abundant and already carry the gold fix</b>; synthesize only executable tests and backtranslated issues.
+  </div>
+</div>
+
+
+---
+## 6d · Terminal agent data & env construction (2)
+<div class="sfoot"><div class="cite">Illustrative schema matching R2E-Gym (arXiv 2504.07164) task packaging</div></div>
+
+**Concrete example: how one historical Git commit becomes a complete RL task.** Left: raw synthesis inputs. Right: what the agent sees vs. what stays hidden in the verifier.
+
+<div style="display:grid;grid-template-columns:1.05fr 1fr;gap:.85em;margin:.3em 0 0;font-size:.72em;line-height:1.38">
+  <div style="background:#fbfaf6;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.25em">Input 1: Git Gold Diff (synthesis only; hidden at train time)</div>
+    <pre style="margin:.18em 0 .45em;padding:.38em .5em;background:#f2efe8;border-radius:5px;font-size:.9em;line-height:1.3"><code>--- a/pkg/parser.py
++++ b/pkg/parser.py
+@@ -42,4 +42,6 @@ def parse_date(s):
+-    return datetime.strptime(s, "%Y-%m-%d")
++    if not s or not s.strip():
++        raise ValueError("empty date string")
++    return datetime.strptime(s.strip(), "%Y-%m-%d")</code></pre>
+    <div style="font-weight:700;color:#39744c;margin-bottom:.2em">Input 2: F2P Unit Test (FAIL before patch → PASS after)</div>
+    <pre style="margin:.18em 0 0;padding:.38em .5em;background:#eef6ef;border-radius:5px;font-size:.9em;line-height:1.3"><code>def test_parse_date_whitespace():
+    assert parse_date(" 2025-03-01 ") == datetime(2025, 3, 1)
+    with pytest.raises(ValueError, match="empty"):
+        parse_date("   ")</code></pre>
+  </div>
+  <div style="display:grid;gap:.5em">
+    <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .78em">
+      <div style="font-weight:700;color:#b5452c;margin-bottom:.2em">Agent prompt (execution-assisted backtranslation)</div>
+      <div style="color:#21352a">"Passing a date string with leading/trailing spaces or only whitespace to <code>parse_date</code> raises a format error. Strip surrounding whitespace and raise a <code>ValueError</code> containing <code>empty</code> for blank input."</div>
+      <div style="color:#68766c;margin-top:.22em"><i>Rule: never leak <code>s.strip()</code> or the exact patch in the prompt.</i></div>
+    </div>
+    <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3.5px solid #21352a;border-radius:7px;padding:.5em .78em">
+      <div style="font-weight:700;color:#21352a;margin-bottom:.2em">Packaged Docker image &amp; isolation</div>
+      <ul style="margin:0;padding-left:1.25em">
+        <li><b>Container state</b>: checked out at <code>parent</code> commit with pre-installed deps.</li>
+        <li><b>Agent sees</b>: repo source (without new tests), <code>bash</code> / <code>file_editor</code>.</li>
+        <li><b>Verifier hides</b>: <code>test_patch</code> (F2P + P2P regression), injected after submit.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+---
+## 6d · Terminal agent data & env construction (3)
+<div class="sfoot"><div class="cite">R2E-Gym scaffold (execution_bash, file_editor, search, finish) · DeepSWE (2025)</div></div>
+
+**Tool schema & sandbox loop:** R2E-Gym gives the policy four narrow atomic tools. Every call passes a **Schema Verifier** before executing inside Docker.
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .85em;margin:.3em 0 .45em;font-size:.73em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.45em .72em">
+    <b style="color:#4f6d8f">1 · execute_bash</b> (shell commands)<br>
+    <code>{"cmd": "pytest tests/test_parser.py -q"}</code><br>
+    <span style="color:#55645b">Reproduce failures, inspect env, run tests, check git diff.</span>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.45em .72em">
+    <b style="color:#39744c">2 · file_editor</b> (view / targeted edit)<br>
+    <code>{"cmd": "str_replace", "path": "pkg/parser.py", "old_str": "...", "new_str": "..."}</code><br>
+    <span style="color:#55645b">Supports view / create / str_replace without full-file rewrites.</span>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #986c34;border-radius:6px;padding:.45em .72em">
+    <b style="color:#986c34">3 · search</b> (repo-wide lookup)<br>
+    <code>{"search_term": "def parse_date", "path": "pkg/"}</code><br>
+    <span style="color:#55645b">Locate definitions, call sites, and test files quickly.</span>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #b5452c;border-radius:6px;padding:.45em .72em">
+    <b style="color:#b5452c">4 · finish</b> (submit patch &amp; terminate)<br>
+    <code>{"message": "strip whitespace and reject empty dates"}</code><br>
+    <span style="color:#55645b">Triggers hidden tests; timeouts without finish are masked out.</span>
+  </div>
+</div>
+
+<figure class="dg"><svg viewBox="0 0 960 112" xmlns="http://www.w3.org/2000/svg" style="max-height:20cqh"><defs><marker id="tl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <rect x="10" y="18" width="166" height="62" rx="8" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/>
+  <text x="93" y="44" font-size="11" font-weight="700" fill="#4f6d8f" text-anchor="middle">Policy emits tool call</text>
+  <text x="93" y="64" font-size="9.5" fill="#39744c" font-weight="700" text-anchor="middle">loss mask = 1</text>
+  <path d="M178,49 L204,49" class="ln mu2" marker-end="url(#tl-a)"/>
+
+  <rect x="208" y="18" width="182" height="62" rx="8" fill="#faece8" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="299" y="44" font-size="11" font-weight="700" fill="#b5452c" text-anchor="middle">Schema verifier</text>
+  <text x="299" y="64" font-size="9.5" fill="#3a4740" text-anchor="middle">JSON / args / path checks</text>
+  <path d="M392,49 L418,49" class="ln mu2" marker-end="url(#tl-a)"/>
+
+  <rect x="422" y="18" width="184" height="62" rx="8" fill="#f7f5f0" stroke="#21352a" stroke-width="1.3"/>
+  <text x="514" y="44" font-size="11" font-weight="700" fill="#21352a" text-anchor="middle">Docker execution</text>
+  <text x="514" y="64" font-size="9.5" fill="#55645b" text-anchor="middle">timeout guard · isolated FS</text>
+  <path d="M608,49 L634,49" class="ln mu2" marker-end="url(#tl-a)"/>
+
+  <rect x="638" y="18" width="180" height="62" rx="8" fill="#eceae4" stroke="#68766c" stroke-width="1.3"/>
+  <text x="728" y="44" font-size="11" font-weight="700" fill="#4e5b53" text-anchor="middle">Observation returned</text>
+  <text x="728" y="64" font-size="9.5" fill="#b5452c" font-weight="700" text-anchor="middle">loss mask = 0 (or ECHO CE)</text>
+  <path d="M820,49 L844,49" class="ln mu2" marker-end="url(#tl-a)"/>
+
+  <rect x="848" y="18" width="102" height="62" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+  <text x="899" y="44" font-size="11" font-weight="700" fill="#39744c" text-anchor="middle">finish?</text>
+  <text x="899" y="64" font-size="9.5" fill="#3a4740" text-anchor="middle">run verifier</text>
+  <path d="M728,82 L728,100 L93,100 L93,83" class="ln mu2" stroke-dasharray="4 3" marker-end="url(#tl-a)"/>
+  <text x="410" y="96" font-size="9.3" fill="#55645b" text-anchor="middle">otherwise continue loop (malformed calls return error obs so the model can self-correct)</text>
+</svg></figure>
+
+
+---
+## 6d · Terminal agent data & env construction (4)
+<div class="sfoot"><div class="cite">R2E-Gym (arXiv 2504.07164) Hybrid Verifiers · Tencent Hy T1 (arXiv 2609.11042)</div></div>
+
+**Verifier design & anti-hacking: binary “tests pass = 1” is often too weak for long-horizon terminal agents.**
+
+| Layer | Representative method | Scoring / filtering rule | Core failure mode solved |
+|---|---|---|---|
+| **1 · Execution verifier** | R2E-Gym / DeepSWE | Hidden **F2P** (all pass) + **P2P** (no regressions) → `r ∈ {0, 1}` | Objective & runnable, but vulnerable to weak tests and sparse credit |
+| **2 · Hybrid verifier** | R2E-Gym | **Execution-based** (unit tests) + **Execution-free** (LLM judges patch) | Cuts false positives when tests are incomplete; aids test-time reranking |
+| **3 · Dense assertion count** | T1 (Terminal-Bench) | `r = passed_asserts / fixed_S` (e.g. **`S = 20`**) | On 300+ turn tasks, sparse 0/1 stalled at 47.2%; dense + warm critic hit **64.0%** |
+| **4 · Semantic audit** | T1 (DeepSeek-V4-Pro) | `hard_reject`: **hidden reqs / test leak / shortcut / weak verifier** | Filtering 38K → T1-15K raised solve rate from 59.9% to **64.0%** |
+
+<div style="margin:.45em 0 0;padding:.48em .78em;background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;font-size:.73em;line-height:1.4">
+  <b style="color:#b5452c">Common reward hacks</b>: reading hidden test files via <code>bash</code>, hard-coding outputs, deleting assertions, or editing test scripts. Mitigations: ① inject test patches <b>only after submit</b>; ② read-only mount test directories; ③ semantically audit synthetic tasks before training.
+</div>
+
+
+---
+## 6d · Terminal agent data & env construction (5)
+<div class="sfoot"><div class="cite">Concrete multi-turn debugging trajectory matching R2E-Gym / Terminal-Bench setup</div></div>
+
+**One complete 5-turn terminal agent trajectory:** clearly marking policy tokens (`mask=1`), sandbox observations (`mask=0`), and error recovery.
+
+<figure class="dg"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="max-height:47cqh">
+  <rect x="10" y="6" width="940" height="266" rx="10" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1"/>
+  <text x="26" y="26" font-size="11.5" font-weight="700" fill="#21352a">Blue = policy action (loss mask = 1) · Grey = environment obs (loss mask = 0) · Green = hidden verifier</text>
+
+  <rect x="24" y="40" width="92" height="36" rx="6" fill="#21352a"/><text x="70" y="62" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 1</text>
+  <rect x="124" y="40" width="388" height="36" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="62" font-size="10" fill="#21352a">search("def parse_date", path="pkg/")</text>
+  <rect x="520" y="40" width="414" height="36" rx="6" fill="#eceae4" stroke="#b9b5ab" stroke-width="1"/>
+  <text x="532" y="62" font-size="10" fill="#4e5b53">pkg/parser.py:42  def parse_date(s):</text>
+
+  <rect x="24" y="84" width="92" height="36" rx="6" fill="#21352a"/><text x="70" y="106" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 2</text>
+  <rect x="124" y="84" width="388" height="36" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="106" font-size="10" fill="#21352a">execute_bash("python -c 'from pkg.parser import parse_date; parse_date(\"  \")'")</text>
+  <rect x="520" y="84" width="414" height="36" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1"/>
+  <text x="532" y="106" font-size="10" fill="#b5452c">ValueError: time data '  ' does not match '%Y-%m-%d'</text>
+
+  <rect x="24" y="128" width="92" height="36" rx="6" fill="#21352a"/><text x="70" y="150" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 3</text>
+  <rect x="124" y="128" width="388" height="36" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="150" font-size="10" fill="#21352a">file_editor(str_replace, "pkg/parser.py", strip + raise ValueError)</text>
+  <rect x="520" y="128" width="414" height="36" rx="6" fill="#eceae4" stroke="#b9b5ab" stroke-width="1"/>
+  <text x="532" y="150" font-size="10" fill="#4e5b53">Edited pkg/parser.py (1 occurrence replaced)</text>
+
+  <rect x="24" y="172" width="92" height="36" rx="6" fill="#21352a"/><text x="70" y="194" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 4</text>
+  <rect x="124" y="172" width="388" height="36" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="194" font-size="10" fill="#21352a">execute_bash("pytest tests/test_parser.py -q")</text>
+  <rect x="520" y="172" width="414" height="36" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1"/>
+  <text x="532" y="194" font-size="10" fill="#39744c">14 passed in 0.42s (existing P2P tests intact)</text>
+
+  <rect x="24" y="216" width="92" height="42" rx="6" fill="#39744c"/><text x="70" y="241" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 5</text>
+  <rect x="124" y="216" width="388" height="42" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="241" font-size="10" fill="#21352a">finish(message="strip input &amp; raise ValueError on empty")</text>
+  <rect x="520" y="216" width="414" height="42" rx="6" fill="#e6f4e8" stroke="#39744c" stroke-width="1.5"/>
+  <text x="532" y="234" font-size="10" font-weight="700" fill="#39744c">Hidden verifier injects test_patch &amp; runs:</text>
+  <text x="532" y="250" font-size="10" fill="#21352a">F2P ✓ (passed) · P2P ✓ (14/14) → Reward r = 1.0</text>
+</svg></figure>
+
+
+---
+## 6d · Terminal agent data & env construction (6)
+<div class="sfoot"><div class="cite">DeepSWE (2025) · T1 (arXiv 2609.11042) · R2E-Gym (arXiv 2504.07164)</div><div class="bridge">Next: <a href="#sl-k3-mb">Can agents learn directly from terminal outputs? → Model-based RL &amp; ECHO</a></div></div>
+
+**Four production constraints that determine whether terminal-agent RL actually converges:**
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em .9em;margin:.35em 0 0;font-size:.77em;line-height:1.45">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.58em .82em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.22em">1 · Compact filtering (DeepSWE)</div>
+    <div>Mask trajectories that hit <b>context, step, or time limits</b> without calling <code>finish</code>. Otherwise agents that stumble onto a passing patch without submitting still receive <code>r = 1</code>.</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.58em .82em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.22em">2 · Exact token IDs / TITO (T1)</div>
+    <div>Multi-turn tool templates drift if re-tokenized at train time. Store exact <code>token_ids + log π_old</code> from rollout workers (T1 measured <b>0.0000% loss drift</b>).</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #39744c;border-radius:7px;padding:.58em .82em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.22em">3 · Online difficulty filtering</div>
+    <div>Skip all-pass (<code>1/1</code>) and all-fail (<code>0/0</code>) zero-variance groups (DAPO dynamic sampling); when dead groups dominate, pair with <b>GRAFT</b> (7b).</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #986c34;border-radius:7px;padding:.58em .82em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.22em">4 · Reproducible offline images</div>
+    <div>Pin Python/system deps inside per-task Docker images and disable outbound network so timeouts never become <b>false negatives</b>; split train/eval strictly by repo.</div>
+  </div>
+</div>
+
+
+---
 id: k3-mb
 ## 7 · Model-based RL (1)
 <div class="sfoot"><div class="cite">DreamGym 2511.03773 · Qwen-AgentWorld 2606.24597 · From Word to World 2512.18832 · Early Experience 2510.08558 · RWML 2602.05842 · EnvRL 2606.17680</div></div>
@@ -14831,6 +15078,258 @@ loop: 1 下一条观测
 - **GLM-5 幻灯片 RL：** policy 隐藏溢出的内容并填充间距；对渲染后的页面打分修复了该问题。
 - **CUA-Lite：** 未经审计且由模型判定的 verifier 可能给未完成任务的 rollout 发 reward。
 - **OpenForgeRL：** RL 将通用 shell 调用（22.6% 降至 13.9%）转向专用工具；错误恢复仍是最弱的能力。
+
+
+---
+id: k3-r2e
+## 6d · 终端 Agent 环境与数据构造 (1)
+<div class="sfoot"><div class="cite">Jain et al. (2025). R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents. arXiv 2504.07164 · Agentica (2025). DeepSWE</div></div>
+
+**为什么真实 Issue/PR 不够用？R2E-Gym 的 SYNGEN 反向合成流水线：直接从历史 Git Commit 构造可执行任务。**
+
+<figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="max-height:38cqh"><defs><marker id="r2e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <rect x="10" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
+  <rect x="10" y="14" width="214" height="30" rx="9" fill="#4f6d8f"/>
+  <text x="117" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">① Commit 筛选</text>
+  <text x="24" y="68" font-size="10.2" fill="#21352a">• 扫描大型开源仓库历史</text>
+  <text x="24" y="90" font-size="10.2" fill="#21352a">• 规则过滤：改动文件/行数</text>
+  <text x="24" y="112" font-size="10.2" fill="#21352a">• AST 检测代码变更有效性</text>
+  <text x="24" y="134" font-size="10.2" fill="#21352a">• LLM Judge 筛掉纯文档/</text>
+  <text x="34" y="152" font-size="10.2" fill="#55645b">格式化/无意义改动</text>
+  <text x="117" y="192" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">产出：候选 (repo, commit)</text>
+  <path d="M226,112 L248,112" class="ln mu2" marker-end="url(#r2e-a)"/>
+
+  <rect x="252" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
+  <rect x="252" y="14" width="214" height="30" rx="9" fill="#39744c"/>
+  <text x="359" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">② 测试提取 / 自动生成</text>
+  <text x="266" y="68" font-size="10.2" fill="#21352a">• 提取 commit 自带单测</text>
+  <text x="266" y="90" font-size="10.2" fill="#21352a">• 缺失时自动生成复现测试</text>
+  <text x="266" y="116" font-size="10.2" font-weight="700" fill="#39744c">验证 F2P（Fail → Pass）：</text>
+  <text x="266" y="138" font-size="10" fill="#3a4740">补丁前必须失败</text>
+  <text x="266" y="158" font-size="10" fill="#3a4740">打上 gold diff 后必须通过</text>
+  <text x="359" y="192" font-size="10" font-weight="700" fill="#39744c" text-anchor="middle">产出：Executable Tests</text>
+  <path d="M468,112 L490,112" class="ln mu2" marker-end="url(#r2e-a)"/>
+
+  <rect x="494" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
+  <rect x="494" y="14" width="214" height="30" rx="9" fill="#b5452c"/>
+  <text x="601" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">③ 执行辅助反译</text>
+  <text x="508" y="68" font-size="10.2" fill="#21352a">• 教师 LLM 看 diff +</text>
+  <text x="518" y="86" font-size="10.2" fill="#21352a">F2P 测试执行报错信息</text>
+  <text x="508" y="112" font-size="10.2" fill="#21352a">• 反向写出自然语言 Issue</text>
+  <text x="508" y="138" font-size="10.2" font-weight="700" fill="#b5452c">关键约束：</text>
+  <text x="508" y="158" font-size="10" fill="#3a4740">只描述现象与需求，不泄</text>
+  <text x="508" y="176" font-size="10" fill="#3a4740">露具体补丁代码</text>
+  <path d="M710,112 L732,112" class="ln mu2" marker-end="url(#r2e-a)"/>
+
+  <rect x="736" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
+  <rect x="736" y="14" width="214" height="30" rx="9" fill="#21352a"/>
+  <text x="843" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">④ Docker 打包与去重</text>
+  <text x="750" y="68" font-size="10.2" fill="#21352a">• 自动迭代解析历史依赖</text>
+  <text x="750" y="90" font-size="10.2" fill="#21352a">• 每题封装独立镜像</text>
+  <text x="760" y="108" font-size="9.8" fill="#55645b">（约 300MB–1.5GB）</text>
+  <text x="750" y="134" font-size="10.2" fill="#21352a">• 剔除 SWE-bench Verified</text>
+  <text x="760" y="152" font-size="9.8" fill="#55645b">重叠仓库防污染</text>
+  <text x="843" y="192" font-size="10" font-weight="700" fill="#21352a" text-anchor="middle">8.1K+ → DeepSWE 4.5K</text>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.4em 0 0;font-size:.75em;line-height:1.42">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #68766c;border-radius:6px;padding:.45em .75em">
+    <b style="color:#4e5b53">传统做法（SWE-bench）</b>：依赖人工写的 GitHub Issue + PR 配对，数量稀缺且容易被评测污染。
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .75em">
+    <b style="color:#39744c">R2E-Gym 反转思路</b>：<b>Commit 天然海量且带正确补丁</b>，只需补全「可执行测试」和「反译问题描述」就能批量造出 RL 环境。
+  </div>
+</div>
+
+
+---
+## 6d · 终端 Agent 环境与数据构造 (2)
+<div class="sfoot"><div class="cite">Illustrative schema matching R2E-Gym (arXiv 2504.07164) task packaging</div></div>
+
+**具体数据例子：一条历史 Git Commit 如何变成一条完整的 RL 任务？** 左边是构造流水线的原始素材，右边是打包后分别给「Agent」和「Verifier」的两份内容。
+
+<div style="display:grid;grid-template-columns:1.05fr 1fr;gap:.85em;margin:.3em 0 0;font-size:.72em;line-height:1.38">
+  <div style="background:#fbfaf6;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.25em">原料 ①：Git Gold Diff（构造期可见，训练期隐藏）</div>
+    <pre style="margin:.18em 0 .45em;padding:.38em .5em;background:#f2efe8;border-radius:5px;font-size:.9em;line-height:1.3"><code>--- a/pkg/parser.py
++++ b/pkg/parser.py
+@@ -42,4 +42,6 @@ def parse_date(s):
+-    return datetime.strptime(s, "%Y-%m-%d")
++    if not s or not s.strip():
++        raise ValueError("empty date string")
++    return datetime.strptime(s.strip(), "%Y-%m-%d")</code></pre>
+    <div style="font-weight:700;color:#39744c;margin-bottom:.2em">原料 ②：F2P 单元测试（补丁前 Fail → 补丁后 Pass）</div>
+    <pre style="margin:.18em 0 0;padding:.38em .5em;background:#eef6ef;border-radius:5px;font-size:.9em;line-height:1.3"><code>def test_parse_date_whitespace():
+    assert parse_date(" 2025-03-01 ") == datetime(2025, 3, 1)
+    with pytest.raises(ValueError, match="empty"):
+        parse_date("   ")</code></pre>
+  </div>
+  <div style="display:grid;gap:.5em">
+    <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .78em">
+      <div style="font-weight:700;color:#b5452c;margin-bottom:.2em">给 Agent 的输入（Execution-Assisted 反译）</div>
+      <div style="color:#21352a">“调用 <code>parse_date</code> 传入带首尾空格或纯空白字符串时，当前会直接报格式错。请支持去除首尾空白，并在输入为空或全空白时抛出带 <code>empty</code> 提示的 <code>ValueError</code>。”</div>
+      <div style="color:#68766c;margin-top:.22em"><i>注意：反译提示里严禁直接写出 <code>s.strip()</code> 或文件路径补丁。</i></div>
+    </div>
+    <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3.5px solid #21352a;border-radius:7px;padding:.5em .78em">
+      <div style="font-weight:700;color:#21352a;margin-bottom:.2em">打包后的 Docker 镜像与隔离边界</div>
+      <ul style="margin:0;padding-left:1.25em">
+        <li><b>容器状态</b>：回退到 commit 的 <code>parent</code> 版本 + 预装历史依赖。</li>
+        <li><b>Agent 可见</b>：仓库源码（不含新加单测）、<code>bash</code> / <code>file_editor</code>。</li>
+        <li><b>Verifier 隐藏</b>：<code>test_patch</code>（F2P + P2P 回归测试），提交后注入执行。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+---
+## 6d · 终端 Agent 环境与数据构造 (3)
+<div class="sfoot"><div class="cite">R2E-Gym scaffold (execution_bash, file_editor, search, finish) · DeepSWE (2025)</div></div>
+
+**工具接口与沙箱执行循环：** R2E-Gym 给模型四个高度收敛的原子工具，每次调用先经过 **Schema Verifier** 校验格式，再进入 Docker 沙箱执行。
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .85em;margin:.3em 0 .45em;font-size:.73em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.45em .72em">
+    <b style="color:#4f6d8f">① execute_bash</b>（执行终端命令）<br>
+    <code>{"cmd": "pytest tests/test_parser.py -q"}</code><br>
+    <span style="color:#55645b">用于复现报错、查环境、跑单测、看 git diff。</span>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.45em .72em">
+    <b style="color:#39744c">② file_editor</b>（查看 / 精确替换文件）<br>
+    <code>{"cmd": "str_replace", "path": "pkg/parser.py", "old_str": "...", "new_str": "..."}</code><br>
+    <span style="color:#55645b">避免全文件重写出错，支持 view / create / str_replace。</span>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #986c34;border-radius:6px;padding:.45em .72em">
+    <b style="color:#986c34">③ search</b>（仓库级检索）<br>
+    <code>{"search_term": "def parse_date", "path": "pkg/"}</code><br>
+    <span style="color:#55645b">在大仓库里快速定位函数定义、引用与测试文件。</span>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #b5452c;border-radius:6px;padding:.45em .72em">
+    <b style="color:#b5452c">④ finish</b>（提交补丁并结束）<br>
+    <code>{"message": "strip whitespace and reject empty dates"}</code><br>
+    <span style="color:#55645b">显式触发隐藏测试评估；没调 finish 的超时轨迹会被屏蔽。</span>
+  </div>
+</div>
+
+<figure class="dg"><svg viewBox="0 0 960 112" xmlns="http://www.w3.org/2000/svg" style="max-height:20cqh"><defs><marker id="tl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <rect x="10" y="18" width="166" height="62" rx="8" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/>
+  <text x="93" y="44" font-size="11" font-weight="700" fill="#4f6d8f" text-anchor="middle">Policy 生成 Tool Call</text>
+  <text x="93" y="64" font-size="9.5" fill="#39744c" font-weight="700" text-anchor="middle">loss mask = 1</text>
+  <path d="M178,49 L204,49" class="ln mu2" marker-end="url(#tl-a)"/>
+
+  <rect x="208" y="18" width="182" height="62" rx="8" fill="#faece8" stroke="#b5452c" stroke-width="1.3"/>
+  <text x="299" y="44" font-size="11" font-weight="700" fill="#b5452c" text-anchor="middle">Schema Verifier 校验</text>
+  <text x="299" y="64" font-size="9.5" fill="#3a4740" text-anchor="middle">JSON / 参数名 / 路径合法性</text>
+  <path d="M392,49 L418,49" class="ln mu2" marker-end="url(#tl-a)"/>
+
+  <rect x="422" y="18" width="184" height="62" rx="8" fill="#f7f5f0" stroke="#21352a" stroke-width="1.3"/>
+  <text x="514" y="44" font-size="11" font-weight="700" fill="#21352a" text-anchor="middle">Docker 沙箱执行</text>
+  <text x="514" y="64" font-size="9.5" fill="#55645b" text-anchor="middle">超时保护 · 隔离文件系统</text>
+  <path d="M608,49 L634,49" class="ln mu2" marker-end="url(#tl-a)"/>
+
+  <rect x="638" y="18" width="180" height="62" rx="8" fill="#eceae4" stroke="#68766c" stroke-width="1.3"/>
+  <text x="728" y="44" font-size="11" font-weight="700" fill="#4e5b53" text-anchor="middle">Observation 回填</text>
+  <text x="728" y="64" font-size="9.5" fill="#b5452c" font-weight="700" text-anchor="middle">loss mask = 0（或 ECHO CE）</text>
+  <path d="M820,49 L844,49" class="ln mu2" marker-end="url(#tl-a)"/>
+
+  <rect x="848" y="18" width="102" height="62" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+  <text x="899" y="44" font-size="11" font-weight="700" fill="#39744c" text-anchor="middle">finish?</text>
+  <text x="899" y="64" font-size="9.5" fill="#3a4740" text-anchor="middle">跑隐藏测试</text>
+  <path d="M728,82 L728,100 L93,100 L93,83" class="ln mu2" stroke-dasharray="4 3" marker-end="url(#tl-a)"/>
+  <text x="410" y="96" font-size="9.3" fill="#55645b" text-anchor="middle">未结束则继续下一轮（参数格式错误时返回报错信息供模型自纠）</text>
+</svg></figure>
+
+
+---
+## 6d · 终端 Agent 环境与数据构造 (4)
+<div class="sfoot"><div class="cite">R2E-Gym (arXiv 2504.07164) Hybrid Verifiers · Tencent Hy T1 (arXiv 2609.11042)</div></div>
+
+**Verifier 设计与防作弊：光靠“测试跑通 = 1”在长程终端任务里往往不够用。** 下表对比三层验证与过滤机制。
+
+| 层次 | 代表做法 | 具体打分 / 过滤规则 | 解决的核心痛点 |
+|---|---|---|---|
+| **① 基础执行验证** | R2E-Gym / DeepSWE | 隐藏 **F2P**（须全过）+ **P2P**（既有测试不许挂）→ `r ∈ {0, 1}` | 客观可执行，但容易被弱测试/作弊钻空子，且长程 0/1 极稀疏 |
+| **② 混合验证（Hybrid）** | R2E-Gym | **Execution-based**（跑单测）+ **Execution-free**（LLM 判补丁与描述一致） | 测试覆盖不全时降低假正例；对测试时候选补丁重排序也有效 |
+| **③ 稠密断言计数** | T1（Terminal-Bench） | `r = 通过断言数 / 固定分母 S`（如 **`S = 20`**） | 300+ 轮终端任务下，稀疏 0/1 仅 47.2%；稠密奖励 + 预热 Critic 达 **64.0%** |
+| **④ 事前语义审计** | T1（DeepSeek-V4-Pro 审题） | 直接 `hard_reject` 四类坏题：**隐藏需求 / 测试泄漏 / 捷径漏洞 / verifier 过弱** | 38K 合成题精选到 T1-15K，解决率反而从 59.9% 升至 **64.0%** |
+
+<div style="margin:.45em 0 0;padding:.48em .78em;background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;font-size:.73em;line-height:1.4">
+  <b style="color:#b5452c">常见作弊路径（Reward Hacking）</b>：模型用 <code>bash</code> 去 <code>cat</code> 隐藏测试文件、硬编码返回值、删除报错断言，或改写测试脚本本身。因此生产环境必须做到：① 测试补丁在<b>提交后才挂载进容器</b>；② 用只读权限隔离测试目录；③ 对合成题先做语义审计。
+</div>
+
+
+---
+## 6d · 终端 Agent 环境与数据构造 (5)
+<div class="sfoot"><div class="cite">Concrete multi-turn debugging trajectory matching R2E-Gym / Terminal-Bench setup</div></div>
+
+**一条完整的 Terminal Agent 轨迹示例（5 轮）：** 标清每一轮「模型输出 (`mask=1`)」和「沙箱返回 (`mask=0`)」，以及报错后如何自纠。
+
+<figure class="dg"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="max-height:47cqh">
+  <rect x="10" y="6" width="940" height="266" rx="10" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1"/>
+  <text x="26" y="26" font-size="11.5" font-weight="700" fill="#21352a">蓝底 = Policy 动作 (loss mask = 1) · 灰底 = 环境 Observation (loss mask = 0) · 绿底 = 隐藏 Verifier</text>
+
+  <!-- Turn 1 -->
+  <rect x="24" y="40" width="92" height="36" rx="6" fill="#21352a"/><text x="70" y="62" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 1</text>
+  <rect x="124" y="40" width="388" height="36" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="62" font-size="10" fill="#21352a">search("def parse_date", path="pkg/")</text>
+  <rect x="520" y="40" width="414" height="36" rx="6" fill="#eceae4" stroke="#b9b5ab" stroke-width="1"/>
+  <text x="532" y="62" font-size="10" fill="#4e5b53">pkg/parser.py:42  def parse_date(s):</text>
+
+  <!-- Turn 2 -->
+  <rect x="24" y="84" width="92" height="36" rx="6" fill="#21352a"/><text x="70" y="106" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 2</text>
+  <rect x="124" y="84" width="388" height="36" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="106" font-size="10" fill="#21352a">execute_bash("python -c 'from pkg.parser import parse_date; parse_date(\"  \")'")</text>
+  <rect x="520" y="84" width="414" height="36" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1"/>
+  <text x="532" y="106" font-size="10" fill="#b5452c">ValueError: time data '  ' does not match '%Y-%m-%d'</text>
+
+  <!-- Turn 3 -->
+  <rect x="24" y="128" width="92" height="36" rx="6" fill="#21352a"/><text x="70" y="150" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 3</text>
+  <rect x="124" y="128" width="388" height="36" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="150" font-size="10" fill="#21352a">file_editor(str_replace, "pkg/parser.py", strip + raise ValueError)</text>
+  <rect x="520" y="128" width="414" height="36" rx="6" fill="#eceae4" stroke="#b9b5ab" stroke-width="1"/>
+  <text x="532" y="150" font-size="10" fill="#4e5b53">Edited pkg/parser.py (1 occurrence replaced)</text>
+
+  <!-- Turn 4 -->
+  <rect x="24" y="172" width="92" height="36" rx="6" fill="#21352a"/><text x="70" y="194" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 4</text>
+  <rect x="124" y="172" width="388" height="36" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="194" font-size="10" fill="#21352a">execute_bash("pytest tests/test_parser.py -q")</text>
+  <rect x="520" y="172" width="414" height="36" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1"/>
+  <text x="532" y="194" font-size="10" fill="#39744c">14 passed in 0.42s（既有 P2P 测试未回归）</text>
+
+  <!-- Turn 5 + Verifier -->
+  <rect x="24" y="216" width="92" height="42" rx="6" fill="#39744c"/><text x="70" y="241" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 5</text>
+  <rect x="124" y="216" width="388" height="42" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
+  <text x="136" y="241" font-size="10" fill="#21352a">finish(message="strip input &amp; raise ValueError on empty")</text>
+  <rect x="520" y="216" width="414" height="42" rx="6" fill="#e6f4e8" stroke="#39744c" stroke-width="1.5"/>
+  <text x="532" y="234" font-size="10" font-weight="700" fill="#39744c">隐藏 Verifier 注入 test_patch 并执行：</text>
+  <text x="532" y="250" font-size="10" fill="#21352a">F2P ✓ (passed) · P2P ✓ (14/14) → Reward r = 1.0</text>
+</svg></figure>
+
+
+---
+## 6d · 终端 Agent 环境与数据构造 (6)
+<div class="sfoot"><div class="cite">DeepSWE (2025) · T1 (arXiv 2609.11042) · R2E-Gym (arXiv 2504.07164)</div><div class="bridge">下一页：<a href="#sl-k3-mb">除了从奖励学，能不能直接从终端返回里学？→ Model-based RL &amp; ECHO</a></div></div>
+
+**把环境接到训练器之后，真正决定 Terminal Agent 能不能收敛的四个工程细节：**
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em .9em;margin:.35em 0 0;font-size:.77em;line-height:1.45">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.58em .82em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.22em">① Compact Filtering（DeepSWE）</div>
+    <div>直接屏蔽触及<b>上下文、步数或时间上限</b>却没调用 <code>finish</code> 的轨迹。否则碰巧改对文件却没学会收尾提交的轨迹也会拿到 <code>r = 1</code>，强化坏习惯。</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.58em .82em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.22em">② 精确 Token ID 透传 / TITO（T1）</div>
+    <div>多轮工具拼接极易因 chat template 边界空格出现 re-tokenization 漂移。推理端原样落盘 <code>token_ids + log π_old</code>，训练端直接读取（T1 实测 <b>loss 漂移 0.0000%</b>）。</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #39744c;border-radius:7px;padding:.58em .82em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.22em">③ 在线难度过滤 / 死组处理</div>
+    <div>跳过整组全过（<code>1/1</code>）或全败（<code>0/0</code>）的无梯度组（DAPO 动态采样）；若全败组占比高且有强模型可用，可用 <b>GRAFT</b>（7b）在首个出错轮次做引导修复。</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #986c34;border-radius:7px;padding:.58em .82em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.22em">④ 镜像隔离与防 Flakiness</div>
+    <div>每题固定 Python/系统依赖与 Docker 镜像，关掉外网避免超时抖动变成<b>假负例</b>；按 repo 维度彻底隔离训练集与 SWE-bench / Terminal-Bench 评测集。</div>
+  </div>
+</div>
 
 
 ---
