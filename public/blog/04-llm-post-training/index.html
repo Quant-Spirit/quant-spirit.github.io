@@ -6740,19 +6740,26 @@ id: vine-tree
 id: k3-prime-1
 ## 5 · Credit assignment (5)
 <div class="sfoot"><div class="cite">Cui et al. (2025). PRIME, arXiv 2502.01456, Sec. 3.1 · Yuan et al. (2024). Free Process Rewards without Process Labels, arXiv 2412.01981</div></div>
-<style>#sl-k3-prime-1 .cols{grid-template-columns:1.3fr 1fr;gap:1.1em}#sl-k3-prime-1 p,#sl-k3-prime-1 li{font-size:.77em;line-height:1.38;margin:.16em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.88em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.7em 1.1em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.77em;line-height:1.4;margin:.22em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.22em 0 .3em;font-size:.88em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:3.5%;right:3.5%;top:12%;bottom:8%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
+<style>#sl-k3-prime-1 .cols{grid-template-columns:1.38fr 1fr;gap:1.05em}#sl-k3-prime-1 p{font-size:.76em;line-height:1.38;margin:.14em 0}#sl-k3-prime-1 .katex-display{margin:.18em 0 .26em;font-size:.86em}#sl-k3-prime-1 table{font-size:.73em;line-height:1.28;margin:.22em 0}#sl-k3-prime-1 td,#sl-k3-prime-1 th{padding:.26em .38em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.7em 1.1em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.77em;line-height:1.4;margin:.22em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.22em 0 .3em;font-size:.88em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:3.5%;right:3.5%;top:12%;bottom:8%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
 
-**PRIME intuition: compare an online helper LM $\pi_\phi$ against the frozen $\pi_{\mathrm{ref}}$ to read off whether each token helped or hurt.**
+**PRIME via a concrete example:** train a helper LM $\pi_\phi$ on outcome-only $r_o\in\{0,1\}$ and compare against frozen $\pi_{\mathrm{ref}}$ to pinpoint the exact error token.
 
 ::: columns
 ::: col
-$$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)},\qquad \sigma\!\big(r_\phi(\mathbf{y})\big) \xrightarrow{\text{BCE}} r_o\in\{0,1\}$$
+$$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)},\quad \sigma\!\big(r_\phi(\mathbf{y})\big)\xrightarrow{\text{BCE}} r_o$$
 
-- **How to read $r_\phi(y_t)$ in one line:** how much more (or less) the outcome-trained model likes token $y_t$ than the frozen reference—
-  - Decisive right step: $\pi_\phi \gg \pi_{\mathrm{ref}}$ → ratio $>1$ → **$r_\phi(y_t)>0$**;
-  - Mistake token: $\pi_\phi$ predicts failure, probability drops → **$r_\phi(y_t)<0$**;
-  - Neutral filler ("so", "therefore"): similar probs → **$r_\phi(y_t)\approx 0$**.
-- **Why outcome-only $0/1$ labels suffice:** summing token scores gives sequence score $r_\phi(\mathbf{y})$; logistic BCE pushes up right answers and pulls down wrong ones, concentrating credit on decisive tokens (press `→` for Soft Bellman overlay).
+**Example (Solve $2x + 6 = 14$, $\beta=0.05$):**
+- Right trace ($r_o=1$): `So 2x =` → **`8`** → `, x = 4`
+- Wrong trace ($r_o=0$): `So 2x =` → **`20`** → `, x = 10`
+
+| Token $y_t$ | Init $\pi_{\mathrm{ref}}$ | Trained $\pi_\phi$ | Score $r_\phi(y_t)$ | Effect |
+|---|---:|---:|---:|---|
+| `So 2x =` (shared) | `0.80` | `0.80` | **`0.00`** | Shared prefix cancels |
+| **`8`** (right fork) | `0.50` | **`0.90`** | **`+0.03`** | Boosted → **credit!** |
+| **`20`** (wrong fork) | `0.30` | **`0.02`** | **`-0.14`** | Suppressed → **blame!** |
+| `, x = 4 / 10` | `0.90` | `0.90` | **`0.00`** | Follows directly (~0) |
+
+**Key idea:** shared prefixes cancel under BCE, concentrating positive/negative credit on the fork token (`8` vs `20`; press `→` for Soft Bellman overlay).
 :::
 ::: col
 <style>
@@ -14680,19 +14687,26 @@ id: vine-tree
 id: k3-prime-1
 ## 5 · 信用分配 (5)
 <div class="sfoot"><div class="cite">Cui et al. (2025). PRIME, arXiv 2502.01456, Sec. 3.1 · Yuan et al. (2024). Free Process Rewards without Process Labels, arXiv 2412.01981</div></div>
-<style>#sl-k3-prime-1 .cols{grid-template-columns:1.3fr 1fr;gap:1.1em}#sl-k3-prime-1 p,#sl-k3-prime-1 li{font-size:.77em;line-height:1.38;margin:.16em 0}#sl-k3-prime-1 .katex-display{margin:.2em 0 .28em;font-size:.88em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.7em 1.1em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.77em;line-height:1.4;margin:.22em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.22em 0 .3em;font-size:.88em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:3.5%;right:3.5%;top:12%;bottom:8%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
+<style>#sl-k3-prime-1 .cols{grid-template-columns:1.38fr 1fr;gap:1.05em}#sl-k3-prime-1 p{font-size:.76em;line-height:1.38;margin:.14em 0}#sl-k3-prime-1 .katex-display{margin:.18em 0 .26em;font-size:.86em}#sl-k3-prime-1 table{font-size:.73em;line-height:1.28;margin:.22em 0}#sl-k3-prime-1 td,#sl-k3-prime-1 th{padding:.26em .38em}#sl-k3-prime-1 .pr-ov{background:rgba(252,251,247,.98);border:2px solid #4f6d8f;border-top:5px solid #4f6d8f;border-radius:12px;box-shadow:0 16px 40px rgba(33,53,42,.24);padding:.7em 1.1em;margin-top:.5em}#sl-k3-prime-1 .pr-ov p{font-size:.77em;line-height:1.4;margin:.22em 0}#sl-k3-prime-1 .pr-ov .katex-display{margin:.22em 0 .3em;font-size:.88em}[data-mode="present"] #sl-k3-prime-1 .pr-ov{position:absolute;left:3.5%;right:3.5%;top:12%;bottom:8%;z-index:20;margin-top:0;overflow:hidden}[data-mode="present"] #sl-k3-prime-1 .pr-ov[data-state="future"]{opacity:0;transform:translateY(10px);pointer-events:none}</style>
 
-**PRIME 的直觉：用一个边训边改的辅助模型 $\pi_\phi$，对比冻结初始模型 $\pi_{\mathrm{ref}}$，直接读出每个 token 是“帮倒忙”还是“立大功”。**
+**具体例子看懂 PRIME：** 只给整句对错 $r_o\in\{0,1\}$ 训一个辅助模型 $\pi_\phi$，拿它对比冻结初始模型 $\pi_{\mathrm{ref}}$，就能自动揪出哪一步算错了。
 
 ::: columns
 ::: col
-$$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)},\qquad \sigma\!\big(r_\phi(\mathbf{y})\big) \xrightarrow{\text{BCE}} r_o\in\{0,1\}$$
+$$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid\mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid\mathbf{y}_{<t})}}_{r_\phi(y_t)},\quad \sigma\!\big(r_\phi(\mathbf{y})\big)\xrightarrow{\text{BCE}} r_o$$
 
-- **怎么读 $r_\phi(y_t)$（一句话）：** 就是「学会区分对错后，模型对这个词的偏好涨了多少」——
-  - 关键正确步：$\pi_\phi$ 概率远高于 $\pi_{\mathrm{ref}}$ → 比值 $>1$ → **$r_\phi(y_t)>0$**；
-  - 算错的一步：$\pi_\phi$ 觉得“这样写会答错”，概率骤降 → **$r_\phi(y_t)<0$**；
-  - 无关虚词（“所以”“因此”）：两模型概率相近 → **$r_\phi(y_t)\approx 0$**。
-- **为什么只标终局对错就能训？** 所有 token 分数相加就是整句总分 $r_\phi(\mathbf{y})$，拿去拟合最终对错 $r_o$（答对推高总分、答错压低总分），梯度会自动把正负分集中到决定成败的关键步上（按 `→` 看 Soft Bellman 叠加推导）。
+**例子（题目：$2x + 6 = 14$，求 $x$，$\beta=0.05$）：**
+- 正确轨迹（$r_o=1$）：`移项得 2x =` → **`8`** → `，x = 4`
+- 错误轨迹（$r_o=0$）：`移项得 2x =` → **`20`** → `，x = 10`
+
+| Token $y_t$ | 初始 $\pi_{\mathrm{ref}}$ | 训后 $\pi_\phi$ | 逐 Token 分 $r_\phi(y_t)$ | 效果 |
+|---|---:|---:|---:|---|
+| `移项得 2x =`（共享） | `0.80` | `0.80` | **`0.00`** | 对错都有，梯度抵消 |
+| **`8`**（对的分叉点） | `0.50` | **`0.90`** | **`+0.03`** | 拉高 → **奖励关键步** |
+| **`20`**（错的分叉点） | `0.30` | **`0.02`** | **`-0.14`** | 狠压 → **揪出算错步** |
+| `，x = 4 / 10` | `0.90` | `0.90` | **`0.00`** | 顺理成章，不奖不罚 |
+
+**本质：** 共享前缀正负抵消，BCE 自动把正/负分集中到分叉 token 上（按 `→` 看 Soft Bellman 叠加推导）。
 :::
 ::: col
 <style>
