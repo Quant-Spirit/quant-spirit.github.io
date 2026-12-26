@@ -6980,21 +6980,6 @@ id: k3-6
 
 ---
 ## 6 · Agentic RL (2)
-<div class="sfoot"><div class="cite">Wei et al. (2025). SWE-RL. NeurIPS 2025; arXiv 2502.18449 · Agentica (2025). DeepSWE. Blog</div></div>
-
-**SWE agents: from a similarity reward to executed tests.**
-
-| | SWE-RL (Meta) | DeepSWE (Agentica) |
-|---|---|---|
-| Model | Llama-3.3-70B-Instruct | Qwen3-32B |
-| Environment | none (1-turn search/replace) | R2E-Gym, 4.5K problems (bash, editor) · <a href="#sl-k3-r2e">deep dive in 6d →</a> |
-| Reward | PR patch similarity (difflib) | 1 if selected tests pass, else 0 |
-| Algorithm | GRPO with KL | GRPO++ (RLOO, no KL, no std, clip-high) |
-| SWE-bench Verified | 41.0% (vs SFT 36.2%) | 42.2% pass@1, 71.0% pass@16 |
-
-
----
-## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
 
 **Folding finished sub-tasks keeps the main thread near 8K tokens.**
@@ -7041,7 +7026,7 @@ id: k3-6
 
 
 ---
-## 6 · Agentic RL (4)
+## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
 **TRACE credits each tool call by the gap it closes to the gold answer.**
@@ -14868,21 +14853,6 @@ id: k3-6
 
 ---
 ## 6 · Agentic RL (2)
-<div class="sfoot"><div class="cite">Wei et al. (2025). SWE-RL. NeurIPS 2025; arXiv 2502.18449 · Agentica (2025). DeepSWE. Blog</div></div>
-
-**SWE agent：从相似度 reward 到执行测试。**
-
-| | SWE-RL (Meta) | DeepSWE (Agentica) |
-|---|---|---|
-| 模型 | Llama-3.3-70B-Instruct | Qwen3-32B |
-| 环境 | 无（一轮 search/replace） | R2E-Gym，4.5K 个问题（bash、编辑器）· <a href="#sl-k3-r2e">详解见 6d →</a> |
-| Reward | PR 补丁相似度（difflib） | 选定测试通过为 1，否则为 0 |
-| 算法 | GRPO 加 KL | GRPO++（RLOO、无 KL、无 std、clip-high） |
-| SWE-bench Verified | 41.0%（SFT 为 36.2%） | 42.2% pass@1，71.0% pass@16 |
-
-
----
-## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
 
 **折叠已完成的子任务，让主线程保持在约 8K 个 token。**
@@ -14929,7 +14899,7 @@ id: k3-6
 
 
 ---
-## 6 · Agentic RL (4)
+## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
 **TRACE 按每次工具调用使答案接近标准答案的程度来分配信用。**
