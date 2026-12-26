@@ -6943,12 +6943,12 @@ id: k3-7b
 ::: col
 <div class="sc-panel warn">
 
-**Case study (Karkar 2026): identifying blog authorship (3 families, 5K posts)**
+**Counter-example (Karkar 2026): Claude vs. ChatGPT vs. Gemini blogs (5K posts)**
 
-- **Task:** Qwen3.5-9B predicts which model family wrote a blog post (reward 1 if right, 0 if wrong).
-- **Signal is clearly present:** a simple TF-IDF logistic regression probe classifies accurately.
-- **0/1 RL fails:** policy collapses and drops a class entirely; length/diversity patches still struggle.
-- **Contrast:** **SFT** and **STaR** learn immediately—cross-entropy gives dense supervision where sparse 0/1 RL cannot isolate subtle stylistic cues.
+- **Setting:** `Qwen3.5-9B` reads a full blog post and predicts which frontier family wrote it (**Claude, ChatGPT, or Gemini**) under a sparse binary `0/1` reward.
+- **Why it fails (credit assignment):** stylistic "tells" are subtle and scattered across the full passage; a single terminal bit gives very low SNR, so gradients cannot isolate which phrase mattered and the policy **drops a class (mode collapse)**.
+- **Comparison:** **SFT** learns cleanly and sample-efficiently; a simple **TF-IDF linear classifier** beats **both RL and SFT**.
+- **Takeaway:** avoid sparse `0/1` RL when cues are subtle—test signal density with a linear probe / SFT first, or use token-level distillation when a teacher exists.
 
 </div>
 :::
@@ -7760,7 +7760,7 @@ id: k3-recipe
 
 
 ---
-## 10 · General 2026 reasoning-RL recipe: defaults & pitfalls (2)
+## 10 · General RLVR recipe (2)
 <div class="sfoot"><div class="cite">Cross-chapter synthesis · links to Chapters 1, 3, and 4</div><div class="bridge">Next chapter: <a href="#sl-ch4">How do we compress or merge domain experts? → Ch. 4 Distillation</a></div></div>
 
 **2026 recommended defaults and when to switch across six engineering levers:**
@@ -14418,12 +14418,12 @@ id: k3-7b
 ::: col
 <div class="sc-panel warn">
 
-**反面案例（Karkar 2026）：识别博客作者（3 家族，5K 篇）**
+**反面案例（Karkar 2026）：区分 Claude / ChatGPT / Gemini 博客（5K 篇）**
 
-- **任务：** 给 Qwen3.5-9B 一篇博客，判断是哪个模型家族写的（猜对得 1，猜错得 0）。
-- **信号明明存在：** 简单 TF-IDF 逻辑回归探针轻松高分分类。
-- **0/1 RL 失败：** 策略迅速坍缩、直接丢掉其中一个类别；加上“解释需 ≥12 个不同词”等修复仍难稳定。
-- **对比：** 直接用答案做 **SFT** 或 **STaR** 立刻学会——因为稀疏 0/1 奖励无法把信用归因到细微文风特征，而交叉熵直接提供密集监督。
+- **Setting：** 用 `Qwen3.5-9B` 读取一整篇博客，三分类判断作者是 **Claude、ChatGPT 还是 Gemini**；奖励为终局二值 `0/1`（猜对得 `1`，猜错得 `0`）。
+- **为何失败（信用分配视角）：** 区分三家模型的文风线索极细微且分散在整篇长文里；只给句尾 1 bit 奖励时信噪比极低，梯度无法定位到具体句子/词，策略很快**丢掉一个类别（模式坍缩）**。
+- **对照结果：** **SFT** 样本效率高且稳定；最简单的 **TF-IDF 线性分类器**甚至同时超过了 **RL 和 SFT**。
+- **Takeaway：** 特征细微、只有稀疏 `0/1` 奖励的任务别硬上 RL；先用线性探针/SFT 检查信号密度，有教师时改用逐 token 蒸馏。
 
 </div>
 :::
@@ -15237,7 +15237,7 @@ id: k3-recipe
 
 
 ---
-## 10 · RLVR 的 2026 通用实战配方：默认选项与避坑对照 (2)
+## 10 · RLVR 通用配方 (2)
 <div class="sfoot"><div class="cite">Cross-chapter synthesis · links to Chapters 1, 3, and 4</div><div class="bridge">下一章：<a href="#sl-ch4">多专家训完后，如何用蒸馏压缩或无损合并？→ 第 4 章</a></div></div>
 
 **六个关键决策点的 2026 推荐默认值与切换边界：**
