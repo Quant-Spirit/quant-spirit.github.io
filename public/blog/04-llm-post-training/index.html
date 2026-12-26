@@ -6901,50 +6901,74 @@ id: k3-6
 
 
 ---
+id: k3-cf
 ## 6 · Agentic RL (2)
-<div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
+<div class="sfoot"><div class="cite">Sun et al. (2025). Scaling Long-Horizon LLM Agent via Context-Folding (FoldGRPO). arXiv 2510.11967</div></div>
 
-**Folding finished sub-tasks keeps the main thread near 8K tokens.**
+**Context-Folding: KV-checkpoint rollback + split token-mask episodes hold the main thread near ~8K tokens (32K beats 327K ReAct).**
 
-<figure class="dg"><svg viewBox="0 0 960 258" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="cf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-<g data-ov="1-">
-  <text x="14" y="18" class="sm accent" style="font-weight:700">Context Folding: main thread stays ~8K tokens; subtasks run in isolated branches &amp; roll back KV</text>
-  <rect x="14" y="30" width="210" height="84" rx="8" class="box"/>
-  <text x="119" y="54" class="sm" text-anchor="middle" style="font-weight:700">Main Thread</text>
-  <text x="119" y="76" class="sm mu" text-anchor="middle">Task goal + past summaries</text>
-  <text x="119" y="98" class="sm good" text-anchor="middle">Held near ≈ 8K tokens</text>
-  <path d="M226,72 L262,72" class="ln mu2" marker-end="url(#cf-a)"/>
-  <rect x="266" y="30" width="192" height="84" rx="8" class="box accent"/>
-  <text x="362" y="54" class="sm accent" text-anchor="middle" style="font-weight:700">branch(subtask)</text>
-  <text x="362" y="76" class="sm" text-anchor="middle">Spawns clean sub-context</text>
-  <text x="362" y="98" class="sm mu" text-anchor="middle">Checkpoints main KV cache</text>
-  <path d="M460,72 L496,72" class="ln mu2" marker-end="url(#cf-a)"/>
-  <rect x="500" y="30" width="206" height="84" rx="8" class="box"/>
-  <text x="603" y="54" class="sm" text-anchor="middle" style="font-weight:700">Subtask Multi-Turn Rollout</text>
-  <text x="603" y="76" class="sm mu" text-anchor="middle">Search / file reads / retries</text>
-  <text x="603" y="98" class="sm warn" text-anchor="middle">Noisy logs stay inside branch</text>
-  <path d="M708,72 L744,72" class="ln mu2" marker-end="url(#cf-a)"/>
-  <rect x="748" y="30" width="198" height="84" rx="8" class="box good"/>
-  <text x="847" y="54" class="sm good" text-anchor="middle" style="font-weight:700">return(summary)</text>
-  <text x="847" y="76" class="sm" text-anchor="middle">Appends 1 summary to main</text>
-  <text x="847" y="98" class="sm good" text-anchor="middle">Drops branch KV &amp; rolls back</text>
-  <path d="M847,116 L847,140 L119,140 L119,117" class="ln mu2" stroke-dasharray="4 3" marker-end="url(#cf-a)"/>
-  <text x="483" y="135" class="sm mu" text-anchor="middle">Repeat for next subtask (branch clutter never pollutes main context)</text>
-</g>
-<g data-ov="2-">
-  <rect x="14" y="160" width="456" height="86" rx="8" class="box"/>
-  <text x="28" y="184" class="sm accent" style="font-weight:700">Training Signal (FoldGRPO)</text>
-  <text x="28" y="208" class="sm">Jointly trains main-thread calls &amp; subtask branch rollouts</text>
-  <text x="28" y="230" class="sm mu">Rewards task completion while constraining branch length</text>
-  <rect x="490" y="160" width="456" height="86" rx="8" class="box good"/>
-  <text x="504" y="184" class="sm good" style="font-weight:700">Empirical Payoff</text>
-  <text x="504" y="208" class="sm">32K context with folding beats 327K ReAct baseline</text>
-  <text x="504" y="230" class="sm mu">Structured memory management beats brute-force long context</text>
-</g>
+<figure class="dg"><svg viewBox="0 0 960 308" xmlns="http://www.w3.org/2000/svg" style="max-height:50cqh">
+  <!-- Part A: Inference KV Cache Cells -->
+  <rect x="8" y="4" width="944" height="162" rx="9" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1.1"/>
+  <text x="20" y="23" font-size="11.5" font-weight="700" fill="#21352a">A · Inference KV-Cache Cell Layout: evict branch KV physically &amp; reuse main prefix</text>
+
+  <!-- Row t1 -->
+  <text x="20" y="49" font-size="10.2" font-weight="700" fill="#4f6d8f">t₁ Branch</text>
+  <rect x="98" y="33" width="110" height="24" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="153" y="49" font-size="9.8" fill="#3a4740" text-anchor="middle">Prompt (KV)</text>
+  <rect x="212" y="33" width="96" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="260" y="49" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Main a₁ (KV)</text>
+  <rect x="312" y="33" width="96" height="24" rx="4" fill="#eef6ef" stroke="#39744c"/><text x="360" y="49" font-size="9.8" fill="#39744c" font-weight="700" text-anchor="middle">branch(s₁)</text>
+  <line x1="310" y1="29" x2="310" y2="158" stroke="#4f6d8f" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="418" y="49" font-size="9.5" fill="#4f6d8f">← KV checkpoint saved (left prefix reused)</text>
+
+  <!-- Row t2 -->
+  <text x="20" y="83" font-size="10.2" font-weight="700" fill="#986c34">t₂ Subtask</text>
+  <rect x="98" y="67" width="110" height="24" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="153" y="83" font-size="9.8" fill="#3a4740" text-anchor="middle">Prompt (hit)</text>
+  <rect x="212" y="67" width="96" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="260" y="83" font-size="9.8" fill="#4f6d8f" text-anchor="middle">Main a₁ (hit)</text>
+  <rect x="312" y="67" width="96" height="24" rx="4" fill="#f7eedf" stroke="#986c34"/><text x="360" y="83" font-size="9.8" fill="#986c34" text-anchor="middle">branch(s₁)</text>
+  <rect x="412" y="67" width="110" height="24" rx="4" fill="#f7eedf" stroke="#986c34"/><text x="467" y="83" font-size="9.8" fill="#986c34" text-anchor="middle">Sub-think + call</text>
+  <rect x="526" y="67" width="218" height="24" rx="4" fill="#faece8" stroke="#b5452c" stroke-dasharray="3 2"/><text x="635" y="83" font-size="9.8" fill="#b5452c" text-anchor="middle">Search / file reads / retries (~15K)</text>
+  <rect x="748" y="67" width="128" height="24" rx="4" fill="#eef6ef" stroke="#39744c"/><text x="812" y="83" font-size="9.8" fill="#39744c" font-weight="700" text-anchor="middle">return(sum₁)</text>
+
+  <!-- Row t3 -->
+  <text x="20" y="117" font-size="10.2" font-weight="700" fill="#39744c">t₃ Fold KV</text>
+  <rect x="98" y="101" width="110" height="24" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="153" y="117" font-size="9.8" fill="#3a4740" text-anchor="middle">Prompt (hit)</text>
+  <rect x="212" y="101" width="96" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="260" y="117" font-size="9.8" fill="#4f6d8f" text-anchor="middle">Main a₁ (hit)</text>
+  <rect x="312" y="101" width="112" height="24" rx="4" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/><text x="368" y="117" font-size="9.8" fill="#39744c" font-weight="700" text-anchor="middle">sum₁ (prefill)</text>
+  <rect x="432" y="101" width="444" height="24" rx="4" fill="none" stroke="#c8c2b4" stroke-dasharray="4 3"/><text x="654" y="117" font-size="9.6" fill="#888" text-anchor="middle">✕ 15K branch KV physically freed (zero VRAM &amp; zero future attention cost)</text>
+
+  <!-- Row t4 -->
+  <text x="20" y="151" font-size="10.2" font-weight="700" fill="#21352a">t₄ Continue</text>
+  <rect x="98" y="135" width="110" height="24" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="153" y="151" font-size="9.8" fill="#3a4740" text-anchor="middle">Prompt (hit)</text>
+  <rect x="212" y="135" width="96" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="260" y="151" font-size="9.8" fill="#4f6d8f" text-anchor="middle">Main a₁ (hit)</text>
+  <rect x="312" y="135" width="112" height="24" rx="4" fill="#eef6ef" stroke="#39744c"/><text x="368" y="151" font-size="9.8" fill="#39744c" text-anchor="middle">sum₁ (KV)</text>
+  <rect x="428" y="135" width="136" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="496" y="151" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Main a₂ + Answer</text>
+  <text x="576" y="151" font-size="9.6" fill="#39744c" font-weight="600">→ Only short summary appended; main stays ≈ 8K</text>
+
+  <!-- Part B: Training Token-Cell Loss Mask -->
+  <rect x="8" y="176" width="944" height="126" rx="9" fill="#f7f5f0" stroke="#ddd7cb" stroke-width="1.1"/>
+  <text x="20" y="195" font-size="11.5" font-weight="700" fill="#21352a">B · Training FoldGRPO Token Loss: split folded rollout into separate masked sequences</text>
+  <rect x="698" y="182" width="12" height="12" rx="2" fill="#e6f0f8" stroke="#4f6d8f"/><text x="715" y="192" font-size="9.5" fill="#4f6d8f" font-weight="700">mask=1 (PG loss)</text>
+  <rect x="826" y="182" width="12" height="12" rx="2" fill="#eceae4" stroke="#b9b5ab"/><text x="843" y="192" font-size="9.5" fill="#68766c">mask=0 (context)</text>
+
+  <!-- Branch training sample -->
+  <text x="20" y="226" font-size="10.2" font-weight="700" fill="#986c34">Branch sample</text>
+  <rect x="112" y="209" width="232" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="228" y="226" font-size="9.6" fill="#68766c" text-anchor="middle">Prompt + Main a₁ + branch(s₁) [0]</text>
+  <rect x="348" y="209" width="136" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="416" y="226" font-size="9.6" fill="#4f6d8f" font-weight="700" text-anchor="middle">Sub-think + call [1]</text>
+  <rect x="488" y="209" width="152" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="564" y="226" font-size="9.6" fill="#68766c" text-anchor="middle">Tool output logs [0]</text>
+  <rect x="644" y="209" width="142" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="715" y="226" font-size="9.6" fill="#4f6d8f" font-weight="700" text-anchor="middle">return(sum₁) [1]</text>
+  <text x="796" y="226" font-size="9.4" fill="#986c34">Learns search &amp; summary</text>
+
+  <!-- Main training sample -->
+  <text x="20" y="262" font-size="10.2" font-weight="700" fill="#4f6d8f">Main sample</text>
+  <rect x="112" y="245" width="108" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="166" y="262" font-size="9.6" fill="#68766c" text-anchor="middle">Prompt [0]</text>
+  <rect x="224" y="245" width="152" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="300" y="262" font-size="9.6" fill="#4f6d8f" font-weight="700" text-anchor="middle">Main a₁ + branch [1]</text>
+  <rect x="380" y="245" width="160" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="460" y="262" font-size="9.6" fill="#68766c" text-anchor="middle">sum₁ (as env obs) [0]</text>
+  <rect x="544" y="245" width="242" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="665" y="262" font-size="9.6" fill="#4f6d8f" font-weight="700" text-anchor="middle">Main a₂ + Final Answer [1]</text>
+  <text x="796" y="262" font-size="9.4" fill="#4f6d8f">Learns when to branch</text>
+
+  <!-- Bottom formula note -->
+  <text x="20" y="292" font-size="9.8" fill="#21352a" font-weight="600">Token advantage: all mask=1 tokens share terminal GRPO advantage + 3 small penalties (no-fold / off-topic / failed tool); no nested branches (plain GRPO hits 22K–49K).</text>
 </svg></figure>
-
-- **FoldGRPO** adds small token penalties for not folding, off-topic branches, and failed tool calls.
-- Branches cannot nest; plain GRPO left main threads at 22K and 49K tokens.
 
 
 ---
@@ -14740,7 +14764,7 @@ $$r_\phi(\mathbf{y}) = \sum_{t=1}^{T}\underbrace{\beta\log\frac{\pi_\phi(y_t\mid
 
 **叠加推导 · 为什么单项 $r_\phi(y_t)$ 正好等于「这一步让胜率涨了多少」？**
 
-先把两个符号翻译成人话：$V^*(\mathbf{y}_{<t})$ = **写到当前前缀时，最终答对的期望价值（胜率）**；$Q^*(\mathbf{y}_{<t}, y_t)$ = **多写下 token $y_t$ 之后的期望价值**。
+<br>$V^*(\mathbf{y}_{<t})$ = **写到当前前缀时，最终答对的期望价值（胜率）**；$Q^*(\mathbf{y}_{<t}, y_t)$ = **多写下 token $y_t$ 之后的期望价值**。
 
 **① 单步 KL 最优策略（与 DPO 同源）：** 生成第 $t$ 个词时，最优策略既想选高价值 $Q^*$ 的词，又不想离参考模型 $\pi_{\mathrm{ref}}$ 太远，解出来恰好是：
 
@@ -14750,7 +14774,7 @@ $$\beta\log\frac{\pi^*(y_t\mid \mathbf{y}_{<t})}{\pi_{\mathrm{ref}}(y_t\mid \mat
 
 $$r_\phi(y_t) \;\approx\; V^*(\mathbf{y}_{\le t}) - V^*(\mathbf{y}_{<t})$$
 
-**③ 和前两页 VinePPO 串联起来：** 物理意义和 VinePPO 里的 $A=\hat{V}(s_{t+1})-\hat{V}(s_t)$ **完全一样**（每步带来的胜率跃升），且把 $t=1\dots T$ 全部相加中间 $V^*$ 首尾相消正好还原 $r(\mathbf{y})-V^*(\mathbf{x})$；区别在于 PRIME 用语言模型 $\pi_\phi$ 隐式算出来，省掉了每步挂 $K$ 条续写！
+**③ 和前两页 VinePPO 串联起来：** 物理意义和 VinePPO 里的 $A=\hat{V}(s_{t+1})-\hat{V}(s_t)$ **完全一样**（每步带来的胜率跃升），且把 $t=1\dots T$ 全部相加中间 $V^*$ 首尾相消正好还原 $r(\mathbf{y})-V^*(\mathbf{x})$；区别在于 PRIME 用语言模型 $\pi_\phi$ 隐式算出来！
 
 </div>
 
@@ -14848,50 +14872,74 @@ id: k3-6
 
 
 ---
+id: k3-cf
 ## 6 · Agentic RL (2)
-<div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
+<div class="sfoot"><div class="cite">Sun et al. (2025). Scaling Long-Horizon LLM Agent via Context-Folding (FoldGRPO). arXiv 2510.11967</div></div>
 
-**折叠已完成的子任务，让主线程保持在约 8K 个 token。**
+**Context-Folding：用 KV 检查点回滚 + 拆段 Token Mask，把主线程压在 ~8K token 内（32K 折叠胜过 327K ReAct）。**
 
-<figure class="dg"><svg viewBox="0 0 960 258" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="cf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-<g data-ov="1-">
-  <text x="14" y="18" class="sm accent" style="font-weight:700">Context Folding：主线程常驻 ~8K token，子任务在隔离分支执行后仅回传摘要并回滚 KV</text>
-  <rect x="14" y="30" width="210" height="84" rx="8" class="box"/>
-  <text x="119" y="54" class="sm" text-anchor="middle" style="font-weight:700">主线程（Main Thread）</text>
-  <text x="119" y="76" class="sm mu" text-anchor="middle">任务目标 + 历史子摘要</text>
-  <text x="119" y="98" class="sm good" text-anchor="middle">始终保持 ≈ 8K tokens</text>
-  <path d="M226,72 L262,72" class="ln mu2" marker-end="url(#cf-a)"/>
-  <rect x="266" y="30" width="192" height="84" rx="8" class="box accent"/>
-  <text x="362" y="54" class="sm accent" text-anchor="middle" style="font-weight:700">branch(subtask)</text>
-  <text x="362" y="76" class="sm" text-anchor="middle">开辟全新隔离上下文</text>
-  <text x="362" y="98" class="sm mu" text-anchor="middle">记录主线程 KV 检查点</text>
-  <path d="M460,72 L496,72" class="ln mu2" marker-end="url(#cf-a)"/>
-  <rect x="500" y="30" width="206" height="84" rx="8" class="box"/>
-  <text x="603" y="54" class="sm" text-anchor="middle" style="font-weight:700">子任务多轮 Rollout</text>
-  <text x="603" y="76" class="sm mu" text-anchor="middle">密集搜索 / 读文件 / 试错</text>
-  <text x="603" y="98" class="sm warn" text-anchor="middle">中间噪声留在分支内</text>
-  <path d="M708,72 L744,72" class="ln mu2" marker-end="url(#cf-a)"/>
-  <rect x="748" y="30" width="198" height="84" rx="8" class="box good"/>
-  <text x="847" y="54" class="sm good" text-anchor="middle" style="font-weight:700">return(summary)</text>
-  <text x="847" y="76" class="sm" text-anchor="middle">仅向主线程写入 1 条摘要</text>
-  <text x="847" y="98" class="sm good" text-anchor="middle">丢弃分支 KV，回滚至检查点</text>
-  <path d="M847,116 L847,140 L119,140 L119,117" class="ln mu2" stroke-dasharray="4 3" marker-end="url(#cf-a)"/>
-  <text x="483" y="135" class="sm mu" text-anchor="middle">循环进入下一个子任务（分支内脏日志不污染主线程上下文）</text>
-</g>
-<g data-ov="2-">
-  <rect x="14" y="160" width="456" height="86" rx="8" class="box"/>
-  <text x="28" y="184" class="sm accent" style="font-weight:700">训练信号（FoldGRPO）</text>
-  <text x="28" y="208" class="sm">主线程决策 + 分支内子轨迹共同参与端到端 RL</text>
-  <text x="28" y="230" class="sm mu">奖励既看终局任务通过，也约束分支长度与摘要质量</text>
-  <rect x="490" y="160" width="456" height="86" rx="8" class="box good"/>
-  <text x="504" y="184" class="sm good" style="font-weight:700">实证效果</text>
-  <text x="504" y="208" class="sm">32K 上下文预算 + 折叠 &gt; 327K 上下文的 ReAct 基线</text>
-  <text x="504" y="230" class="sm mu">用结构化内存管理替代暴力拉长上下文窗口</text>
-</g>
+<figure class="dg"><svg viewBox="0 0 960 308" xmlns="http://www.w3.org/2000/svg" style="max-height:50cqh">
+  <!-- Part A: Inference KV Cache Cells -->
+  <rect x="8" y="4" width="944" height="162" rx="9" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1.1"/>
+  <text x="20" y="23" font-size="11.5" font-weight="700" fill="#21352a">A · 推理期 KV Cache 逐格（Cell）变化：物理丢弃分支 KV，复用主线程前缀</text>
+
+  <!-- Row t1 -->
+  <text x="20" y="49" font-size="10.2" font-weight="700" fill="#4f6d8f">t₁ 触发分支</text>
+  <rect x="98" y="33" width="110" height="24" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="153" y="49" font-size="9.8" fill="#3a4740" text-anchor="middle">Prompt (KV)</text>
+  <rect x="212" y="33" width="96" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="260" y="49" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Main a₁ (KV)</text>
+  <rect x="312" y="33" width="96" height="24" rx="4" fill="#eef6ef" stroke="#39744c"/><text x="360" y="49" font-size="9.8" fill="#39744c" font-weight="700" text-anchor="middle">branch(s₁)</text>
+  <line x1="310" y1="29" x2="310" y2="158" stroke="#4f6d8f" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="418" y="49" font-size="9.5" fill="#4f6d8f">← 记录 KV 检查点（左侧前缀锁定复用）</text>
+
+  <!-- Row t2 -->
+  <text x="20" y="83" font-size="10.2" font-weight="700" fill="#986c34">t₂ 分支执行</text>
+  <rect x="98" y="67" width="110" height="24" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="153" y="83" font-size="9.8" fill="#3a4740" text-anchor="middle">Prompt (复用)</text>
+  <rect x="212" y="67" width="96" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="260" y="83" font-size="9.8" fill="#4f6d8f" text-anchor="middle">Main a₁ (复用)</text>
+  <rect x="312" y="67" width="96" height="24" rx="4" fill="#f7eedf" stroke="#986c34"/><text x="360" y="83" font-size="9.8" fill="#986c34" text-anchor="middle">branch(s₁)</text>
+  <rect x="412" y="67" width="110" height="24" rx="4" fill="#f7eedf" stroke="#986c34"/><text x="467" y="83" font-size="9.8" fill="#986c34" text-anchor="middle">子思考 + 调用</text>
+  <rect x="526" y="67" width="218" height="24" rx="4" fill="#faece8" stroke="#b5452c" stroke-dasharray="3 2"/><text x="635" y="83" font-size="9.8" fill="#b5452c" text-anchor="middle">搜索 / 读文件 / 试错日志 (~15K)</text>
+  <rect x="748" y="67" width="128" height="24" rx="4" fill="#eef6ef" stroke="#39744c"/><text x="812" y="83" font-size="9.8" fill="#39744c" font-weight="700" text-anchor="middle">return(摘要₁)</text>
+
+  <!-- Row t3 -->
+  <text x="20" y="117" font-size="10.2" font-weight="700" fill="#39744c">t₃ 折叠回滚</text>
+  <rect x="98" y="101" width="110" height="24" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="153" y="117" font-size="9.8" fill="#3a4740" text-anchor="middle">Prompt (复用)</text>
+  <rect x="212" y="101" width="96" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="260" y="117" font-size="9.8" fill="#4f6d8f" text-anchor="middle">Main a₁ (复用)</text>
+  <rect x="312" y="101" width="112" height="24" rx="4" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/><text x="368" y="117" font-size="9.8" fill="#39744c" font-weight="700" text-anchor="middle">摘要₁ (新 prefill)</text>
+  <rect x="432" y="101" width="444" height="24" rx="4" fill="none" stroke="#c8c2b4" stroke-dasharray="4 3"/><text x="654" y="117" font-size="9.6" fill="#888" text-anchor="middle">✕ 分支 15K KV 物理释放（不占显存、不参与后续 Attention）</text>
+
+  <!-- Row t4 -->
+  <text x="20" y="151" font-size="10.2" font-weight="700" fill="#21352a">t₄ 继续主线</text>
+  <rect x="98" y="135" width="110" height="24" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="153" y="151" font-size="9.8" fill="#3a4740" text-anchor="middle">Prompt (复用)</text>
+  <rect x="212" y="135" width="96" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="260" y="151" font-size="9.8" fill="#4f6d8f" text-anchor="middle">Main a₁ (复用)</text>
+  <rect x="312" y="135" width="112" height="24" rx="4" fill="#eef6ef" stroke="#39744c"/><text x="368" y="151" font-size="9.8" fill="#39744c" text-anchor="middle">摘要₁ (KV)</text>
+  <rect x="428" y="135" width="136" height="24" rx="4" fill="#e6f0f8" stroke="#4f6d8f"/><text x="496" y="151" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Main a₂ + 最终答案</text>
+  <text x="576" y="151" font-size="9.6" fill="#39744c" font-weight="600">→ 仅追加极短摘要，主线程常驻 ≈ 8K</text>
+
+  <!-- Part B: Training Token-Cell Loss Mask -->
+  <rect x="8" y="176" width="944" height="126" rx="9" fill="#f7f5f0" stroke="#ddd7cb" stroke-width="1.1"/>
+  <text x="20" y="195" font-size="11.5" font-weight="700" fill="#21352a">B · 训练期 FoldGRPO Token Loss 计算：折叠轨迹拆成独立序列，分别算 Mask 策略梯度</text>
+  <rect x="698" y="182" width="12" height="12" rx="2" fill="#e6f0f8" stroke="#4f6d8f"/><text x="715" y="192" font-size="9.5" fill="#4f6d8f" font-weight="700">mask=1（算 PG 梯度）</text>
+  <rect x="826" y="182" width="12" height="12" rx="2" fill="#eceae4" stroke="#b9b5ab"/><text x="843" y="192" font-size="9.5" fill="#68766c">mask=0（仅上下文）</text>
+
+  <!-- Branch training sample -->
+  <text x="20" y="226" font-size="10.2" font-weight="700" fill="#986c34">分支训练样本</text>
+  <rect x="112" y="209" width="232" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="228" y="226" font-size="9.6" fill="#68766c" text-anchor="middle">Prompt + Main a₁ + branch(s₁) [0]</text>
+  <rect x="348" y="209" width="136" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="416" y="226" font-size="9.6" fill="#4f6d8f" font-weight="700" text-anchor="middle">子思考 + 工具调用 [1]</text>
+  <rect x="488" y="209" width="152" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="564" y="226" font-size="9.6" fill="#68766c" text-anchor="middle">工具返回日志 [0]</text>
+  <rect x="644" y="209" width="142" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="715" y="226" font-size="9.6" fill="#4f6d8f" font-weight="700" text-anchor="middle">return(摘要₁) [1]</text>
+  <text x="796" y="226" font-size="9.4" fill="#986c34">教“分支内怎么查与总结”</text>
+
+  <!-- Main training sample -->
+  <text x="20" y="262" font-size="10.2" font-weight="700" fill="#4f6d8f">主线训练样本</text>
+  <rect x="112" y="245" width="108" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="166" y="262" font-size="9.6" fill="#68766c" text-anchor="middle">Prompt [0]</text>
+  <rect x="224" y="245" width="152" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="300" y="262" font-size="9.6" fill="#4f6d8f" font-weight="700" text-anchor="middle">Main a₁ + branch [1]</text>
+  <rect x="380" y="245" width="160" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="460" y="262" font-size="9.6" fill="#68766c" text-anchor="middle">摘要₁（视作环境返回）[0]</text>
+  <rect x="544" y="245" width="242" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="665" y="262" font-size="9.6" fill="#4f6d8f" font-weight="700" text-anchor="middle">Main a₂ + 最终答案 [1]</text>
+  <text x="796" y="262" font-size="9.4" fill="#4f6d8f">教“何时开分支与整合”</text>
+
+  <!-- Bottom formula note -->
+  <text x="20" y="292" font-size="9.8" fill="#21352a" font-weight="600">Token 优势：所有 mask=1 的 token 共享终局 GRPO 优势 + 3 项小惩罚（未折叠 / 分支跑题 / 工具失败）；分支不可嵌套（普通 GRPO 主线会涨至 22K–49K）。</text>
 </svg></figure>
-
-- **FoldGRPO** 对不折叠、偏离主题的分支和失败的工具调用施加小的 token 惩罚。
-- 分支不能嵌套；普通 GRPO 让主线程停留在 22K 和 49K 个 token。
 
 
 ---
