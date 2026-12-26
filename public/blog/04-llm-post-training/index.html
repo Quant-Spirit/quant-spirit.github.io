@@ -8812,16 +8812,25 @@ id: k4-10
 ---
 id: k4-14
 ## 11 · Failure modes to check before trusting a distillation run
-<div class="sfoot"><div class="cite">Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</div></div>
+<div class="sfoot"><div class="cite">Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation. chinmaykarkar.com/blog/OPD_blog · Together AI (Dec 2026)</div></div>
+<style>#sl-k4-14 table{font-size:.77em;line-height:1.28;margin:.15em 0}#sl-k4-14 td,#sl-k4-14 th{padding:.26em .44em}</style>
 
 | Failure | What you see | Where |
 |---|---|---|
 | teacher too far | the loss stalls with most of it left; little change in the student | step 9 |
 | length gaming | answers run to the cap, or stop after a confident preamble | step 8 |
-| privileged leakage | self-distillation peaks early, then degrades | steps 10–12 |
+| teacher hack inheritance | student cannot game KL itself, but copies every teacher reward hack | step 7 |
+| privileged leakage | self-distillation peaks early, then degrades | step 10 |
 | mode collapse | pass@1 rises while pass@k falls | the pipeline (reverse KL is mode-seeking) |
 | tokenizer mismatch | teacher and student split text differently; losses silently misaligned | cross-tokenizer distillation |
 | teachers disagree | an averaged target flatter than any teacher | route, don't average (step 7) |
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;margin:.4em 0 0;font-size:.7em;line-height:1.32">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.34em .52em"><b style="color:#4f6d8f">1 · Check initial KL</b><br>Same-origin ≈ 0.04–0.07; warm up SFT if huge</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.34em .52em"><b style="color:#b5452c">2 · Audit experts</b><br>Read teacher outputs before fusion to block hacks</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.34em .52em"><b style="color:#986c34">3 · Watch lengths</b><br>Guard against short-domain drowning &amp; padding</div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #39744c;border-radius:6px;padding:.34em .52em"><b style="color:#39744c">4 · Verify vocab &amp; IS</b><br>Match tokenizers and correct train/infer gap</div>
+</div>
 
 ---
 layout: section
@@ -8935,103 +8944,67 @@ $$\mathbb E_{a\sim p}\big[(c_a-p_a)\,\nabla\log p_a\big]=\sum_a (y_a-p_a)\nabla 
 
 id: k6-dm3
 ## 3 · What independent tests found about Jev (1)
-<div class="sfoot"><div class="cite">Demir (2026). Commit or Abstain? arXiv 2610.29961, Table 3 · Tang, Zheng (2026). Typed Decision Models: An Early Evidence Audit, Finding 4. arXiv 2609.32160 · Guo, Liu et al., Zhang (2026). Just Ask Jev. arXiv 2609.29429 · Zhuang, Ma, Petri, Lin (2026). Beyond Ranking. arXiv 2611.11480, Table 3</div></div>
+<div class="sfoot"><div class="cite">Zhuang et al. (2026). Beyond Ranking, arXiv 2611.11480 · Demir (2026). Commit or Abstain?, arXiv 2610.29961 · Tang &amp; Zheng (2026), arXiv 2609.32160 · Guo et al. (2026), arXiv 2609.29429</div></div>
+<style>#sl-k6-dm3 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-k6-dm3 td,#sl-k6-dm3 th{padding:.24em .4em}#sl-k6-dm3 ul{font-size:.82em;line-height:1.34;margin:.15em 0}</style>
 
-**Jev's calibration depends on the task: four studies, four very different errors.**
+**Independent audit (1): Jev ranks well, but its calibration scale depends on the task; it abstains most cautiously when no option is right, at the cost of false abstentions.**
 
-::: chart bar max=0.25 Jev's expected calibration error (ECE) in four settings
-| Setting | ECE |
-|---|---:|
-| alignment failures, pooled | 0.047 |
-| legal holdings with a "none" option | 0.056 |
-| alignment failures, median per benchmark | 0.168 |
-| web-search relevance (TREC DL21) | 0.211 |
+::: columns
+::: col
+**1 · Task-dependent calibration & overconfidence (Beyond Ranking)**
+| Setting (native vs. recalibrated) | ECE | Key finding |
+|---|---:|---|
+| Alignment failures (44-bench pooled / med) | 0.047 / **0.168** | Pooling cancels opposite-sign errors |
+| Legal holdings (CaseHOLD + none) | 0.056 | Strong AUROC, needs local scale check |
+| TREC DL21 (native probs) | **0.211** | Only 66% relevant &gt;0.9; 158 wrong hard 0/1 |
+| TREC DL21 (Platt fit on DL19) | **0.100** | Brier `0.213→0.147`; LogLoss `1.315→0.478` |
+
+- 2-param Platt scaling fixes overconfidence in-domain, but does not reliably transfer across base-rate shifts (BEIR).
 :::
+::: col
+**2 · Missing-authority abstention trade-off (CaseHOLD)**
+| Model (1,670 missing-answer items) | Wrong pick | False abstain |
+|---|---:|---:|
+| **Jev 1.14** | **30.1%** | 26.2% |
+| pplx-decider | 56.5% | **1.8%** |
+| Gemini 3.8 Flash | 37.8% | 4.2% |
 
-- Pooling hides the error: benchmarks with different base rates err in opposite directions, and the errors cancel in shared bins.
-- On crash coding against 2,416 human judgments: Jev predicts 4.8% prevalence where 2.7% is observed; calibration slope 1.63.
+- **Cascade payoff:** On the base task pplx-decider (88.1%) ties Gemini (88.2%) at 1/55 cost; accepting Gemini only when pplx-decider agrees cuts wrong citations **18.4% → 9.4%** (human review `3.0% → 12.7%`).
+:::
+:::
 
 
 ---
 
 ## 3 · What independent tests found about Jev (2)
-<div class="sfoot"><div class="cite">Zhuang, Ma, Petri, Lin (2026). Beyond Ranking: Are Decision Models Calibrated Relevance Scorers? arXiv 2611.11480, Sec. 5, Table 3</div></div>
+<div class="sfoot"><div class="cite">Yang et al. (2026). What Can't Jev Decide?, arXiv 2610.24929 · Demir (2026). Commit or Abstain?, arXiv 2610.29961, Table 3</div></div>
+<style>#sl-3-what-independent-tests-found-about-jev-2 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-3-what-independent-tests-found-about-jev-2 td,#sl-3-what-independent-tests-found-about-jev-2 th{padding:.24em .4em}#sl-3-what-independent-tests-found-about-jev-2 ul{font-size:.82em;line-height:1.34;margin:.15em 0}</style>
 
-**On web-search relevance Jev ranks well but is overconfident. A two-parameter fix helps on the same kind of data.**
+**Independent audit (2): one pass fails multi-record synthesis and cannot detect stale inputs; Jev's soft probabilities distill directly into an open 8B model.**
 
 ::: columns
 ::: col
-::: chart bar max=0.25 TREC DL21: native vs. after Platt scaling fitted on DL19
-| Metric | native | Platt |
+**1 · One-pass limits (What Can't Jev Decide)**
+| Controlled task (up to 8K tokens) | Jev one-pass | Qwen3.8-27B think |
 |---|---:|---:|
-| Brier | 0.213 | 0.147 |
-| ECE | 0.211 | 0.100 |
-:::
+| What does one record say? | **100%** | 100% |
+| What do several records imply? | **64%** | **100%** |
+| Is a given summary still correct? | **70%** | **95%** |
+
+- **Confidence blind spot:** Confidence catches Jev's own errors (AUROC `0.83`), but **fails on errors inherited from stale inputs** (AUROC `0.53`); offered a "hand off to stronger model" choice, Jev picks it on only **1.6%** of items.
 :::
 ::: col
-- Of pairs Jev scores above 0.9, only 66% are relevant.
-- Jev returns exactly 0 or 1 on 1,006 of 2,786 pairs; 158 of those are wrong.
-- Log loss: 1.315 → 0.478.
-- The DL19 fit does not transfer reliably to BEIR collections.
-:::
-:::
-
-
----
-
-## 3 · What independent tests found about Jev (3)
-<div class="sfoot"><div class="cite">Demir (2026). Commit or Abstain? System One Decision Models, LLMs, and Missing Legal Authority. arXiv 2610.29961, Table 2, Sec. 4.3</div></div>
-
-**When no listed holding is correct, Jev picks one least often of the models tested, and pays with false abstentions.**
-
-::: chart bar unit=% max=90 h=25 CaseHOLD: correct holding removed in 1,670 items; 3,644 items still have one
-| Model | wrong pick when none is right | false abstention |
-|---|---:|---:|
-| Jev 1.14 | 30.1 | 26.2 |
-| pplx-decider | 56.5 | 1.8 |
-| Gemini 3.8 Flash | 37.8 | 4.2 |
-:::
-
-- Original task: Jev 78.3%; pplx-decider 88.1% ties Gemini (88.2%) at about 1/55 of the cost.
-- Gemini alone: 18.4% wrong citations, 3.0% to a person; only when pplx-decider agrees: 9.4% and 12.7%.
-
-
----
-
-## 3 · What independent tests found about Jev (4)
-<div class="sfoot"><div class="cite">Demir (2026). Commit or Abstain? arXiv 2610.29961, Table 3, Sec. 4.5</div></div>
-
-**Jev's probabilities alone, without labels, train an open 8B model to behave like Jev.** Qwen3-8B with LoRA on 10,000 items:
-
-| Qwen3-8B trained on | accuracy | wrong pick | false abstention | ECE |
+**2 · Label-free distillation into Qwen3-8B LoRA**
+| Qwen3-8B (10K) | Acc | Wrong | Abstain | ECE |
 |---|---:|---:|---:|---:|
-| nothing (base) | 43.6% | 21.8% | 58.1% | 0.504 |
-| Jev's probabilities | 63.8% | 31.2% | 24.6% | 0.025 |
-| gold labels | 74.9% | 38.1% | 7.2% | 0.023 |
+| Nothing (base) | 43.6% | 21.8% | 58.1% | 0.504 |
+| **Jev's probabilities** | **63.8%** | **31.2%** | **24.6%** | **0.025** |
+| Gold hard labels | 74.9% | 38.1% | 7.2% | 0.023 |
 | *Jev itself (teacher)* | *63.9%* | *30.1%* | *26.2%* | *0.056* |
 
-- The student copies Jev's caution almost exactly, and ends better calibrated than its teacher.
-- Gold labels: more accuracy and better detection of a missing holding (AUROC of "none" 0.889 vs. 0.777), yet more wrong picks at the argmax.
-
-
----
-
-## 3 · What independent tests found about Jev (5)
-<div class="sfoot"><div class="cite">Yang, Li, Zhang et al., Han (2026). What Can't Jev Decide? Probing the Limits of One-Pass Decision Models. arXiv 2610.24929, Fig. 1, Sec. 4–5</div></div>
-
-**One pass is enough to read a record, not to combine several. And Jev's confidence does not know the difference.**
-
-::: chart bar unit=% max=100 h=28 Accuracy on controlled tasks, up to 8k tokens
-| Task | Jev, one pass | Qwen3.8-27B, thinking |
-|---|---:|---:|
-| what does one record say? | 100 | 100 |
-| what do several records imply? | 64 | 100 |
-| is a given summary still correct? | 70 | 95 |
+- Matching Jev's soft probabilities alone (zero gold labels) reproduces its abstention caution and improves calibration (`ECE 0.025 vs 0.056`); gold labels give higher accuracy but more wrong picks at argmax.
 :::
-
-- On 738 real items: 97.5% correct on those one pass of an LLM solves, 74% on the rest.
-- Confidence flags Jev's own errors (AUROC 0.83), not errors inherited from a stale input (0.53).
-- Offered a "hand this to a stronger model" option inside the choice, Jev takes it on 1.6% of items.
+:::
 
 
 ---
@@ -16768,16 +16741,25 @@ id: k4-10
 ---
 id: k4-14
 ## 11 · 采信蒸馏训练前需检查的失败模式
-<div class="sfoot"><div class="cite">Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</div></div>
+<div class="sfoot"><div class="cite">Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation. chinmaykarkar.com/blog/OPD_blog · Together AI (Dec 2026)</div></div>
+<style>#sl-k4-14 table{font-size:.77em;line-height:1.28;margin:.15em 0}#sl-k4-14 td,#sl-k4-14 th{padding:.26em .44em}</style>
 
 | 失败模式 | 表现现象 | 位置 |
 |---|---|---|
 | 教师差距过大 | 损失仍剩很大比例却停滞不前；学生模型变化很小 | 第 9 步 |
 | 长度博弈 | 回答触及长度上限，或在一段自信的开场白后停止 | 第 8 步 |
-| 特权信息泄漏 | 自蒸馏早期达到峰值，随后退化 | 第 10–12 步 |
-| 模式坍缩 | pass@1 上升，而 pass@k 下降 | 流程本身（反向 KL 具有寻模特性） |
-| tokenizer 不匹配 | 教师与学生切分文本的方式不同；损失在无提示的情况下错位 | 跨 tokenizer 蒸馏 |
-| 教师之间分歧 | 平均后的目标比任何单一教师都更平坦 | 做路由，不做平均（第 7 步） |
+| 教师作弊继承 | 学生无法投机 KL 本身，但会原样复制教师的 reward hack | 第 7 步 |
+| 特权信息泄漏 | 自蒸馏早期达到峰值，随后退化 | 第 10 步 |
+| 模式坍缩 | pass@1 上升，而 pass@k 下降 | 流程本身（反向 KL 寻模） |
+| tokenizer 不匹配 | 教师与学生切分文本不同；损失在无报错情况下静默错位 | 跨 tokenizer 蒸馏 |
+| 教师之间分歧 | 平均后的目标分布比任何单一教师都更平坦 | 做路由，不做平均（第 7 步） |
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;margin:.4em 0 0;font-size:.7em;line-height:1.32">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.34em .52em"><b style="color:#4f6d8f">① 测初始 KL</b><br>同源约 0.04–0.07；过高先 SFT 对齐</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.34em .52em"><b style="color:#b5452c">② 审教师输出</b><br>融合前先抽查专家，挡住作弊捷径</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.34em .52em"><b style="color:#986c34">③ 盯长度与份额</b><br>防短域被长域淹没或长度投机</div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #39744c;border-radius:6px;padding:.34em .52em"><b style="color:#39744c">④ 验词表与 IS</b><br>核对分词一致并用 IS 补训推差</div>
+</div>
 
 ---
 layout: section
@@ -16891,103 +16873,67 @@ $$\mathbb E_{a\sim p}\big[(c_a-p_a)\,\nabla\log p_a\big]=\sum_a (y_a-p_a)\nabla 
 
 id: k6-dm3
 ## 3 · 关于 Jev 的独立测试发现 (1)
-<div class="sfoot"><div class="cite">Demir (2026). Commit or Abstain? arXiv 2610.29961, Table 3 · Tang, Zheng (2026). Typed Decision Models: An Early Evidence Audit, Finding 4. arXiv 2609.32160 · Guo, Liu et al., Zhang (2026). Just Ask Jev. arXiv 2609.29429 · Zhuang, Ma, Petri, Lin (2026). Beyond Ranking. arXiv 2611.11480, Table 3</div></div>
+<div class="sfoot"><div class="cite">Zhuang et al. (2026). Beyond Ranking, arXiv 2611.11480 · Demir (2026). Commit or Abstain?, arXiv 2610.29961 · Tang &amp; Zheng (2026), arXiv 2609.32160 · Guo et al. (2026), arXiv 2609.29429</div></div>
+<style>#sl-k6-dm3 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-k6-dm3 td,#sl-k6-dm3 th{padding:.24em .4em}#sl-k6-dm3 ul{font-size:.82em;line-height:1.34;margin:.15em 0}</style>
 
-**Jev 的校准取决于任务：四项研究测出了四种截然不同的误差。**
+**独立评测结论 ①：Jev 排序强、校准尺度依赖任务；在缺少正确答案时最谨慎，但代价是误拒答。**
 
-::: chart bar max=0.25 四种场景下 Jev 的预期校准误差（ECE）
-| 场景 | ECE |
-|---|---:|
-| 对齐失败，汇总计算 | 0.047 |
-| 含“none”选项的法律判决 | 0.056 |
-| 对齐失败，各 benchmark 中位数 | 0.168 |
-| 网页搜索相关性 (TREC DL21) | 0.211 |
+::: columns
+::: col
+**1 · 校准高度依赖任务与过度自信（Beyond Ranking）**
+| 评测场景 / 修正前 vs. 后 | ECE | 关键现象 |
+|---|---:|---|
+| 对齐失败（44 基准汇总 / 中位数） | 0.047 / **0.168** | 汇总正负抵消掩盖单基准误差 |
+| 法律判决（CaseHOLD 含 none） | 0.056 | 排序 AUROC 强但尺度需校准 |
+| TREC DL21（原始概率） | **0.211** | >0.9 仅 66% 相关；158 次硬 0/1 错判 |
+| TREC DL21（DL19 Platt 缩放） | **0.100** | Brier `0.213→0.147`；LogLoss `1.315→0.478` |
+
+- Platt 双参数缩放能修同类数据的过度自信，但无法可靠迁移到不同基准正例率的 BEIR 集合。
 :::
+::: col
+**2 · 缺失正确选项时的拒答权衡（CaseHOLD）**
+| 模型（1,670 题无正确项） | 无正确项时误选 | 误拒答 |
+|---|---:|---:|
+| **Jev 1.14** | **30.1%** | 26.2% |
+| pplx-decider | 56.5% | **1.8%** |
+| Gemini 3.8 Flash | 37.8% | 4.2% |
 
-- 汇总统计会掩盖误差：基准正例率不同的 benchmark 在相反方向上出错，误差在共同分桶中相互抵消。
-- 在碰撞编码任务上对比 2,416 条人工判断：实际观测发生率为 2.7%，Jev 预测为 4.8%；校准斜率为 1.63。
+- **级联提效：** 原任务上 pplx-decider（88.1%）持平 Gemini（88.2%）而成本仅 1/55；仅在 pplx-decider 同意时采纳 Gemini，错误引用率从 **18.4% 降至 9.4%**（人工复核 `3.0% → 12.7%`）。
+:::
+:::
 
 
 ---
 
 ## 3 · 关于 Jev 的独立测试发现 (2)
-<div class="sfoot"><div class="cite">Zhuang, Ma, Petri, Lin (2026). Beyond Ranking: Are Decision Models Calibrated Relevance Scorers? arXiv 2611.11480, Sec. 5, Table 3</div></div>
+<div class="sfoot"><div class="cite">Yang et al. (2026). What Can't Jev Decide?, arXiv 2610.24929 · Demir (2026). Commit or Abstain?, arXiv 2610.29961, Table 3</div></div>
+<style>#sl-3-关于-jev-的独立测试发现-2 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-3-关于-jev-的独立测试发现-2 td,#sl-3-关于-jev-的独立测试发现-2 th{padding:.24em .4em}#sl-3-关于-jev-的独立测试发现-2 ul{font-size:.82em;line-height:1.34;margin:.15em 0}</style>
 
-**在网页搜索相关性任务上，Jev 排序出色但过度自信。在同类数据上，双参数修正有效。**
+**独立评测结论 ②：单次前向无法综合多条记录且对陈旧输入盲目自信；闭源概率可直接蒸馏给开源 8B 模型。**
 
 ::: columns
 ::: col
-::: chart bar max=0.25 TREC DL21：原始概率与基于 DL19 拟合 Platt 缩放后的对比
-| 指标 | 原始 | Platt |
+**1 · 单次前向的能力边界（What Can't Jev Decide）**
+| 受控任务（最长 8K token） | Jev 单次前向 | Qwen3.8-27B 思考 |
 |---|---:|---:|
-| Brier | 0.213 | 0.147 |
-| ECE | 0.211 | 0.100 |
-:::
+| 单条记录的内容是什么？ | **100%** | 100% |
+| 多条记录共同说明了什么？ | **64%** | **100%** |
+| 给定的摘要是否仍然正确？ | **70%** | **95%** |
+
+- **置信度盲区：** 置信度能识别自身错误（AUROC `0.83`），但**完全识别不了继承自陈旧输入的错误**（AUROC `0.53`）；即使选项里加入“转交更强模型”，Jev 也仅在 **1.6%** 的题目上触发。
 :::
 ::: col
-- 在 Jev 评分高于 0.9 的配对中，仅有 66% 相关。
-- 在 2,786 个配对中，Jev 对 1,006 个直接输出了精确的 0 或 1；其中 158 个是错的。
-- Log loss：1.315 → 0.478。
-- 在 DL19 上拟合的参数无法可靠迁移到 BEIR 数据集。
-:::
-:::
-
-
----
-
-## 3 · 关于 Jev 的独立测试发现 (3)
-<div class="sfoot"><div class="cite">Demir (2026). Commit or Abstain? System One Decision Models, LLMs, and Missing Legal Authority. arXiv 2610.29961, Table 2, Sec. 4.3</div></div>
-
-**当所列裁判要旨均不正确时，在受测模型中 Jev 误选一项的频率最低，但代价是出现误拒答。**
-
-::: chart bar unit=% max=90 h=25 CaseHOLD：1,670 道题移除了正确裁判要旨；3,644 道题仍保留正确项
-| 模型 | 无正确项时误选 | 误拒答 |
-|---|---:|---:|
-| Jev 1.14 | 30.1 | 26.2 |
-| pplx-decider | 56.5 | 1.8 |
-| Gemini 3.8 Flash | 37.8 | 4.2 |
-:::
-
-- 原始任务：Jev 为 78.3%；pplx-decider 为 88.1%，与 Gemini（88.2%）持平，而成本约为其 1/55。
-- 单独使用 Gemini：错误引用率为 18.4%，转交人工率为 3.0%；仅在 pplx-decider 同意时采纳：两项比例分别为 9.4% 和 12.7%。
-
-
----
-
-## 3 · 关于 Jev 的独立测试发现 (4)
-<div class="sfoot"><div class="cite">Demir (2026). Commit or Abstain? arXiv 2610.29961, Table 3, Sec. 4.5</div></div>
-
-**仅凭 Jev 输出的概率，无需标签即可将开源 8B 模型训练出与 Jev 相似的行为。** 在 10,000 道题上对 Qwen3-8B 进行 LoRA 训练：
-
-| Qwen3-8B 训练数据 | 准确率 | 误选率 | 误拒答率 | ECE |
+**2 · 无标签蒸馏复现 Jev 谨慎度（Qwen3-8B LoRA）**
+| Qwen3-8B 训练数据（10K 题） | 准确率 | 误选率 | 误拒答 | ECE |
 |---|---:|---:|---:|---:|
 | 无训练（基座） | 43.6% | 21.8% | 58.1% | 0.504 |
-| Jev 的概率 | 63.8% | 31.2% | 24.6% | 0.025 |
-| 真实标签 | 74.9% | 38.1% | 7.2% | 0.023 |
+| **仅用 Jev 概率** | **63.8%** | **31.2%** | **24.6%** | **0.025** |
+| 真实硬标签 | 74.9% | 38.1% | 7.2% | 0.023 |
 | *Jev 本身（教师）* | *63.9%* | *30.1%* | *26.2%* | *0.056* |
 
-- 学生模型几乎完全复制了 Jev 的谨慎程度，并且最终的校准效果优于其教师模型。
-- 真实标签：准确率更高，对缺失裁判要旨的检测也更好（"none" 的 AUROC 为 0.889 对比 0.777），但在 argmax 处的误选也更多。
-
-
----
-
-## 3 · 关于 Jev 的独立测试发现 (5)
-<div class="sfoot"><div class="cite">Yang, Li, Zhang et al., Han (2026). What Can't Jev Decide? Probing the Limits of One-Pass Decision Models. arXiv 2610.24929, Fig. 1, Sec. 4–5</div></div>
-
-**单次前向足以读取一条记录，却无法综合多条记录；而 Jev 的置信度无法分辨这两者的区别。**
-
-::: chart bar unit=% max=100 h=28 受控任务上的准确率，最长 8k token
-| 任务 | Jev，单次前向 | Qwen3.8-27B，思考模式 |
-|---|---:|---:|
-| 单条记录的内容是什么？ | 100 | 100 |
-| 多条记录共同说明了什么？ | 64 | 100 |
-| 给定的摘要是否仍然正确？ | 70 | 95 |
+- 仅对齐 Jev 软概率（零真实标签），开源 8B 学生就能精准复现其拒答行为且校准优于教师（`ECE 0.025 vs 0.056`）；真实硬标签准确率更高但 argmax 误选更多。
 :::
-
-- 在 738 道真实题目上：对于 LLM 单次前向即可解决的题目正确率为 97.5%，其余题目为 74%。
-- 置信度能够识别 Jev 自身的错误（AUROC 为 0.83），但无法识别继承自陈旧输入的错误（0.53）。
-- 若在选项中加入“转交给更强模型”一项，Jev 仅在 1.6% 的题目上选择该项。
+:::
 
 
 ---
