@@ -6901,8 +6901,54 @@ id: k3-6
 
 
 ---
-id: k3-cf
 ## 6 · Agentic RL (2)
+<div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
+
+**Folding finished sub-tasks keeps the main thread near 8K tokens.**
+
+<figure class="dg"><svg viewBox="0 0 960 258" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="cf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <text x="14" y="18" class="sm accent" style="font-weight:700">Context Folding: main thread stays ~8K tokens; subtasks run in isolated branches &amp; roll back KV</text>
+  <rect x="14" y="30" width="210" height="84" rx="8" class="box"/>
+  <text x="119" y="54" class="sm" text-anchor="middle" style="font-weight:700">Main Thread</text>
+  <text x="119" y="76" class="sm mu" text-anchor="middle">Task goal + past summaries</text>
+  <text x="119" y="98" class="sm good" text-anchor="middle">Held near ≈ 8K tokens</text>
+  <path d="M226,72 L262,72" class="ln mu2" marker-end="url(#cf-a)"/>
+  <rect x="266" y="30" width="192" height="84" rx="8" class="box accent"/>
+  <text x="362" y="54" class="sm accent" text-anchor="middle" style="font-weight:700">branch(subtask)</text>
+  <text x="362" y="76" class="sm" text-anchor="middle">Spawns clean sub-context</text>
+  <text x="362" y="98" class="sm mu" text-anchor="middle">Checkpoints main KV cache</text>
+  <path d="M460,72 L496,72" class="ln mu2" marker-end="url(#cf-a)"/>
+  <rect x="500" y="30" width="206" height="84" rx="8" class="box"/>
+  <text x="603" y="54" class="sm" text-anchor="middle" style="font-weight:700">Subtask Multi-Turn Rollout</text>
+  <text x="603" y="76" class="sm mu" text-anchor="middle">Search / file reads / retries</text>
+  <text x="603" y="98" class="sm warn" text-anchor="middle">Noisy logs stay inside branch</text>
+  <path d="M708,72 L744,72" class="ln mu2" marker-end="url(#cf-a)"/>
+  <rect x="748" y="30" width="198" height="84" rx="8" class="box good"/>
+  <text x="847" y="54" class="sm good" text-anchor="middle" style="font-weight:700">return(summary)</text>
+  <text x="847" y="76" class="sm" text-anchor="middle">Appends 1 summary to main</text>
+  <text x="847" y="98" class="sm good" text-anchor="middle">Drops branch KV &amp; rolls back</text>
+  <path d="M847,116 L847,140 L119,140 L119,117" class="ln mu2" stroke-dasharray="4 3" marker-end="url(#cf-a)"/>
+  <text x="483" y="135" class="sm mu" text-anchor="middle">Repeat for next subtask (branch clutter never pollutes main context)</text>
+</g>
+<g data-ov="2-">
+  <rect x="14" y="160" width="456" height="86" rx="8" class="box"/>
+  <text x="28" y="184" class="sm accent" style="font-weight:700">Training Signal (FoldGRPO)</text>
+  <text x="28" y="208" class="sm">Jointly trains main-thread calls &amp; subtask branch rollouts</text>
+  <text x="28" y="230" class="sm mu">Rewards task completion while constraining branch length</text>
+  <rect x="490" y="160" width="456" height="86" rx="8" class="box good"/>
+  <text x="504" y="184" class="sm good" style="font-weight:700">Empirical Payoff</text>
+  <text x="504" y="208" class="sm">32K context with folding beats 327K ReAct baseline</text>
+  <text x="504" y="230" class="sm mu">Structured memory management beats brute-force long context</text>
+</g>
+</svg></figure>
+
+- **FoldGRPO** adds small token penalties for not folding, off-topic branches, and failed tool calls.
+- Branches cannot nest; plain GRPO left main threads at 22K and 49K tokens.
+
+---
+id: k3-cf
+## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Scaling Long-Horizon LLM Agent via Context-Folding (FoldGRPO). arXiv 2510.11967</div></div>
 
 **Context-Folding: KV-checkpoint rollback + split token-mask episodes hold the main thread near ~8K tokens (32K beats 327K ReAct).**
@@ -6972,7 +7018,7 @@ id: k3-cf
 
 
 ---
-## 6 · Agentic RL (3)
+## 6 · Agentic RL (4)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
 **TRACE: without training a PRM, score each tool call by how much it shrinks the frozen model's gap to the gold answer.**
@@ -14872,8 +14918,54 @@ id: k3-6
 
 
 ---
-id: k3-cf
 ## 6 · Agentic RL (2)
+<div class="sfoot"><div class="cite">Sun et al. (2025). Context-Folding. arXiv 2510.11967</div></div>
+
+**折叠已完成的子任务，让主线程保持在约 8K 个 token。**
+
+<figure class="dg"><svg viewBox="0 0 960 258" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="cf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<g data-ov="1-">
+  <text x="14" y="18" class="sm accent" style="font-weight:700">Context Folding：主线程常驻 ~8K token，子任务在隔离分支执行后仅回传摘要并回滚 KV</text>
+  <rect x="14" y="30" width="210" height="84" rx="8" class="box"/>
+  <text x="119" y="54" class="sm" text-anchor="middle" style="font-weight:700">主线程（Main Thread）</text>
+  <text x="119" y="76" class="sm mu" text-anchor="middle">任务目标 + 历史子摘要</text>
+  <text x="119" y="98" class="sm good" text-anchor="middle">始终保持 ≈ 8K tokens</text>
+  <path d="M226,72 L262,72" class="ln mu2" marker-end="url(#cf-a)"/>
+  <rect x="266" y="30" width="192" height="84" rx="8" class="box accent"/>
+  <text x="362" y="54" class="sm accent" text-anchor="middle" style="font-weight:700">branch(subtask)</text>
+  <text x="362" y="76" class="sm" text-anchor="middle">开辟全新隔离上下文</text>
+  <text x="362" y="98" class="sm mu" text-anchor="middle">记录主线程 KV 检查点</text>
+  <path d="M460,72 L496,72" class="ln mu2" marker-end="url(#cf-a)"/>
+  <rect x="500" y="30" width="206" height="84" rx="8" class="box"/>
+  <text x="603" y="54" class="sm" text-anchor="middle" style="font-weight:700">子任务多轮 Rollout</text>
+  <text x="603" y="76" class="sm mu" text-anchor="middle">密集搜索 / 读文件 / 试错</text>
+  <text x="603" y="98" class="sm warn" text-anchor="middle">中间噪声留在分支内</text>
+  <path d="M708,72 L744,72" class="ln mu2" marker-end="url(#cf-a)"/>
+  <rect x="748" y="30" width="198" height="84" rx="8" class="box good"/>
+  <text x="847" y="54" class="sm good" text-anchor="middle" style="font-weight:700">return(summary)</text>
+  <text x="847" y="76" class="sm" text-anchor="middle">仅向主线程写入 1 条摘要</text>
+  <text x="847" y="98" class="sm good" text-anchor="middle">丢弃分支 KV，回滚至检查点</text>
+  <path d="M847,116 L847,140 L119,140 L119,117" class="ln mu2" stroke-dasharray="4 3" marker-end="url(#cf-a)"/>
+  <text x="483" y="135" class="sm mu" text-anchor="middle">循环进入下一个子任务（分支内脏日志不污染主线程上下文）</text>
+</g>
+<g data-ov="2-">
+  <rect x="14" y="160" width="456" height="86" rx="8" class="box"/>
+  <text x="28" y="184" class="sm accent" style="font-weight:700">训练信号（FoldGRPO）</text>
+  <text x="28" y="208" class="sm">主线程决策 + 分支内子轨迹共同参与端到端 RL</text>
+  <text x="28" y="230" class="sm mu">奖励既看终局任务通过，也约束分支长度与摘要质量</text>
+  <rect x="490" y="160" width="456" height="86" rx="8" class="box good"/>
+  <text x="504" y="184" class="sm good" style="font-weight:700">实证效果</text>
+  <text x="504" y="208" class="sm">32K 上下文预算 + 折叠 &gt; 327K 上下文的 ReAct 基线</text>
+  <text x="504" y="230" class="sm mu">用结构化内存管理替代暴力拉长上下文窗口</text>
+</g>
+</svg></figure>
+
+- **FoldGRPO** 对不折叠、偏离主题的分支和失败的工具调用施加小的 token 惩罚。
+- 分支不能嵌套；普通 GRPO 让主线程停留在 22K 和 49K 个 token。
+
+---
+id: k3-cf
+## 6 · Agentic RL (3)
 <div class="sfoot"><div class="cite">Sun et al. (2025). Scaling Long-Horizon LLM Agent via Context-Folding (FoldGRPO). arXiv 2510.11967</div></div>
 
 **Context-Folding：用 KV 检查点回滚 + 拆段 Token Mask，把主线程压在 ~8K token 内（32K 折叠胜过 327K ReAct）。**
@@ -14943,7 +15035,7 @@ id: k3-cf
 
 
 ---
-## 6 · Agentic RL (3)
+## 6 · Agentic RL (4)
 <div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
 
 **TRACE：不额外训 PRM，直接用冻结起始模型衡量「每次工具调用把离标准答案的差距缩小了多少倍」。**
