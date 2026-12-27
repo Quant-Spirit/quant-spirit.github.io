@@ -1384,9 +1384,6 @@ html:not(.deck-reading) .feed-bar .lang-sw { display: none; }
 </style>
 <div id="deck"></div>
 <script type="text/markdown" data-lang="en">---
-lang: en
-translations: zh deck.zh.md
-autostep: false
 title: A Comprehensive Review of LLM Post-Training
 series: Machine Learning Systems • Part I
 tag: Deck
@@ -1394,6 +1391,9 @@ date: Nov 2026
 ratio: 16/9
 theme: light
 style: map.css
+lang: en
+translations: zh deck.zh.md
+autostep: false
 mode: present
 ---
 
@@ -7764,47 +7764,82 @@ id: k3-h
 :::
 
 ---
+id: k3-tito
 ## 6c · Harness (3)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
+<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi K2.5. arXiv 2602.02276 · TRL OpenEnv docs · Polar (next slide)</div></div>
+<style>
+@keyframes ti-flow{to{stroke-dashoffset:-24}}
+#sl-k3-tito .tf-g{stroke-dasharray:6 5;animation:ti-flow 1.1s linear infinite}
+#sl-k3-tito .tf-r{stroke-dasharray:5 5;animation:ti-flow 1.3s linear infinite}
+</style>
 
-**Token fidelity: train on the exact tokens sampled and their sampling log-probs.**
+**Why does a standard text-based harness break RL?** Ordinary harnesses pass **plain strings**, so re-tokenizing on the trainer side optimizes **different tokens** than the sampler drew—requiring **TITO (Token-in, Token-out)**.
 
-| Pitfall | What goes wrong | Fix |
-|---|---|---|
-| Re-tokenizing text | ids differ from sampled tokens | token-in, token-out ids (GLM-5 TITO, Kimi K2.5) |
-| Raw log-probs | taken before temperature and top-k/top-p | `processed_logprobs`, `return-tokens-as-token-ids` |
-| Tool output in loss | model learns to predict environment | role loss mask: 1 on model tokens only |
-| Black-box harness | trainer lacks token data | proxy logs prompt/completion ids, log-probs, mask |
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:41cqh">
+  <defs>
+    <marker id="ti-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="ti-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.48em .75em">
-    <b style="color:#39744c">4 required <code>TrainingTrace</code> fields (TRL OpenEnv)</b><br>
-    <code>prompt_token_ids</code> · <code>completion_token_ids</code> · <code>per_token_logps</code> (post-sampling) · <code>loss_mask</code> (1 on model tokens only).
+  <!-- Top Row: Text-based Harness breaks RL -->
+  <rect x="6" y="4" width="948" height="102" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.3"/>
+  <text x="20" y="24" font-size="12" font-weight="700" fill="#b5452c">✕ Text-only Harness: encode(decode(ids)) ≠ ids → RL updates on ghost tokens</text>
+  <rect x="20" y="34" width="176" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
+  <text x="108" y="54" font-size="10.6" font-weight="700" fill="#2c4257" text-anchor="middle">1 · vLLM Sampling</text>
+  <text x="108" y="72" font-size="10" fill="#4f6d8f" text-anchor="middle">ids: [152, 884, 309]</text>
+  <text x="108" y="86" font-size="9.2" fill="#666" text-anchor="middle">"def" + " " + "foo"</text>
+  <path d="M198,63 L242,63" stroke="#b5452c" stroke-width="2" class="tf-r" marker-end="url(#ti-r)"/>
+  <text x="220" y="55" font-size="9.2" fill="#b5452c" text-anchor="middle">decode</text>
+  <rect x="246" y="34" width="212" height="58" rx="6" fill="#fff" stroke="#b5452c"/>
+  <text x="352" y="54" font-size="10.6" font-weight="700" fill="#b5452c" text-anchor="middle">2 · Harness Renders Text</text>
+  <text x="352" y="72" font-size="9.8" fill="#555" text-anchor="middle">Chat template + tool stdout</text>
+  <text x="352" y="86" font-size="9.2" fill="#b5452c" text-anchor="middle">Original IDs &amp; logprobs lost</text>
+  <path d="M460,63 L504,63" stroke="#b5452c" stroke-width="2" class="tf-r" marker-end="url(#ti-r)"/>
+  <text x="482" y="55" font-size="9.2" fill="#b5452c" text-anchor="middle">encode</text>
+  <rect x="508" y="34" width="188" height="58" rx="6" fill="#fff" stroke="#b5452c" stroke-width="1.5"/>
+  <text x="602" y="54" font-size="10.6" font-weight="700" fill="#b5452c" text-anchor="middle">3 · Trainer Re-encodes</text>
+  <text x="602" y="72" font-size="10" font-weight="700" fill="#b5452c" text-anchor="middle">ids: [152, 9120] ✕</text>
+  <text x="602" y="86" font-size="9.2" fill="#666" text-anchor="middle">BPE merges across boundary</text>
+  <path d="M698,63 L734,63" stroke="#b5452c" stroke-width="2" marker-end="url(#ti-r)"/>
+  <rect x="738" y="34" width="202" height="58" rx="6" fill="#f8dfd9" stroke="#b5452c"/>
+  <text x="839" y="55" font-size="10.6" font-weight="700" fill="#8b2814" text-anchor="middle">Result: Misaligned IS</text>
+  <text x="839" y="73" font-size="9.6" fill="#8b2814" text-anchor="middle">π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan> evaluated on</text>
+  <text x="839" y="87" font-size="9.2" fill="#8b2814" text-anchor="middle">wrong token sequence</text>
+
+  <!-- Bottom Row: TITO Gateway Proxy -->
+  <rect x="6" y="116" width="948" height="106" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
+  <text x="20" y="136" font-size="12" font-weight="700" fill="#275637">✓ TITO Gateway Proxy (GLM-5 / Kimi K2.5 / TRL OpenEnv): log exact tokens, zero re-tokenization</text>
+  <rect x="20" y="148" width="188" height="60" rx="6" fill="#fff" stroke="#39744c"/>
+  <text x="114" y="168" font-size="10.6" font-weight="700" fill="#275637" text-anchor="middle">1 · Inference (vLLM)</text>
+  <text x="114" y="185" font-size="9.4" fill="#3a4740" text-anchor="middle">return-tokens-as-token-ids</text>
+  <text x="114" y="200" font-size="9.4" fill="#39744c" font-weight="700" text-anchor="middle">processed_logprobs (post-T)</text>
+  <path d="M210,178 L254,178" stroke="#39744c" stroke-width="2.2" class="tf-g" marker-end="url(#ti-g)"/>
+  <rect x="258" y="148" width="246" height="60" rx="6" fill="#e6f4e9" stroke="#39744c" stroke-width="1.6"/>
+  <text x="381" y="168" font-size="10.8" font-weight="700" fill="#275637" text-anchor="middle">2 · Gateway Proxy</text>
+  <text x="381" y="185" font-size="9.6" fill="#21352a" text-anchor="middle">Returns normal JSON to harness</text>
+  <text x="381" y="200" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">Side-logs exact TrainingTrace</text>
+  <path d="M506,178 L550,178" stroke="#39744c" stroke-width="2.2" class="tf-g" marker-end="url(#ti-g)"/>
+  <rect x="554" y="148" width="386" height="60" rx="6" fill="#fff" stroke="#4f6d8f" stroke-width="1.4"/>
+  <text x="747" y="167" font-size="10.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">3 · Trainer Reads 4 Exact Fields (no re-encode)</text>
+  <text x="747" y="185" font-size="9.6" fill="#2c4257" text-anchor="middle">prompt_token_ids · completion_token_ids</text>
+  <text x="747" y="200" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">per_token_logps (true π<tspan baseline-shift="sub" font-size="72%">old</tspan>) · loss_mask (model=1)</text>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.36">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.38em .58em">
+    <b style="color:#b5452c">Pitfall 1 · Pre- vs. Post-Sampling Logprobs</b><br>vLLM defaults to raw logprobs <b>before</b> temperature/top-p, biasing IS; pass <code>processed_logprobs</code>.
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.48em .75em">
-    <b style="color:#4f6d8f">Production flags</b><br>
-    <b>GLM-5 TITO gateway</b> / <b>Kimi K2.5 LLM Gateway</b> forward raw token IDs; in vLLM pass <code>--logprobs-mode processed_logprobs</code> and <code>--return-tokens-as-token-ids</code>.
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.38em .58em">
+    <b style="color:#986c34">Pitfall 2 · Tool Output in Loss</b><br>Sandbox logs interleave with model turns; enforce <code>loss_mask = 0/1</code> or the policy learns to imitate stdout.
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.38em .58em">
+    <b style="color:#4f6d8f">Pitfall 3 · Black-Box Harnesses</b><br>You can't rewrite Codex / Claude Code → next slide: <b>Polar</b> scales this proxy + prefix merging to any harness.
   </div>
 </div>
 
 ---
-## 6c · Harness (4)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
-
-**The harness sets actions, observations, and episode end, so it shapes reward gaming and tool habits.**
-
-::: flow
-brain | model :accent -> shield | safeagents rules :warn -> tool | harness tools -> screen | env + verifier :alert
-loop: 1 next observation
-:::
-
-- **GLM-5 slide RL:** policy hid overflow and padded spacing; scoring the rendered page fixed it.
-- **CUA-Lite:** unaudited and model-judged verifiers can reward unsolved rollouts.
-- **OpenForgeRL:** RL shifted shell calls (22.6% to 13.9%) to dedicated tools; error recovery stayed weakest.
-
----
 id: k3-polar-1
-## 6c · Harness (5)
+## 6c · Harness (4)
 <div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 3.1–3.4</div></div>
 <style>#sl-k3-polar-1 .katex-display{margin:.18em 0 .22em;font-size:.86em}</style>
 
@@ -7852,7 +7887,7 @@ $$z^{(j)} = p_1 \;\|\; \underbrace{a_1}_{\text{mask}=1,\,\ell_1} \;\|\; \underbr
 
 ---
 id: k3-polar-2
-## 6c · Harness (6)
+## 6c · Harness (5)
 <div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 4.1–4.2 (Table 1, Fig. 5–6)</div><div class="bridge">Next: <a href="#sl-k3-r2e">How are terminal Docker environments &amp; tasks built? → 6d</a></div></div>
 <style>#sl-k3-polar-2 table{font-size:.77em;line-height:1.28;margin:.12em 0}#sl-k3-polar-2 td,#sl-k3-polar-2 th{padding:.28em .44em}</style>
 
@@ -16736,47 +16771,82 @@ id: k3-h
 :::
 
 ---
+id: k3-tito
 ## 6c · Harness (3)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi Team (2026). Kimi K2.5. arXiv 2602.02276 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
+<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Kimi K2.5. arXiv 2602.02276 · TRL OpenEnv docs · Polar (next slide)</div></div>
+<style>
+@keyframes ti-flow{to{stroke-dashoffset:-24}}
+#sl-k3-tito .tf-g{stroke-dasharray:6 5;animation:ti-flow 1.1s linear infinite}
+#sl-k3-tito .tf-r{stroke-dasharray:5 5;animation:ti-flow 1.3s linear infinite}
+</style>
 
-**Token 保真：用实际采样的精确 token 及采样时的 log-prob 来训练。**
+**为什么普通 Agent Harness 会直接把 RL 训偏？** 现有套壳只传**纯文本字符串**，训练器重新分词后会算在**另一串 token**上——必须用 **TITO（Token-in, Token-out）** 保证训推逐 token 对齐。
 
-| 陷阱 | 出了什么问题 | 解决办法 |
-|---|---|---|
-| 对文本重新做 tokenize | id 与采样的 token 不同 | token-in, token-out id（GLM-5 TITO，Kimi K2.5） |
-| 原始 log-prob | 在 temperature 和 top-k/top-p 之前取的 | `processed_logprobs`、`return-tokens-as-token-ids` |
-| 工具输出进入损失 | 模型学会预测环境 | 按角色设置 loss mask：只有模型 token 为 1 |
-| 黑盒 harness | 训练器缺少 token 数据 | proxy 记录 prompt/completion id、log-prob、mask |
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:41cqh">
+  <defs>
+    <marker id="ti-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="ti-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.48em .75em">
-    <b style="color:#39744c">标准 <code>TrainingTrace</code> 必备 4 字段（TRL OpenEnv）</b><br>
-    <code>prompt_token_ids</code> · <code>completion_token_ids</code> · <code>per_token_logps</code>（采样后）· <code>loss_mask</code>（仅模型生成 token = 1）。
+  <!-- Top Row: Text-based Harness breaks RL -->
+  <rect x="6" y="4" width="948" height="102" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.3"/>
+  <text x="20" y="24" font-size="12" font-weight="700" fill="#b5452c">✕ 普通文本 Harness：encode(decode(ids)) ≠ ids，RL 在算「幽灵 token」的梯度</text>
+  <rect x="20" y="34" width="176" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
+  <text x="108" y="54" font-size="10.6" font-weight="700" fill="#2c4257" text-anchor="middle">1 · vLLM 实际采样</text>
+  <text x="108" y="72" font-size="10" fill="#4f6d8f" text-anchor="middle">ids: [152, 884, 309]</text>
+  <text x="108" y="86" font-size="9.2" fill="#666" text-anchor="middle">"def" + " " + "foo"</text>
+  <path d="M198,63 L242,63" stroke="#b5452c" stroke-width="2" class="tf-r" marker-end="url(#ti-r)"/>
+  <text x="220" y="55" font-size="9.2" fill="#b5452c" text-anchor="middle">decode</text>
+  <rect x="246" y="34" width="212" height="58" rx="6" fill="#fff" stroke="#b5452c"/>
+  <text x="352" y="54" font-size="10.6" font-weight="700" fill="#b5452c" text-anchor="middle">2 · Harness 拼纯文本历史</text>
+  <text x="352" y="72" font-size="9.8" fill="#555" text-anchor="middle">套 chat template + 拼工具 stdout</text>
+  <text x="352" y="86" font-size="9.2" fill="#b5452c" text-anchor="middle">原 token_ids 与 logprob 全丢</text>
+  <path d="M460,63 L504,63" stroke="#b5452c" stroke-width="2" class="tf-r" marker-end="url(#ti-r)"/>
+  <text x="482" y="55" font-size="9.2" fill="#b5452c" text-anchor="middle">重分词</text>
+  <rect x="508" y="34" width="188" height="58" rx="6" fill="#fff" stroke="#b5452c" stroke-width="1.5"/>
+  <text x="602" y="54" font-size="10.6" font-weight="700" fill="#b5452c" text-anchor="middle">3 · Trainer 重新 encode</text>
+  <text x="602" y="72" font-size="10" font-weight="700" fill="#b5452c" text-anchor="middle">ids: [152, 9120] ✕</text>
+  <text x="602" y="86" font-size="9.2" fill="#666" text-anchor="middle">BPE 把边界空格合并成新词</text>
+  <path d="M698,63 L734,63" stroke="#b5452c" stroke-width="2" marker-end="url(#ti-r)"/>
+  <rect x="738" y="34" width="202" height="58" rx="6" fill="#f8dfd9" stroke="#b5452c"/>
+  <text x="839" y="55" font-size="10.6" font-weight="700" fill="#8b2814" text-anchor="middle">后果：IS 比率错位</text>
+  <text x="839" y="73" font-size="9.6" fill="#8b2814" text-anchor="middle">π<tspan baseline-shift="sub" font-size="72%">θ</tspan> / π<tspan baseline-shift="sub" font-size="72%">old</tspan> 算在不同序列上</text>
+  <text x="839" y="87" font-size="9.2" fill="#8b2814" text-anchor="middle">静默漂移甚至训崩</text>
+
+  <!-- Bottom Row: TITO Gateway Proxy -->
+  <rect x="6" y="116" width="948" height="106" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
+  <text x="20" y="136" font-size="12" font-weight="700" fill="#275637">✓ TITO 网关代理（GLM-5 / Kimi K2.5 / TRL OpenEnv）：抓包落盘精确 Token，绝不重分词</text>
+  <rect x="20" y="148" width="188" height="60" rx="6" fill="#fff" stroke="#39744c"/>
+  <text x="114" y="168" font-size="10.6" font-weight="700" fill="#275637" text-anchor="middle">1 · 推理引擎（vLLM）</text>
+  <text x="114" y="185" font-size="9.4" fill="#3a4740" text-anchor="middle">return-tokens-as-token-ids</text>
+  <text x="114" y="200" font-size="9.4" fill="#39744c" font-weight="700" text-anchor="middle">processed_logprobs（采样后）</text>
+  <path d="M210,178 L254,178" stroke="#39744c" stroke-width="2.2" class="tf-g" marker-end="url(#ti-g)"/>
+  <rect x="258" y="148" width="246" height="60" rx="6" fill="#e6f4e9" stroke="#39744c" stroke-width="1.6"/>
+  <text x="381" y="168" font-size="10.8" font-weight="700" fill="#275637" text-anchor="middle">2 · Gateway Proxy（透明中转）</text>
+  <text x="381" y="185" font-size="9.6" fill="#21352a" text-anchor="middle">对黑盒 Harness 照常回纯文本 JSON</text>
+  <text x="381" y="200" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">同时旁路记录精确 TrainingTrace</text>
+  <path d="M506,178 L550,178" stroke="#39744c" stroke-width="2.2" class="tf-g" marker-end="url(#ti-g)"/>
+  <rect x="554" y="148" width="386" height="60" rx="6" fill="#fff" stroke="#4f6d8f" stroke-width="1.4"/>
+  <text x="747" y="167" font-size="10.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">3 · Trainer 直接消费 4 个硬字段（零 re-tokenization）</text>
+  <text x="747" y="185" font-size="9.6" fill="#2c4257" text-anchor="middle">prompt_token_ids · completion_token_ids</text>
+  <text x="747" y="200" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">per_token_logps（精确 π<tspan baseline-shift="sub" font-size="72%">old</tspan>）· loss_mask（仅模型=1）</text>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.36">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.38em .58em">
+    <b style="color:#b5452c">坑 ① 采样前 vs 采样后 logprob</b><br>vLLM 默认返回 temperature / top-p <b>之前</b>的原始 logprob，算 IS 会有偏；须开 <code>processed_logprobs</code>。
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.48em .75em">
-    <b style="color:#4f6d8f">工业实现要点</b><br>
-    <b>GLM-5 TITO 网关</b> / <b>Kimi K2.5 LLM Gateway</b> 原样透传 token ID；vLLM 需显式加 <code>--logprobs-mode processed_logprobs</code> 与 <code>--return-tokens-as-token-ids</code>。
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.38em .58em">
+    <b style="color:#986c34">坑 ② 工具 stdout 混进 Loss</b><br>多轮交互里沙箱报错与模型输出交替，必须按角色设 <code>loss_mask = 0/1</code>，否则模型学会预测环境日志。
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.38em .58em">
+    <b style="color:#4f6d8f">坑 ③ 怎么接进现成黑盒套壳？</b><br>Codex / Claude Code 不能改源码 → 下一页 <b>Polar</b> 展示如何用代理 + 前缀拼接把任意套壳接入 RL。
   </div>
 </div>
 
 ---
-## 6c · Harness (4)
-<div class="sfoot"><div class="cite">GLM-5 Team (2026). arXiv 2602.15763 · Zhou et al., Song (2026). CUA-Lite: An Open Platform for Computer Use Agents. arXiv 2610.26071 · Yu et al., Gao (2026). OpenForgeRL: Train Harness-native Agents in Any Environment. arXiv 2607.21557 · Hugging Face (2026). Harness adapters (Nov 6 and Nov 20 posts) · TRL docs, OpenEnv integration</div></div>
-
-**harness 定义了动作、观测和 episode 结束，因此也决定了 reward 钻空子与工具使用习惯。**
-
-::: flow
-brain | 模型 :accent -> shield | safeagents 规则 :warn -> tool | harness 工具 -> screen | 环境 + verifier :alert
-loop: 1 下一条观测
-:::
-
-- **GLM-5 幻灯片 RL：** policy 隐藏溢出的内容并填充间距；对渲染后的页面打分修复了该问题。
-- **CUA-Lite：** 未经审计且由模型判定的 verifier 可能给未完成任务的 rollout 发 reward。
-- **OpenForgeRL：** RL 将通用 shell 调用（22.6% 降至 13.9%）转向专用工具；错误恢复仍是最弱的能力。
-
----
 id: k3-polar-1
-## 6c · Harness (5)
+## 6c · Harness (4)
 <div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 3.1–3.4</div></div>
 <style>#sl-k3-polar-1 .katex-display{margin:.18em 0 .22em;font-size:.86em}</style>
 
@@ -16824,7 +16894,7 @@ $$z^{(j)} = p_1 \;\|\; \underbrace{a_1}_{\text{mask}=1,\,\ell_1} \;\|\; \underbr
 
 ---
 id: k3-polar-2
-## 6c · Harness (6)
+## 6c · Harness (5)
 <div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 4.1–4.2 (Table 1, Fig. 5–6)</div><div class="bridge">下一页：<a href="#sl-k3-r2e">终端 Agent 的 Docker 环境与数据是怎么构造出来的？→ 6d</a></div></div>
 <style>#sl-k3-polar-2 table{font-size:.77em;line-height:1.28;margin:.12em 0}#sl-k3-polar-2 td,#sl-k3-polar-2 th{padding:.28em .44em}</style>
 
