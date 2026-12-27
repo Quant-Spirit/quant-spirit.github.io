@@ -7841,46 +7841,50 @@ id: k3-tito
 id: k3-polar-1
 ## 6c · Harness (4)
 <div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 3.1–3.4</div></div>
-<style>#sl-k3-polar-1 .katex-display{margin:.18em 0 .22em;font-size:.86em}</style>
+<style>
+@keyframes pl-flow{to{stroke-dashoffset:-20}}
+#sl-k3-polar-1 .pl-d{stroke-dasharray:5 5;animation:pl-flow 1.1s linear infinite}
+#sl-k3-polar-1 .katex-display{margin:.24em 0 .12em;font-size:.9em}
+</style>
 
 **Polar (NVIDIA): treat any shipping harness as a black box via an API proxy, enabling async RL and token-faithful prefix merging without modifying harness code.**
 
-<figure class="dg"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="max-height:32cqh"><defs><marker id="pl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="pl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4f6d8f"/></marker></defs>
   <!-- Top flow: Black-box proxy -->
-  <rect x="10" y="8" width="184" height="72" rx="8" class="box accent"/>
-  <text x="102" y="30" class="sm accent" text-anchor="middle" style="font-weight:700">Any Black-Box Harness</text>
-  <text x="102" y="50" class="sm" text-anchor="middle">Codex / Claude Code</text>
-  <text x="102" y="68" class="sm mu" text-anchor="middle">Qwen Code / Pi (base_url)</text>
-  <path d="M196,44 L220,44" class="ln mu2" marker-end="url(#pl-a)"/>
+  <rect x="8" y="8" width="206" height="78" rx="8" fill="#f3f7fb" stroke="#4f6d8f" stroke-width="1.5"/>
+  <text x="111" y="31" font-size="11.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">Any Black-Box Harness</text>
+  <text x="111" y="51" font-size="10.2" fill="#21352a" text-anchor="middle">Codex / Claude Code</text>
+  <text x="111" y="69" font-size="9.6" fill="#5e6d63" text-anchor="middle">Qwen Code / Pi (base_url)</text>
+  <path d="M216,47 L238,47" stroke="#4f6d8f" stroke-width="2" class="pl-d" marker-end="url(#pl-a)"/>
 
-  <rect x="224" y="8" width="236" height="72" rx="8" class="box good"/>
-  <text x="342" y="30" class="sm good" text-anchor="middle" style="font-weight:700">Gateway Proxy (Normalize + Log)</text>
-  <text x="342" y="50" class="sm" text-anchor="middle">Detects OpenAI / Anthropic / Gemini</text>
-  <text x="342" y="68" class="sm good" text-anchor="middle">Captures exact token_ids + logprobs</text>
-  <path d="M462,44 L486,44" class="ln mu2" marker-end="url(#pl-a)"/>
+  <rect x="242" y="8" width="248" height="78" rx="8" fill="#f3f8f4" stroke="#39744c" stroke-width="1.6"/>
+  <text x="366" y="31" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">Gateway Proxy (Normalize + Log)</text>
+  <text x="366" y="51" font-size="10" fill="#21352a" text-anchor="middle">Detects OpenAI / Anthropic / Gemini</text>
+  <text x="366" y="69" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">Captures exact token_ids + logprobs</text>
+  <path d="M492,47 L514,47" stroke="#4f6d8f" stroke-width="2" class="pl-d" marker-end="url(#pl-a)"/>
 
-  <rect x="490" y="8" width="214" height="72" rx="8" class="box"/>
-  <text x="597" y="30" class="sm" text-anchor="middle" style="font-weight:700">Local Engine + Worker Pools</text>
-  <text x="597" y="50" class="sm" text-anchor="middle">Non-stream capture → fake SSE</text>
-  <text x="597" y="68" class="sm mu" text-anchor="middle">Prewarm/eval off GPU path</text>
-  <path d="M706,44 L730,44" class="ln mu2" marker-end="url(#pl-a)"/>
+  <rect x="518" y="8" width="206" height="78" rx="8" fill="#faf9f6" stroke="#8a968e" stroke-width="1.3"/>
+  <text x="621" y="31" font-size="11.5" font-weight="700" fill="#21352a" text-anchor="middle">Engine + Worker Pools</text>
+  <text x="621" y="51" font-size="10" fill="#21352a" text-anchor="middle">Non-stream capture → fake SSE</text>
+  <text x="621" y="69" font-size="9.6" fill="#5e6d63" text-anchor="middle">Prewarm/eval off GPU path</text>
+  <path d="M726,47 L748,47" stroke="#4f6d8f" stroke-width="2" class="pl-d" marker-end="url(#pl-a)"/>
 
-  <rect x="734" y="8" width="216" height="72" rx="8" class="box warn"/>
-  <text x="842" y="30" class="sm warn" text-anchor="middle" style="font-weight:700">Decoupled Trainer (Slime)</text>
-  <text x="842" y="50" class="sm" text-anchor="middle">Consumes traces via callbacks</text>
-  <text x="842" y="68" class="sm mu" text-anchor="middle">Agnostic to RL algo &amp; stack</text>
+  <rect x="752" y="8" width="200" height="78" rx="8" fill="#fcf7ec" stroke="#986c34" stroke-width="1.5"/>
+  <text x="852" y="31" font-size="11.5" font-weight="700" fill="#986c34" text-anchor="middle">Decoupled Trainer (Slime)</text>
+  <text x="852" y="51" font-size="10" fill="#21352a" text-anchor="middle">Consumes traces via callbacks</text>
+  <text x="852" y="69" font-size="9.6" fill="#5e6d63" text-anchor="middle">Agnostic to RL algo &amp; stack</text>
 
   <!-- Bottom: Token-Faithful Prefix Merging -->
-  <rect x="10" y="96" width="940" height="98" rx="8" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.1"/>
-  <text x="24" y="116" font-size="11.2" font-weight="700" fill="#21352a">Core algorithm · Token-Faithful Prefix Merging (zero retokenization drift, no 100-fragment explosion):</text>
-  <rect x="24" y="128" width="110" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="79" y="145" font-size="9.8" fill="#68766c" text-anchor="middle">p₁ [mask=0]</text>
-  <rect x="140" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="215" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Raw sample a₁ [1]</text>
-  <rect x="296" y="128" width="152" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="372" y="145" font-size="9.8" fill="#68766c" text-anchor="middle">Interstitial u₁ [0]</text>
-  <rect x="454" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="529" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Raw sample a₂ [1]</text>
-  <text x="620" y="145" font-size="11" fill="#68766c">…</text>
-  <rect x="640" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="715" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">Raw sample a_K [1]</text>
-  <text x="802" y="145" font-size="9.6" fill="#39744c" font-weight="700">→ 1 faithful chain</text>
-  <text x="24" y="178" font-size="9.8" fill="#3a4740">Merges only when strict token prefix p_{m+1}[1:|p_m|] = p_m holds; sub-agents, compaction, or prompt rewrites automatically split into new chains while keeping raw a_m.</text>
+  <rect x="8" y="106" width="944" height="112" rx="9" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.2"/>
+  <text x="24" y="128" font-size="11.8" font-weight="700" fill="#21352a">Core algorithm · Token-Faithful Prefix Merging (zero retokenization drift, no 100-fragment explosion)</text>
+  <rect x="24" y="142" width="110" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="79" y="161" font-size="10.2" fill="#556159" text-anchor="middle">p<tspan baseline-shift="sub" font-size="72%">1</tspan> [mask=0]</text>
+  <rect x="140" y="142" width="146" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="213" y="161" font-size="10.2" fill="#2d4f73" font-weight="700" text-anchor="middle">Raw sample a<tspan baseline-shift="sub" font-size="72%">1</tspan> [1]</text>
+  <rect x="292" y="142" width="150" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="367" y="161" font-size="10.2" fill="#556159" text-anchor="middle">Interstitial u<tspan baseline-shift="sub" font-size="72%">1</tspan> [0]</text>
+  <rect x="448" y="142" width="146" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="521" y="161" font-size="10.2" fill="#2d4f73" font-weight="700" text-anchor="middle">Raw sample a<tspan baseline-shift="sub" font-size="72%">2</tspan> [1]</text>
+  <text x="611" y="161" font-size="12" fill="#68766c" text-anchor="middle">…</text>
+  <rect x="628" y="142" width="150" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="703" y="161" font-size="10.2" fill="#2d4f73" font-weight="700" text-anchor="middle">Raw sample a<tspan baseline-shift="sub" font-size="72%">K</tspan> [1]</text>
+  <text x="790" y="161" font-size="10.6" fill="#275637" font-weight="700">→ 1 faithful chain</text>
+  <text x="24" y="198" font-size="10.2" fill="#3a4740">Merges only when strict prefix p<tspan baseline-shift="sub" font-size="72%">m+1</tspan>[1:|p<tspan baseline-shift="sub" font-size="72%">m</tspan>|] = p<tspan baseline-shift="sub" font-size="72%">m</tspan> holds; sub-agents, compaction, or rewrites split cleanly while keeping raw a<tspan baseline-shift="sub" font-size="72%">m</tspan>.</text>
 </svg></figure>
 
 $$z^{(j)} = p_1 \;\|\; \underbrace{a_1}_{\text{mask}=1,\,\ell_1} \;\|\; \underbrace{u_1}_{\text{mask}=0} \;\|\; \underbrace{a_2}_{\text{mask}=1,\,\ell_2} \;\|\; \cdots \;\|\; \underbrace{a_K}_{\text{mask}=1,\,\ell_K}$$
@@ -16848,46 +16852,50 @@ id: k3-tito
 id: k3-polar-1
 ## 6c · Harness (4)
 <div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 3.1–3.4</div></div>
-<style>#sl-k3-polar-1 .katex-display{margin:.18em 0 .22em;font-size:.86em}</style>
+<style>
+@keyframes pl-flow{to{stroke-dashoffset:-20}}
+#sl-k3-polar-1 .pl-d{stroke-dasharray:5 5;animation:pl-flow 1.1s linear infinite}
+#sl-k3-polar-1 .katex-display{margin:.24em 0 .12em;font-size:.9em}
+</style>
 
 **Polar（NVIDIA）：把任意商业/开源 Harness 当黑盒代理，在不改 Harness 代码的前提下做大规模异步 RL 与 Token 保真拼接。**
 
-<figure class="dg"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="max-height:32cqh"><defs><marker id="pl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="pl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4f6d8f"/></marker></defs>
   <!-- Top flow: Black-box proxy -->
-  <rect x="10" y="8" width="184" height="72" rx="8" class="box accent"/>
-  <text x="102" y="30" class="sm accent" text-anchor="middle" style="font-weight:700">任意黑盒 Harness</text>
-  <text x="102" y="50" class="sm" text-anchor="middle">Codex / Claude Code</text>
-  <text x="102" y="68" class="sm mu" text-anchor="middle">Qwen Code / Pi（改 base_url）</text>
-  <path d="M196,44 L220,44" class="ln mu2" marker-end="url(#pl-a)"/>
+  <rect x="8" y="8" width="206" height="78" rx="8" fill="#f3f7fb" stroke="#4f6d8f" stroke-width="1.5"/>
+  <text x="111" y="31" font-size="11.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">任意黑盒 Harness</text>
+  <text x="111" y="51" font-size="10.2" fill="#21352a" text-anchor="middle">Codex / Claude Code</text>
+  <text x="111" y="69" font-size="9.6" fill="#5e6d63" text-anchor="middle">Qwen Code / Pi（改 base_url）</text>
+  <path d="M216,47 L238,47" stroke="#4f6d8f" stroke-width="2" class="pl-d" marker-end="url(#pl-a)"/>
 
-  <rect x="224" y="8" width="236" height="72" rx="8" class="box good"/>
-  <text x="342" y="30" class="sm good" text-anchor="middle" style="font-weight:700">Gateway Proxy（协议转换+抓包）</text>
-  <text x="342" y="50" class="sm" text-anchor="middle">识别 OpenAI / Anthropic / Gemini</text>
-  <text x="342" y="68" class="sm good" text-anchor="middle">落盘精确 token_ids + logprobs</text>
-  <path d="M462,44 L486,44" class="ln mu2" marker-end="url(#pl-a)"/>
+  <rect x="242" y="8" width="248" height="78" rx="8" fill="#f3f8f4" stroke="#39744c" stroke-width="1.6"/>
+  <text x="366" y="31" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">Gateway Proxy（协议转换 + 抓包）</text>
+  <text x="366" y="51" font-size="10" fill="#21352a" text-anchor="middle">识别 OpenAI / Anthropic / Gemini</text>
+  <text x="366" y="69" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">落盘精确 token_ids + logprobs</text>
+  <path d="M492,47 L514,47" stroke="#4f6d8f" stroke-width="2" class="pl-d" marker-end="url(#pl-a)"/>
 
-  <rect x="490" y="8" width="214" height="72" rx="8" class="box"/>
-  <text x="597" y="30" class="sm" text-anchor="middle" style="font-weight:700">本地推理引擎 + 节点分池</text>
-  <text x="597" y="50" class="sm" text-anchor="middle">非流式采样→伪流式回传</text>
-  <text x="597" y="68" class="sm mu" text-anchor="middle">容器预热/评测脱离 GPU 路径</text>
-  <path d="M706,44 L730,44" class="ln mu2" marker-end="url(#pl-a)"/>
+  <rect x="518" y="8" width="206" height="78" rx="8" fill="#faf9f6" stroke="#8a968e" stroke-width="1.3"/>
+  <text x="621" y="31" font-size="11.5" font-weight="700" fill="#21352a" text-anchor="middle">推理引擎 + 节点分池</text>
+  <text x="621" y="51" font-size="10" fill="#21352a" text-anchor="middle">非流式采样 → 伪 SSE 回传</text>
+  <text x="621" y="69" font-size="9.6" fill="#5e6d63" text-anchor="middle">容器预热/评测脱离 GPU</text>
+  <path d="M726,47 L748,47" stroke="#4f6d8f" stroke-width="2" class="pl-d" marker-end="url(#pl-a)"/>
 
-  <rect x="734" y="8" width="216" height="72" rx="8" class="box warn"/>
-  <text x="842" y="30" class="sm warn" text-anchor="middle" style="font-weight:700">解耦 Trainer（如 Slime）</text>
-  <text x="842" y="50" class="sm" text-anchor="middle">通过异步回调消费 Trajectory</text>
-  <text x="842" y="68" class="sm mu" text-anchor="middle">不绑定训练框架与 RL 算法</text>
+  <rect x="752" y="8" width="200" height="78" rx="8" fill="#fcf7ec" stroke="#986c34" stroke-width="1.5"/>
+  <text x="852" y="31" font-size="11.5" font-weight="700" fill="#986c34" text-anchor="middle">解耦 Trainer（Slime）</text>
+  <text x="852" y="51" font-size="10" fill="#21352a" text-anchor="middle">异步回调消费 Trajectory</text>
+  <text x="852" y="69" font-size="9.6" fill="#5e6d63" text-anchor="middle">不绑定训练框架与算法</text>
 
   <!-- Bottom: Token-Faithful Prefix Merging -->
-  <rect x="10" y="96" width="940" height="98" rx="8" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.1"/>
-  <text x="24" y="116" font-size="11.2" font-weight="700" fill="#21352a">核心算法 · Token-Faithful Prefix Merging（防重分词漂移 + 避免每轮拆成上百条碎片）：</text>
-  <rect x="24" y="128" width="110" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="79" y="145" font-size="9.8" fill="#68766c" text-anchor="middle">p₁ [mask=0]</text>
-  <rect x="140" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="215" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">原采样 a₁ [mask=1]</text>
-  <rect x="296" y="128" width="152" height="26" rx="4" fill="#eceae4" stroke="#b9b5ab"/><text x="372" y="145" font-size="9.8" fill="#68766c" text-anchor="middle">环境插入 u₁ [mask=0]</text>
-  <rect x="454" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="529" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">原采样 a₂ [mask=1]</text>
-  <text x="620" y="145" font-size="11" fill="#68766c">…</text>
-  <rect x="640" y="128" width="150" height="26" rx="4" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.3"/><text x="715" y="145" font-size="9.8" fill="#4f6d8f" font-weight="700" text-anchor="middle">原采样 a_K [mask=1]</text>
-  <text x="802" y="145" font-size="9.6" fill="#39744c" font-weight="700">→ 1 条保真链</text>
-  <text x="24" y="178" font-size="9.8" fill="#3a4740">严格检查 p_{m+1}[1:|p_m|] = p_m 才合并；一旦出现子 Agent 分叉、上下文压缩或 prompt 改写，自动新开独立链，且只取原始采样 a_m（绝不用下一轮重渲染文本）。</text>
+  <rect x="8" y="106" width="944" height="112" rx="9" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.2"/>
+  <text x="24" y="128" font-size="11.8" font-weight="700" fill="#21352a">核心算法 · Token-Faithful Prefix Merging（防重分词漂移 + 避免每轮拆成上百条碎片）</text>
+  <rect x="24" y="142" width="110" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="79" y="161" font-size="10.2" fill="#556159" text-anchor="middle">p<tspan baseline-shift="sub" font-size="72%">1</tspan> [mask=0]</text>
+  <rect x="140" y="142" width="146" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="213" y="161" font-size="10.2" fill="#2d4f73" font-weight="700" text-anchor="middle">原采样 a<tspan baseline-shift="sub" font-size="72%">1</tspan> [mask=1]</text>
+  <rect x="292" y="142" width="150" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="367" y="161" font-size="10.2" fill="#556159" text-anchor="middle">环境插入 u<tspan baseline-shift="sub" font-size="72%">1</tspan> [mask=0]</text>
+  <rect x="448" y="142" width="146" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="521" y="161" font-size="10.2" fill="#2d4f73" font-weight="700" text-anchor="middle">原采样 a<tspan baseline-shift="sub" font-size="72%">2</tspan> [mask=1]</text>
+  <text x="611" y="161" font-size="12" fill="#68766c" text-anchor="middle">…</text>
+  <rect x="628" y="142" width="150" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="703" y="161" font-size="10.2" fill="#2d4f73" font-weight="700" text-anchor="middle">原采样 a<tspan baseline-shift="sub" font-size="72%">K</tspan> [mask=1]</text>
+  <text x="790" y="161" font-size="10.6" fill="#275637" font-weight="700">→ 1 条保真链</text>
+  <text x="24" y="198" font-size="10.2" fill="#3a4740">严格检查前缀 p<tspan baseline-shift="sub" font-size="72%">m+1</tspan>[1:|p<tspan baseline-shift="sub" font-size="72%">m</tspan>|] = p<tspan baseline-shift="sub" font-size="72%">m</tspan> 才合并；遇子 Agent 分叉、上下文压缩或改写自动新开链，始终保留原采样 a<tspan baseline-shift="sub" font-size="72%">m</tspan>。</text>
 </svg></figure>
 
 $$z^{(j)} = p_1 \;\|\; \underbrace{a_1}_{\text{mask}=1,\,\ell_1} \;\|\; \underbrace{u_1}_{\text{mask}=0} \;\|\; \underbrace{a_2}_{\text{mask}=1,\,\ell_2} \;\|\; \cdots \;\|\; \underbrace{a_K}_{\text{mask}=1,\,\ell_K}$$
