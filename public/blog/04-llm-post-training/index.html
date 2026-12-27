@@ -6997,7 +6997,7 @@ id: k3-6-tool
 id: k3-6-gigpo
 ## 6 · Agentic RL (4)
 <div class="sfoot"><div class="cite">Wang et al. (2025). RAGEN / StarPO, arXiv 2504.20073 · Feng et al. (2025). GiGPO: Group-in-Group Policy Optimization, arXiv 2505.10978</div></div>
-<style>#sl-k3-6-gigpo .katex-display{margin:.15em 0 .2em;font-size:.85em}#sl-k3-6-gigpo ul,#sl-k3-6-gigpo ol{font-size:.82em;line-height:1.3;margin:.12em 0}#sl-k3-6-gigpo p{font-size:.86em;margin:.12em 0}</style>
+<style>#sl-k3-6-gigpo .katex-display{margin:.2em 0 .18em;font-size:.96em;overflow:visible}#sl-k3-6-gigpo ul,#sl-k3-6-gigpo ol{font-size:.82em;line-height:1.32;margin:.12em 0}#sl-k3-6-gigpo p{font-size:.86em;margin:.12em 0}#sl-k3-6-gigpo .gi-tags{display:grid;grid-template-columns:1fr 1fr;gap:.45em;margin:.08em 0 .28em;font-size:.7em;line-height:1.25}#sl-k3-6-gigpo .gi-tag{background:#f7f5f0;border:1px solid #d8d3c8;border-radius:5px;padding:.2em .42em;text-align:center}</style>
 
 **Multi-turn credit classics: why trajectory GRPO hits the Echo Trap, and how GiGPO gets step credit without a Critic.**
 
@@ -7014,7 +7014,12 @@ id: k3-6-gigpo
 **2 · GiGPO (2025): two-level grouping, zero extra Critic**
 - Across rollouts, retroactively group actions taken from the **same environment state $s_t$** into a micro-group, and combine episode + step advantages:
 
-$$A_t = \underbrace{A^{\mathrm{E}}(\tau)}_{\text{episode-level group}} \;+\; \omega\,\underbrace{A^{\mathrm{S}}(s_t, a_t)}_{\text{same-state step group}}$$
+$$A_t \;=\; {\color{#4f6d8f} A^{\mathrm{E}}(\tau)} \;+\; \omega \, {\color{#39744c} A^{\mathrm{S}}(s_t, a_t)}$$
+
+<div class="gi-tags">
+  <div class="gi-tag" style="border-top:2.5px solid #4f6d8f"><b style="color:#4f6d8f">A<sup>E</sup>(τ)</b>: episode-level group</div>
+  <div class="gi-tag" style="border-top:2.5px solid #39744c"><b style="color:#39744c">A<sup>S</sup>(s<sub>t</sub>, a<sub>t</sub>)</b>: same-state step group</div>
+</div>
 
 - **Payoff:** zero extra rollouts and zero Critic VRAM, yet separates good vs. bad moves from the same state (like turning VinePPO's explicit tree forks into **implicit cross-rollout state grouping**).
 :::
@@ -15580,7 +15585,7 @@ id: k3-6-tool
     <div style="font-weight:700;color:#4f6d8f;margin-bottom:.26em">① Search-R1（2025）· 多轮检索交错 RL</div>
     <ul style="margin:0;padding-left:1.2em">
       <li><b>交互格式：</b>推理中自主输出 <code>&lt;search&gt;query&lt;/search&gt;</code>，引擎返回 <code>&lt;information&gt;...&lt;/information&gt;</code> 后继续思考。</li>
-      <li><b>核心工程发现（Retrieved-Token Masking）：</b>检索返回的文档 token <b>必须设 loss mask = 0</b>；不掩码时策略去拟合外部网页噪声，PPO/GRPO 都会迅速训崩。</li>
+检索返回的文档 token **必须设 loss mask = 0**；不掩码时策略去拟合外部网页噪声，PPO/GRPO 都会迅速训崩。
       <li><b>意义：</b>确立了「模型只对自己的思考与查询算梯度、外部观测只作状态上下文」的通用规范（兼容 PPO / GRPO）。</li>
     </ul>
   </div>
@@ -15603,7 +15608,7 @@ id: k3-6-tool
 id: k3-6-gigpo
 ## 6 · Agentic RL (4)
 <div class="sfoot"><div class="cite">Wang et al. (2025). RAGEN / StarPO, arXiv 2504.20073 · Feng et al. (2025). GiGPO: Group-in-Group Policy Optimization, arXiv 2505.10978</div></div>
-<style>#sl-k3-6-gigpo .katex-display{margin:.2em 0 .25em;font-size:.88em}</style>
+<style>#sl-k3-6-gigpo .katex-display{margin:.2em 0 .18em;font-size:.96em;overflow:visible}#sl-k3-6-gigpo ul,#sl-k3-6-gigpo ol{font-size:.82em;line-height:1.32;margin:.12em 0}#sl-k3-6-gigpo p{font-size:.86em;margin:.12em 0}#sl-k3-6-gigpo .gi-tags{display:grid;grid-template-columns:1fr 1fr;gap:.45em;margin:.08em 0 .28em;font-size:.7em;line-height:1.25}#sl-k3-6-gigpo .gi-tag{background:#f7f5f0;border:1px solid #d8d3c8;border-radius:5px;padding:.2em .42em;text-align:center}</style>
 
 **多轮信用分配经典：为什么轨迹级 GRPO 会掉进 Echo Trap，以及 GiGPO 如何不加 Critic 算出步级优势？**
 
@@ -15620,7 +15625,12 @@ id: k3-6-gigpo
 **② GiGPO（2025）：双层分组，零额外 Critic 算步级优势**
 - 跨不同 rollout，把落到**同一环境状态 $s_t$** 的各步动作自动聚成一个微组（Step-level Group），与整条轨迹的宏组优势相加：
 
-$$A_t = \underbrace{A^{\mathrm{E}}(\tau)}_{\text{整条轨迹宏组优势}} \;+\; \omega\,\underbrace{A^{\mathrm{S}}(s_t, a_t)}_{\text{同状态微组步级优势}}$$
+$$A_t \;=\; {\color{#4f6d8f} A^{\mathrm{E}}(\tau)} \;+\; \omega \, {\color{#39744c} A^{\mathrm{S}}(s_t, a_t)}$$
+
+<div class="gi-tags">
+  <div class="gi-tag" style="border-top:2.5px solid #4f6d8f"><b style="color:#4f6d8f">A<sup>E</sup>(τ)</b>：整条轨迹宏组优势</div>
+  <div class="gi-tag" style="border-top:2.5px solid #39744c"><b style="color:#39744c">A<sup>S</sup>(s<sub>t</sub>, a<sub>t</sub>)</b>：同状态微组步级优势</div>
+</div>
 
 - **核心收益：** 零额外采样、零 Critic 显存，就能区分同一状态下「走对的那一步」与「走偏的那一步」（类似把 VinePPO 的树分叉从显式采样改成了**跨轨迹隐式共享状态聚合**）。
 :::
