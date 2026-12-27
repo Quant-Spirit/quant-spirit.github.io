@@ -7522,8 +7522,104 @@ id: k3-glm
 </svg></figure>
 
 ---
-id: k3-comp-rl
+id: k3-comp-flow
 ## 6b · Long-horizon agents (6)
+<div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL: Reinforcement Learning with Context Compaction for Long-Horizon Agents. arXiv 2607.05378, Sec. 3.2–3.3</div></div>
+<style>
+@keyframes cp-bwd{to{stroke-dashoffset:24}}
+@keyframes cp-fwd{to{stroke-dashoffset:-24}}
+#sl-k3-comp-flow .gae-bwd{stroke-dasharray:6 5;animation:cp-bwd 1.1s linear infinite}
+#sl-k3-comp-flow .ctx-fwd{stroke-dasharray:5 5;animation:cp-fwd 1.2s linear infinite}
+</style>
+
+**Once a summary is written, how do token masks, Critic values, and PPO loss flow across segments?**
+
+<figure class="dg" style="margin:.04em 0 .08em"><svg viewBox="0 0 960 326" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:55cqh">
+  <defs>
+    <marker id="cpf-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="cpf-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="cpf-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <!-- Step 1: Split sequences & Token Masks -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="948" height="148" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <text x="20" y="23" font-size="11.6" font-weight="700" fill="#2b3a4a">① One rollout splits into masked seqs: s₁ is action [1] in Seg 1, prefix [0] in Seg 2</text>
+    <!-- Legend -->
+    <rect x="656" y="10" width="11" height="11" rx="2" fill="#e6f0f8" stroke="#4f6d8f"/><text x="672" y="20" font-size="9.5" fill="#4f6d8f" font-weight="700">Action [1]</text>
+    <rect x="734" y="10" width="11" height="11" rx="2" fill="#d8f0dd" stroke="#39744c"/><text x="750" y="20" font-size="9.5" fill="#275637" font-weight="700">Summary [1]</text>
+    <rect x="826" y="10" width="11" height="11" rx="2" fill="#eceae4" stroke="#b9b5ab"/><text x="842" y="20" font-size="9.5" fill="#666">Context/Obs [0]</text>
+
+    <!-- Seq 1 -->
+    <text x="20" y="57" font-size="10.8" font-weight="700" fill="#2c4257">Seg 1 seq</text>
+    <rect x="104" y="38" width="84" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="146" y="57" font-size="9.8" fill="#666" text-anchor="middle">Prompt [0]</text>
+    <rect x="194" y="38" width="152" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="270" y="57" font-size="9.8" font-weight="700" fill="#4f6d8f" text-anchor="middle">Think + tool calls a₁..m [1]</text>
+    <rect x="352" y="38" width="118" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="411" y="57" font-size="9.8" fill="#666" text-anchor="middle">Sandbox logs [0]</text>
+    <rect x="476" y="38" width="94" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="523" y="57" font-size="9.5" fill="#666" text-anchor="middle">"Summarize" [0]</text>
+    <rect x="576" y="38" width="184" height="30" rx="5" fill="#d8f0dd" stroke="#39744c" stroke-width="1.8"/><text x="668" y="57" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">Summary s₁ [mask = 1]</text>
+    <text x="772" y="57" font-size="9.8" font-weight="700" fill="#39744c">← gets PPO PG updates!</text>
+
+    <!-- Transfer arrow -->
+    <path d="M668,70 C668,88 188,78 188,104" fill="none" stroke="#4f6d8f" stroke-width="1.8" class="ctx-fwd" marker-end="url(#cpf-b)"/>
+    <rect x="278" y="75" width="314" height="19" rx="4" fill="#eef4fa" stroke="#c3d4e6" stroke-width="1"/>
+    <text x="435" y="88" font-size="9.5" font-weight="700" fill="#2c4257" text-anchor="middle">Drop old history; feed summary s₁ + last 2 turns as Seg 2 prefix</text>
+
+    <!-- Seq 2 -->
+    <text x="20" y="127" font-size="10.8" font-weight="700" fill="#2c4257">Seg 2 seq</text>
+    <rect x="104" y="108" width="218" height="30" rx="5" fill="#eceae4" stroke="#4f6d8f" stroke-dasharray="4 2"/><text x="213" y="127" font-size="9.8" fill="#4f6d8f" font-weight="600" text-anchor="middle">Prompt + s₁ + last 2 turns [0]</text>
+    <rect x="328" y="108" width="186" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="421" y="127" font-size="9.8" font-weight="700" fill="#4f6d8f" text-anchor="middle">Next edits + tests + finish [1]</text>
+    <rect x="520" y="108" width="136" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="588" y="127" font-size="9.8" fill="#666" text-anchor="middle">Tool outputs [0]</text>
+    <rect x="664" y="108" width="128" height="30" rx="5" fill="#eef6ef" stroke="#39744c" stroke-width="1.6"/><text x="728" y="127" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">Terminal r ∈ {0,1}</text>
+    <text x="802" y="127" font-size="9.6" fill="#555">(hidden unit tests)</text>
+  </g>
+
+  <!-- Step 2: Cross-Segment GAE Credit Backflow -->
+  <g data-ov="2-">
+    <rect x="6" y="160" width="948" height="106" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.4"/>
+    <text x="20" y="180" font-size="11.8" font-weight="700" fill="#275637">② Cross-Segment GAE: how terminal reward r flows backward across the compaction boundary into s₁ &amp; Seg 1</text>
+
+    <rect x="20" y="194" width="218" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="129" y="213" font-size="10.4" font-weight="700" fill="#4f6d8f" text-anchor="middle">Seg 1 actions a₁..m</text>
+    <text x="129" y="231" font-size="9.6" fill="#555" text-anchor="middle">Receive advantage Â via s₁</text>
+    <text x="129" y="245" font-size="9.2" fill="#4f6d8f" text-anchor="middle">Early debugging still credited</text>
+
+    <path d="M294,223 L242,223" stroke="#39744c" stroke-width="2.2" class="gae-bwd" marker-end="url(#cpf-g)"/>
+
+    <rect x="298" y="194" width="218" height="58" rx="6" fill="#d8f0dd" stroke="#39744c" stroke-width="1.6"/>
+    <text x="407" y="213" font-size="10.4" font-weight="700" fill="#275637" text-anchor="middle">Every token of summary s₁</text>
+    <text x="407" y="230" font-size="9.5" fill="#275637" text-anchor="middle">Bridge: δ_end = V<tspan baseline-shift="sub" font-size="72%">φ</tspan>(Seg2 start) − V<tspan baseline-shift="sub" font-size="72%">φ</tspan>(s₁ end)</text>
+    <text x="407" y="245" font-size="9.3" font-weight="700" fill="#275637" text-anchor="middle">Good s₁ → Â&gt;0; dropped bug → Â&lt;0</text>
+
+    <path d="M594,223 L520,223" stroke="#39744c" stroke-width="2.4" class="gae-bwd" marker-end="url(#cpf-g)"/>
+    <text x="557" y="214" font-size="9.4" font-weight="700" fill="#39744c" text-anchor="middle">cross-seg</text>
+    <text x="557" y="239" font-size="9" fill="#555" text-anchor="middle">γ=1, adapt λ</text>
+
+    <rect x="598" y="194" width="186" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="691" y="213" font-size="10.4" font-weight="700" fill="#4f6d8f" text-anchor="middle">Seg 2 actions + Critic V<tspan baseline-shift="sub" font-size="72%">φ</tspan></text>
+    <text x="691" y="230" font-size="9.5" fill="#555" text-anchor="middle">Length-adaptive λ GAE inside Seg 2</text>
+    <text x="691" y="245" font-size="9.2" fill="#4f6d8f" text-anchor="middle">V<tspan baseline-shift="sub" font-size="72%">φ</tspan>(Seg2 start) values the summary</text>
+
+    <path d="M846,223 L788,223" stroke="#39744c" stroke-width="2.4" class="gae-bwd" marker-end="url(#cpf-g)"/>
+
+    <rect x="850" y="194" width="90" height="58" rx="6" fill="#39744c"/>
+    <text x="895" y="219" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">Reward r</text>
+    <text x="895" y="238" font-size="9.5" fill="#e2f3e5" text-anchor="middle">0 / 1 source</text>
+  </g>
+
+  <!-- Step 3: Token-level Loss Normalization -->
+  <g data-ov="3-">
+    <rect x="6" y="274" width="948" height="48" rx="8" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.2"/>
+    <text x="20" y="294" font-size="11" font-weight="700" fill="#b5452c">③ Global Token-Level Loss (not per-segment mean):</text>
+    <text x="310" y="294" font-size="10.4" fill="#2c4257">Sum PPO clip loss over all <tspan font-weight="700" fill="#4f6d8f">action [1]</tspan> and <tspan font-weight="700" fill="#275637">summary [1]</tspan> tokens across segments, divided by ∑|y<tspan baseline-shift="sub" font-size="72%">k</tspan>|.</text>
+    <text x="20" y="313" font-size="10" fill="#555">→ Prevents long execution segments from drowning short summaries; Critic updates 2:1 to fit terminal returns across all summary states.</text>
+  </g>
+</svg></figure>
+
+<div style="text-align:center;font-size:.74em;color:#2c4257;margin-top:.08em"><b>One-line rule:</b> Summary <b>s<sub>k</sub></b> is an <b>action in its generating segment (<code>mask=1</code>, gets PPO grad)</b> and a <b>state prefix in the next segment (<code>mask=0</code>, valued by Critic to carry r backward)</b>.</div>
+
+---
+id: k3-comp-rl
+## 6b · Long-horizon agents (7)
 <div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL: Reinforcement Learning with Context Compaction for Long-Horizon Agents. arXiv 2607.05378 (Tsinghua / Z.ai)</div></div>
 
 **CompactionRL algorithm, results & three key ablations:** inference-time summarization alone leaves large gains on the table; **jointly training summaries with RL**, cross-segment GAE, and token-level normalization unlock long-horizon performance.
@@ -16216,7 +16312,7 @@ id: k3-glm
 ## 6b · 长程智能体 (1)
 <div class="sfoot"><div class="cite">Z.ai (2026). GLM-5.2: Built for Long-Horizon Tasks. z.ai/blog/glm-5.2 (June 16, 2026)</div></div>
 
-**GLM-5.2 后训练改动（2026 年 6 月 16 日）。** 发布说明报告了针对长程智能体的三处 RL 改动：
+**GLM-5.2 **报告了针对长程智能体的三处 RL 改动：
 
 | 改动 | 报告的机制 |
 |---|---|
@@ -16397,8 +16493,105 @@ id: k3-glm
 </svg></figure>
 
 ---
-id: k3-comp-rl
+id: k3-comp-flow
 ## 6b · 长程智能体 (6)
+<div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL: Reinforcement Learning with Context Compaction for Long-Horizon Agents. arXiv 2607.05378, Sec. 3.2–3.3</div></div>
+<style>
+@keyframes cp-bwd{to{stroke-dashoffset:24}}
+@keyframes cp-fwd{to{stroke-dashoffset:-24}}
+#sl-k3-comp-flow .gae-bwd{stroke-dasharray:6 5;animation:cp-bwd 1.1s linear infinite}
+#sl-k3-comp-flow .ctx-fwd{stroke-dasharray:5 5;animation:cp-fwd 1.2s linear infinite}
+</style>
+
+**有了摘要之后，Token Mask、Critic 估值和 Loss 具体怎么算、怎么跨段流动？**
+
+<figure class="dg" style="margin:.04em 0 .08em"><svg viewBox="0 0 960 326" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:55cqh">
+  <defs>
+    <marker id="cpf-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="cpf-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="cpf-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <!-- Step 1: Split sequences & Token Masks -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="948" height="148" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <text x="20" y="23" font-size="11.8" font-weight="700" fill="#2b3a4a">① 一条压缩轨迹拆成多条训练序列：摘要 s₁ 在片段 1 是动作（算 Loss），在片段 2 是输入前缀（Mask = 0）</text>
+    <!-- Legend -->
+    <rect x="668" y="10" width="11" height="11" rx="2" fill="#e6f0f8" stroke="#4f6d8f"/><text x="684" y="20" font-size="9.5" fill="#4f6d8f" font-weight="700">动作 [1]</text>
+    <rect x="738" y="10" width="11" height="11" rx="2" fill="#d8f0dd" stroke="#39744c"/><text x="754" y="20" font-size="9.5" fill="#275637" font-weight="700">摘要 [1]</text>
+    <rect x="808" y="10" width="11" height="11" rx="2" fill="#eceae4" stroke="#b9b5ab"/><text x="824" y="20" font-size="9.5" fill="#666">输入/观测 [0]</text>
+
+    <!-- Seq 1 -->
+    <text x="20" y="57" font-size="10.8" font-weight="700" fill="#2c4257">片段 1 序列</text>
+    <rect x="104" y="38" width="84" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="146" y="57" font-size="9.8" fill="#666" text-anchor="middle">Prompt [0]</text>
+    <rect x="194" y="38" width="152" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="270" y="57" font-size="9.8" font-weight="700" fill="#4f6d8f" text-anchor="middle">推理 + 工具调用 a₁..m [1]</text>
+    <rect x="352" y="38" width="118" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="411" y="57" font-size="9.8" fill="#666" text-anchor="middle">沙箱报错/日志 [0]</text>
+    <rect x="476" y="38" width="94" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="523" y="57" font-size="9.5" fill="#666" text-anchor="middle">“请做摘要” [0]</text>
+    <rect x="576" y="38" width="184" height="30" rx="5" fill="#d8f0dd" stroke="#39744c" stroke-width="1.8"/><text x="668" y="57" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">生成摘要 s₁ [mask = 1]</text>
+    <text x="772" y="57" font-size="9.8" font-weight="700" fill="#39744c">← 参与 PPO 梯度更新！</text>
+
+    <!-- Transfer arrow: s1 becomes prefix of Seq 2 -->
+    <path d="M668,70 C668,88 188,78 188,104" fill="none" stroke="#4f6d8f" stroke-width="1.8" class="ctx-fwd" marker-end="url(#cpf-b)"/>
+    <rect x="292" y="75" width="286" height="19" rx="4" fill="#eef4fa" stroke="#c3d4e6" stroke-width="1"/>
+    <text x="435" y="88" font-size="9.5" font-weight="700" fill="#2c4257" text-anchor="middle">清空旧历史，把摘要 s₁ + 最后 2 轮拼成片段 2 新前缀</text>
+
+    <!-- Seq 2 -->
+    <text x="20" y="127" font-size="10.8" font-weight="700" fill="#2c4257">片段 2 序列</text>
+    <rect x="104" y="108" width="218" height="30" rx="5" fill="#eceae4" stroke="#4f6d8f" stroke-dasharray="4 2"/><text x="213" y="127" font-size="9.8" fill="#4f6d8f" font-weight="600" text-anchor="middle">Prompt + 摘要 s₁ + 末 2 轮 [0]</text>
+    <rect x="328" y="108" width="186" height="30" rx="5" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.4"/><text x="421" y="127" font-size="9.8" font-weight="700" fill="#4f6d8f" text-anchor="middle">后续推理 + 改代码 + finish [1]</text>
+    <rect x="520" y="108" width="136" height="30" rx="5" fill="#eceae4" stroke="#b9b5ab"/><text x="588" y="127" font-size="9.8" fill="#666" text-anchor="middle">工具返回日志 [0]</text>
+    <rect x="664" y="108" width="128" height="30" rx="5" fill="#eef6ef" stroke="#39744c" stroke-width="1.6"/><text x="728" y="127" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">终局奖励 r ∈ {0,1}</text>
+    <text x="802" y="127" font-size="9.6" fill="#555">（单测通过与否）</text>
+  </g>
+
+  <!-- Step 2: Cross-Segment GAE Credit Backflow -->
+  <g data-ov="2-">
+    <rect x="6" y="160" width="948" height="106" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.4"/>
+    <text x="20" y="180" font-size="11.8" font-weight="700" fill="#275637">② Cross-Segment GAE：终局奖励 r 怎么跨过压缩边界，倒流回「摘要 s₁」和片段 1？</text>
+
+    <!-- Backward GAE boxes -->
+    <rect x="20" y="194" width="218" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="129" y="213" font-size="10.4" font-weight="700" fill="#4f6d8f" text-anchor="middle">片段 1 动作 a₁..m</text>
+    <text x="129" y="231" font-size="9.6" fill="#555" text-anchor="middle">拿到经由 s₁ 回传的优势 Â</text>
+    <text x="129" y="245" font-size="9.2" fill="#4f6d8f" text-anchor="middle">早期排查失误也能追责</text>
+
+    <path d="M294,223 L242,223" stroke="#39744c" stroke-width="2.2" class="gae-bwd" marker-end="url(#cpf-g)"/>
+
+    <rect x="298" y="194" width="218" height="58" rx="6" fill="#d8f0dd" stroke="#39744c" stroke-width="1.6"/>
+    <text x="407" y="213" font-size="10.4" font-weight="700" fill="#275637" text-anchor="middle">摘要 s₁ 的每个 token</text>
+    <text x="407" y="230" font-size="9.5" fill="#275637" text-anchor="middle">边界衔接：δ_end = V<tspan baseline-shift="sub" font-size="72%">φ</tspan>(段2首) − V<tspan baseline-shift="sub" font-size="72%">φ</tspan>(s₁末)</text>
+    <text x="407" y="245" font-size="9.3" font-weight="700" fill="#275637" text-anchor="middle">写对摘要→Â&gt;0 强化；漏报错→Â&lt;0 惩罚</text>
+
+    <path d="M594,223 L520,223" stroke="#39744c" stroke-width="2.4" class="gae-bwd" marker-end="url(#cpf-g)"/>
+    <text x="557" y="214" font-size="9.4" font-weight="700" fill="#39744c" text-anchor="middle">跨界衔尾</text>
+    <text x="557" y="239" font-size="9" fill="#555" text-anchor="middle">γ=1, 自适应 λ</text>
+
+    <rect x="598" y="194" width="186" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="691" y="213" font-size="10.4" font-weight="700" fill="#4f6d8f" text-anchor="middle">片段 2 动作 + Critic V<tspan baseline-shift="sub" font-size="72%">φ</tspan></text>
+    <text x="691" y="230" font-size="9.5" fill="#555" text-anchor="middle">按长度自适应 λ 算局内 GAE</text>
+    <text x="691" y="245" font-size="9.2" fill="#4f6d8f" text-anchor="middle">V<tspan baseline-shift="sub" font-size="72%">φ</tspan>(段2首) 评估摘要有多好用</text>
+
+    <path d="M846,223 L788,223" stroke="#39744c" stroke-width="2.4" class="gae-bwd" marker-end="url(#cpf-g)"/>
+
+    <rect x="850" y="194" width="90" height="58" rx="6" fill="#39744c"/>
+    <text x="895" y="219" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">终局 r</text>
+    <text x="895" y="238" font-size="9.5" fill="#e2f3e5" text-anchor="middle">0 / 1 起点</text>
+  </g>
+
+  <!-- Step 3: Token-level Loss Normalization -->
+  <g data-ov="3-">
+    <rect x="6" y="274" width="948" height="48" rx="8" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.2"/>
+    <text x="20" y="294" font-size="11" font-weight="700" fill="#b5452c">③ 统一 Token 级 Loss（不按片段平均）：</text>
+    <text x="242" y="294" font-size="10.6" fill="#2c4257">把所有片段里 <tspan font-weight="700" fill="#4f6d8f">mask=1 的动作 token</tspan> 和 <tspan font-weight="700" fill="#275637">摘要 token</tspan> 的 PPO Clip Loss 全部加总，再除以整批总生成 token 数 ∑|y<tspan baseline-shift="sub" font-size="72%">k</tspan>|。</text>
+    <text x="20" y="313" font-size="10" fill="#555">→ 若按片段平均，长片段与短摘要会互相扭曲梯度幅值；Critic 同步用 2:1 更新频次拟合所有状态（含摘要起点）的真实终局回报。</text>
+  </g>
+</svg></figure>
+
+<div style="text-align:center;font-size:.74em;color:#2c4257;margin-top:.08em"><b>一句话记住：</b>摘要 <b>s<sub>k</sub></b> 在<b>生成段是动作（<code>mask=1</code> 吃 PPO 梯度）</b>，在<b>下段开头是状态（<code>mask=0</code> 由 Critic 估值并把终局成败跨界倒传回来）</b>。</div>
+
+---
+id: k3-comp-rl
+## 6b · 长程智能体 (7)
 <div class="sfoot"><div class="cite">Li, Hou, Jing, Tang, Dong (2026). CompactionRL: Reinforcement Learning with Context Compaction for Long-Horizon Agents. arXiv 2607.05378 (Tsinghua / Z.ai)</div></div>
 
 **CompactionRL 核心算法、实验收益与三大消融：** 只在推理期做摘要远远不够；把**摘要本身纳入 RL 联合优化**、跨片段传信、并做 token 级归一化，才能真正拉起长程任务能力。
