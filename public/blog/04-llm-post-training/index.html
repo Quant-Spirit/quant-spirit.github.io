@@ -7148,60 +7148,193 @@ id: k3-cf
 
 
 ---
+id: k3-trace-1
 ## 6 · Agentic RL (7)
-<div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
+<div class="sfoot"><div class="cite">Tao, Peng, Yao, Ge, Cheng, Wang, Gao, Li (2026). TRACE: Turn-level Reward Assignment via Credit Estimation. arXiv 2607.13988, Sec. 3.2–3.3</div></div>
+<style>
+@keyframes tr-flow{to{stroke-dashoffset:-24}}
+@keyframes tr-back{to{stroke-dashoffset:24}}
+#sl-k3-trace-1 .fwd{stroke-dasharray:6 6;animation:tr-flow 1.1s linear infinite}
+#sl-k3-trace-1 .bwd{stroke-dasharray:5 5;animation:tr-back 1.2s linear infinite}
+</style>
 
-**TRACE: without training a PRM, score each tool call by how much it shrinks the frozen model's gap to the gold answer.**
+**TRACE (1): how to score each tool call's information gain using a frozen model—no PRM required.**
 
-<figure class="dg"><svg viewBox="0 0 960 182" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh"><defs><marker id="trc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <rect x="10" y="6" width="940" height="170" rx="9" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1"/>
-  <text x="26" y="25" font-size="11.2" font-weight="700" fill="#21352a">Illustrative numbers: frozen π_ref scores gold answer y* after each turn → gap d_k = −ℓ̄_k + ε</text>
+<figure class="dg" style="margin:.04em 0 .08em"><svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:54cqh">
+  <defs>
+    <marker id="tr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="tr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="tr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
 
-  <rect x="24" y="42" width="150" height="66" rx="7" fill="#fff" stroke="#68766c" stroke-width="1.3"/>
-  <text x="99" y="62" font-size="10.8" font-weight="700" fill="#21352a" text-anchor="middle">Turn 0 · Prompt</text>
-  <text x="99" y="80" font-size="10" fill="#55645b" text-anchor="middle">ℓ̄₀ = −4.0</text>
-  <text x="99" y="98" font-size="10.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">gap d₀ = 4.0</text>
+  <!-- Step 1: Forward pass mechanism -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="948" height="86" rx="9" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.3"/>
+    <text x="20" y="23" font-size="12" font-weight="700" fill="#2c4257">① How each turn is scored (zero extra rollouts, zero PRM: append gold answer y* to h<tspan baseline-shift="sub" font-size="72%">k</tspan> &amp; run 1 frozen prefill)</text>
+    <rect x="20" y="34" width="236" height="44" rx="6" fill="#fff" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="138" y="53" font-size="11.2" font-weight="700" fill="#2c4257" text-anchor="middle">Prefix h<tspan baseline-shift="sub" font-size="72%">k</tspan> = [x, a₁, o₁, …, o<tspan baseline-shift="sub" font-size="72%">k</tspan>]</text>
+    <text x="138" y="70" font-size="10" fill="#666" text-anchor="middle">Ex: AlphaGo 1st author's undergrad?</text>
+    <text x="268" y="61" font-size="15" font-weight="700" fill="#4f6d8f" text-anchor="middle">+</text>
+    <rect x="280" y="34" width="136" height="44" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+    <text x="348" y="53" font-size="11.2" font-weight="700" fill="#275637" text-anchor="middle">Gold answer y*</text>
+    <text x="348" y="70" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">"Cambridge"</text>
+    <path d="M420,56 L466,56" stroke="#4f6d8f" stroke-width="2" class="fwd" marker-end="url(#tr-b)"/>
+    <rect x="470" y="34" width="184" height="44" rx="6" fill="#fff" stroke="#4f6d8f" stroke-width="1.4"/>
+    <text x="562" y="53" font-size="11.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">Frozen π<tspan baseline-shift="sub" font-size="72%">ref</tspan></text>
+    <text x="562" y="70" font-size="10" fill="#555" text-anchor="middle">1 forward pass → mean log-prob</text>
+    <path d="M658,56 L700,56" stroke="#4f6d8f" stroke-width="2" class="fwd" marker-end="url(#tr-b)"/>
+    <rect x="704" y="34" width="236" height="44" rx="6" fill="#fff" stroke="#39744c" stroke-width="1.4"/>
+    <text x="822" y="53" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">Gap d<tspan baseline-shift="sub" font-size="72%">k</tspan> = −ℓ̄(y* | h<tspan baseline-shift="sub" font-size="72%">k</tspan>) + ε</text>
+    <text x="822" y="70" font-size="10" fill="#555" text-anchor="middle">More evidence → easier y* → smaller d<tspan baseline-shift="sub" font-size="72%">k</tspan></text>
+  </g>
 
-  <line x1="176" y1="75" x2="258" y2="75" stroke="#39744c" stroke-width="2.4" marker-end="url(#trc-a)"/>
-  <text x="217" y="64" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">δ₀ = +1.39</text>
-  <text x="217" y="92" font-size="9" fill="#39744c" text-anchor="middle">4× closer</text>
+  <!-- Step 2: Concrete 4-turn trajectory -->
+  <g data-ov="2-">
+    <rect x="6" y="98" width="948" height="148" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <text x="20" y="118" font-size="12" font-weight="700" fill="#2b3a4a">② Concrete 4-turn multi-hop search: gap d<tspan baseline-shift="sub" font-size="72%">k</tspan> &amp; turn progress δ<tspan baseline-shift="sub" font-size="72%">k</tspan> = ln(d<tspan baseline-shift="sub" font-size="72%">k</tspan> / d<tspan baseline-shift="sub" font-size="72%">k+1</tspan>)</text>
 
-  <rect x="262" y="42" width="164" height="66" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
-  <text x="344" y="62" font-size="10.8" font-weight="700" fill="#39744c" text-anchor="middle">Turn 1 · Key search hit</text>
-  <text x="344" y="80" font-size="10" fill="#3a4740" text-anchor="middle">ℓ̄₁ = −1.0</text>
-  <text x="344" y="98" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">gap d₁ = 1.0</text>
+    <!-- Turn 0 -->
+    <rect x="20" y="128" width="162" height="106" rx="7" fill="#fff" stroke="#888" stroke-width="1.3"/>
+    <text x="101" y="147" font-size="11" font-weight="700" fill="#333" text-anchor="middle">Turn 0 · Prompt only</text>
+    <text x="101" y="165" font-size="9.8" fill="#666" text-anchor="middle">Author unknown yet</text>
+    <text x="101" y="182" font-size="9.8" fill="#666" text-anchor="middle">Blind guess "Cambridge"</text>
+    <rect x="34" y="192" width="134" height="10" rx="3" fill="#eee"/><rect x="34" y="192" width="134" height="10" rx="3" fill="#b5452c" opacity=".7"/>
+    <text x="101" y="222" font-size="11.2" font-weight="700" fill="#b5452c" text-anchor="middle">d₀ = 4.00 (far)</text>
 
-  <line x1="428" y1="75" x2="510" y2="75" stroke="#b5452c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#trc-a)"/>
-  <text x="469" y="64" font-size="9.8" font-weight="700" fill="#b5452c" text-anchor="middle">δ₁ = 0.00</text>
-  <text x="469" y="92" font-size="9" fill="#b5452c" text-anchor="middle">no gain</text>
+    <path d="M184,176 L246,176" stroke="#39744c" stroke-width="2.2" class="fwd" marker-end="url(#tr-g)"/>
+    <text x="215" y="166" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">δ₀ = +0.69</text>
+    <text x="215" y="194" font-size="9.5" fill="#39744c" text-anchor="middle">2× closer</text>
 
-  <rect x="514" y="42" width="164" height="66" rx="7" fill="#fdf7f5" stroke="#b5452c" stroke-width="1.3"/>
-  <text x="596" y="62" font-size="10.8" font-weight="700" fill="#b5452c" text-anchor="middle">Turn 2 · Redundant query</text>
-  <text x="596" y="80" font-size="10" fill="#55645b" text-anchor="middle">ℓ̄₂ = −1.0</text>
-  <text x="596" y="98" font-size="10.2" font-weight="700" fill="#b5452c" text-anchor="middle">gap d₂ = 1.0</text>
+    <!-- Turn 1 -->
+    <rect x="250" y="128" width="184" height="106" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+    <text x="342" y="147" font-size="11" font-weight="700" fill="#275637" text-anchor="middle">Turn 1 · Find 1st author</text>
+    <text x="342" y="165" font-size="9.8" fill="#3a4740" text-anchor="middle">search("AlphaGo first author")</text>
+    <text x="342" y="182" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">→ "David Silver"</text>
+    <rect x="266" y="192" width="152" height="10" rx="3" fill="#e2ece4"/><rect x="266" y="192" width="76" height="10" rx="3" fill="#986c34" opacity=".8"/>
+    <text x="342" y="222" font-size="11.2" font-weight="700" fill="#986c34" text-anchor="middle">d₁ = 2.00 (halved)</text>
 
-  <line x1="680" y1="75" x2="762" y2="75" stroke="#39744c" stroke-width="2.4" marker-end="url(#trc-a)"/>
-  <text x="721" y="64" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">δ₂ = +1.39</text>
-  <text x="721" y="92" font-size="9" fill="#39744c" text-anchor="middle">4× closer</text>
+    <path d="M436,176 L498,176" stroke="#b5452c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#tr-r)"/>
+    <text x="467" y="166" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">δ₁ = 0.00</text>
+    <text x="467" y="194" font-size="9.5" fill="#b5452c" text-anchor="middle">no gain</text>
 
-  <rect x="766" y="42" width="168" height="66" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
-  <text x="850" y="62" font-size="10.8" font-weight="700" fill="#39744c" text-anchor="middle">Turn 3 · Final calculation</text>
-  <text x="850" y="80" font-size="10" fill="#3a4740" text-anchor="middle">ℓ̄₃ = −0.25</text>
-  <text x="850" y="98" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">gap d₃ = 0.25</text>
+    <!-- Turn 2 -->
+    <rect x="502" y="128" width="180" height="106" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.4"/>
+    <text x="592" y="147" font-size="11" font-weight="700" fill="#b5452c" text-anchor="middle">Turn 2 · Redundant query</text>
+    <text x="592" y="165" font-size="9.8" fill="#666" text-anchor="middle">search("AlphaGo 2016 match")</text>
+    <text x="592" y="182" font-size="9.8" fill="#b5452c" text-anchor="middle">→ match news, no degree info</text>
+    <rect x="518" y="192" width="148" height="10" rx="3" fill="#f3ddd8"/><rect x="518" y="192" width="74" height="10" rx="3" fill="#b5452c" opacity=".65"/>
+    <text x="592" y="222" font-size="11.2" font-weight="700" fill="#b5452c" text-anchor="middle">d₂ = 2.00 (stalled)</text>
 
-  <rect x="24" y="124" width="910" height="38" rx="6" fill="#f1efe9" stroke="#ddd7cb" stroke-width="1"/>
-  <text x="479" y="147" font-size="10.2" fill="#21352a" text-anchor="middle">Turn credit δ_k = log(d_k / d_{k+1}) is backed up K=3 turns (γ=0.8) and mixed into GRPO outcome advantage at weight 0.2</text>
+    <path d="M684,176 L746,176" stroke="#39744c" stroke-width="2.4" class="fwd" marker-end="url(#tr-g)"/>
+    <text x="715" y="166" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">δ₂ = +2.08</text>
+    <text x="715" y="194" font-size="9.5" fill="#39744c" text-anchor="middle">8× closer</text>
+
+    <!-- Turn 3 -->
+    <rect x="750" y="128" width="190" height="106" rx="7" fill="#e6f4e9" stroke="#39744c" stroke-width="1.8"/>
+    <text x="845" y="147" font-size="11" font-weight="700" fill="#275637" text-anchor="middle">Turn 3 · Check bio</text>
+    <text x="845" y="165" font-size="9.8" fill="#275637" text-anchor="middle">search("David Silver BA")</text>
+    <text x="845" y="182" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">→ "BA, Univ. of Cambridge"</text>
+    <rect x="766" y="192" width="158" height="10" rx="3" fill="#d6ecd9"/><rect x="766" y="192" width="12" height="10" rx="3" fill="#39744c"/>
+    <text x="845" y="222" font-size="11.2" font-weight="700" fill="#275637" text-anchor="middle">d₃ = 0.25 (locked in)</text>
+  </g>
+
+  <!-- Step 3: K=3 backward credit backup -->
+  <g data-ov="3-">
+    <path d="M715,244 C640,256 440,256 228,244" fill="none" stroke="#4f6d8f" stroke-width="2" class="bwd" marker-end="url(#tr-b)"/>
+    <rect x="6" y="260" width="948" height="56" rx="9" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.2"/>
+    <text x="20" y="281" font-size="11.5" font-weight="700" fill="#4f6d8f">③ Crediting setup calls: back up δ<tspan baseline-shift="sub" font-size="72%">k</tspan> across K = 3 turns (γ = 0.8)</text>
+    <text x="20" y="303" font-size="10.8" fill="#2c4257">Turn 1 didn't mention "Cambridge" yet, but receives <tspan font-weight="700" fill="#39744c">δ₀ + 0.8·δ₁ + 0.64·δ₂ = 0.69 + 0 + 1.33 = +2.02</tspan>; redundant Turn 2 earns zero itself.</text>
+  </g>
 </svg></figure>
 
-$$d_k = -\bar{\ell}_{\pi_{\text{ref}}}(y^*\mid h_k) + \varepsilon,\qquad \delta_k = \log\!\frac{d_k}{d_{k+1}},\qquad A_k^{\text{TRACE}} = A_{\text{GRPO}} + 0.2\sum_{j=0}^{K-1}\gamma^j \delta_{k+j}$$
+---
+id: k3-trace-2
+## 6 · Agentic RL (8)
+<div class="sfoot"><div class="cite">Tao et al. (2026). TRACE: Turn-level Reward Assignment via Credit Estimation. arXiv 2607.13988, Sec. 3–5</div></div>
+<style>
+@keyframes tr-bar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#sl-k3-trace-2 .tbar{transform-box:fill-box;transform-origin:bottom;animation:tr-bar .75s ease-out both}
+#sl-k3-trace-2 .tr-bot{display:grid;grid-template-columns:1.1fr .9fr;gap:.55em;margin:.1em 0 0;font-size:.71em;line-height:1.32}
+#sl-k3-trace-2 .tr-bot>p{display:none}
+#sl-k3-trace-2 .tr-card{background:#f7f5f0;border:1px solid #d8d3c8;border-radius:6px;padding:.28em .52em}
+#sl-k3-trace-2 .tr-card p{margin:.08em 0}
+</style>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.3em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .72em">
-    <b style="color:#39744c">Why log-ratio works</b>: measures the <b>fraction of remaining gap closed</b>, so redundant tool calls get <b>0 credit</b>—using only a frozen forward pass with no trained PRM or Critic.
-  </div>
-  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.45em .72em">
-    <b style="color:#b5452c">Applicability limit</b>: requires a short, unique gold answer <code>y*</code> (great for search QA / math); long multi-solution code patches still need execution verifiers or a Critic.
-  </div>
+**TRACE (2): why log-ratio beats raw difference, benchmark gains, and applicability limits.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:52cqh">
+  <!-- Left Panel: Why Log-Ratio beats Raw Diff -->
+  <rect x="6" y="4" width="466" height="270" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <text x="22" y="26" font-size="13" font-weight="700" fill="#2b3a4a">① Why δ<tspan baseline-shift="sub" font-size="72%">k</tspan> = ln(d<tspan baseline-shift="sub" font-size="72%">k</tspan>/d<tspan baseline-shift="sub" font-size="72%">k+1</tspan>) instead of raw Δℓ̄?</text>
+  <text x="22" y="44" font-size="10.8" fill="#666">Two jumps with the exact same +0.5 raw log-prob gain:</text>
+
+  <!-- Case A -->
+  <rect x="20" y="56" width="438" height="62" rx="7" fill="#fdf6f4" stroke="#e4c2ba"/>
+  <text x="32" y="75" font-size="11.2" font-weight="700" fill="#b5452c">Case A (still guessing): d 4.0 → 3.5 (only 12.5% closed)</text>
+  <rect x="32" y="84" width="180" height="10" rx="3" fill="#e6d6d2"/><rect x="32" y="84" width="158" height="10" rx="3" fill="#b5452c" opacity=".65"/>
+  <text x="226" y="94" font-size="10.5" fill="#555">Raw Δℓ̄ = <tspan font-weight="700">+0.50</tspan></text>
+  <text x="348" y="94" font-size="10.5" font-weight="700" fill="#b5452c">Log-Ratio = +0.13</text>
+  <text x="32" y="111" font-size="9.8" fill="#8b3b29">Raw diff over-rewards tiny drift; log-ratio gives minimal credit</text>
+
+  <!-- Case B -->
+  <rect x="20" y="126" width="438" height="62" rx="7" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="32" y="145" font-size="11.2" font-weight="700" fill="#275637">Case B (decisive hit): d 0.6 → 0.1 (83% closed!)</text>
+  <rect x="32" y="154" width="180" height="10" rx="3" fill="#d8e8dc"/><rect x="32" y="154" width="30" height="10" rx="3" fill="#39744c"/>
+  <text x="226" y="164" font-size="10.5" fill="#555">Raw Δℓ̄ = <tspan font-weight="700">+0.50</tspan></text>
+  <text x="348" y="164" font-size="10.8" font-weight="700" fill="#275637">Log-Ratio = +1.79</text>
+  <text x="32" y="181" font-size="9.8" fill="#275637">Log-ratio awards 13× more credit for locking in the answer</text>
+
+  <!-- Anti-hack telescoping -->
+  <rect x="20" y="198" width="438" height="64" rx="7" fill="#f3f7fb" stroke="#c3d4e6"/>
+  <text x="32" y="218" font-size="11.2" font-weight="700" fill="#4f6d8f">Potential-based anti-hacking (telescoping sum)</text>
+  <text x="32" y="237" font-size="10.8" font-weight="700" fill="#2c4257">∑ δ<tspan baseline-shift="sub" font-size="72%">k</tspan> = ln(d₀/d₁) + ln(d₁/d₂) + … = ln(d₀ / d<tspan baseline-shift="sub" font-size="72%">T</tspan>)</text>
+  <text x="32" y="254" font-size="10" fill="#4f6d8f">Loops (d→d) score 0; detours cancel out → cannot farm extra tool calls</text>
+
+  <!-- Right Panel: Benchmark Results + Weight Sensitivity -->
+  <rect x="488" y="4" width="466" height="270" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <text x="504" y="26" font-size="13" font-weight="700" fill="#2b3a4a">② BrowseComp-Plus (pure RL, no cold-start SFT)</text>
+  <line x1="530" y1="154" x2="930" y2="154" stroke="#bbb" stroke-width="1.2"/>
+  <text x="524" y="54" font-size="9.5" fill="#777" text-anchor="end">50%</text>
+  <text x="524" y="104" font-size="9.5" fill="#777" text-anchor="end">25%</text>
+  <text x="524" y="156" font-size="9.5" fill="#777" text-anchor="end">0%</text>
+
+  <rect class="tbar" x="572" y="140" width="48" height="14" rx="3" fill="#bdb8ae"/>
+  <text x="596" y="135" font-size="10.5" fill="#555" text-anchor="middle">7.2%</text>
+  <rect class="tbar" x="632" y="83" width="48" height="71" rx="3" fill="#39744c"/>
+  <text x="656" y="77" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">35.6%</text>
+  <text x="626" y="170" font-size="11" font-weight="700" fill="#2b3a4a" text-anchor="middle">Qwen3-4B (+28.4)</text>
+
+  <rect class="tbar" x="768" y="137" width="48" height="17" rx="3" fill="#bdb8ae"/>
+  <text x="792" y="132" font-size="10.5" fill="#555" text-anchor="middle">8.4%</text>
+  <rect class="tbar" x="828" y="69" width="48" height="85" rx="3" fill="#39744c"/>
+  <text x="852" y="63" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">42.6%</text>
+  <text x="822" y="170" font-size="11" font-weight="700" fill="#2b3a4a" text-anchor="middle">Qwen3-30B-A3B (+34.2)</text>
+
+  <rect x="802" y="34" width="11" height="11" rx="2" fill="#bdb8ae"/><text x="818" y="43" font-size="10" fill="#555">Base</text>
+  <rect x="862" y="34" width="11" height="11" rx="2" fill="#39744c"/><text x="878" y="43" font-size="10" font-weight="700" fill="#275637">TRACE</text>
+
+  <rect x="504" y="184" width="434" height="78" rx="7" fill="#f7f5f0" stroke="#d8d3c8"/>
+  <text x="518" y="203" font-size="11" font-weight="700" fill="#2b3a4a">Inverted-U sensitivity to mixing weight λ (default 0.2)</text>
+  <path d="M526,248 Q610,242 668,214 Q730,242 820,250" fill="none" stroke="#4f6d8f" stroke-width="2.4"/>
+  <circle cx="668" cy="214" r="4.5" fill="#39744c"/>
+  <text x="668" y="232" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">peak λ=0.2</text>
+  <text x="526" y="258" font-size="9.3" fill="#666">too small: sparse GRPO</text>
+  <text x="826" y="258" font-size="9.3" fill="#b5452c" text-anchor="end">too large: π<tspan baseline-shift="sub" font-size="72%">ref</tspan> noise dominates</text>
+  <text x="840" y="226" font-size="9.8" fill="#39744c" font-weight="600">Transfers to</text>
+  <text x="840" y="241" font-size="9.8" fill="#39744c" font-weight="600">open-web search</text>
+</svg></figure>
+
+<div class="tr-bot">
+<div class="tr-card" style="border-left:3.5px solid #4f6d8f">
+
+**Turn advantage:** $A_k^{\text{TRACE}} = A_{\text{GRPO}} + 0.2\sum_{j=0}^{2} 0.8^j\,\delta_{k+j}$ — outcome accuracy stays primary while TRACE fills process credit.
+
+</div>
+<div class="tr-card" style="border-left:3.5px solid #b5452c">
+
+**Limit:** Requires a **short, unique gold answer $y^*$** (search QA / math); multi-solution code patches still need execution tests or a Critic.
+
+</div>
 </div>
 
 
@@ -8017,26 +8150,56 @@ id: k3-mb
 
 ---
 ## 7 · Model-based RL (2)
-<div class="sfoot"><div class="cite">DreamGym 2511.03773 · Qwen-AgentWorld 2606.24597 · From Word to World 2512.18832 · Early Experience 2510.08558 · RWML 2602.05842 · EnvRL 2606.17680</div></div>
+<div class="sfoot"><div class="cite">From Word to World (arXiv 2512.18832) · DreamGym (2511.03773) · ECHO (2605.24517)</div></div>
 
-**How solid the evidence is: comparing Route A (simulated env) vs. Route B (auxiliary obs prediction).**
+**Why practitioners prefer Route B (auxiliary observation prediction) over Route A (training inside a simulator).**
 
-| Paper | Use | Runs | Main caveat |
-|---|---|---|---|
-| DreamGym | A | 1, three policies | weak real-env baseline on WebArena |
-| Qwen-AgentWorld | A | 1 | sim beats real on one 60-step curve |
-| Early Experience | B | 1, eight environments | no baseline with the same extra interaction |
-| RWML / EnvRL | B | 3 | single model/env; gains often within one std |
-| **ECHO (next slide)** | **B** | multi-scale (8B/14B) | **reuses the same forward pass, zero extra rollouts, 2× TerminalBench** |
+<figure class="dg" style="margin:.06em 0 .1em"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:52cqh">
+  <defs>
+    <marker id="mb2-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="mb2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <!-- Left: Route A -->
+  <rect x="6" y="6" width="466" height="266" rx="10" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.4"/>
+  <text x="22" y="28" font-size="13.5" font-weight="700" fill="#b5452c">Route A · Replace real env with simulator (error compounds)</text>
+  <rect x="24" y="44" width="136" height="44" rx="7" fill="#fff" stroke="#4f6d8f"/><text x="92" y="70" font-size="11.5" font-weight="700" fill="#2c4257" text-anchor="middle">Policy π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+  <path d="M162,58 L224,58" stroke="#b5452c" stroke-width="2" marker-end="url(#mb2-r)"/><text x="193" y="51" font-size="10" fill="#666" text-anchor="middle">action a</text>
+  <rect x="228" y="44" width="224" height="44" rx="7" fill="#fff" stroke="#b5452c" stroke-width="1.5"/>
+  <text x="340" y="63" font-size="11.5" font-weight="700" fill="#b5452c" text-anchor="middle">Learned World Model ℳ</text>
+  <text x="340" y="80" font-size="10" fill="#8b3b29" text-anchor="middle">hallucinated stdout / fake r̂</text>
+  <path d="M226,76 L164,76" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#mb2-r)"/><text x="195" y="100" font-size="9.8" font-weight="700" fill="#b5452c" text-anchor="middle">errors baked into π</text>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.4em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.46em .72em">
-    <b style="color:#b5452c">Route A bottleneck (train in the model)</b>: the policy directly fits world-model errors — <i>From Word to World</i> shows next-state accuracy dropping from <b>99.9%</b> (ALFWorld) to <b>49%</b> on open tool calls.
-  </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.46em .72em">
-    <b style="color:#39744c">Why Route B is safer (policy also predicts <i>o</i>′)</b>: never replaces the real env; prediction error only weakens an auxiliary loss rather than baking wrong dynamics into policy weights (see <b>ECHO</b> next).
-  </div>
-</div>
+  <text x="24" y="124" font-size="11.5" font-weight="700" fill="#2b3a4a">Next-state accuracy of world models (From Word to World):</text>
+  <text x="24" y="150" font-size="10.8" fill="#333">Closed text (ALFWorld)</text>
+  <rect x="168" y="138" width="248" height="16" rx="4" fill="#39744c"/><text x="424" y="150" font-size="11" font-weight="700" fill="#275637">99.9%</text>
+  <text x="24" y="178" font-size="10.8" fill="#333">Open tools (CLI / API)</text>
+  <rect x="168" y="166" width="122" height="16" rx="4" fill="#b5452c"/><text x="298" y="178" font-size="11" font-weight="700" fill="#b5452c">49.0% (half wrong)</text>
+
+  <rect x="24" y="202" width="428" height="56" rx="7" fill="#fff" stroke="#e4c2ba"/>
+  <text x="38" y="223" font-size="11" font-weight="700" fill="#b5452c">Failure mode: model exploitation</text>
+  <text x="38" y="244" font-size="10.2" fill="#555">RL rapidly learns shortcuts that fool the simulator but fail in real containers.</text>
+
+  <!-- Right: Route B -->
+  <rect x="488" y="6" width="466" height="266" rx="10" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
+  <text x="504" y="28" font-size="13.5" font-weight="700" fill="#39744c">Route B · Keep real env, add obs-prediction loss (safe)</text>
+  <rect x="506" y="44" width="156" height="54" rx="7" fill="#fff" stroke="#39744c" stroke-width="1.5"/>
+  <text x="584" y="66" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">Policy π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+  <text x="584" y="84" font-size="10" fill="#39744c" text-anchor="middle">PG(a) + λ·CE(pred o′)</text>
+  <path d="M664,62 L746,62" stroke="#39744c" stroke-width="2" marker-end="url(#mb2-g)"/><text x="705" y="54" font-size="10" fill="#275637" text-anchor="middle">action a</text>
+  <rect x="750" y="44" width="184" height="54" rx="7" fill="#fff" stroke="#4f6d8f" stroke-width="1.5"/>
+  <text x="842" y="66" font-size="11.5" font-weight="700" fill="#2c4257" text-anchor="middle">Real Sandbox / CLI</text>
+  <text x="842" y="84" font-size="10" fill="#4f6d8f" text-anchor="middle">ground-truth o′ &amp; r</text>
+  <path d="M748,82 L666,82" stroke="#39744c" stroke-width="2" marker-end="url(#mb2-g)"/><text x="707" y="98" font-size="10" font-weight="700" fill="#39744c" text-anchor="middle">real o′, r</text>
+
+  <rect x="506" y="118" width="428" height="72" rx="7" fill="#fff" stroke="#b5d6bc"/>
+  <text x="520" y="139" font-size="11.2" font-weight="700" fill="#275637">Why Route B has a much safer floor</text>
+  <text x="520" y="159" font-size="10.4" fill="#3a4740">• Always rolls out in the real env; prediction error never corrupts reward.</text>
+  <text x="520" y="179" font-size="10.4" fill="#3a4740">• Failed trajectories (r = 0) still teach env dynamics via stdout/error logs.</text>
+
+  <rect x="506" y="202" width="428" height="56" rx="7" fill="#e6f4e9" stroke="#39744c" stroke-width="1.4"/>
+  <text x="520" y="223" font-size="11.2" font-weight="700" fill="#275637">Deep dive next: ECHO (MSR, arXiv 2605.24517)</text>
+  <text x="520" y="244" font-size="10.4" fill="#21352a">Reuses the same forward pass (zero extra rollouts), doubling TerminalBench-2.0 Pass@1.</text>
+</svg></figure>
 
 ---
 id: k3-echo
@@ -8085,7 +8248,7 @@ id: k3-echo
   <text x="478" y="189" font-size="10.5" fill="#21352a" font-weight="600">→ Every rollout gives dense supervision; learns terminal dynamics for free</text>
 </svg></figure>
 
-$$\mathcal{L}_{\text{ECHO}} = \mathcal{L}_{\text{GRPO}}(\text{action } a_t) \;+\; \lambda\,\underbrace{\mathcal{L}_{\text{CE}}(\text{observation } o_t)}_{\text{same forward pass, zero extra rollouts}}$$
+$$\mathcal{L}_{\text{ECHO}} \;=\; {\color{#4f6d8f}\mathcal{L}_{\text{GRPO}}(\text{action } a_t)} \;+\; \lambda\,{\color{#b5452c}\mathcal{L}_{\text{CE}}(\text{observation } o_t)}$$
 
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.3em 0 0;font-size:.72em;line-height:1.38">
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.42em .68em">
@@ -8903,18 +9066,71 @@ Because prompt supports $x\in\mathcal{D}_d$ are largely disjoint across domains,
 :::
 
 ---
-## 7 · MiMo practice & 2026 fixes for residual MOPD interference (4)
-<div class="sfoot"><div class="cite">Xiaomi MiMo Technical Report · PMOPD / UP-MOPD (2026) · SF-MOPD (2026) · Open-MOPD / CaMOPD (2026)</div></div>
+## 7 · Why MOPD stops at 0.94 instead of 1.00: three residual conflicts (4)
+<div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406 · Xiaomi MiMo Technical Report · Together AI (Dec 2026)</div></div>
 
-**Vanilla MOPD cuts interference sharply (0.94 vs. 0.78 cascade RL), but residual friction remains across lengths and shared layers.** Three 2026 refinements target those exact terms:
+**Vanilla MOPD reaches 0.94 (vs. 0.78 cascade RL), leaving a 0.06 gap driven by three concrete mechanisms:**
 
-| Residual interference | Symptom | 2026 theoretical &amp; engineering fix |
-|---|---|---|
-| **Subspace gradient clash** | Negative inner products between math &amp; IF updates cause mild seesaws | **PMOPD / UP-MOPD**: project updates onto orthogonal complements of protected task subspaces |
-| **General-capability drift** | Heavy distillation pulls the student away from its SFT general chat prior | **SF-MOPD (Slow-Fast)**: slow EMA reference filters out updates that erode general ability |
-| **Token-share imbalance** | 10K-token math/SWE traces drown out 300-token IF traces in token-avg loss | **Open-MOPD / CaMOPD**: dynamically balance per-domain token budgets &amp; recovery weights |
+<figure class="dg" style="margin:.06em 0 .12em"><svg viewBox="0 0 960 264" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:50cqh">
+  <defs>
+    <marker id="mp4-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="mp4-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="mp4-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
 
-- **Takeaway:** Across 2026 frontier stacks (MiMo, Beam, DeepSeek-V4), **parallel domain RL experts → budget-balanced MOPD** is the standard replacement for sequential multi-domain RL.
+  <!-- Panel 1 -->
+  <rect x="6" y="6" width="306" height="252" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="6" y="6" width="306" height="32" rx="10" fill="#986c34"/>
+  <text x="159" y="27" font-size="12.2" font-weight="700" fill="#fff" text-anchor="middle">① Token-Share Imbalance</text>
+  <text x="20" y="58" font-size="10.8" fill="#555">Summing over tokens lets long domains drown short ones:</text>
+  <rect x="20" y="72" width="142" height="24" rx="3" fill="#4f6d8f"/><text x="91" y="88" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">Math 51%</text>
+  <rect x="165" y="72" width="110" height="24" rx="3" fill="#986c34"/><text x="220" y="88" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">Game24 40%</text>
+  <rect x="278" y="72" width="22" height="24" rx="3" fill="#b5452c"/>
+  <text x="289" y="112" font-size="10" font-weight="700" fill="#b5452c" text-anchor="end">↑ IF is only 8.7% (measured next)</text>
+  <rect x="20" y="130" width="278" height="114" rx="7" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="32" y="152" font-size="11" font-weight="700" fill="#275637">Fix: per-domain budget balancing</text>
+  <text x="32" y="174" font-size="10.3" fill="#3a4740">• Weight by domain/sample, not raw token count</text>
+  <text x="32" y="196" font-size="10.3" fill="#3a4740">• Track per-domain KL and upweight lagging ones</text>
+  <text x="32" y="220" font-size="10" fill="#39744c" font-weight="600">→ Stops short IF answers from trailing by 2–6 pts</text>
+
+  <!-- Panel 2 -->
+  <rect x="327" y="6" width="306" height="252" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="327" y="6" width="306" height="32" rx="10" fill="#b5452c"/>
+  <text x="480" y="27" font-size="12.2" font-weight="700" fill="#fff" text-anchor="middle">② Shared-Layer Gradient Clash</text>
+  <text x="341" y="58" font-size="10.8" fill="#555">Long math CoT &amp; concise IF pull shared layers apart:</text>
+  <circle cx="480" cy="116" r="3" fill="#333"/>
+  <path d="M480,116 L566,82" stroke="#4f6d8f" stroke-width="2.4" marker-end="url(#mp4-b)"/>
+  <text x="572" y="85" font-size="10.5" font-weight="700" fill="#4f6d8f">g_Math</text>
+  <path d="M480,116 L388,92" stroke="#b5452c" stroke-width="2.4" marker-end="url(#mp4-r)"/>
+  <text x="346" y="92" font-size="10.5" font-weight="700" fill="#b5452c">g_IF</text>
+  <path d="M480,116 L480,74" stroke="#39744c" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#mp4-g)"/>
+  <text x="488" y="76" font-size="9.8" font-weight="700" fill="#39744c">orthogonal g⊥</text>
+  <text x="480" y="129" font-size="9.8" fill="#b5452c" text-anchor="middle">angle &gt; 90° (negative inner product)</text>
+  <rect x="341" y="136" width="278" height="108" rx="7" fill="#f3f7fb" stroke="#c3d4e6"/>
+  <text x="353" y="158" font-size="11" font-weight="700" fill="#2c4257">Fix: gradient projection / second round</text>
+  <text x="353" y="180" font-size="10.3" fill="#3a4740">• Project conflicting updates to orthogonal complement</text>
+  <text x="353" y="202" font-size="10.3" fill="#3a4740">• Or retrain experts from student (0.94 → 0.99)</text>
+  <text x="353" y="226" font-size="10" fill="#4f6d8f" font-weight="600">→ Removes destructive cross-domain cancelation</text>
+
+  <!-- Panel 3 -->
+  <rect x="648" y="6" width="306" height="252" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="648" y="6" width="306" height="32" rx="10" fill="#4f6d8f"/>
+  <text x="801" y="27" font-size="12.2" font-weight="700" fill="#fff" text-anchor="middle">③ Drift from General SFT Prior</text>
+  <text x="662" y="58" font-size="10.8" fill="#555">Distilling only specialist domains erodes general chat:</text>
+  <circle cx="712" cy="96" r="18" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.4"/><text x="712" y="100" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">SFT</text>
+  <path d="M732,96 C785,68 835,70 886,96" fill="none" stroke="#b5452c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#mp4-r)"/>
+  <text x="808" y="73" font-size="9.6" fill="#b5452c" text-anchor="middle">excess drift</text>
+  <circle cx="904" cy="96" r="16" fill="#fdf3f1" stroke="#b5452c"/><text x="904" y="100" font-size="9.5" fill="#b5452c" text-anchor="middle">π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+  <path d="M730,104 Q808,124 886,104" fill="none" stroke="#39744c" stroke-width="2" marker-end="url(#mp4-g)"/>
+  <text x="808" y="124" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">slow EMA / base-chat teacher pull</text>
+  <rect x="662" y="136" width="278" height="108" rx="7" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="674" y="158" font-size="11" font-weight="700" fill="#275637">Fix: keep a general anchor in routing</text>
+  <text x="674" y="180" font-size="10.3" fill="#3a4740">• Include original SFT model as general-chat teacher</text>
+  <text x="674" y="202" font-size="10.3" fill="#3a4740">• Or filter drift steps with a slow EMA reference</text>
+  <text x="674" y="226" font-size="10" fill="#39744c" font-weight="600">→ Keeps general chat intact while merging experts</text>
+</svg></figure>
+
+<div style="text-align:center;font-size:.75em;color:#2c4257;margin-top:.06em"><b>Production recipe (MiMo / Beam / DeepSeek-V4):</b> parallel domain RL experts → budget-balanced MOPD with a general-chat anchor, replacing sequential multi-domain RL.</div>
 
 ---
 id: k4-12-tog1
@@ -9120,40 +9336,69 @@ id: k4-8
 
 ---
 id: k4-10
-## 10 · Self-distillation: brief overview & practical skepticism (1)
-<div class="sfoot"><div class="cite">OPSD / SDPO / SDFT / RLSD (2025–2026) · Brief overview</div></div>
+## 10 · Self-distillation: using a privileged copy of the same model (1)
+<div class="sfoot"><div class="cite">OPSD (arXiv 2601.18734) · SDPO (arXiv 2601.20802) · Qiu &amp; Agarwal (2026), Auditing OPSD (arXiv 2611.16064)</div></div>
 
-**Core idea:** skip a separate larger teacher and run **two copies of the same model**—the student rolls out on-policy from the raw prompt, while the teacher copy sees **privileged context** (reference answer, test errors, or demos) and gives dense token-level reverse-KL supervision.
+**No larger external teacher?** Self-distillation runs **two copies of the same model**: the student samples on-policy from $x$, while the teacher copy sees **privileged context $c$** (reference solution or test errors) and gives dense reverse-KL token scores.
 
-::: columns
-::: col
-**Main variants (in brief)**
+<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 156" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:28cqh">
+  <defs>
+    <marker id="sd-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="sd-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <rect x="8" y="8" width="944" height="140" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="26" y="34" width="186" height="82" rx="8" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.5"/>
+  <text x="119" y="58" font-size="12" font-weight="700" fill="#2c4257" text-anchor="middle">Student π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(· | x)</text>
+  <text x="119" y="78" font-size="10.5" fill="#4f6d8f" text-anchor="middle">sees prompt x only</text>
+  <text x="119" y="98" font-size="10.2" fill="#555" text-anchor="middle">samples rollout y on-policy</text>
+  <path d="M216,75 L286,75" stroke="#4f6d8f" stroke-width="2" marker-end="url(#sd-b)"/>
+  <text x="251" y="65" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">rollout y</text>
+  <rect x="290" y="34" width="236" height="82" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+  <text x="408" y="58" font-size="12" font-weight="700" fill="#275637" text-anchor="middle">Privileged Copy π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(· | x, c)</text>
+  <text x="408" y="78" font-size="10.5" fill="#39744c" text-anchor="middle">same weights + solution/errors c</text>
+  <text x="408" y="98" font-size="10.2" fill="#555" text-anchor="middle">scores log π(y<tspan baseline-shift="sub" font-size="72%">t</tspan> | x, c, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>) per token</text>
+  <path d="M530,75 L600,75" stroke="#39744c" stroke-width="2" marker-end="url(#sd-g)"/>
+  <text x="565" y="65" font-size="10" font-weight="700" fill="#39744c" text-anchor="middle">token KL</text>
+  <rect x="604" y="34" width="328" height="82" rx="8" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.4"/>
+  <text x="768" y="58" font-size="12" font-weight="700" fill="#b5452c" text-anchor="middle">Controlled Audit (Auditing OPSD, 2026)</text>
+  <text x="768" y="79" font-size="10.4" fill="#333" text-anchor="middle">Keeping vs. stripping c from the teacher:</text>
+  <text x="768" y="99" font-size="10.4" font-weight="700" fill="#b5452c" text-anchor="middle">c helps the teacher, rarely transfers to student</text>
+  <text x="480" y="137" font-size="10.2" fill="#666" text-anchor="middle">Main setups: OPSD / SDPO (solution or error token KL) · or mixed into RLVR as an auxiliary term</text>
+</svg></figure>
 
-- **OPSD / SDPO:** teacher sees reference solutions or verifier errors and scores student tokens via KL instead of sparse GRPO rewards.
-- **SDFT:** uses an in-context demonstration copy as self-teacher during continual fine-tuning to curb forgetting.
-- **RLSD:** mixes a self-teacher inside RLVR so verifiable rewards anchor direction while self-distillation shapes local gradients.
-:::
-::: col
-**What controlled ablations actually show**
-
-- Stripping vs. keeping the solution for the teacher shows that **seeing the answer helps the teacher, but most of that advantage fails to transfer to the student**.
-- Much of the modest student gain comes from matching the teacher's **thinking format and length**, not acquiring new problem-solving ability.
-- Practitioners across X/blogs largely find **pure self-distillation weak with a low ceiling** (four structural flaws next).
-:::
-:::
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.12em 0 0;font-size:.74em;line-height:1.4">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .68em">
+    <b style="color:#4f6d8f">Where modest gains actually come from:</b> largely matching the teacher's <b>thinking format and length</b>, rather than learning new solution strategies.
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .68em">
+    <b style="color:#b5452c">Practitioner consensus:</b> vanilla self-distillation has a <b>low ceiling and weak OOD transfer</b>—next: four failure modes, then how Pedagogical RL flips the script.
+  </div>
+</div>
 
 ---
-## 10 · Self-distillation: why practitioners find it weak in practice (2)
-<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Hugging Face, OpenReview, alphaXiv)</div><div class="bridge">Next: <a href="#sl-k4-10-prl1">What if we flip the roles—let the privileged teacher sample and the student score?</a></div></div>
+## 10 · Self-distillation: why vanilla OPSD hits a ceiling in practice (2)
+<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Auditing OPSD, Hugging Face, OpenReview)</div><div class="bridge">Next: <a href="#sl-k4-10-prl1">What if we flip the roles—let the privileged teacher sample and the student score?</a></div></div>
 
-**Real-world reproductions and practitioner critiques expose four structural bottlenecks:**
+**Real-world reproductions expose four structural bottlenecks in vanilla OPSD (blind student + privileged scorer):**
 
-| Bottleneck | Mechanism &amp; practical impact |
-|---|---|
-| **1 · Suppresses uncertainty** | A privileged self-teacher suppresses CoT doubt and backtracking (epistemic verbalization), causing overconfidence and **up to 40% OOD drops** |
-| **2 · Hindsight drift &amp; collapse** | A same-size model rationalizing hard answers hallucinates brittle steps; dense token KL drives larger parameter drift than sparse RLVR, risking **forgetting and collapse** |
-| **3 · Loses difficulty awareness** | GRPO naturally focuses on the intermediate-difficulty sweet spot; vanilla self-distillation applies uniform KL pressure unless patched with pass-rate weighting |
-| **4 · Engineering verdict** | Lacks both an external stronger teacher's ceiling (OPD/MOPD) and RLVR's hard verifier anchor; **use RLVR + external teachers as the backbone**, self-distillation only as an auxiliary |
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin:.25em 0 0;font-size:.76em;line-height:1.45">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.2em">1 · Suppresses backtracking → up to −40% OOD</div>
+    <div>A privileged self-teacher sounds overly certain, erasing CoT doubt and self-correction; in-domain scores rise while OOD generalization drops sharply.</div>
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.2em">2 · Hindsight hallucinations &amp; heavy drift</div>
+    <div>A same-size model rationalizing hard answers invents brittle steps; dense token KL drifts parameters far more than sparse RLVR, risking forgetting or collapse.</div>
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.2em">3 · Loses GRPO's difficulty sweet spot</div>
+    <div>GRPO naturally skips all-pass / all-fail groups to focus on learnable tasks; vanilla OPSD applies uniform KL pressure unless patched with pass-rate weights.</div>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.2em">4 · Engineering verdict: don't replace RLVR</div>
+    <div>Lacks both a larger teacher's ceiling (OPD/MOPD) and RLVR's verifier anchor; keep <b>RLVR + external teachers</b> as the backbone—unless you reverse roles via <b>PRL</b> next.</div>
+  </div>
+</div>
 
 ---
 id: k4-10-prl1
@@ -9526,7 +9771,7 @@ id: k4-14
 ---
 layout: section
 id: ch-cal
-# Calibration: knowing what you don't know
+# System 1 & Decision Models
 
 ---
 id: k6-map
@@ -9534,7 +9779,7 @@ layout: full
 ## System 1 & decision models: how the six steps connect
 <div class="sfoot"><div class="bridge">Next: <a href="#sl-k6-dm1">How do decision models output probabilities instead of free text?</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the six System 1 and decision model steps"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Paradigm</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Decision models</text><text x="182" y="64">Single pass · typed probs</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD training</text><text x="452" y="64">Proper scoring &amp; bandit RL</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Independent Jev tests</text><text x="722" y="64">Reliability &amp; limits</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ How do open recipes post-train and deploy System 1 models?</text><text class="bl" x="10" y="164">Open &amp; build</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> Open decision models</text><text x="182" y="174">OpenJev · THX-01 · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> System 1 recipe &amp; apps</text><text x="452" y="174">Skydive · 4-stage training</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> Pitfalls &amp; open questions</text><text x="722" y="174">OOD limits &amp; guardrails</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to jump to its step. Focuses on System 1 fast decision models, open reproductions, and end-to-end post-training.</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the six System 1 and decision model steps"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Core design</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Decision models</text><text x="182" y="64">Single pass · typed probs</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD training</text><text x="452" y="64">Proper scoring &amp; bandit RL</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Independent Jev tests</text><text x="722" y="64">Reliability &amp; limits</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ How do open recipes post-train and deploy System 1 models?</text><text class="bl" x="10" y="164">Open &amp; build</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> Open decision models</text><text x="182" y="174">OpenJev · THX-01 · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> System 1 recipe &amp; apps</text><text x="452" y="174">Skydive · 4-stage training</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> Pitfalls &amp; open questions</text><text x="722" y="174">OOD limits &amp; guardrails</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to jump to its step. Focuses on System 1 fast decision models, open reproductions, and end-to-end post-training.</figcaption></figure>
 ---
 id: k6-dm1
 ## 1 · Decision models: the probability is the output (1)
@@ -9589,7 +9834,7 @@ id: k6-dm2
 
 **RLCR and RLCD are different methods with similar names.**
 
-| | RLCR (MIT, step 3) | RLCD (TypeSafe) |
+| | RLCR (MIT, generative confidence RL) | RLCD (TypeSafe) |
 |---|---|---|
 | output | answer text plus a stated confidence $q$ | one probability per declared option |
 | reward | $\mathbb 1[\text{correct}]-(q-\mathbb 1[\text{correct}])^2$ | not published |
@@ -9611,7 +9856,7 @@ id: k6-dm2
 
 $$\mathbb E_{a\sim p}\big[(c_a-p_a)\,\nabla\log p_a\big]=\sum_a (y_a-p_a)\nabla p_a=-\tfrac12\nabla\sum_a (p_a-y_a)^2$$
 
-- $c_a\in\{0,1\}$: was the sampled option right; $p_a$ is a fixed number in the reward (no gradient through it). Plain 0/1 RLVR ($r=c_a$) lacks the $-p_a$ and pushes toward certainty (step 2).
+- $c_a\in\{0,1\}$: was the sampled option right; $p_a$ is a fixed number in the reward (no gradient through it). Plain 0/1 RLVR ($r=c_a$) lacks the $-p_a$ and pushes toward 0/1 certainty.
 - With full labels and a one-pass readout, minimizing Brier directly reaches the same optimum without sampling noise.
 
 
@@ -9628,7 +9873,7 @@ $$\mathbb E_{a\sim p}\big[(c_a-p_a)\,\nabla\log p_a\big]=\sum_a (y_a-p_a)\nabla 
 | OpenJev-RLCD: writes text first, RL | Qwen3-1.7B | rationale, then score the option distribution with $1-\text{Brier}$; KL 0.04 | GSM8K-Verify: Brier 0.135 vs. 0.150 for GRPO |
 | THX-01: one pass, no RL | mmBERT, 322M | log + spherical − RPS, exact gradient, no sampling | internal tickets only |
 
-- In eve-rlcd, a plain RLVR arm reached ECE 0.213. The proper-score reward kept calibration while accuracy rose, the same contrast as step 2.
+- In eve-rlcd, a plain RLVR arm reached ECE 0.213, while the proper-score reward held calibration (0.023) as accuracy rose.
 
 
 ---
@@ -9738,7 +9983,7 @@ id: k6-dm4
 
 ---
 id: k6-sys1
-## 5 · System 1 models: fast decision paradigm & 2026 applications (1)
+## 5 · System 1 models: fast decision design & 2026 applications (1)
 <div class="sfoot"><div class="cite">TypeSafe AI (Sep 2026). Introducing System One Models and Jev · OpenAI (Dec 2026). Skydive Computer Use · Hybrid System 1/2 Agent Harnesses</div></div>
 
 **Why 2026 stacks pair System 2 (slow CoT reasoning) with a dedicated System 1 decision layer:** autoregressive reasoning takes seconds; software middleware and live interaction need **single-pass (70–500 ms), schema-safe, parallel-sampled decisions** with **calibrated probabilities** usable as code thresholds.
@@ -9840,20 +10085,32 @@ id: k6-sys1
 ---
 id: k6-7
 ## 6 · Pitfalls and open questions (1)
-<div class="sfoot"><div class="cite">Our synthesis of: Reflection (2026). Beam Model Technical Report, Sec. 4.2. arXiv 2611.26358 · Arora et al., Zanette (2026). Training Language Models to Fail Gracefully. arXiv 2610.20401 · Damani, Puri, Slocum, Shenfeld, Choshen, Kim, Andreas (2026). Beyond Binary Rewards (RLCR). ICLR 2026; arXiv 2507.16806 · Kirichenko, Ibrahim, Chaudhuri, Bell (2025). AbstentionBench. NeurIPS 2025; arXiv 2506.09038 · Mohamadi, Wang, Li (2025). Honesty over Accuracy: Reinforced Hesitation. arXiv 2511.11500</div></div>
+<div class="sfoot"><div class="cite">Synthesis of Ch. 5: Beyond Ranking (2611.11480) · Commit or Abstain? (2610.29961) · What Can't Jev Decide? (2610.24929) · eve-rlcd · SO-Arena (2611.15777)</div></div>
 
-**What to check before trusting a calibration result.**
+**Four concrete pitfalls to check before shipping a System 1 / decision model:**
 
-| Pitfall | Evidence |
-|---|---|
-| RL cannot reinforce a behavior it never samples | Beam seeds abstention with SFT |
-| expected-reward policy gradient can collapse onto the fallback | GracefulRL: RLOO and GRPO drift to always abstaining; log-barrier objective fixes it |
-| out-of-domain calibration lags far behind | RLCR: ECE 0.03 in domain, 0.21 out of domain |
-| longer thinking means fewer abstentions | AbstentionBench Fig. 7; Beam before RL (41% of abstentions become wrong answers at high effort) |
-| one index hides the trade-off | AA-Omniscience: always abstaining scores 0; report accuracy, errors and abstentions separately |
-| a decision model's scale shifts with the task | Jev: ECE 0.047 to 0.211 across studies; recalibrate on your own labels |
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.22em 0 .32em;font-size:.75em;line-height:1.42">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .75em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.18em">1 · Probability scale drifts by task</div>
+    <div>Jev ranks reliably, yet ECE spans <b>0.047–0.211</b> across benchmarks (TREC DL21 &gt;0.9 is only 66% relevant); always recalibrate with <b>Platt / temperature scaling</b> on local labels.</div>
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.5em .75em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.18em">2 · Missing "none" negatives → forced guesses</div>
+    <div>A <code>choice</code> call always picks one option; without a <b>Companion Noul</b> gate or unanswerable SFT negatives, OOD inputs trigger high-confidence wrong picks.</div>
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.5em .75em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.18em">3 · Single-pass synthesis &amp; stale-input blind spot</div>
+    <div>Multi-record synthesis drops to <b>64%</b> (vs. 100% with CoT); confidence spots own errors (AUROC 0.83) but <b>misses stale upstream summaries</b> (AUROC <b>0.53</b>), escalating only 1.6%.</div>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.5em .75em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.18em">4 · Binary 0/1 RLVR destroys calibration</div>
+    <div>Without the −p<sub>a</sub> penalty, binary RL pushes probabilities to 0/1 (eve-rlcd RLVR ECE = <b>0.213</b>); train System 1 with <b>strictly proper scoring rules</b> (Brier / Log / r = c − p<sub>a</sub>) and track acc, error, and abstention separately.</div>
+  </div>
+</div>
 
-**Open:** abstention reward or stated confidence (no frontier-scale comparison), and whether RLCD adds anything beyond a proper-score loss, which cannot be tested while it is closed.
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .72em;font-size:.73em;line-height:1.38">
+  <b style="color:#4f6d8f">Two open questions:</b> (1) <b>Typed decision heads vs. native option-token logits</b> (SO-Arena audit finds no clear accuracy edge yet); (2) whether closed <b>RLCD</b> adds anything beyond proper-scoring losses remains untested.
+</div>
 
 ---
 ## 6 · Pitfalls and open questions (2)
@@ -15759,65 +16016,198 @@ id: k3-cf
 
 
 ---
+id: k3-trace-1
 ## 6 · Agentic RL (7)
-<div class="sfoot"><div class="cite">Tao et al. (2026). TRACE. arXiv 2607.13988</div></div>
+<div class="sfoot"><div class="cite">Tao, Peng, Yao, Ge, Cheng, Wang, Gao, Li (2026). TRACE: Turn-level Reward Assignment via Credit Estimation. arXiv 2607.13988, Sec. 3.2–3.3</div></div>
+<style>
+@keyframes tr-flow{to{stroke-dashoffset:-24}}
+@keyframes tr-back{to{stroke-dashoffset:24}}
+#sl-k3-trace-1 .fwd{stroke-dasharray:6 6;animation:tr-flow 1.1s linear infinite}
+#sl-k3-trace-1 .bwd{stroke-dasharray:5 5;animation:tr-back 1.2s linear infinite}
+</style>
 
-**TRACE：不额外训 PRM，直接用冻结起始模型衡量「每次工具调用把离标准答案的差距缩小了多少倍」。**
+**TRACE (1)：怎么不训 PRM，直接用冻结模型算出每轮工具调用的「信息进展」？**
 
-<figure class="dg"><svg viewBox="0 0 960 182" xmlns="http://www.w3.org/2000/svg" style="max-height:31cqh"><defs><marker id="trc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <rect x="10" y="6" width="940" height="170" rx="9" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1"/>
-  <text x="26" y="25" font-size="11.2" font-weight="700" fill="#21352a">示意数值：每轮结束后，冻结模型 π_ref 对标准答案 y* 计算平均负 log-prob 差距 d_k = −ℓ̄_k + ε</text>
+<figure class="dg" style="margin:.04em 0 .08em"><svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:54cqh">
+  <defs>
+    <marker id="tr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="tr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="tr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
 
-  <!-- Node 0 -->
-  <rect x="24" y="42" width="150" height="66" rx="7" fill="#fff" stroke="#68766c" stroke-width="1.3"/>
-  <text x="99" y="62" font-size="10.8" font-weight="700" fill="#21352a" text-anchor="middle">Turn 0 · 初始 Prompt</text>
-  <text x="99" y="80" font-size="10" fill="#55645b" text-anchor="middle">ℓ̄₀ = −4.0</text>
-  <text x="99" y="98" font-size="10.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">差距 d₀ = 4.0</text>
+  <!-- Step 1: How to compute d_k (Teacher-Forcing Forward Pass) -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="948" height="86" rx="9" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.3"/>
+    <text x="20" y="23" font-size="12" font-weight="700" fill="#2c4257">① 每轮怎么打分？（无需额外采样、无需训 PRM：把短标准答案 y* 拼到当前轨迹后面，让冻结 π<tspan baseline-shift="sub" font-size="72%">ref</tspan> 跑 1 次 prefill）</text>
+    <rect x="20" y="34" width="236" height="44" rx="6" fill="#fff" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="138" y="53" font-size="11.2" font-weight="700" fill="#2c4257" text-anchor="middle">历史轨迹 h<tspan baseline-shift="sub" font-size="72%">k</tspan> = [题 x, a₁, o₁, …, o<tspan baseline-shift="sub" font-size="72%">k</tspan>]</text>
+    <text x="138" y="70" font-size="10" fill="#666" text-anchor="middle">例：AlphaGo 一作本科毕业于哪所学校？</text>
+    <text x="268" y="61" font-size="15" font-weight="700" fill="#4f6d8f" text-anchor="middle">+</text>
+    <rect x="280" y="34" width="136" height="44" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+    <text x="348" y="53" font-size="11.2" font-weight="700" fill="#275637" text-anchor="middle">标准答案 y*</text>
+    <text x="348" y="70" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">"Cambridge"</text>
+    <path d="M420,56 L466,56" stroke="#4f6d8f" stroke-width="2" class="fwd" marker-end="url(#tr-b)"/>
+    <rect x="470" y="34" width="184" height="44" rx="6" fill="#fff" stroke="#4f6d8f" stroke-width="1.4"/>
+    <text x="562" y="53" font-size="11.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">冻结起始模型 π<tspan baseline-shift="sub" font-size="72%">ref</tspan></text>
+    <text x="562" y="70" font-size="10" fill="#555" text-anchor="middle">1 次前向读出 y* 的平均 log-prob</text>
+    <path d="M658,56 L700,56" stroke="#4f6d8f" stroke-width="2" class="fwd" marker-end="url(#tr-b)"/>
+    <rect x="704" y="34" width="236" height="44" rx="6" fill="#fff" stroke="#39744c" stroke-width="1.4"/>
+    <text x="822" y="53" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">剩余差距 d<tspan baseline-shift="sub" font-size="72%">k</tspan> = −ℓ̄(y* | h<tspan baseline-shift="sub" font-size="72%">k</tspan>) + ε</text>
+    <text x="822" y="70" font-size="10" fill="#555" text-anchor="middle">线索越充分 → 猜中 y* 越容易 → d<tspan baseline-shift="sub" font-size="72%">k</tspan> 越小</text>
+  </g>
 
-  <line x1="176" y1="75" x2="258" y2="75" stroke="#39744c" stroke-width="2.4" marker-end="url(#trc-a)"/>
-  <text x="217" y="64" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">δ₀ = +1.39</text>
-  <text x="217" y="92" font-size="9" fill="#39744c" text-anchor="middle">缩小 4×</text>
+  <!-- Step 2: Concrete 4-turn trajectory -->
+  <g data-ov="2-">
+    <rect x="6" y="98" width="948" height="148" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <text x="20" y="118" font-size="12" font-weight="700" fill="#2b3a4a">② 4 轮多跳检索实例：每轮差距 d<tspan baseline-shift="sub" font-size="72%">k</tspan> 与即时推进 δ<tspan baseline-shift="sub" font-size="72%">k</tspan> = ln(d<tspan baseline-shift="sub" font-size="72%">k</tspan> / d<tspan baseline-shift="sub" font-size="72%">k+1</tspan>)</text>
 
-  <!-- Node 1 -->
-  <rect x="262" y="42" width="164" height="66" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
-  <text x="344" y="62" font-size="10.8" font-weight="700" fill="#39744c" text-anchor="middle">Turn 1 · 查到关键事实</text>
-  <text x="344" y="80" font-size="10" fill="#3a4740" text-anchor="middle">ℓ̄₁ = −1.0</text>
-  <text x="344" y="98" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">差距 d₁ = 1.0</text>
+    <!-- Turn 0 -->
+    <rect x="20" y="128" width="162" height="106" rx="7" fill="#fff" stroke="#888" stroke-width="1.3"/>
+    <text x="101" y="147" font-size="11" font-weight="700" fill="#333" text-anchor="middle">Turn 0 · 仅看题目</text>
+    <text x="101" y="165" font-size="9.8" fill="#666" text-anchor="middle">还不知道一作是谁</text>
+    <text x="101" y="182" font-size="9.8" fill="#666" text-anchor="middle">瞎猜 "Cambridge"</text>
+    <rect x="34" y="192" width="134" height="10" rx="3" fill="#eee"/><rect x="34" y="192" width="134" height="10" rx="3" fill="#b5452c" opacity=".7"/>
+    <text x="101" y="222" font-size="11.2" font-weight="700" fill="#b5452c" text-anchor="middle">d₀ = 4.00（极远）</text>
 
-  <line x1="428" y1="75" x2="510" y2="75" stroke="#b5452c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#trc-a)"/>
-  <text x="469" y="64" font-size="9.8" font-weight="700" fill="#b5452c" text-anchor="middle">δ₁ = 0.00</text>
-  <text x="469" y="92" font-size="9" fill="#b5452c" text-anchor="middle">无推进</text>
+    <path d="M184,176 L246,176" stroke="#39744c" stroke-width="2.2" class="fwd" marker-end="url(#tr-g)"/>
+    <text x="215" y="166" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">δ₀ = +0.69</text>
+    <text x="215" y="194" font-size="9.5" fill="#39744c" text-anchor="middle">差距缩 2×</text>
 
-  <!-- Node 2 -->
-  <rect x="514" y="42" width="164" height="66" rx="7" fill="#fdf7f5" stroke="#b5452c" stroke-width="1.3"/>
-  <text x="596" y="62" font-size="10.8" font-weight="700" fill="#b5452c" text-anchor="middle">Turn 2 · 冗余重复查询</text>
-  <text x="596" y="80" font-size="10" fill="#55645b" text-anchor="middle">ℓ̄₂ = −1.0</text>
-  <text x="596" y="98" font-size="10.2" font-weight="700" fill="#b5452c" text-anchor="middle">差距 d₂ = 1.0</text>
+    <!-- Turn 1 -->
+    <rect x="250" y="128" width="184" height="106" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+    <text x="342" y="147" font-size="11" font-weight="700" fill="#275637" text-anchor="middle">Turn 1 · 查论文一作</text>
+    <text x="342" y="165" font-size="9.8" fill="#3a4740" text-anchor="middle">search("AlphaGo first author")</text>
+    <text x="342" y="182" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">→ 锁定 "David Silver"</text>
+    <rect x="266" y="192" width="152" height="10" rx="3" fill="#e2ece4"/><rect x="266" y="192" width="76" height="10" rx="3" fill="#986c34" opacity=".8"/>
+    <text x="342" y="222" font-size="11.2" font-weight="700" fill="#986c34" text-anchor="middle">d₁ = 2.00（缩一半）</text>
 
-  <line x1="680" y1="75" x2="762" y2="75" stroke="#39744c" stroke-width="2.4" marker-end="url(#trc-a)"/>
-  <text x="721" y="64" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">δ₂ = +1.39</text>
-  <text x="721" y="92" font-size="9" fill="#39744c" text-anchor="middle">再缩 4×</text>
+    <path d="M436,176 L498,176" stroke="#b5452c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#tr-r)"/>
+    <text x="467" y="166" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">δ₁ = 0.00</text>
+    <text x="467" y="194" font-size="9.5" fill="#b5452c" text-anchor="middle">零推进</text>
 
-  <!-- Node 3 -->
-  <rect x="766" y="42" width="168" height="66" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
-  <text x="850" y="62" font-size="10.8" font-weight="700" fill="#39744c" text-anchor="middle">Turn 3 · 计算得出结论</text>
-  <text x="850" y="80" font-size="10" fill="#3a4740" text-anchor="middle">ℓ̄₃ = −0.25</text>
-  <text x="850" y="98" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">差距 d₃ = 0.25</text>
+    <!-- Turn 2 -->
+    <rect x="502" y="128" width="180" height="106" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.4"/>
+    <text x="592" y="147" font-size="11" font-weight="700" fill="#b5452c" text-anchor="middle">Turn 2 · 冗余重复查询</text>
+    <text x="592" y="165" font-size="9.8" fill="#666" text-anchor="middle">search("AlphaGo 2016 match")</text>
+    <text x="592" y="182" font-size="9.8" fill="#b5452c" text-anchor="middle">→ 仍是棋谱，无学历信息</text>
+    <rect x="518" y="192" width="148" height="10" rx="3" fill="#f3ddd8"/><rect x="518" y="192" width="74" height="10" rx="3" fill="#b5452c" opacity=".65"/>
+    <text x="592" y="222" font-size="11.2" font-weight="700" fill="#b5452c" text-anchor="middle">d₂ = 2.00（原地踏步）</text>
 
-  <!-- Bottom summary bar -->
-  <rect x="24" y="124" width="910" height="38" rx="6" fill="#f1efe9" stroke="#ddd7cb" stroke-width="1"/>
-  <text x="479" y="147" font-size="10.2" fill="#21352a" text-anchor="middle">每轮信用 δ_k = log(d_k / d_{k+1}) 沿轨迹向前折扣回传 K=3 轮 (γ=0.8)，以权重 0.2 混入 GRPO 终局优势</text>
+    <path d="M684,176 L746,176" stroke="#39744c" stroke-width="2.4" class="fwd" marker-end="url(#tr-g)"/>
+    <text x="715" y="166" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">δ₂ = +2.08</text>
+    <text x="715" y="194" font-size="9.5" fill="#39744c" text-anchor="middle">差距缩 8×</text>
+
+    <!-- Turn 3 -->
+    <rect x="750" y="128" width="190" height="106" rx="7" fill="#e6f4e9" stroke="#39744c" stroke-width="1.8"/>
+    <text x="845" y="147" font-size="11" font-weight="700" fill="#275637" text-anchor="middle">Turn 3 · 查个人简历</text>
+    <text x="845" y="165" font-size="9.8" fill="#275637" text-anchor="middle">search("David Silver BA")</text>
+    <text x="845" y="182" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">→ "BA, Univ. of Cambridge"</text>
+    <rect x="766" y="192" width="158" height="10" rx="3" fill="#d6ecd9"/><rect x="766" y="192" width="12" height="10" rx="3" fill="#39744c"/>
+    <text x="845" y="222" font-size="11.2" font-weight="700" fill="#275637" text-anchor="middle">d₃ = 0.25（几乎锁定）</text>
+  </g>
+
+  <!-- Step 3: K=3 backward credit backup -->
+  <g data-ov="3-">
+    <path d="M715,244 C640,256 440,256 228,244" fill="none" stroke="#4f6d8f" stroke-width="2" class="bwd" marker-end="url(#tr-b)"/>
+    <rect x="6" y="260" width="948" height="56" rx="9" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.2"/>
+    <text x="20" y="281" font-size="11.5" font-weight="700" fill="#4f6d8f">③ 铺垫步也要分到功劳：沿轨迹向前折扣回传 K = 3 轮（γ = 0.8）</text>
+    <text x="20" y="303" font-size="10.8" fill="#2c4257">Turn 1 虽没直接搜出 "Cambridge"，但靠回传拿到 <tspan font-weight="700" fill="#39744c">δ₀ + 0.8·δ₁ + 0.64·δ₂ = 0.69 + 0 + 1.33 = +2.02</tspan>；而冗余的 Turn 2 无自身贡献。</text>
+  </g>
 </svg></figure>
 
-$$d_k = -\bar{\ell}_{\pi_{\text{ref}}}(y^*\mid h_k) + \varepsilon,\qquad \delta_k = \log\!\frac{d_k}{d_{k+1}},\qquad A_k^{\text{TRACE}} = A_{\text{GRPO}} + 0.2\sum_{j=0}^{K-1}\gamma^j \delta_{k+j}$$
+---
+id: k3-trace-2
+## 6 · Agentic RL (8)
+<div class="sfoot"><div class="cite">Tao et al. (2026). TRACE: Turn-level Reward Assignment via Credit Estimation. arXiv 2607.13988, Sec. 3–5</div></div>
+<style>
+@keyframes tr-bar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#sl-k3-trace-2 .tbar{transform-box:fill-box;transform-origin:bottom;animation:tr-bar .75s ease-out both}
+#sl-k3-trace-2 .tr-bot{display:grid;grid-template-columns:1.1fr .9fr;gap:.55em;margin:.1em 0 0;font-size:.71em;line-height:1.32}
+#sl-k3-trace-2 .tr-bot>p{display:none}
+#sl-k3-trace-2 .tr-card{background:#f7f5f0;border:1px solid #d8d3c8;border-radius:6px;padding:.28em .52em}
+#sl-k3-trace-2 .tr-card p{margin:.08em 0}
+</style>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.3em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .72em">
-    <b style="color:#39744c">设计亮点（为什么用 log-ratio）</b>：按「剩余差距缩小的比例」打分，冗余工具调用自然得 <b>0 分</b>；复用冻结参考模型一次前向，无需训练独立 PRM 或 Critic。
-  </div>
-  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.45em .72em">
-    <b style="color:#b5452c">适用边界（为何不适合代码 Agent）</b>：需要简短且唯一的标准答案 <code>y*</code> 才能算平均 log-prob（适合检索问答/数学）；长补丁代码解法不唯一，此时仍需执行测试或 Critic。
-  </div>
+**TRACE (2)：为什么必须用 Log-Ratio 而非直接做差？实证收益与适用边界**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:52cqh">
+  <!-- Left Panel: Why Log-Ratio beats Raw Diff -->
+  <rect x="6" y="4" width="466" height="270" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <text x="22" y="26" font-size="13" font-weight="700" fill="#2b3a4a">① 为何用 δ<tspan baseline-shift="sub" font-size="72%">k</tspan> = ln(d<tspan baseline-shift="sub" font-size="72%">k</tspan>/d<tspan baseline-shift="sub" font-size="72%">k+1</tspan>)，而非直接差值 Δℓ̄？</text>
+  <text x="22" y="44" font-size="10.8" fill="#666">同样让 log-prob 上涨 +0.5，含金量天差地别：</text>
+
+  <!-- Case A -->
+  <rect x="20" y="56" width="438" height="62" rx="7" fill="#fdf6f4" stroke="#e4c2ba"/>
+  <text x="32" y="75" font-size="11.2" font-weight="700" fill="#b5452c">情况 A（仍在瞎猜）：d 从 4.0 → 3.5（仅缩 12.5%）</text>
+  <rect x="32" y="84" width="180" height="10" rx="3" fill="#e6d6d2"/><rect x="32" y="84" width="158" height="10" rx="3" fill="#b5452c" opacity=".65"/>
+  <text x="226" y="94" font-size="10.5" fill="#555">直接差 Δℓ̄ = <tspan font-weight="700">+0.50</tspan></text>
+  <text x="348" y="94" font-size="10.5" font-weight="700" fill="#b5452c">Log-Ratio = +0.13</text>
+  <text x="32" y="111" font-size="9.8" fill="#8b3b29">直接做差会高估无效微动；Log-Ratio 只给极小分数</text>
+
+  <!-- Case B -->
+  <rect x="20" y="126" width="438" height="62" rx="7" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="32" y="145" font-size="11.2" font-weight="700" fill="#275637">情况 B（临门一脚）：d 从 0.6 → 0.1（缩去 83%！）</text>
+  <rect x="32" y="154" width="180" height="10" rx="3" fill="#d8e8dc"/><rect x="32" y="154" width="30" height="10" rx="3" fill="#39744c"/>
+  <text x="226" y="164" font-size="10.5" fill="#555">直接差 Δℓ̄ = <tspan font-weight="700">+0.50</tspan></text>
+  <text x="348" y="164" font-size="10.8" font-weight="700" fill="#275637">Log-Ratio = +1.79</text>
+  <text x="32" y="181" font-size="9.8" fill="#275637">Log-Ratio 给出 13× 更高信用，精准奖励锁定答案的一步</text>
+
+  <!-- Anti-hack telescoping -->
+  <rect x="20" y="198" width="438" height="64" rx="7" fill="#f3f7fb" stroke="#c3d4e6"/>
+  <text x="32" y="218" font-size="11.2" font-weight="700" fill="#4f6d8f">势函数防作弊（Telescoping 守恒）</text>
+  <text x="32" y="237" font-size="10.8" font-weight="700" fill="#2c4257">∑ δ<tspan baseline-shift="sub" font-size="72%">k</tspan> = ln(d₀/d₁) + ln(d₁/d₂) + … = ln(d₀ / d<tspan baseline-shift="sub" font-size="72%">T</tspan>)</text>
+  <text x="32" y="254" font-size="10" fill="#4f6d8f">绕圈/重复查（d→d）得 0；走弯路再回来正负抵消，绝无法靠刷工具骗分</text>
+
+  <!-- Right Panel: Benchmark Results + Weight Sensitivity -->
+  <rect x="488" y="4" width="466" height="270" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <text x="504" y="26" font-size="13" font-weight="700" fill="#2b3a4a">② BrowseComp-Plus 实证（纯 RL，无 SFT 冷启动）</text>
+  <!-- Bar chart -->
+  <line x1="530" y1="154" x2="930" y2="154" stroke="#bbb" stroke-width="1.2"/>
+  <text x="524" y="54" font-size="9.5" fill="#777" text-anchor="end">50%</text>
+  <text x="524" y="104" font-size="9.5" fill="#777" text-anchor="end">25%</text>
+  <text x="524" y="156" font-size="9.5" fill="#777" text-anchor="end">0%</text>
+
+  <!-- Group 1: Qwen3-4B -->
+  <rect class="tbar" x="572" y="140" width="48" height="14" rx="3" fill="#bdb8ae"/>
+  <text x="596" y="135" font-size="10.5" fill="#555" text-anchor="middle">7.2%</text>
+  <rect class="tbar" x="632" y="83" width="48" height="71" rx="3" fill="#39744c"/>
+  <text x="656" y="77" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">35.6%</text>
+  <text x="626" y="170" font-size="11" font-weight="700" fill="#2b3a4a" text-anchor="middle">Qwen3-4B (+28.4)</text>
+
+  <!-- Group 2: Qwen3-30B-A3B -->
+  <rect class="tbar" x="768" y="137" width="48" height="17" rx="3" fill="#bdb8ae"/>
+  <text x="792" y="132" font-size="10.5" fill="#555" text-anchor="middle">8.4%</text>
+  <rect class="tbar" x="828" y="69" width="48" height="85" rx="3" fill="#39744c"/>
+  <text x="852" y="63" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">42.6%</text>
+  <text x="822" y="170" font-size="11" font-weight="700" fill="#2b3a4a" text-anchor="middle">Qwen3-30B-A3B (+34.2)</text>
+
+  <!-- Legend -->
+  <rect x="802" y="34" width="11" height="11" rx="2" fill="#bdb8ae"/><text x="818" y="43" font-size="10" fill="#555">Base</text>
+  <rect x="862" y="34" width="11" height="11" rx="2" fill="#39744c"/><text x="878" y="43" font-size="10" font-weight="700" fill="#275637">TRACE</text>
+
+  <!-- Sensitivity U-curve -->
+  <rect x="504" y="184" width="434" height="78" rx="7" fill="#f7f5f0" stroke="#d8d3c8"/>
+  <text x="518" y="203" font-size="11" font-weight="700" fill="#2b3a4a">混入权重 λ 的倒 U 形敏感性（默认 λ = 0.2）</text>
+  <path d="M526,248 Q610,242 668,214 Q730,242 820,250" fill="none" stroke="#4f6d8f" stroke-width="2.4"/>
+  <circle cx="668" cy="214" r="4.5" fill="#39744c"/>
+  <text x="668" y="232" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">最优 λ=0.2</text>
+  <text x="526" y="258" font-size="9.3" fill="#666">太小：退回稀疏 GRPO</text>
+  <text x="826" y="258" font-size="9.3" fill="#b5452c" text-anchor="end">太大：π<tspan baseline-shift="sub" font-size="72%">ref</tspan> 波动压过终局对错</text>
+  <text x="840" y="226" font-size="9.8" fill="#39744c" font-weight="600">可迁移至</text>
+  <text x="840" y="241" font-size="9.8" fill="#39744c" font-weight="600">开放网页搜索</text>
+</svg></figure>
+
+<div class="tr-bot">
+<div class="tr-card" style="border-left:3.5px solid #4f6d8f">
+
+**最终步级优势：** $A_k^{\text{TRACE}} = A_{\text{GRPO}} + 0.2\sum_{j=0}^{2} 0.8^j\,\delta_{k+j}$ —— 终局对错仍占主导，TRACE 补齐过程信号。
+
+</div>
+<div class="tr-card" style="border-left:3.5px solid #b5452c">
+
+**适用边界：** 要求**短且唯一的标准答案 $y^*$**（深度检索 QA / 数学）；开放式多解代码补丁无法算唯一 log-prob，需改用测试或 Critic。
+
+</div>
 </div>
 
 
@@ -16640,26 +17030,57 @@ id: k3-mb
 
 ---
 ## 7 · Model-based RL (2)
-<div class="sfoot"><div class="cite">DreamGym 2511.03773 · Qwen-AgentWorld 2606.24597 · From Word to World 2512.18832 · Early Experience 2510.08558 · RWML 2602.05842 · EnvRL 2606.17680</div></div>
+<div class="sfoot"><div class="cite">From Word to World (arXiv 2512.18832) · DreamGym (2511.03773) · ECHO (2605.24517)</div></div>
 
-**证据有多扎实：对比 Route A（模拟环境）与 Route B（辅助预测观测）的可靠性。**
+**为什么实战中优先选 Route B（辅助预测观测），而不是 Route A（在模拟器里直接训 RL）？**
 
-| 论文 | 用法 | 运行次数 | 主要问题 |
-|---|---|---|---|
-| DreamGym | A | 1，三个策略 | WebArena 上的真实环境基线较弱 |
-| Qwen-AgentWorld | A | 1 | 模拟胜过真实只基于一条 60 步曲线 |
-| Early Experience | B | 1，八个环境 | 没有“同样多的额外交互”的基线 |
-| RWML / EnvRL | B | 3 | 单模型/单环境，提升常在一个标准差内 |
-| **ECHO（下一页）** | **B** | 多规模（8B/14B） | **复用同一次前向、零额外 rollout，TerminalBench 翻倍** |
+<figure class="dg" style="margin:.06em 0 .1em"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:52cqh">
+  <defs>
+    <marker id="mb2-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="mb2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <!-- Left: Route A -->
+  <rect x="6" y="6" width="466" height="266" rx="10" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.4"/>
+  <text x="22" y="28" font-size="13.5" font-weight="700" fill="#b5452c">Route A · 用世界模型替代真实环境（误差会逐轮放大）</text>
+  <rect x="24" y="44" width="136" height="44" rx="7" fill="#fff" stroke="#4f6d8f"/><text x="92" y="70" font-size="11.5" font-weight="700" fill="#2c4257" text-anchor="middle">策略 π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+  <path d="M162,58 L224,58" stroke="#b5452c" stroke-width="2" marker-end="url(#mb2-r)"/><text x="193" y="51" font-size="10" fill="#666" text-anchor="middle">动作 a</text>
+  <rect x="228" y="44" width="224" height="44" rx="7" fill="#fff" stroke="#b5452c" stroke-width="1.5"/>
+  <text x="340" y="63" font-size="11.5" font-weight="700" fill="#b5452c" text-anchor="middle">学出来的世界模型 ℳ</text>
+  <text x="340" y="80" font-size="10" fill="#8b3b29" text-anchor="middle">编造报错 / 虚假成功 r̂</text>
+  <path d="M226,76 L164,76" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#mb2-r)"/><text x="195" y="100" font-size="9.8" font-weight="700" fill="#b5452c" text-anchor="middle">错误被写进权重</text>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.4em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.46em .72em">
-    <b style="color:#b5452c">Route A 的瓶颈（在模型里训）</b>：策略会直接拟合世界模型的错误——<i>From Word to World</i> 发现下一状态准确率在 ALFWorld 为 <b>99.9%</b>，到了开放工具调用骤降至 <b>49%</b>。
-  </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.46em .72em">
-    <b style="color:#39744c">Route B 为何更稳妥（策略同时预测 o′）</b>：从不取代真实环境，预测不准最多让辅助信号变弱，不会把错误环境动力写进策略权重（见下一页 <b>ECHO</b>）。
-  </div>
-</div>
+  <!-- Accuracy drop bar -->
+  <text x="24" y="124" font-size="11.5" font-weight="700" fill="#2b3a4a">世界模型下一状态预测准确率（From Word to World）：</text>
+  <text x="24" y="150" font-size="10.8" fill="#333">封闭规则（ALFWorld）</text>
+  <rect x="168" y="138" width="248" height="16" rx="4" fill="#39744c"/><text x="424" y="150" font-size="11" font-weight="700" fill="#275637">99.9%</text>
+  <text x="24" y="178" font-size="10.8" fill="#333">开放工具调用（CLI/API）</text>
+  <rect x="168" y="166" width="122" height="16" rx="4" fill="#b5452c"/><text x="298" y="178" font-size="11" font-weight="700" fill="#b5452c">49.0%（一半在幻觉）</text>
+
+  <rect x="24" y="202" width="428" height="56" rx="7" fill="#fff" stroke="#e4c2ba"/>
+  <text x="38" y="223" font-size="11" font-weight="700" fill="#b5452c">致命问题：策略会专门钻模拟器漏洞（Model Exploitation）</text>
+  <text x="38" y="244" font-size="10.2" fill="#555">脱离真实沙箱后，RL 很快学出「骗过世界模型、在真环境全挂」的假捷径。</text>
+
+  <!-- Right: Route B -->
+  <rect x="488" y="6" width="466" height="266" rx="10" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
+  <text x="504" y="28" font-size="13.5" font-weight="700" fill="#39744c">Route B · 真实环境不变，顺手让策略预测观测 o′（安全）</text>
+  <rect x="506" y="44" width="156" height="54" rx="7" fill="#fff" stroke="#39744c" stroke-width="1.5"/>
+  <text x="584" y="66" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">策略 π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+  <text x="584" y="84" font-size="10" fill="#39744c" text-anchor="middle">PG(动作) + λ·CE(预测 o′)</text>
+  <path d="M664,62 L746,62" stroke="#39744c" stroke-width="2" marker-end="url(#mb2-g)"/><text x="705" y="54" font-size="10" fill="#275637" text-anchor="middle">动作 a</text>
+  <rect x="750" y="44" width="184" height="54" rx="7" fill="#fff" stroke="#4f6d8f" stroke-width="1.5"/>
+  <text x="842" y="66" font-size="11.5" font-weight="700" fill="#2c4257" text-anchor="middle">真实沙箱 / 终端</text>
+  <text x="842" y="84" font-size="10" fill="#4f6d8f" text-anchor="middle">客观返回真实 o′ 与 r</text>
+  <path d="M748,82 L666,82" stroke="#39744c" stroke-width="2" marker-end="url(#mb2-g)"/><text x="707" y="98" font-size="10" font-weight="700" fill="#39744c" text-anchor="middle">真实 o′, r</text>
+
+  <rect x="506" y="118" width="428" height="72" rx="7" fill="#fff" stroke="#b5d6bc"/>
+  <text x="520" y="139" font-size="11.2" font-weight="700" fill="#275637">为什么 Route B 下限稳得多？</text>
+  <text x="520" y="159" font-size="10.4" fill="#3a4740">• 永远在真实环境采样，预测不准最多让辅助梯度变弱，绝不污染真实奖励。</text>
+  <text x="520" y="179" font-size="10.4" fill="#3a4740">• 失败轨迹（r = 0）原本零梯度，靠预测报错日志也能学出环境动力学。</text>
+
+  <rect x="506" y="202" width="428" height="56" rx="7" fill="#e6f4e9" stroke="#39744c" stroke-width="1.4"/>
+  <text x="520" y="223" font-size="11.2" font-weight="700" fill="#275637">代表精讲（下一页）：ECHO（MSR, arXiv 2605.24517）</text>
+  <text x="520" y="244" font-size="10.4" fill="#21352a">复用同一次前向传播，零额外 rollout，把 TerminalBench-2.0 Pass@1 直接翻倍。</text>
+</svg></figure>
 
 ---
 id: k3-echo
@@ -16708,7 +17129,7 @@ id: k3-echo
   <text x="478" y="189" font-size="10.5" fill="#21352a" font-weight="600">→ 成功与失败轨迹都提供稠密监督，顺带学出终端世界模型</text>
 </svg></figure>
 
-$$\mathcal{L}_{\text{ECHO}} = \mathcal{L}_{\text{GRPO}}(\text{action } a_t) \;+\; \lambda\,\underbrace{\mathcal{L}_{\text{CE}}(\text{observation } o_t)}_{\text{同一次前向，零额外 rollout}}$$
+$$\mathcal{L}_{\text{ECHO}} \;=\; {\color{#4f6d8f}\mathcal{L}_{\text{GRPO}}(\text{action } a_t)} \;+\; \lambda\,{\color{#b5452c}\mathcal{L}_{\text{CE}}(\text{observation } o_t)}$$
 
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.3em 0 0;font-size:.72em;line-height:1.38">
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.42em .68em">
@@ -16797,7 +17218,7 @@ id: k3-audit
 ## 8 · RL practical tips (1)
 <div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1): A Practical Guide to Reading Trajectories. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
 
-**两层审计闭环：** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`。第一层盯 4 类指标决定**什么时候看**，第二层回 trace 定位**为什么发生**：
+**两层排查流程：** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`。第一层盯 4 类指标决定**什么时候看**，第二层回 trace 定位**为什么发生**：
 
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;margin:.12em 0 .32em;font-size:.69em;line-height:1.26">
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.28em .5em"><b style="color:#4f6d8f">Length</b>：token / step 分布是否异常膨胀</div>
@@ -17523,18 +17944,74 @@ $$\min_\theta \sum_{d=1}^{K} \alpha_d\, \mathbb{E}_{x\sim\mathcal{D}_d,\, y\sim\
 :::
 
 ---
-## 7 · MiMo 实践与 MOPD 残余干扰的 2026 理论改进 (4)
-<div class="sfoot"><div class="cite">Xiaomi MiMo Technical Report · PMOPD / UP-MOPD (2026) · SF-MOPD (2026) · Open-MOPD / CaMOPD (2026)</div></div>
+## 7 · MOPD 为何停在 0.94 而非 1.00？三类残余冲突与应对 (4)
+<div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406 · Xiaomi MiMo Technical Report · Together AI (Dec 2026)</div></div>
 
-**朴素 MOPD 虽大幅缓解冲突（0.94 vs. 串行 RL 0.78），但不同领域在长度与共享层上仍有残余干扰。** 围绕 MiMo / MOPD 的 2026 后续工作给出了三类精准解法：
+**朴素 MOPD 已将合并得分推到 0.94（对比串行 RL 0.78），但仍差最后 0.06——根源在三处可直观定位的机制：**
 
-| 残余冲突来源 | 表现症状 | 2026 理论与工程解法 |
-|---|---|---|
-| **子空间梯度重叠** | 数学与指令遵循在共享层更新方向夹角为负，出现轻微此消彼长 | **PMOPD / UP-MOPD**：把冲突梯度投影到已保护任务子空间的正交补，剔除破坏性分量 |
-| **远离通用基座漂移** | 长时间高强度蒸馏把学生推离初始 SFT 的通用对话能力 | **SF-MOPD（慢-快锚定）**：维护慢速 EMA 参考模型，过滤把学生拉离通用分布的冲突更新 |
-| **Token 份额严重失衡** | 数学/SWE 轨迹长达上万 token，指令遵循仅几百 token，长序列淹没短序列梯度 | **Open-MOPD / CaMOPD**：按领域动态均衡 token 预算与恢复-保持权重，避免长域垄断更新 |
+<figure class="dg" style="margin:.06em 0 .12em"><svg viewBox="0 0 960 264" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:50cqh">
+  <defs>
+    <marker id="mp4-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="mp4-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="mp4-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
 
-- **实战总结：** 在 2026 工业流水线（MiMo、Beam、DeepSeek-V4）中，**「分域并行 RL 专家 → 带预算均衡的 MOPD 合并」**已成为替代串行多域 RL 的标准范式。
+  <!-- Panel 1: Token share imbalance -->
+  <rect x="6" y="6" width="306" height="252" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="6" y="6" width="306" height="32" rx="10" fill="#986c34"/>
+  <text x="159" y="27" font-size="12.2" font-weight="700" fill="#fff" text-anchor="middle">① 长短域 Token 份额失衡</text>
+  <text x="20" y="58" font-size="10.8" fill="#555">按 token 求和时，长序列领域天然淹没短序列：</text>
+  <!-- Stacked bar -->
+  <rect x="20" y="72" width="142" height="24" rx="3" fill="#4f6d8f"/><text x="91" y="88" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">Math 51%</text>
+  <rect x="165" y="72" width="110" height="24" rx="3" fill="#986c34"/><text x="220" y="88" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">24点 40%</text>
+  <rect x="278" y="72" width="22" height="24" rx="3" fill="#b5452c"/>
+  <text x="289" y="112" font-size="10" font-weight="700" fill="#b5452c" text-anchor="end">↑ 指令遵循仅 8.7%（下页实测）</text>
+  <rect x="20" y="130" width="278" height="114" rx="7" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="32" y="152" font-size="11" font-weight="700" fill="#275637">工程应对：按域均衡预算</text>
+  <text x="32" y="174" font-size="10.3" fill="#3a4740">• 改按「样本/领域」加权，而非裸 token 求和</text>
+  <text x="32" y="196" font-size="10.3" fill="#3a4740">• 监控每域 KL 收敛速度，落后域动态加权</text>
+  <text x="32" y="220" font-size="10" fill="#39744c" font-weight="600">→ 防止短回答的指令域始终落后专家 2–6 分</text>
+
+  <!-- Panel 2: Shared-layer gradient conflict -->
+  <rect x="327" y="6" width="306" height="252" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="327" y="6" width="306" height="32" rx="10" fill="#b5452c"/>
+  <text x="480" y="27" font-size="12.2" font-weight="700" fill="#fff" text-anchor="middle">② 共享层梯度夹角冲突</text>
+  <text x="341" y="58" font-size="10.8" fill="#555">数学长思考与简洁指令在共享层方向相左：</text>
+  <!-- Vector diagram -->
+  <circle cx="480" cy="116" r="3" fill="#333"/>
+  <path d="M480,116 L566,82" stroke="#4f6d8f" stroke-width="2.4" marker-end="url(#mp4-b)"/>
+  <text x="572" y="85" font-size="10.5" font-weight="700" fill="#4f6d8f">g_Math</text>
+  <path d="M480,116 L388,92" stroke="#b5452c" stroke-width="2.4" marker-end="url(#mp4-r)"/>
+  <text x="346" y="92" font-size="10.5" font-weight="700" fill="#b5452c">g_IF</text>
+  <path d="M480,116 L480,74" stroke="#39744c" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#mp4-g)"/>
+  <text x="488" y="76" font-size="9.8" font-weight="700" fill="#39744c">正交投影 g⊥</text>
+  <text x="480" y="129" font-size="9.8" fill="#b5452c" text-anchor="middle">夹角 &gt; 90°（负点积互相抵消）</text>
+  <rect x="341" y="136" width="278" height="108" rx="7" fill="#f3f7fb" stroke="#c3d4e6"/>
+  <text x="353" y="158" font-size="11" font-weight="700" fill="#2c4257">工程应对：梯度投影 / 子空间隔离</text>
+  <text x="353" y="180" font-size="10.3" fill="#3a4740">• 检测到负点积时，把冲突梯度投影到正交补</text>
+  <text x="353" y="202" font-size="10.3" fill="#3a4740">• 或分阶段重训一轮专家（0.94 → 0.99）</text>
+  <text x="353" y="226" font-size="10" fill="#4f6d8f" font-weight="600">→ 消掉破坏性分量，保住两边收益</text>
+
+  <!-- Panel 3: Drift from general SFT prior -->
+  <rect x="648" y="6" width="306" height="252" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="648" y="6" width="306" height="32" rx="10" fill="#4f6d8f"/>
+  <text x="801" y="27" font-size="12.2" font-weight="700" fill="#fff" text-anchor="middle">③ 长时间蒸馏拉离通用能力</text>
+  <text x="662" y="58" font-size="10.8" fill="#555">只盯 3 个专域教师，容易磨损通用对话底子：</text>
+  <!-- Drift diagram -->
+  <circle cx="712" cy="96" r="18" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.4"/><text x="712" y="100" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">SFT</text>
+  <path d="M732,96 C785,68 835,70 886,96" fill="none" stroke="#b5452c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#mp4-r)"/>
+  <text x="808" y="73" font-size="9.6" fill="#b5452c" text-anchor="middle">过度偏移</text>
+  <circle cx="904" cy="96" r="16" fill="#fdf3f1" stroke="#b5452c"/><text x="904" y="100" font-size="9.5" fill="#b5452c" text-anchor="middle">π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+  <path d="M730,104 Q808,124 886,104" fill="none" stroke="#39744c" stroke-width="2" marker-end="url(#mp4-g)"/>
+  <text x="808" y="124" font-size="9.8" font-weight="700" fill="#39744c" text-anchor="middle">慢速 EMA / 通用对话教师拉回</text>
+  <rect x="662" y="136" width="278" height="108" rx="7" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="674" y="158" font-size="11" font-weight="700" fill="#275637">工程应对：保留通用参照</text>
+  <text x="674" y="180" font-size="10.3" fill="#3a4740">• 路由表里显式留一份「原 SFT 通用教师」</text>
+  <text x="674" y="202" font-size="10.3" fill="#3a4740">• 或用慢速 EMA 权重过滤拉离通用分布的步</text>
+  <text x="674" y="226" font-size="10" fill="#39744c" font-weight="600">→ 专域提分的同时，通用对话不掉点</text>
+</svg></figure>
+
+<div style="text-align:center;font-size:.75em;color:#2c4257;margin-top:.06em"><b>工业主流做法（MiMo / Beam / DeepSeek-V4）：</b>分域并行训好 RL 专家 → 用带预算均衡与通用参照的 MOPD 一次性融合，取代串行多域 RL。</div>
 
 ---
 id: k4-12-tog1
@@ -17740,40 +18217,69 @@ id: k4-8
 
 ---
 id: k4-10
-## 10 · 自蒸馏：原理简述与实践争议 (1)
-<div class="sfoot"><div class="cite">OPSD / SDPO / SDFT / RLSD (2025–2026) · 简要概览</div></div>
+## 10 · 自蒸馏：用同一模型的「特权副本」当教师 (1)
+<div class="sfoot"><div class="cite">OPSD (arXiv 2601.18734) · SDPO (arXiv 2601.20802) · Qiu &amp; Agarwal (2026), Auditing OPSD (arXiv 2611.16064)</div></div>
 
-**核心想法：** 省去独立的超大教师模型，改用**同一模型的两份副本**——学生只看原题做 on-policy 采样，教师副本额外看到**特权信息**（参考解答、报错信息或示例），对学生逐 token 给出密集反向 KL 监督。
+**没有外部超大教师怎么办？** 自蒸馏用**同一模型的两份副本**：学生只看原题 $x$ 采样，教师副本额外看**特权信息 $c$**（参考解答或报错），逐 token 给反向 KL 监督。
 
-::: columns
-::: col
-**主要变体（简要了解）**
+<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 156" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:28cqh">
+  <defs>
+    <marker id="sd-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="sd-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <rect x="8" y="8" width="944" height="140" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="26" y="34" width="186" height="82" rx="8" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.5"/>
+  <text x="119" y="58" font-size="12" font-weight="700" fill="#2c4257" text-anchor="middle">学生副本 π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(· | x)</text>
+  <text x="119" y="78" font-size="10.5" fill="#4f6d8f" text-anchor="middle">只看题目 x</text>
+  <text x="119" y="98" font-size="10.2" fill="#555" text-anchor="middle">on-policy 生成回答 y</text>
+  <path d="M216,75 L286,75" stroke="#4f6d8f" stroke-width="2" marker-end="url(#sd-b)"/>
+  <text x="251" y="65" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">传出 y</text>
+  <rect x="290" y="34" width="236" height="82" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+  <text x="408" y="58" font-size="12" font-weight="700" fill="#275637" text-anchor="middle">特权教师副本 π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(· | x, c)</text>
+  <text x="408" y="78" font-size="10.5" fill="#39744c" text-anchor="middle">同一权重，额外拼入解答/报错 c</text>
+  <text x="408" y="98" font-size="10.2" fill="#555" text-anchor="middle">对 y 逐 token 算 log π(y<tspan baseline-shift="sub" font-size="72%">t</tspan> | x, c, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>)</text>
+  <path d="M530,75 L600,75" stroke="#39744c" stroke-width="2" marker-end="url(#sd-g)"/>
+  <text x="565" y="65" font-size="10" font-weight="700" fill="#39744c" text-anchor="middle">逐词信号</text>
+  <rect x="604" y="34" width="328" height="82" rx="8" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.4"/>
+  <text x="768" y="58" font-size="12" font-weight="700" fill="#b5452c" text-anchor="middle">受控审计发现（Auditing OPSD, 2026）</text>
+  <text x="768" y="79" font-size="10.4" fill="#333" text-anchor="middle">去掉 vs 保留解答 c 的对照实验：</text>
+  <text x="768" y="99" font-size="10.4" font-weight="700" fill="#b5452c" text-anchor="middle">c 帮到了教师，但传给学生前大多失效</text>
+  <text x="480" y="137" font-size="10.2" fill="#666" text-anchor="middle">常见做法：OPSD / SDPO（看解答或报错给 token KL）· 混入 RLVR 当辅助信号（保留验证器兜底）</text>
+</svg></figure>
 
-- **OPSD / SDPO：** 教师看到标准解答或执行报错，学生按 token 级 KL 追随教师，试图替代稀疏 GRPO 奖励。
-- **SDFT：** 持续学习场景下，用带示例上下文的旧模型作自我教师缓解遗忘。
-- **RLSD：** 在 RLVR 内部混入自我教师，由环境验证奖励锚定方向、自我教师辅助局部梯度。
-:::
-::: col
-**受控消融揭示的真实增益**
-
-- 对比“给教师看解答”与“不给解答”的消融发现：**解答确实帮到了教师，但在传给学生之前大部分就失效了**。
-- 学生得到的有限涨点，很大一部分只是学到了教师的**思考格式与长度分布**，而非真正学会新解法。
-- 因此社区与实战复现普遍认为：**论文多、叙事诱人，但纯自蒸馏上限低、实用性有限**（见下页四大瓶颈）。
-:::
-:::
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.12em 0 0;font-size:.74em;line-height:1.4">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .68em">
+    <b style="color:#4f6d8f">真实增益拆解：</b>学生拿到的有限涨点，很大一部分来自学到教师的<b>思考格式与长度分布</b>，而非真正学会新解法。
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .68em">
+    <b style="color:#b5452c">社区普遍共识：</b>论文叙事诱人，但朴素自蒸馏在实战中<b>上限低、泛化差</b>——下页拆解四处硬伤，再看 Pedagogical RL 如何反转破题。
+  </div>
+</div>
 
 ---
-## 10 · 自蒸馏：为什么社区与实践者普遍认为效果有限？ (2)
-<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Hugging Face, OpenReview, alphaXiv)</div><div class="bridge">下一页：<a href="#sl-k4-10-prl1">如果把角色反过来——让看答案的教师主动采样、学生来打分呢？</a></div></div>
+## 10 · 自蒸馏：为什么朴素 OPSD 在实战中效果有限？ (2)
+<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Auditing OPSD, Hugging Face, OpenReview)</div><div class="bridge">下一页：<a href="#sl-k4-10-prl1">如果把角色反过来——让看答案的教师主动采样、学生来打分呢？</a></div></div>
 
-**真实复现与社区讨论（Twitter / 博客 / 开源评测）暴露出四类常见问题：**
+**真实复现暴露出朴素自蒸馏（学生盲采 + 特权教师打分）的四处结构硬伤：**
 
-| 瓶颈 | 作用机制与后果 |
-|---|---|
-| **1 · 压制不确定性与回溯** | 看答案的自我教师过于笃定，压制 CoT 中的自我怀疑与纠错（epistemic verbalization），域内刷分但 **OOD 泛化最多下降 40%** |
-| **2 · 事后合理化与分布漂移** | 同体量模型看答案硬凑解释易在难题上产生幻觉；密集 token KL 参数漂移远大于稀疏 RLVR，**多领域持续训练易遗忘、放大模型腔甚至坍塌** |
-| **3 · 丧失难度感知** | GRPO 组基线天然聚焦中等难度区间；朴素自蒸馏对简单题与难题均匀施压，需额外 pass-rate 加权才勉强补救 |
-| **4 · 工程现实结论** | 既无外部强教师（OPD/MOPD）带来的能力上界突破，又缺少 RLVR 的客观验证信号；**实战仍以 RLVR + 外部强教师为主**，自蒸馏仅作轻量辅助 |
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin:.25em 0 0;font-size:.76em;line-height:1.45">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.2em">① 压制怀疑与回溯 → OOD 最高降 40%</div>
+    <div>看过答案的教师过于笃定，压掉 CoT 里的自我检查与回溯（epistemic verbalization）；域内看着涨点，一到域外就盲目自信答错。</div>
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.2em">② 事后硬凑解释 + 大幅参数漂移</div>
+    <div>同体量模型在难题上看答案硬编过程容易幻觉；密集逐 token KL 带来的参数位移远大于稀疏 RLVR，多域持续训容易遗忘甚至坍塌。</div>
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.2em">③ 失去难度感知，均匀施压</div>
+    <div>GRPO 组基线天然跳过全对/全错、聚焦中等难度题；朴素自蒸馏对简单题和完全不会的题一视同仁，除非额外加 pass-rate 加权。</div>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.55em .78em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.2em">④ 工程结论：别拿朴素 OPSD 替代 RLVR</div>
+    <div>既没有外部大教师（OPD/MOPD）的上界，又缺少 RLVR 的客观验证；实战仍以 <b>RLVR + 外部教师</b>为主——除非像下一页 <b>PRL</b> 那样反转角色。</div>
+  </div>
+</div>
 
 ---
 id: k4-10-prl1
@@ -18155,7 +18661,7 @@ layout: full
 ## System 1 与决策模型：六个步骤如何衔接
 <div class="sfoot"><div class="bridge">下一页：<a href="#sl-k6-dm1">决策模型如何直接输出概率而非自由文本？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六个 System 1 与决策模型步骤的衔接图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">范式与训练</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 决策模型：概率即输出</text><text x="182" y="64">单次前向 · 类型化原语</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD：如何训练</text><text x="452" y="64">恰当评分规则与 Bandit</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Jev 独立测试发现</text><text x="722" y="64">能力边界与可靠性实测</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 闭源之外如何从零复现与落地 System 1 决策模型？</text><text class="bl" x="10" y="164">开源与实战</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 开源决策模型复现</text><text x="182" y="174">OpenJev · THX-01 · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> System 1 配方与应用</text><text x="452" y="174">Skydive · 四阶段后训练</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> 常见陷阱与开放问题</text><text x="722" y="174">分布外失效与工程避坑</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框跳转到对应步骤。本章聚焦 System 1 快速决策模型的原理、开源复现与四阶段后训练配方。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六个 System 1 与决策模型步骤的衔接图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">原理与训练</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 决策模型：概率即输出</text><text x="182" y="64">单次前向 · 类型化原语</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD：如何训练</text><text x="452" y="64">恰当评分规则与 Bandit</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Jev 独立测试发现</text><text x="722" y="64">能力边界与可靠性实测</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 闭源之外如何从零复现与落地 System 1 决策模型？</text><text class="bl" x="10" y="164">开源与实战</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 开源决策模型复现</text><text x="182" y="174">OpenJev · THX-01 · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> System 1 配方与应用</text><text x="452" y="174">Skydive · 四阶段后训练</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> 常见陷阱与开放问题</text><text x="722" y="174">分布外失效与工程避坑</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框跳转到对应步骤。本章聚焦 System 1 快速决策模型的原理、开源复现与四阶段后训练配方。</figcaption></figure>
 ---
 id: k6-dm1
 ## 1 · 决策模型：概率即输出 (1)
@@ -18210,7 +18716,7 @@ id: k6-dm2
 
 **RLCR 与 RLCD 名称相似，实为不同的方法。**
 
-| | RLCR (MIT，步骤 3) | RLCD (TypeSafe) |
+| | RLCR（MIT，生成式置信度校准） | RLCD（TypeSafe） |
 |---|---|---|
 | 输出 | 回答文本及陈述置信度 $q$ | 每个已声明选项的概率 |
 | reward | $\mathbb 1[\text{correct}]-(q-\mathbb 1[\text{correct}])^2$ | 未公开 |
@@ -18232,7 +18738,7 @@ id: k6-dm2
 
 $$\mathbb E_{a\sim p}\big[(c_a-p_a)\,\nabla\log p_a\big]=\sum_a (y_a-p_a)\nabla p_a=-\tfrac12\nabla\sum_a (p_a-y_a)^2$$
 
-- $c_a\in\{0,1\}$：被采样的选项是否正确；reward 中的 $p_a$ 是固定数值（不经其求梯度）。普通的 0/1 RLVR（$r=c_a$）缺少 $-p_a$ 项，会推向极端确定（步骤 2）。
+- $c_a\in\{0,1\}$：被采样的选项是否正确；reward 中的 $p_a$ 是固定数值（不经其求梯度）。普通的 0/1 RLVR（$r=c_a$）缺少 $-p_a$ 项，会把概率推向 0/1 极端确定。
 - 若有完整标签且采用单次前向读取，直接最小化 Brier 分数即可到达同一最优解，且没有采样噪声。
 
 
@@ -18249,7 +18755,7 @@ $$\mathbb E_{a\sim p}\big[(c_a-p_a)\,\nabla\log p_a\big]=\sum_a (y_a-p_a)\nabla 
 | OpenJev-RLCD：先写文本，RL | Qwen3-1.7B | 先生成依据，再以 $1-\text{Brier}$ 对选项分布评分；KL 0.04 | GSM8K-Verify：Brier 0.135，对比 GRPO 为 0.150 |
 | THX-01：单次前向，无 RL | mmBERT，322M | log + spherical − RPS，精确梯度，无采样 | 仅内部工单数据 |
 
-- 在 eve-rlcd 中，普通 RLVR 对照组的 ECE 升至 0.213。恰当评分 reward 在准确率上升的同时保持了校准，与步骤 2 的对比一致。
+- 在 eve-rlcd 中，普通 RLVR 对照组的 ECE 升至 0.213；恰当评分 reward 在准确率上升的同时稳住了校准（0.023）。
 
 
 ---
@@ -18359,7 +18865,7 @@ id: k6-dm4
 
 ---
 id: k6-sys1
-## 5 · System 1 模型：快速决策范式与 2026 常见应用 (1)
+## 5 · System 1 模型：快速决策机制与 2026 常见应用 (1)
 <div class="sfoot"><div class="cite">TypeSafe AI (Sep 2026). Introducing System One Models and Jev · OpenAI (Dec 2026). Skydive Computer Use · Hybrid System 1/2 Agent Harnesses</div></div>
 
 **为什么 2026 年在长思考（System 2）之外，必须有专门的 System 1 决策层？** 传统推理模型逐 token 生成长 CoT，延迟动辄数秒到数十秒；软件中间件与实时交互需要**单次前向（70–500 ms）、无自由文本幻觉、可并行评估多问题**且**置信度可用来设阈值**的 System 1 模型。
@@ -18461,20 +18967,32 @@ id: k6-sys1
 ---
 id: k6-7
 ## 6 · 常见陷阱与开放问题 (1)
-<div class="sfoot"><div class="cite">Our synthesis of: Reflection (2026). Beam Model Technical Report, Sec. 4.2. arXiv 2611.26358 · Arora et al., Zanette (2026). Training Language Models to Fail Gracefully. arXiv 2610.20401 · Damani, Puri, Slocum, Shenfeld, Choshen, Kim, Andreas (2026). Beyond Binary Rewards (RLCR). ICLR 2026; arXiv 2507.16806 · Kirichenko, Ibrahim, Chaudhuri, Bell (2025). AbstentionBench. NeurIPS 2025; arXiv 2506.09038 · Mohamadi, Wang, Li (2025). Honesty over Accuracy: Reinforced Hesitation. arXiv 2511.11500</div></div>
+<div class="sfoot"><div class="cite">Synthesis of Ch. 5: Beyond Ranking (2611.11480) · Commit or Abstain? (2610.29961) · What Can't Jev Decide? (2610.24929) · eve-rlcd · SO-Arena (2611.15777)</div></div>
 
-**在采信校准结果之前需要检查的要点。**
+**把 System 1 / 决策模型接进生产前，必须核查的四个常见陷阱：**
 
-| 陷阱 | 证据 |
-|---|---|
-| RL 无法强化模型从未采样到的行为 | Beam 使用 SFT 为拒答提供种子行为 |
-| 期望 reward 的 policy 梯度可能坍缩到兜底选项 | GracefulRL：RLOO 与 GRPO 会漂移至始终拒答；log-barrier 目标函数可解决该问题 |
-| 域外校准显著落后 | RLCR：域内 ECE 为 0.03，域外为 0.21 |
-| 更长的思考意味着更少的拒答 | AbstentionBench Fig. 7；RL 之前的 Beam（高思考量下 41% 的拒答转为错误回答） |
-| 单一指标会掩盖权衡关系 | AA-Omniscience：始终拒答得分为 0；应分别报告准确率、错误率与拒答率 |
-| 决策模型的概率尺度随任务变化 | Jev：各项研究中的 ECE 在 0.047 至 0.211 之间；需在自有标签上重新校准 |
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.22em 0 .32em;font-size:.75em;line-height:1.42">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .75em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.18em">① 概率尺度随任务漂移（不能直接信原值）</div>
+    <div>Jev 排序能力强，但跨任务 ECE 波动在 <b>0.047–0.211</b>（TREC DL21 原始 &gt;0.9 仅 66% 相关）；上线前必须用目标业务几百条标注做 <b>Platt / 温度缩放</b>重校准。</div>
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.5em .75em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.18em">② 缺“无解”负样本 → 域外必强行瞎选</div>
+    <div><code>choice</code> 接口无论是否适用都会吐一个选项；不配独立的 <b>Companion Noul</b> 检查或 SFT 负样本，模型遇到缺失选项的输入就会高置信度误判。</div>
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.5em .75em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.18em">③ 单次前向的推理上限与陈旧输入盲区</div>
+    <div>多记录综合准确率仅 <b>64%</b>（思考模型 100%）；置信度能察觉自身错误（AUROC 0.83），但<b>完全识不破上游陈旧摘要</b>（AUROC <b>0.53</b>），且仅 1.6% 主动转交强模型。</div>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.5em .75em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.18em">④ 用二元 0/1 RLVR 训练会毁掉校准</div>
+    <div>缺少 −p<sub>a</sub> 惩罚的二元 RL 会把分布推向 0/1 极端（eve-rlcd 对照组 ECE 飙至 <b>0.213</b>）；训练 System 1 必须用<b>严格恰当评分规则</b>（Brier / Log / r = c − p<sub>a</sub>），且分开报告准确率、误选率与拒答率。</div>
+  </div>
+</div>
 
-**开放问题：** 拒答 reward 与显式表达置信度孰优孰劣（尚无前沿规模的对比），以及 RLCD 在恰当评分损失之外是否还有额外作用——在该方法闭源期间无法验证。
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .72em;font-size:.73em;line-height:1.38">
+  <b style="color:#4f6d8f">两个开放问题：</b>① <b>类型化决策头 vs 直接读选项 token 概率</b>（SO-Arena 审计显示目前尚未见显著准确率优势）；② 闭源 <b>RLCD</b> 除了恰当评分损失之外是否另有独特增益，目前无公开证据可验。
+</div>
 
 ---
 ## 6 · 常见陷阱与开放问题 (2)
