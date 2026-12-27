@@ -9139,7 +9139,7 @@ id: k4-10
 
 ---
 ## 10 · Self-distillation: why practitioners find it weak in practice (2)
-<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Hugging Face, OpenReview, alphaXiv)</div><div class="bridge">Next: <a href="#sl-k4-14">Failure modes to check before trusting a distillation run</a></div></div>
+<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Hugging Face, OpenReview, alphaXiv)</div><div class="bridge">Next: <a href="#sl-k4-10-prl1">What if we flip the roles—let the privileged teacher sample and the student score?</a></div></div>
 
 **Real-world reproductions and practitioner critiques expose four structural bottlenecks:**
 
@@ -9149,6 +9149,144 @@ id: k4-10
 | **2 · Hindsight drift &amp; collapse** | A same-size model rationalizing hard answers hallucinates brittle steps; dense token KL drives larger parameter drift than sparse RLVR, risking **forgetting and collapse** |
 | **3 · Loses difficulty awareness** | GRPO naturally focuses on the intermediate-difficulty sweet spot; vanilla self-distillation applies uniform KL pressure unless patched with pass-rate weighting |
 | **4 · Engineering verdict** | Lacks both an external stronger teacher's ceiling (OPD/MOPD) and RLVR's hard verifier anchor; **use RLVR + external teachers as the backbone**, self-distillation only as an auxiliary |
+
+---
+id: k4-10-prl1
+## 10 · Pedagogical RL: reversing OPSD to sample reachable rollouts (3)
+<div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL: Teaching Models to Teach Themselves with Privileged Information. oasys-lab.org</div></div>
+<style>
+#sl-k4-10-prl1 .prl-bar{display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.12em 0 .32em;font-size:.71em;line-height:1.3}
+#sl-k4-10-prl1 .prl-bar>p,#sl-k4-10-prl1 .prl-main>p{display:none}
+#sl-k4-10-prl1 .prl-box{background:#f7f5f0;border:1px solid #d8d3c8;border-radius:6px;padding:.3em .52em}
+#sl-k4-10-prl1 .prl-box p,#sl-k4-10-prl1 .prl-ex p,#sl-k4-10-prl1 .prl-rcol p{margin:.12em 0}
+#sl-k4-10-prl1 .prl-main{display:grid;grid-template-columns:1.05fr 1fr;gap:.65em;align-items:start}
+#sl-k4-10-prl1 .prl-ex{background:#fbfaf7;border:1px solid #d8d3c8;border-radius:7px;padding:.36em .52em;font-size:.69em;line-height:1.3}
+#sl-k4-10-prl1 .prl-row{display:grid;grid-template-columns:1fr 1.15fr 3.1em;gap:.35em;align-items:center;padding:.22em .3em;border-radius:5px;margin-top:.22em}
+#sl-k4-10-prl1 .prl-priv{border:1px dashed #9b8e7b;background:#f5f1e8;border-radius:4px;padding:.16em .3em;color:#5a5247}
+#sl-k4-10-prl1 .prl-demo{border:1px solid #cbd5df;background:#fff;border-radius:4px;padding:.16em .3em}
+#sl-k4-10-prl1 .prl-sc{text-align:center;font-weight:700;font-size:1.08em;border-radius:4px;padding:.16em 0}
+#sl-k4-10-prl1 .prl-rcol{font-size:.72em;line-height:1.33}
+#sl-k4-10-prl1 .prl-rcol ul{margin:.15em 0 .25em;padding-left:1.25em}
+#sl-k4-10-prl1 .prl-rcol li{margin:.12em 0}
+#sl-k4-10-prl1 .prl-eq{background:#f5f3ed;border-left:3px solid #4f6d8f;border-radius:4px;padding:.2em .48em;margin:.18em 0}
+</style>
+
+<div class="prl-bar">
+<div class="prl-box" style="border-left:3px solid #b5452c">
+
+**OPSD bottleneck (student samples, teacher scores):** On hard tasks the student never nears a solution, its prefixes are OOD for the teacher, and feedback only touches the first divergent token.
+
+</div>
+<div class="prl-box" style="border-left:3px solid #39744c">
+
+**PRL reversal (teacher samples, student scores):** A same-size self-teacher $\pi_T(\cdot\mid x,c)$ samples using privileged info $c$; the frozen student $\pi_S(\cdot\mid x)$ scores whether every step is reachable without $c$.
+
+</div>
+</div>
+
+<div class="prl-main">
+<div class="prl-ex">
+
+**Design 1 · Pedagogical Thinking: private planning vs. demo (SFO 9pm → Boston 5am, answer $c=5\text{h}$)**
+
+Split teacher output into `<think> h </think>` (private backwards planning, unscored) + `<student_thinking> τ̄ </student_thinking> a` (scored &amp; imitated).
+
+<div style="display:grid;grid-template-columns:1fr 1.15fr 3.1em;gap:.35em;font-weight:700;font-size:.9em;color:#666;padding:0 .32em"><span>Private thinking h</span><span>Demonstration τ (scored)</span><span style="text-align:center">R·G</span></div>
+<div class="prl-row" style="background:#fdf3f1"><div class="prl-priv">The answer is 5 hours. Just say that.</div><div class="prl-demo">The flight is <b>5 hours long</b>.</div><div class="prl-sc" style="color:#b5452c;background:#f8dfd9">0.1</div></div>
+<div class="prl-row" style="background:#fcf7ec"><div class="prl-priv">Student counts 8h on clock. Cut to 5h.</div><div class="prl-demo">9pm to 5am is 8h. <b>Take away 3, so 5h</b>.</div><div class="prl-sc" style="color:#986c34;background:#f5e6c8">0.4</div></div>
+<div class="prl-row" style="background:#eef6ef"><div class="prl-priv">Why 5 not 8? Boston is +3h ahead; student may miss the time zone.</div><div class="prl-demo">9pm to 5am is 8h on the clock, but Boston is 3h ahead of SFO, so <b>8 − 3 = 5h</b>.</div><div class="prl-sc" style="color:#39744c;background:#d6ecd9">0.9</div></div>
+
+<div style="margin-top:.28em;padding:.24em .4em;background:#f0f4f8;border-radius:4px;color:#2c4257">
+
+**Key detail:** Reward is computed **only on $\tau=(\bar{\tau},a)$**, while policy gradient updates the full $(h,\tau)$—letting the teacher work backwards privately to craft a forward demo. Student SFT discards $h$ and trains on `<think> τ̄ </think> a`.
+
+</div>
+</div>
+
+<div class="prl-rcol">
+
+**Design 2 · Conjunctive, Spike-Aware Pedagogical Reward**
+
+<div class="prl-eq">
+
+$r_{\text{ped}}(x, c, \tau) = R(x, c, \tau) \cdot G(\tau, x)$
+
+</div>
+
+• **Why product $R\cdot G$, not sum $R+wG$?** Additive rewards let the teacher cheat via shortcuts or loop forever on easy tokens (in a 4-key maze ablation, $R+wG$ gives **0%** student success).
+
+• **Why spike-aware, not mean surprisal?** One leaked token spikes to 8–15 nats, yet 199 easy tokens drag the mean to 0.96 nats, hiding the cheat.
+
+• **$G_{\text{jump}}$ (catches jumps):** smooth-max $\frac{1}{\beta}\log(\frac{1}{T}\sum_t e^{\beta d_t^{\text{jump}}})$ of $d_t^{\text{jump}} = \log\pi_S(a_t^{\max}\mid x,\tau_{\lt t}) - \log\pi_S(\tau_t\mid x,\tau_{\lt t})$, negated &amp; exponentiated.
+
+• **$G_{\text{leak}}$ (catches leaks):** worst $k=10$ window of $d_t^{\text{leak}} = \log\pi_S(\tau_t\mid x,c,\tau_{\lt t}) - \log\pi_S(\tau_t\mid x,\tau_{\lt t})$, isolating tokens that rely on seeing $c$.
+
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-radius:5px;padding:.24em .46em;font-size:.95em;margin-top:.22em">
+
+**Alternating loop (Alg. 1):** ① Freeze student, train teacher with RL on $r_{\text{ped}}$; ② Filter $R\ge\delta$ demos, run **surprisal-gated SFT** ($w_t=\sigma(\kappa(\log\pi_S - b))$ downweighting residual jumps), optionally followed by student RL.
+
+</div>
+</div>
+</div>
+
+---
+id: k4-10-prl2
+## 10 · Pedagogical RL: 5-task benchmarks, ablations & limits (4)
+<div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–4 &amp; Appendix A/C.3 · Rollout counts include teacher RL + demo generation + student RL</div><div class="bridge">Next: <a href="#sl-k4-14">Failure modes to check before trusting a distillation run</a></div></div>
+<style>
+#sl-k4-10-prl2 table{font-size:.7em;line-height:1.26;margin:.12em 0 .35em}
+#sl-k4-10-prl2 td,#sl-k4-10-prl2 th{padding:.24em .4em}
+#sl-k4-10-prl2 .prl-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;font-size:.68em;line-height:1.32}
+#sl-k4-10-prl2 .prl-g3>p{display:none}
+#sl-k4-10-prl2 .prl-c{background:#f7f5f0;border:1px solid #d8d3c8;border-radius:6px;padding:.34em .5em}
+#sl-k4-10-prl2 .prl-c p{margin:.16em 0}
+</style>
+
+**Across five hard tasks (3B–14B models), PRL beats GRPO, OPSD, untrained-teacher SFT, $\pi$-Distill, and RLT:**
+
+| Task &amp; model (privileged $c$) | Metric | Base | GRPO | OPSD | Untrained SFT (Leak) | **PRL (Leak)** |
+|---|---|---:|---:|---:|---:|---:|
+| **Hard math** `Qwen3-4B-Think` (answer) | 4-contest pass@4 | 34.2% | 39.4% | 40.7% | 43.9% *(60.0%)* | **57.8%** *(3.0%)* |
+| **Molecule gen** `Qwen3-14B-Think` (product) | pass@1 / pass@8 | 2.27 / 7.6 | 3.00 / 8.8 | 4.00 / 11.0 | 2.27 / 10.0 *(66.2%)* | **11.05 / 19.2** *(0.0%)* |
+| **Deep research BC+** `Qwen3-4B` (gold docs) | Gold Recall | 1.5% | 8.3% | 0.0% *(collapse)* | 20.8% *(no $h$, early 56%)* | **25.2%** *(early 4.2%)* |
+| **Math regression** `Qwen3-4B-Think` (score) | NMSE↓ / CCC↑ | 1.58 / 0.48 | 1.11 / 0.58 | 1.13 / 0.57 | 0.77 / 0.62 *(65.2%)* | **0.56 / 0.68** *(4.0%)* |
+| **Hard coding** `Qwen3-4B-Inst` (ref code) | APPS / LCB pass@8 | 8% / 16% | 13% / 17% | 10% / 16% | 10% / 17% | **28% / 22%** |
+
+<div class="prl-g3">
+<div class="prl-c" style="border-top:3px solid #b5452c">
+
+<b style="color:#b5452c">1 · Ablations: every piece is load-bearing</b>
+
+• **4-key Maze (Table 4):** Student succeeds $1/(7\times10^8)$ on its own; $R\cdot G_{\text{jump}}$ lifts it to **96.2%**, while $R+wG$ or mean-gap $R\cdot\overline{d}$ both drop to **0%**.
+
+• **Dropping private $h$:** Molecule pass@1 falls **11.05% → 3.82%** (leak 0% → 30%); BC+ early guessing jumps **4.2% → 56%**.
+
+• **Silent shortcut hallucination:** Even passing code from untrained-teacher SFT critiques an absent "provided solution".
+
+</div>
+<div class="prl-c" style="border-top:3px solid #4f6d8f">
+
+<b style="color:#4f6d8f">2 · Theory: approximating nearest successes</b>
+
+• Let $Z_\theta$ be student success probability and $q_S^\star(\tau\mid x,c)\propto \pi_S(\tau\mid x)R(x,c,\tau)$ be its nearest successes.
+
+• Appendix C.3 shows MLE on samples from $q_S^\star$ equals the exact gradient $\nabla_\theta\log Z_\theta$.
+
+• At $Z_\theta=0.01$, 8 on-policy attempts fail 92% of the time; PRL uses privileged teacher RL to **actively sample near $q_S^\star$** (BC+ hits 20% in 18K vs GRPO &lt;10% at 32K).
+
+</div>
+<div class="prl-c" style="border-top:3px solid #39744c">
+
+<b style="color:#39744c">3 · Where PRL fits vs. OPSD / RLVR</b>
+
+• **Sweet spot:** Hard tasks with sparse on-policy reward ($R\approx 0$) where you have privileged $c$ (answers, gold docs, ref code/products) but no larger external teacher.
+
+• **Limits:** Still needs a verifier $R$ and privileged $c$; adds a teacher-RL stage, though total rollouts stay well below GRPO on hard tasks.
+
+• **Takeaway for Sec. 10:** Self-distillation works on hard tasks when you **train the privileged teacher to teach** instead of scoring blind student prefixes.
+
+</div>
+</div>
 
 ---
 id: k4-14
@@ -9616,7 +9754,7 @@ This list collects the 250 sources cited in the citation lines of the slides, in
 
 ## References: Distillation
 
-<ol class="refs" start="148" style="font-size:.6em;line-height:1.32;margin:0;padding-left:2.4em"><li>Lu, Thinking Machines Lab (2025). On-Policy Distillation. thinkingmachines.ai/blog/on-policy-distillation</li><li>Ross, Gordon, Bagnell (2011). DAgger; Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</li><li>Agarwal et al. (2024). On-Policy Distillation of LMs (GKD). ICLR 2024; <a href="https://arxiv.org/abs/2306.13649">arXiv 2306.13649</a></li><li>Gu et al. (2024). MiniLLM. ICLR 2024; <a href="https://arxiv.org/abs/2306.08543">arXiv 2306.08543</a></li><li>Qwen Team (2025). Qwen3 Technical Report. <a href="https://arxiv.org/abs/2505.09388">arXiv 2505.09388</a></li><li>Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</li><li>Wang et al. (2026). Demystifying On-Policy Distillation: Roles, Pathologies, and Regulations. <a href="https://arxiv.org/abs/2607.13399">arXiv 2607.13399</a></li><li>Zhao et al. (2026). Why On-Policy Distillation Sometimes Fails. <a href="https://arxiv.org/abs/2610.11247">arXiv 2610.11247</a></li><li>Zhao et al. (2026). Self-Distilled Reasoner (OPSD). ICML 2026; <a href="https://arxiv.org/abs/2601.18734">arXiv 2601.18734</a></li><li>Hübotter et al. (2026). SDPO. <a href="https://arxiv.org/abs/2601.20802">arXiv 2601.20802</a></li><li>Qiu, Agarwal (2026). Privileged Information Does Not Guarantee Privileged Guidance: Auditing OPSD. <a href="https://arxiv.org/abs/2611.16064">arXiv 2611.16064</a></li></ol>
+<ol class="refs" start="148" style="font-size:.6em;line-height:1.32;margin:0;padding-left:2.4em"><li>Lu, Thinking Machines Lab (2025). On-Policy Distillation. thinkingmachines.ai/blog/on-policy-distillation</li><li>Ross, Gordon, Bagnell (2011). DAgger; Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</li><li>Agarwal et al. (2024). On-Policy Distillation of LMs (GKD). ICLR 2024; <a href="https://arxiv.org/abs/2306.13649">arXiv 2306.13649</a></li><li>Gu et al. (2024). MiniLLM. ICLR 2024; <a href="https://arxiv.org/abs/2306.08543">arXiv 2306.08543</a></li><li>Qwen Team (2025). Qwen3 Technical Report. <a href="https://arxiv.org/abs/2505.09388">arXiv 2505.09388</a></li><li>Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</li><li>Wang et al. (2026). Demystifying On-Policy Distillation: Roles, Pathologies, and Regulations. <a href="https://arxiv.org/abs/2607.13399">arXiv 2607.13399</a></li><li>Zhao et al. (2026). Why On-Policy Distillation Sometimes Fails. <a href="https://arxiv.org/abs/2610.11247">arXiv 2610.11247</a></li><li>Zhao et al. (2026). Self-Distilled Reasoner (OPSD). ICML 2026; <a href="https://arxiv.org/abs/2601.18734">arXiv 2601.18734</a></li><li>Hübotter et al. (2026). SDPO. <a href="https://arxiv.org/abs/2601.20802">arXiv 2601.20802</a></li><li>Qiu, Agarwal (2026). Privileged Information Does Not Guarantee Privileged Guidance: Auditing OPSD. <a href="https://arxiv.org/abs/2611.16064">arXiv 2611.16064</a></li><li>Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (2026). Pedagogical RL: Teaching Models to Teach Themselves with Privileged Information. <a href="https://oasys-lab.org/papers/pedagogical-rl.pdf">oasys-lab.org</a></li></ol>
 
 ---
 
@@ -17409,7 +17547,7 @@ id: k4-10
 
 ---
 ## 10 · 自蒸馏：为什么社区与实践者普遍认为效果有限？ (2)
-<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Hugging Face, OpenReview, alphaXiv)</div><div class="bridge">下一页：<a href="#sl-k4-14">采信一次蒸馏训练前，需要检查哪些失败模式？</a></div></div>
+<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Hugging Face, OpenReview, alphaXiv)</div><div class="bridge">下一页：<a href="#sl-k4-10-prl1">如果把角色反过来——让看答案的教师主动采样、学生来打分呢？</a></div></div>
 
 **真实复现与社区讨论（Twitter / 博客 / 开源评测）暴露出四类常见问题：**
 
@@ -17419,6 +17557,144 @@ id: k4-10
 | **2 · 事后合理化与分布漂移** | 同体量模型看答案硬凑解释易在难题上产生幻觉；密集 token KL 参数漂移远大于稀疏 RLVR，**多领域持续训练易遗忘、放大模型腔甚至坍塌** |
 | **3 · 丧失难度感知** | GRPO 组基线天然聚焦中等难度区间；朴素自蒸馏对简单题与难题均匀施压，需额外 pass-rate 加权才勉强补救 |
 | **4 · 工程现实结论** | 既无外部强教师（OPD/MOPD）带来的能力上界突破，又缺少 RLVR 的客观验证信号；**实战仍以 RLVR + 外部强教师为主**，自蒸馏仅作轻量辅助 |
+
+---
+id: k4-10-prl1
+## 10 · Pedagogical RL：反转自蒸馏角色，用特权信息主动采样 (3)
+<div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL: Teaching Models to Teach Themselves with Privileged Information. oasys-lab.org</div></div>
+<style>
+#sl-k4-10-prl1 .prl-bar{display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.12em 0 .32em;font-size:.71em;line-height:1.3}
+#sl-k4-10-prl1 .prl-bar>p,#sl-k4-10-prl1 .prl-main>p{display:none}
+#sl-k4-10-prl1 .prl-box{background:#f7f5f0;border:1px solid #d8d3c8;border-radius:6px;padding:.3em .52em}
+#sl-k4-10-prl1 .prl-box p,#sl-k4-10-prl1 .prl-ex p,#sl-k4-10-prl1 .prl-rcol p{margin:.12em 0}
+#sl-k4-10-prl1 .prl-main{display:grid;grid-template-columns:1.05fr 1fr;gap:.65em;align-items:start}
+#sl-k4-10-prl1 .prl-ex{background:#fbfaf7;border:1px solid #d8d3c8;border-radius:7px;padding:.36em .52em;font-size:.69em;line-height:1.3}
+#sl-k4-10-prl1 .prl-row{display:grid;grid-template-columns:1fr 1.15fr 3.1em;gap:.35em;align-items:center;padding:.22em .3em;border-radius:5px;margin-top:.22em}
+#sl-k4-10-prl1 .prl-priv{border:1px dashed #9b8e7b;background:#f5f1e8;border-radius:4px;padding:.16em .3em;color:#5a5247}
+#sl-k4-10-prl1 .prl-demo{border:1px solid #cbd5df;background:#fff;border-radius:4px;padding:.16em .3em}
+#sl-k4-10-prl1 .prl-sc{text-align:center;font-weight:700;font-size:1.08em;border-radius:4px;padding:.16em 0}
+#sl-k4-10-prl1 .prl-rcol{font-size:.72em;line-height:1.33}
+#sl-k4-10-prl1 .prl-rcol ul{margin:.15em 0 .25em;padding-left:1.25em}
+#sl-k4-10-prl1 .prl-rcol li{margin:.12em 0}
+#sl-k4-10-prl1 .prl-eq{background:#f5f3ed;border-left:3px solid #4f6d8f;border-radius:4px;padding:.2em .48em;margin:.18em 0}
+</style>
+
+<div class="prl-bar">
+<div class="prl-box" style="border-left:3px solid #b5452c">
+
+**OPSD 的困局（学生采样、教师打分）：** 难题上学生根本采不到正确轨迹，前缀偏离教师分布；即使教师完美，也只能纠正第一个走偏的 token。
+
+</div>
+<div class="prl-box" style="border-left:3px solid #39744c">
+
+**PRL 的反转（教师采样、学生打分）：** 同体量自我教师 $\pi_T(\cdot\mid x,c)$ 带着特权信息 $c$ 主动采样，冻结学生 $\pi_S(\cdot\mid x)$ 评估每步「不看 $c$ 能否走到」。
+
+</div>
+</div>
+
+<div class="prl-main">
+<div class="prl-ex">
+
+**设计一 · Pedagogical Thinking：私有教学思考 vs 公开示范（SFO 9pm → Boston 5am，特权答案 $c=5\text{h}$）**
+
+教师输出拆成两段：`<think> h </think>`（私下逆推，不计分）+ `<student_thinking> τ̄ </student_thinking> a`（学生模仿并计分）。
+
+<div style="display:grid;grid-template-columns:1fr 1.15fr 3.1em;gap:.35em;font-weight:700;font-size:.9em;color:#666;padding:0 .32em"><span>私有思考 h（不罚）</span><span>公开示范 τ（计 r<sub>ped</sub>）</span><span style="text-align:center">R·G</span></div>
+<div class="prl-row" style="background:#fdf3f1"><div class="prl-priv">答案是 5 小时，直接说就行。</div><div class="prl-demo">航班时长为 <b>5 小时</b>。</div><div class="prl-sc" style="color:#b5452c;background:#f8dfd9">0.1</div></div>
+<div class="prl-row" style="background:#fcf7ec"><div class="prl-priv">学生会算成 8 小时，减到 5 小时。</div><div class="prl-demo">9pm 到 5am 是 8 小时，<b>减 3 得 5 小时</b>。</div><div class="prl-sc" style="color:#986c34;background:#f5e6c8">0.4</div></div>
+<div class="prl-row" style="background:#eef6ef"><div class="prl-priv">为何是 5 不是 8？哦，波士顿快 3 小时，学生可能忘了时差。</div><div class="prl-demo">钟面差 8 小时，但波士顿比旧金山快 3 小时，故实际飞行 <b>8 − 3 = 5 小时</b>。</div><div class="prl-sc" style="color:#39744c;background:#d6ecd9">0.9</div></div>
+
+<div style="margin-top:.28em;padding:.24em .4em;background:#f0f4f8;border-radius:4px;color:#2c4257">
+
+**关键机制：** 奖励只算在 $\tau=(\bar{\tau},a)$ 上，但策略梯度更新整条 $(h,\tau)$——允许教师私下逆推，只要最终写出学生能走通的正向步骤；学生 SFT 时丢弃 $h$，把 $\bar{\tau}$ 当作自己的 `<think>`。
+
+</div>
+</div>
+
+<div class="prl-rcol">
+
+**设计二 · 乘积且抓尖峰的教学奖励（Pedagogical Reward）**
+
+<div class="prl-eq">
+
+$r_{\text{ped}}(x, c, \tau) = R(x, c, \tau) \cdot G(\tau, x)$
+
+</div>
+
+• **为何用乘积 $R\cdot G$ 而非加权和 $R+wG$？** 加权和会让教师要不走捷径拿 $R$、要不原地兜圈刷 $G$（迷宫消融里 $R+wG$ 学生成功率全为 **0%**）。
+
+• **为何抓尖峰而非算平均 surprisal？** 引用参考分数的单个偷看 token 高达 8–15 nats，但混在 199 个平庸词里均值仅 0.96 nats，平均分会掩盖作弊。
+
+• **$G_{\text{jump}}$（抓跨步）：** 对 $d_t^{\text{jump}} = \log\pi_S(a_t^{\max}\mid x,\tau_{\lt t}) - \log\pi_S(\tau_t\mid x,\tau_{\lt t})$ 取平滑最大值 $\frac{1}{\beta}\log(\frac{1}{T}\sum_t e^{\beta d_t^{\text{jump}}})$ 再取负指数。
+
+• **$G_{\text{leak}}$（抓泄密）：** 对 $d_t^{\text{leak}} = \log\pi_S(\tau_t\mid x,c,\tau_{\lt t}) - \log\pi_S(\tau_t\mid x,\tau_{\lt t})$ 取最差 $k=10$ 词窗口，专抓「看了 $c$ 才敢写」的片段。
+
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-radius:5px;padding:.24em .46em;font-size:.95em;margin-top:.22em">
+
+**两步交替循环（Alg. 1）：** ① 冻结学生，用 $r_{\text{ped}}$ 对教师做 RL；② 筛出 $R\ge\delta$ 的示范，用 **surprisal 门控 SFT**（$w_t=\sigma(\kappa(\log\pi_S - b))$ 降权残余跳步）更新学生，可选再接学生 RL。
+
+</div>
+</div>
+</div>
+
+---
+id: k4-10-prl2
+## 10 · Pedagogical RL：五项难题实证、消融与适用边界 (4)
+<div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–4 &amp; Appendix A/C.3 · 全部 rollout 统计均含教师 RL + 示范采样 + 学生 RL</div><div class="bridge">下一页：<a href="#sl-k4-14">采信一次蒸馏训练前，需要检查哪些失败模式？</a></div></div>
+<style>
+#sl-k4-10-prl2 table{font-size:.7em;line-height:1.26;margin:.12em 0 .35em}
+#sl-k4-10-prl2 td,#sl-k4-10-prl2 th{padding:.24em .4em}
+#sl-k4-10-prl2 .prl-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;font-size:.68em;line-height:1.32}
+#sl-k4-10-prl2 .prl-g3>p{display:none}
+#sl-k4-10-prl2 .prl-c{background:#f7f5f0;border:1px solid #d8d3c8;border-radius:6px;padding:.34em .5em}
+#sl-k4-10-prl2 .prl-c p{margin:.16em 0}
+</style>
+
+**在五类高难任务（3B–14B 模型）上，PRL 全面超过 GRPO、OPSD、未训教师 SFT 及 $\pi$-Distill / RLT：**
+
+| 任务与模型（特权信息 $c$） | 指标 | Base | GRPO | OPSD | 未训教师 SFT（泄密率） | **PRL（泄密率）** |
+|---|---|---:|---:|---:|---:|---:|
+| **竞赛数学** `Qwen3-4B-Think`（答案） | 4 赛均值 pass@4 | 34.2% | 39.4% | 40.7% | 43.9% *(60.0%)* | **57.8%** *(3.0%)* |
+| **分子反应生成** `Qwen3-14B-Think`（产物） | pass@1 / pass@8 | 2.27 / 7.6 | 3.00 / 8.8 | 4.00 / 11.0 | 2.27 / 10.0 *(66.2%)* | **11.05 / 19.2** *(0.0%)* |
+| **深度检索 BC+** `Qwen3-4B-Think`（金文档） | Gold Recall | 1.5% | 8.3% | 0.0% *(崩)* | 20.8% *(无 $h$, 抢答 56%)* | **25.2%** *(抢答 4.2%)* |
+| **数学纠错回归** `Qwen3-4B-Think`（参考分） | NMSE↓ / CCC↑ | 1.58 / 0.48 | 1.11 / 0.58 | 1.13 / 0.57 | 0.77 / 0.62 *(65.2%)* | **0.56 / 0.68** *(4.0%)* |
+| **高难编程** `Qwen3-4B-Inst`（参考代码） | APPS / LCB pass@8 | 8% / 16% | 13% / 17% | 10% / 16% | 10% / 17% | **28% / 22%** |
+
+<div class="prl-g3">
+<div class="prl-c" style="border-top:3px solid #b5452c">
+
+<b style="color:#b5452c">1 · 关键消融：缺一即崩</b>
+
+• **4 钥匙迷宫（Table 4）：** 学生自采成功率仅 $1/(7\times10^8)$；用 $R\cdot G_{\text{jump}}$ 训教师后学生达 **96.2%**，换成加权和 $R+wG$ 或平均差 $R\cdot\overline{d}$ 均跌回 **0%**。
+
+• **去掉私有思考 $h$：** 分子生成 pass@1 从 **11.05% → 3.82%**（泄密率 0% → 30%）；BC+ 搜前抢答率从 **4.2% → 56%**。
+
+• **未训教师的隐蔽幻觉：** 编程测试全过时，学生仍在念叨“重读一遍用户给的参考解”。
+
+</div>
+<div class="prl-c" style="border-top:3px solid #4f6d8f">
+
+<b style="color:#4f6d8f">2 · 理论直觉：逼近最近成功分布</b>
+
+• 设学生单题成功率为 $Z_\theta$，最近成功分布 $q_S^\star(\tau\mid x,c)\propto \pi_S(\tau\mid x)R(x,c,\tau)$。
+
+• Appendix C.3 证明：对 $q_S^\star$ 样本做普通 MLE，期望梯度恰好等于 $\nabla_\theta \log Z_\theta$。
+
+• $Z_\theta=0.01$ 时 8 次 on-policy 全败概率 92%；PRL 用特权教师 RL **主动采样逼近 $q_S^\star$**（BC+ 18K 破 20%，GRPO 32K 仍在 10% 下）。
+
+</div>
+<div class="prl-c" style="border-top:3px solid #39744c">
+
+<b style="color:#39744c">3 · 与 OPSD / RLVR 的工程分工</b>
+
+• **最佳落点：** on-policy 几乎采不到正样本的难题（$R\approx 0$），手头无更大外部教师，但训练期有特权信息 $c$（答案、参考解、金文档）。
+
+• **边界与代价：** 仍需可验证奖励 $R$ 与特权上下文 $c$；多一轮教师 RL，但难题总 rollout 显著低于直接跑 GRPO。
+
+• **对第 10 节的补全：** 自蒸馏并非死路，关键在于**训练特权教师学会“怎么教”**，而非对盲采学生硬打分。
+
+</div>
+</div>
 
 ---
 id: k4-14
@@ -17886,7 +18162,7 @@ id: refs
 
 ## 参考文献：蒸馏
 
-<ol class="refs" start="148" style="font-size:.6em;line-height:1.32;margin:0;padding-left:2.4em"><li>Lu, Thinking Machines Lab (2025). On-Policy Distillation. thinkingmachines.ai/blog/on-policy-distillation</li><li>Ross, Gordon, Bagnell (2011). DAgger; Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</li><li>Agarwal et al. (2024). On-Policy Distillation of LMs (GKD). ICLR 2024; <a href="https://arxiv.org/abs/2306.13649">arXiv 2306.13649</a></li><li>Gu et al. (2024). MiniLLM. ICLR 2024; <a href="https://arxiv.org/abs/2306.08543">arXiv 2306.08543</a></li><li>Qwen Team (2025). Qwen3 Technical Report. <a href="https://arxiv.org/abs/2505.09388">arXiv 2505.09388</a></li><li>Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</li><li>Wang et al. (2026). Demystifying On-Policy Distillation: Roles, Pathologies, and Regulations. <a href="https://arxiv.org/abs/2607.13399">arXiv 2607.13399</a></li><li>Zhao et al. (2026). Why On-Policy Distillation Sometimes Fails. <a href="https://arxiv.org/abs/2610.11247">arXiv 2610.11247</a></li><li>Zhao et al. (2026). Self-Distilled Reasoner (OPSD). ICML 2026; <a href="https://arxiv.org/abs/2601.18734">arXiv 2601.18734</a></li><li>Hübotter et al. (2026). SDPO. <a href="https://arxiv.org/abs/2601.20802">arXiv 2601.20802</a></li><li>Qiu, Agarwal (2026). Privileged Information Does Not Guarantee Privileged Guidance: Auditing OPSD. <a href="https://arxiv.org/abs/2611.16064">arXiv 2611.16064</a></li></ol>
+<ol class="refs" start="148" style="font-size:.6em;line-height:1.32;margin:0;padding-left:2.4em"><li>Lu, Thinking Machines Lab (2025). On-Policy Distillation. thinkingmachines.ai/blog/on-policy-distillation</li><li>Ross, Gordon, Bagnell (2011). DAgger; Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</li><li>Agarwal et al. (2024). On-Policy Distillation of LMs (GKD). ICLR 2024; <a href="https://arxiv.org/abs/2306.13649">arXiv 2306.13649</a></li><li>Gu et al. (2024). MiniLLM. ICLR 2024; <a href="https://arxiv.org/abs/2306.08543">arXiv 2306.08543</a></li><li>Qwen Team (2025). Qwen3 Technical Report. <a href="https://arxiv.org/abs/2505.09388">arXiv 2505.09388</a></li><li>Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</li><li>Wang et al. (2026). Demystifying On-Policy Distillation: Roles, Pathologies, and Regulations. <a href="https://arxiv.org/abs/2607.13399">arXiv 2607.13399</a></li><li>Zhao et al. (2026). Why On-Policy Distillation Sometimes Fails. <a href="https://arxiv.org/abs/2610.11247">arXiv 2610.11247</a></li><li>Zhao et al. (2026). Self-Distilled Reasoner (OPSD). ICML 2026; <a href="https://arxiv.org/abs/2601.18734">arXiv 2601.18734</a></li><li>Hübotter et al. (2026). SDPO. <a href="https://arxiv.org/abs/2601.20802">arXiv 2601.20802</a></li><li>Qiu, Agarwal (2026). Privileged Information Does Not Guarantee Privileged Guidance: Auditing OPSD. <a href="https://arxiv.org/abs/2611.16064">arXiv 2611.16064</a></li><li>Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (2026). Pedagogical RL: Teaching Models to Teach Themselves with Privileged Information. <a href="https://oasys-lab.org/papers/pedagogical-rl.pdf">oasys-lab.org</a></li></ol>
 
 ---
 
