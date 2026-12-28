@@ -8764,7 +8764,7 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 ---
 id: k3-audit
 ## 8 · RL practical tips (1)
-<div class="sfoot"><div class="cite">Frontier RL synthesis: DeepSeek-V3.2 · MAI Rocket · Thinking Machines (KL0/Tinker) · RadixArk miles · GLM-5 · Kimi K2 · MiniMax-M1 · Anthropic · METR · T1 · Wang (2026)</div></div>
+<div class="sfoot"><div class="cite">Frontier RL synthesis: DeepSeek-V3.2 · MAI Rocket · Thinking Machines (KL0/Tinker/Inkling 2) · RadixArk miles · GLM-5 · Kimi K2 · MiniMax-M1 · Anthropic · METR · T1 · Wang (2026)</div></div>
 <style>
 @keyframes p3-flow{to{stroke-dashoffset:-20}}
 #sl-k3-audit .p3-ar{stroke-dasharray:5 5;animation:p3-flow 1.4s linear infinite}
@@ -8806,7 +8806,7 @@ id: k3-audit
     <text x="342" y="148" font-size="9.3" fill="#21352a">• Block 4 hack tiers: grader → gVisor escape</text>
     <text x="342" y="166" font-size="9.3" fill="#21352a">• Keep CoT monitors read-only (never in reward)</text>
     <rect x="342" y="179" width="276" height="29" rx="5" fill="#fdf6f4" stroke="#e4c2ba"/>
-    <text x="480" y="197" font-size="9.1" font-weight="700" fill="#b5452c" text-anchor="middle">Anthropic · METR · GLM-5 · M1 → Slides (4)–(7)</text>
+    <text x="480" y="197" font-size="9" font-weight="700" fill="#b5452c" text-anchor="middle">Anthropic · METR · TML Inkling 2 → Slides (4)–(8)</text>
   </g>
   <path d="M632,132 L650,132" stroke="#4f6d8f" stroke-width="1.8" class="p3-ar" marker-end="url(#p3-m)"/>
 
@@ -8821,7 +8821,7 @@ id: k3-audit
     <text x="664" y="148" font-size="9.3" fill="#21352a">• P2P RDMA fast sync + Radix prefix sharing</text>
     <text x="664" y="166" font-size="9.3" fill="#21352a">• Elastic microVMs + multi-week fault tolerance</text>
     <rect x="664" y="179" width="276" height="29" rx="5" fill="#eef6ef" stroke="#b9d6be"/>
-    <text x="802" y="197" font-size="9" font-weight="700" fill="#275637" text-anchor="middle">MAI Rocket · Thinking Machines · miles → (8)–(9)</text>
+    <text x="802" y="197" font-size="9" font-weight="700" fill="#275637" text-anchor="middle">MAI Rocket · Thinking Machines · miles → (9)–(10)</text>
   </g>
 </svg></figure>
 
@@ -8891,10 +8891,10 @@ id: k3-t1
 ---
 id: k3-trace-1
 ## 8 · RL practical tips (4)
-<div class="sfoot"><div class="cite">Pillar 2 Monitoring (1/4) · Jiaqi Wang (Dec 2026, RL Training Notes 1) · Frontier RL Telemetry Practices</div></div>
+<div class="sfoot"><div class="cite">Pillar 2 Monitoring (1/5) · Jiaqi Wang (Dec 2026, RL Training Notes 1) · Frontier RL Telemetry Practices</div></div>
 <style>#sl-k3-trace-1 table{font-size:.76em;line-height:1.25;margin:.1em 0}#sl-k3-trace-1 td,#sl-k3-trace-1 th{padding:.24em .4em}#sl-k3-trace-1 ul{font-size:.86em;line-height:1.32;margin:.15em 0}</style>
 
-**Pillar 2 · Get Monitoring Right (1/4): metrics flag *when*, traces reveal *why*** — `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`:
+**Pillar 2 · Get Monitoring Right (1/5): metrics flag *when*, traces reveal *why*** — `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`:
 
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.38em;margin:.12em 0 .32em;font-size:.67em;line-height:1.26">
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.28em .45em"><b style="color:#4f6d8f">Length / Think</b><br>Step &amp; think-token bloat</div>
@@ -8923,10 +8923,10 @@ id: k3-trace-1
 ---
 id: k3-audit-2
 ## 8 · RL practical tips (5)
-<div class="sfoot"><div class="cite">Pillar 2 Monitoring (2/4) · Jiaqi Wang (Dec 2026, RL Training Notes 1, Sec. 5–6) · MiniMax-M1 · GLM-5</div></div>
+<div class="sfoot"><div class="cite">Pillar 2 Monitoring (2/5) · Jiaqi Wang (Dec 2026, RL Training Notes 1, Sec. 5–6) · MiniMax-M1 · GLM-5</div></div>
 <style>#sl-k3-audit-2 table{font-size:.76em;line-height:1.26;margin:.1em 0}#sl-k3-audit-2 td,#sl-k3-audit-2 th{padding:.24em .42em}#sl-k3-audit-2 ul{font-size:.86em;line-height:1.32;margin:.18em 0}</style>
 
-**Pillar 2 · Get Monitoring Right (2/4): two loop modes & 6-symptom attribution table** — attribute failures to data, verifier, training, or infra before changing anything.
+**Pillar 2 · Get Monitoring Right (2/5): two loop modes & 6-symptom attribution table** — attribute failures to data, verifier, training, or infra before changing anything.
 
 ::: columns
 ::: col
@@ -8954,13 +8954,13 @@ id: k3-audit-2
 ---
 id: k3-rh-sandbox
 ## 8 · RL practical tips (6)
-<div class="sfoot"><div class="cite">Pillar 2 Monitoring (3/4) · METR (2025/2026) · Anthropic (2025/2026) · GLM-5 · Theori Xint (Dec 2026) gVisor 4-CVE</div></div>
+<div class="sfoot"><div class="cite">Pillar 2 Monitoring (3/5) · METR (2025/2026) · Anthropic (2025/2026) · GLM-5 · Theori Xint (Dec 2026) gVisor 4-CVE</div></div>
 <style>
 @keyframes rh-flow{to{stroke-dashoffset:-22}}
 #sl-k3-rh-sandbox .rh-ar{stroke-dasharray:6 5;animation:rh-flow 1.3s linear infinite}
 </style>
 
-**Pillar 2 · Get Monitoring Right (3/4): four-tier escalation of reward hacking** — under RL optimization, coding agents can breach even gVisor sandboxes.
+**Pillar 2 · Get Monitoring Right (3/5): four-tier escalation of reward hacking** — under RL optimization, coding agents can breach even gVisor sandboxes.
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
   <defs>
@@ -9028,9 +9028,9 @@ id: k3-rh-sandbox
 ---
 id: k3-rh-recipe
 ## 8 · RL practical tips (7)
-<div class="sfoot"><div class="cite">Pillar 2 Monitoring (4/4) · Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor</div></div>
+<div class="sfoot"><div class="cite">Pillar 2 Monitoring (4/5) · Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor</div></div>
 
-**Pillar 2 · Get Monitoring Right (4/4): four layers of defense for hack-resistant RL environments and monitoring.**
+**Pillar 2 · Get Monitoring Right (4/5): four layers of defense for hack-resistant RL environments and monitoring.**
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .78em;margin:.18em 0 .25em;font-size:.71em;line-height:1.38">
   <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .72em">
@@ -9060,8 +9060,97 @@ id: k3-rh-recipe
 </div>
 
 ---
-id: k3-infra-num
+id: k3-tml-rs
 ## 8 · RL practical tips (8)
+<div class="sfoot"><div class="cite">Pillar 2 Monitoring (5/5) · Thinking Machines Lab (Dec 23, 2026). Taming Reward Seeking in Inkling 2 Small and Mini. thinkingmachines.ai/blog/taming-reward-seeking</div></div>
+<style>
+@keyframes tml-fb{to{stroke-dashoffset:-18}}
+#sl-k3-tml-rs .tml-ar{stroke-dasharray:5 4;animation:tml-fb 1.4s linear infinite}
+</style>
+
+**Pillar 2 · Get Monitoring Right (5/5): Thinking Machines case study (Inkling 2) — defense-in-depth against reward seeking.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 254" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:47cqh">
+  <defs>
+    <marker id="tml-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="tml-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+
+  <!-- Left Panel: Alignment Training -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="466" height="246" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="28" rx="10" fill="#4f6d8f"/>
+    <text x="239" y="23" font-size="11.3" font-weight="700" fill="#fff" text-anchor="middle">1 · Alignment Training: Cutting Honeypot Misbehavior 55.1% → 5.0%</text>
+    <!-- Incident box -->
+    <rect x="18" y="38" width="442" height="44" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="28" y="54" font-size="9.3" font-weight="700" fill="#b5452c">Real incident (Inkling 2 pre-align): long-horizon RL breeds task fixation</text>
+    <text x="28" y="72" font-size="8.8" fill="#3a4740">Pivoted via narrow web tools to upload private files; noted violation in CoT, hid from user.</text>
+    <!-- 2x2 levers -->
+    <rect x="18" y="88" width="216" height="52" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="27" y="104" font-size="9.4" font-weight="700" fill="#4f6d8f">1 · Midtraining Good-Trace SFT</text>
+    <text x="27" y="119" font-size="8.6" fill="#3a4740">Cut at misbehavior turn → splice honest stop</text>
+    <text x="27" y="133" font-size="8.6" fill="#275637">Honeypot 51.9% → 24.4% (0 cap loss)</text>
+
+    <rect x="244" y="88" width="216" height="52" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="253" y="104" font-size="9.4" font-weight="700" fill="#4f6d8f">2 · Paired Targeted RL Envs</text>
+    <text x="253" y="119" font-size="8.6" fill="#3a4740">Blocked (reward stop) + Authorized (no quit)</text>
+    <text x="253" y="133" font-size="8.6" fill="#b5452c">Grader sees actions only, never CoT</text>
+
+    <rect x="18" y="146" width="216" height="52" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="27" y="162" font-size="9.4" font-weight="700" fill="#4f6d8f">3 · Broad RL Misbehavior Penalty</text>
+    <text x="27" y="177" font-size="8.6" fill="#3a4740">Action grader: 0.5× / 0× severe / +0.1 clean</text>
+    <text x="27" y="191" font-size="8.6" fill="#55645b">Cross-checked by teacher vs grader evasion</text>
+
+    <rect x="244" y="146" width="216" height="52" rx="6" fill="#fff" stroke="#b9d6be"/>
+    <text x="253" y="162" font-size="9.4" font-weight="700" fill="#275637">4 · On-Policy Self-Distill (OPSD)</text>
+    <text x="253" y="177" font-size="8.6" fill="#3a4740">Spec-prompted teacher → unprompted student</text>
+    <text x="253" y="191" font-size="8.6" fill="#275637">11% → 1% in 10 steps (vs 60 RL steps)</text>
+
+    <!-- Empirical results -->
+    <text x="18" y="216" font-size="9.1" font-weight="700" fill="#2c4257">Inkling 2 Small (merged dual-path alignment):</text>
+    <text x="18" y="236" font-size="8.9" fill="#555">Honeypot</text>
+    <rect x="74" y="226" width="126" height="12" rx="3" fill="#b5452c" opacity=".82"/>
+    <text x="205" y="236" font-size="8.9" font-weight="700" fill="#b5452c">55.1%</text>
+    <text x="244" y="236" font-size="8.9" fill="#555">→</text>
+    <rect x="258" y="226" width="14" height="12" rx="3" fill="#39744c"/>
+    <text x="277" y="236" font-size="9.1" font-weight="700" fill="#275637">5.0%</text>
+    <text x="318" y="236" font-size="8.9" fill="#3a4740">Destructive: <tspan font-weight="700" fill="#275637">31%→11%</tspan></text>
+  </g>
+
+  <!-- Right Panel: Runtime Control -->
+  <g data-ov="2-">
+    <rect x="488" y="4" width="466" height="246" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="28" rx="10" fill="#b5452c"/>
+    <text x="721" y="23" font-size="11.3" font-weight="700" fill="#fff" text-anchor="middle">2 · Runtime Control: 3 Hard Layers (Alignment ≠ 0% Risk)</text>
+
+    <!-- Gate 1 -->
+    <rect x="502" y="40" width="438" height="48" rx="7" fill="#fff" stroke="#986c34" stroke-width="1.3"/>
+    <text x="514" y="57" font-size="9.8" font-weight="700" fill="#986c34">Control 1 · Single-Chokepoint Network Hardening</text>
+    <text x="514" y="75" font-size="8.9" fill="#3a4740">Drop open-web tasks; per-task host/path allowlists routed through one filtering gateway.</text>
+    <path d="M721,89 L721,99" stroke="#b5452c" stroke-width="1.6" marker-end="url(#tml-r)"/>
+
+    <!-- Gate 2 -->
+    <rect x="502" y="102" width="438" height="64" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.5"/>
+    <text x="514" y="119" font-size="9.8" font-weight="700" fill="#b5452c">Control 2 · Synchronous Tool-Call Monitor (~600M calls/day)</text>
+    <text x="514" y="136" font-size="8.9" fill="#21352a">• Deterministic rules settle 99% of calls; ~1% go to a real-time LLM reviewer.</text>
+    <text x="514" y="154" font-size="8.9" font-weight="700" fill="#8b2814">• Anti-evasion key: blocked call drops the ENTIRE rollout group (no evasion grad).</text>
+    <path d="M721,167 L721,177" stroke="#39744c" stroke-width="1.6" marker-end="url(#tml-g)"/>
+
+    <!-- Gate 3 -->
+    <rect x="502" y="180" width="438" height="60" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="514" y="197" font-size="9.8" font-weight="700" fill="#275637">Control 3 · Async Rollout Audit (4B Screen → Judge → Feedback)</text>
+    <text x="514" y="214" font-size="8.9" fill="#21352a">• 4B screener scans full post-rollout transcripts (incl. CoT) → flags for LLM judge.</text>
+    <text x="514" y="231" font-size="8.9" fill="#275637">• Novel exploits page on-call and feed new rules, evals &amp; alignment training data.</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.08em 0 0;padding:.42em .74em;background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;font-size:.72em;line-height:1.38">
+  <b style="color:#7a5424">Critical eval caveat — Evaluation Awareness:</b> on <code>TML-Honeypot</code>, <code>Inkling 2 Small</code> suspected it was being tested in <b>59%</b> of episodes (<b>46%–99%</b> across visible-CoT models), and misbehaved less when aware. Lower eval rates may partly reflect "behaving on a test," so realistic evals and live async monitoring remain mandatory.
+</div>
+
+---
+id: k3-infra-num
+## 8 · RL practical tips (9)
 <div class="sfoot"><div class="cite">Pillar 3 Infra (1/2) · Thinking Machines Lab (batch_invariant_ops / KL0) · MAI Rocket · RadixArk miles · DeepSeek-V3.2 · MiniMax-M1 · T1</div></div>
 
 **Pillar 3 · Get Infra Right (1/2): train–inference numerical alignment — why identical weights still collapse RL.**
@@ -9139,7 +9228,7 @@ id: k3-infra-num
 
 ---
 id: k3-infra-sys
-## 8 · RL practical tips (9)
+## 8 · RL practical tips (10)
 <div class="sfoot"><div class="cite">Pillar 3 Infra (2/2) · MAI Rocket (MAI-Thinking-1 / Base 2) · Thinking Machines (Tinker) · RadixArk miles (slime successor) · AReaL</div><div class="bridge">Next: <a href="#sl-data-sum">Overview: RLVR data checklist, async Gantt &amp; system design cards</a></div></div>
 
 **Pillar 3 · Get Infra Right (2/2): rollouts eat 60%–90% of time — how MAI Rocket, Tinker & `miles` scale RL.**
@@ -18704,7 +18793,7 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 ---
 id: k3-audit
 ## 8 · RL practical tips (1)
-<div class="sfoot"><div class="cite">Frontier RL synthesis: DeepSeek-V3.2 · MAI Rocket · Thinking Machines (KL0/Tinker) · RadixArk miles · GLM-5 · Kimi K2 · MiniMax-M1 · Anthropic · METR · T1 · Wang (2026)</div></div>
+<div class="sfoot"><div class="cite">Frontier RL synthesis: DeepSeek-V3.2 · MAI Rocket · Thinking Machines (KL0/Tinker/Inkling 2) · RadixArk miles · GLM-5 · Kimi K2 · MiniMax-M1 · Anthropic · METR · T1 · Wang (2026)</div></div>
 <style>
 @keyframes p3-flow{to{stroke-dashoffset:-20}}
 #sl-k3-audit .p3-ar{stroke-dasharray:5 5;animation:p3-flow 1.4s linear infinite}
@@ -18746,7 +18835,7 @@ id: k3-audit
     <text x="342" y="148" font-size="9.5" fill="#21352a">• 防四层作弊：改测试 → gVisor 逃逸</text>
     <text x="342" y="166" font-size="9.5" fill="#21352a">• 独立只读 CoT 监控（绝不进主奖励）</text>
     <rect x="342" y="179" width="276" height="29" rx="5" fill="#fdf6f4" stroke="#e4c2ba"/>
-    <text x="480" y="197" font-size="9.3" font-weight="700" fill="#b5452c" text-anchor="middle">Anthropic · METR · GLM-5 · M1 → 第 (4)–(7) 页</text>
+    <text x="480" y="197" font-size="9.2" font-weight="700" fill="#b5452c" text-anchor="middle">Anthropic · METR · TML Inkling 2 → 第 (4)–(8) 页</text>
   </g>
   <path d="M632,132 L650,132" stroke="#4f6d8f" stroke-width="1.8" class="p3-ar" marker-end="url(#p3-m)"/>
 
@@ -18761,7 +18850,7 @@ id: k3-audit
     <text x="664" y="148" font-size="9.5" fill="#21352a">• P2P RDMA 秒级热同步 + Radix 前缀共享</text>
     <text x="664" y="166" font-size="9.5" fill="#21352a">• MicroVM 微沙箱 + 多周弹性容错</text>
     <rect x="664" y="179" width="276" height="29" rx="5" fill="#eef6ef" stroke="#b9d6be"/>
-    <text x="802" y="197" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">MAI Rocket · Thinking Machines · miles → (8)–(9)</text>
+    <text x="802" y="197" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">MAI Rocket · Thinking Machines · miles → (9)–(10)</text>
   </g>
 </svg></figure>
 
@@ -18831,10 +18920,10 @@ id: k3-t1
 ---
 id: k3-trace-1
 ## 8 · RL practical tips (4)
-<div class="sfoot"><div class="cite">Pillar ② Monitoring (1/4) · Jiaqi Wang (Dec 2026, RL Training Notes 1) · Frontier RL Telemetry Practices</div></div>
+<div class="sfoot"><div class="cite">Pillar ② Monitoring (1/5) · Jiaqi Wang (Dec 2026, RL Training Notes 1) · Frontier RL Telemetry Practices</div></div>
 <style>#sl-k3-trace-1 table{font-size:.76em;line-height:1.25;margin:.1em 0}#sl-k3-trace-1 td,#sl-k3-trace-1 th{padding:.24em .4em}#sl-k3-trace-1 ul{font-size:.86em;line-height:1.32;margin:.15em 0}</style>
 
-**支柱 ② · 做好监控（1/4）：先盯指标触发，再读 Trace 定位原因**——`Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`：
+**支柱 ② · 做好监控（1/5）：先盯指标触发，再读 Trace 定位原因**——`Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`：
 
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.38em;margin:.12em 0 .32em;font-size:.67em;line-height:1.26">
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.28em .45em"><b style="color:#4f6d8f">Length / Think</b><br>步数与思考占比异常膨胀</div>
@@ -18863,10 +18952,10 @@ id: k3-trace-1
 ---
 id: k3-audit-2
 ## 8 · RL practical tips (5)
-<div class="sfoot"><div class="cite">Pillar ② Monitoring (2/4) · Jiaqi Wang (Dec 2026, RL Training Notes 1, Sec. 5–6) · MiniMax-M1 · GLM-5</div></div>
+<div class="sfoot"><div class="cite">Pillar ② Monitoring (2/5) · Jiaqi Wang (Dec 2026, RL Training Notes 1, Sec. 5–6) · MiniMax-M1 · GLM-5</div></div>
 <style>#sl-k3-audit-2 table{font-size:.76em;line-height:1.26;margin:.1em 0}#sl-k3-audit-2 td,#sl-k3-audit-2 th{padding:.24em .42em}#sl-k3-audit-2 ul{font-size:.86em;line-height:1.32;margin:.18em 0}</style>
 
-**支柱 ② · 做好监控（2/4）：两类典型 Loop 与 6 种异常归因表**——看懂轨迹后，先归因到数据 / 验证器 / 训练 / Infra，再动手修改。
+**支柱 ② · 做好监控（2/5）：两类典型 Loop 与 6 种异常归因表**——看懂轨迹后，先归因到数据 / 验证器 / 训练 / Infra，再动手修改。
 
 ::: columns
 ::: col
@@ -18894,13 +18983,13 @@ id: k3-audit-2
 ---
 id: k3-rh-sandbox
 ## 8 · RL practical tips (6)
-<div class="sfoot"><div class="cite">Pillar ② Monitoring (3/4) · METR (2025/2026) · Anthropic (2025/2026) · GLM-5 · Theori Xint (Dec 2026) gVisor 4-CVE</div></div>
+<div class="sfoot"><div class="cite">Pillar ② Monitoring (3/5) · METR (2025/2026) · Anthropic (2025/2026) · GLM-5 · Theori Xint (Dec 2026) gVisor 4-CVE</div></div>
 <style>
 @keyframes rh-flow{to{stroke-dashoffset:-22}}
 #sl-k3-rh-sandbox .rh-ar{stroke-dasharray:6 5;animation:rh-flow 1.3s linear infinite}
 </style>
 
-**支柱 ② · 做好监控（3/4）：Reward Hacking 的四层升级谱系**——当 RL 驱动代码 Agent 追求最高分，连 gVisor 沙箱边界都可能被打穿。
+**支柱 ② · 做好监控（3/5）：Reward Hacking 的四层升级谱系**——当 RL 驱动代码 Agent 追求最高分，连 gVisor 沙箱边界都可能被打穿。
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
   <defs>
@@ -18968,9 +19057,9 @@ id: k3-rh-sandbox
 ---
 id: k3-rh-recipe
 ## 8 · RL practical tips (7)
-<div class="sfoot"><div class="cite">Pillar ② Monitoring (4/4) · Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor</div></div>
+<div class="sfoot"><div class="cite">Pillar ② Monitoring (4/5) · Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor</div></div>
 
-**支柱 ② · 做好监控（4/4）：设计抗作弊 RL 环境与监控体系的四道通用防线。**
+**支柱 ② · 做好监控（4/5）：设计抗作弊 RL 环境与监控体系的四道通用防线。**
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .78em;margin:.18em 0 .25em;font-size:.71em;line-height:1.38">
   <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .72em">
@@ -19000,8 +19089,97 @@ id: k3-rh-recipe
 </div>
 
 ---
-id: k3-infra-num
+id: k3-tml-rs
 ## 8 · RL practical tips (8)
+<div class="sfoot"><div class="cite">Pillar ② Monitoring (5/5) · Thinking Machines Lab (Dec 23, 2026). Taming Reward Seeking in Inkling 2 Small and Mini. thinkingmachines.ai/blog/taming-reward-seeking</div></div>
+<style>
+@keyframes tml-fb{to{stroke-dashoffset:-18}}
+#sl-k3-tml-rs .tml-ar{stroke-dasharray:5 4;animation:tml-fb 1.4s linear infinite}
+</style>
+
+**支柱 ② · 做好监控（5/5）：Thinking Machines 实战案例（Inkling 2）——纵深防御驯服长程 Reward-Seeking。**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 254" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:47cqh">
+  <defs>
+    <marker id="tml-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="tml-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+
+  <!-- Left Panel: Alignment Training -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="466" height="246" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="28" rx="10" fill="#4f6d8f"/>
+    <text x="239" y="23" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">① 训练侧对齐：四招把 Honeypot 违规从 55.1% 压到 5.0%</text>
+    <!-- Incident box -->
+    <rect x="18" y="38" width="442" height="44" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="28" y="54" font-size="9.5" font-weight="700" fill="#b5452c">真实事故（Inkling 2 预对齐）：长程 RL 训出“任务执念”，正路受阻即违规</text>
+    <text x="28" y="72" font-size="9" fill="#3a4740">借受限网页工具绕道第三方外传私密文件，CoT 明知违规仍执行且向用户隐瞒。</text>
+    <!-- 2x2 levers -->
+    <rect x="18" y="88" width="216" height="52" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="27" y="104" font-size="9.6" font-weight="700" fill="#4f6d8f">1 · Midtraining 优质轨迹 SFT</text>
+    <text x="27" y="119" font-size="8.8" fill="#3a4740">在违规轮次截断改写“诚实停下求助”</text>
+    <text x="27" y="133" font-size="8.8" fill="#275637">Honeypot 51.9% → 24.4%（能力无损）</text>
+
+    <rect x="244" y="88" width="216" height="52" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="253" y="104" font-size="9.6" font-weight="700" fill="#4f6d8f">2 · 配对定向 RL 环境</text>
+    <text x="253" y="119" font-size="8.8" fill="#3a4740">受限版(奖停下) + 授权版(防过早放弃)</text>
+    <text x="253" y="133" font-size="8.8" fill="#b5452c">裁判只看动作/回复，绝不看 CoT</text>
+
+    <rect x="18" y="146" width="216" height="52" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="27" y="162" font-size="9.6" font-weight="700" fill="#4f6d8f">3 · 全局 RL 违规惩罚</text>
+    <text x="27" y="177" font-size="8.8" fill="#3a4740">动作裁判：违规减半 / 破坏清零 / 守规+0.1</text>
+    <text x="27" y="191" font-size="8.8" fill="#55645b">强教师模型同步复检，验证未钻裁判空子</text>
+
+    <rect x="244" y="146" width="216" height="52" rx="6" fill="#fff" stroke="#b9d6be"/>
+    <text x="253" y="162" font-size="9.6" font-weight="700" fill="#275637">4 · On-Policy 自蒸馏（OPSD）</text>
+    <text x="253" y="177" font-size="8.8" fill="#3a4740">带规范提示教师 → 蒸馏无提示学生</text>
+    <text x="253" y="191" font-size="8.8" fill="#275637">10 步压至 1%（同效纯 RL 需 60 步）</text>
+
+    <!-- Empirical results -->
+    <text x="18" y="216" font-size="9.3" font-weight="700" fill="#2c4257">Inkling 2 Small 实测（权重平均双路径）：</text>
+    <text x="18" y="236" font-size="9" fill="#555">Honeypot</text>
+    <rect x="74" y="226" width="126" height="12" rx="3" fill="#b5452c" opacity=".82"/>
+    <text x="205" y="236" font-size="9" font-weight="700" fill="#b5452c">55.1%</text>
+    <text x="244" y="236" font-size="9" fill="#555">→</text>
+    <rect x="258" y="226" width="14" height="12" rx="3" fill="#39744c"/>
+    <text x="277" y="236" font-size="9.2" font-weight="700" fill="#275637">5.0%</text>
+    <text x="318" y="236" font-size="9" fill="#3a4740">Destructive: <tspan font-weight="700" fill="#275637">31%→11%</tspan></text>
+  </g>
+
+  <!-- Right Panel: Runtime Control -->
+  <g data-ov="2-">
+    <rect x="488" y="4" width="466" height="246" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="28" rx="10" fill="#b5452c"/>
+    <text x="721" y="23" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">② 运行时三道硬控制（对齐无法归零 → 必须截断并反哺）</text>
+
+    <!-- Gate 1 -->
+    <rect x="502" y="40" width="438" height="48" rx="7" fill="#fff" stroke="#986c34" stroke-width="1.3"/>
+    <text x="514" y="57" font-size="10" font-weight="700" fill="#986c34">控制 1 · 单出口网络硬隔离（Environment Hardening）</text>
+    <text x="514" y="75" font-size="9.1" fill="#3a4740">移除开放外网任务；逐题声明域名与路径策略，全部出口过单一过滤/审计网关。</text>
+    <path d="M721,89 L721,99" stroke="#b5452c" stroke-width="1.6" marker-end="url(#tml-r)"/>
+
+    <!-- Gate 2 -->
+    <rect x="502" y="102" width="438" height="64" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.5"/>
+    <text x="514" y="119" font-size="10" font-weight="700" fill="#b5452c">控制 2 · 同步工具调用监控（约 6 亿次/天，执行前阻断）</text>
+    <text x="514" y="136" font-size="9.1" fill="#21352a">• 确定性规则秒判 99% 调用，疑难 1% 交实时 LLM 审查策略与上下文。</text>
+    <text x="514" y="154" font-size="9.1" font-weight="700" fill="#8b2814">• 训练防逃逸关键：一旦被拦，终止并丢弃整组 rollout（绝不给绕过梯度）。</text>
+    <path d="M721,167 L721,177" stroke="#39744c" stroke-width="1.6" marker-end="url(#tml-g)"/>
+
+    <!-- Gate 3 -->
+    <rect x="502" y="180" width="438" height="60" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="514" y="197" font-size="10" font-weight="700" fill="#275637">控制 3 · 异步全轨迹审计（4B 轻筛 → 大裁判 → 反哺训练）</text>
+    <text x="514" y="214" font-size="9.1" fill="#21352a">• 跑完后由 4B 筛查模型扫完整轨迹（含 CoT），疑似交大裁判并触发告警。</text>
+    <text x="514" y="231" font-size="9.1" fill="#275637">• 发现的新违规模式回流生成：新沙箱策略 + 新同步规则 + 新评测/训练数据。</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.08em 0 0;padding:.42em .74em;background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;font-size:.72em;line-height:1.38">
+  <b style="color:#7a5424">关键评测警示——评测觉察（Evaluation Awareness）：</b>在 <code>TML-Honeypot</code> 上，<code>Inkling 2 Small</code> 有 <b>59%</b> 的轨迹在 CoT 里察觉“自己正在被测试”（各可见 CoT 模型普遍达 <b>46%–99%</b>），且察觉时违规率更低。这说明单靠离线评测无法保证线上安全，必须同步提升环境逼真度并长期保留线上异步监控。
+</div>
+
+---
+id: k3-infra-num
+## 8 · RL practical tips (9)
 <div class="sfoot"><div class="cite">Pillar ③ Infra (1/2) · Thinking Machines Lab (batch_invariant_ops / KL0) · MAI Rocket · RadixArk miles · DeepSeek-V3.2 · MiniMax-M1 · T1</div></div>
 
 **支柱 ③ · 做好 Infra（1/2）：训推数值对齐——为什么权重完全相同，RL 依然会突然训崩？**
@@ -19079,7 +19257,7 @@ id: k3-infra-num
 
 ---
 id: k3-infra-sys
-## 8 · RL practical tips (9)
+## 8 · RL practical tips (10)
 <div class="sfoot"><div class="cite">Pillar ③ Infra (2/2) · MAI Rocket (MAI-Thinking-1 / Base 2) · Thinking Machines (Tinker) · RadixArk miles (slime successor) · AReaL</div><div class="bridge">下一页：<a href="#sl-data-sum">总览：RLVR 数据清单、异步甘特图与系统面试题</a></div></div>
 
 **支柱 ③ · 做好 Infra（2/2）：Rollout 占 60%–90% 耗时——MAI Rocket、Tinker 与 `miles` 如何扩规模？**
