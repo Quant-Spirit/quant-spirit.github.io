@@ -18272,7 +18272,6 @@ id: k3-verif-2
 ## 6d · 完整案例：终端 Agent RL (6)
 <div class="sfoot"><div class="cite">Tencent Hy T1 (arXiv 2609.11042) Dense Assertion Rewards &amp; Pre-RL Semantic Audit</div></div>
 
-**Verifier 设计与防作弊 (2/2)：长程稀疏与缺陷合成任务的解法——「稠密断言计数」与「事前语义审计」（T1）。**
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 256" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:48cqh">
   <!-- Left Panel: Layer 3 Dense Assertion Count -->
@@ -18427,7 +18426,7 @@ id: k3-tmax
   <text x="16" y="44" font-size="9.8" fill="#21352a">debugging · security · sysadmin · data · ML · SWE · net · storage · CLI</text>
   <text x="230" y="72" font-size="11" font-weight="700" fill="#55645b" text-anchor="middle">× 6 正交多样性轴</text>
   <rect x="4" y="80" width="144" height="44" rx="6" fill="#f7f5f0" stroke="#986c34"/><text x="76" y="99" font-size="10" font-weight="700" fill="#986c34" text-anchor="middle">1 · 角色 Persona</text><text x="76" y="115" font-size="9" fill="#555" text-anchor="middle">每域 5–18 种（如红队）</text>
-  <rect x="158" y="80" width="144" height="44" rx="6" fill="#f7f5f0" stroke="#4f6d8f"/><text x="230" y="99" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">2 · 多模态工件</text><text x="230" y="115" font-size="9" fill="#555" text-anchor="middle">PNG/音频/MP4/ELF</text>
+  <rect x="158" y="80" width="144" height="44" rx="6" fill="#f7f5f0" stroke="#4f6d8f"/><text x="230" y="99" font-size="10" font-weight="700" fill="#4f6d8f" text-anchor="middle">2 · 多模态文件</text><text x="230" y="115" font-size="9" fill="#555" text-anchor="middle">PNG/音频/MP4/ELF</text>
   <rect x="312" y="80" width="144" height="44" rx="6" fill="#f7f5f0" stroke="#39744c"/><text x="384" y="99" font-size="10" font-weight="700" fill="#39744c" text-anchor="middle">3 · 任务步数</text><text x="384" y="115" font-size="9" fill="#555" text-anchor="middle">数条命令 → 30–60 步</text>
   <rect x="4" y="132" width="144" height="44" rx="6" fill="#f7f5f0" stroke="#39744c"/><text x="76" y="151" font-size="10" font-weight="700" fill="#39744c" text-anchor="middle">4 · 命令复杂度</text><text x="76" y="167" font-size="9" fill="#555" text-anchor="middle">脚本 / 服务 / 网络</text>
   <rect x="158" y="132" width="144" height="44" rx="6" fill="#f7f5f0" stroke="#b5452c"/><text x="230" y="151" font-size="10" font-weight="700" fill="#b5452c" text-anchor="middle">5 · 4 类分级验证</text><text x="230" y="167" font-size="9" fill="#555" text-anchor="middle">阈值/对抗/Fuzz/协议</text>
@@ -18456,21 +18455,21 @@ id: k3-tmax-samples
 ## 6d · 完整案例：终端 Agent RL (10)
 <div class="sfoot"><div class="cite">Real task rows inspected directly from HuggingFace allenai/TMax-15K (task_000000_c19dda5b, task_003180_a357eee2, task_000000_f8baca82)</div></div>
 
-**TMax (2) · 拆解 3 条 `allenai/TMax-15K` 真实样本：** 看清 8 轴合成怎么造出高难度多模态终端题，也顺手抓出一条**真实数据泄漏坑**。
+**TMax 真实样本**
 
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.62em;margin:.18em 0 .28em;font-size:.69em;line-height:1.36">
   <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.48em .65em">
     <div style="font-weight:700;color:#4f6d8f;margin-bottom:.22em">样本 ① · <code>task_000000_c19dda5b</code></div>
     <div style="color:#55645b;margin-bottom:.24em"><code>debugging</code> · <code>C</code> · 30–60 步复杂任务</div>
-    <div><b>场景：</b>在 200 个 commit 的多线程 C 遥测解析器里二分定位竞态 bug 并重新编译 <code>/home/user/fixed_parser</code>。</div>
-    <div style="margin-top:.22em"><b>多模态工件：</b><code>/app/bug_report.png</code>（内核 panic 截图，含 <code>FATAL_OFFSET:0x1A4F</code>），纯文本模型须用 CLI/OCR 读图。</div>
+    <div><b>场景：</b>在 200 个 commit 的多线程 C 日志解析器里二分定位竞态 bug 并重新编译 <code>/home/user/fixed_parser</code>。</div>
+    <div style="margin-top:.22em"><b>多模态文件：</b><code>/app/bug_report.png</code>（内核 panic 截图，含 <code>FATAL_OFFSET:0x1A4F</code>），纯文本模型须用 CLI/OCR 读图。</div>
     <div style="margin-top:.22em"><b>Verifier：</b><code>fuzz_equivalence</code>，生成 <b>N=5,000</b> 条长度 10–256 的随机串与 <code>oracle_parser</code> 逐字节比对。</div>
   </div>
   <div style="background:#f7f5f0;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.48em .65em">
     <div style="font-weight:700;color:#39744c;margin-bottom:.22em">样本 ② · <code>task_003180_a357eee2</code></div>
     <div style="color:#55645b;margin-bottom:.24em"><code>security</code> · <code>Go</code> · DevSecOps 应急</div>
-    <div><b>场景：</b>Go ELF 上传服务遭路径穿越覆写 SSH <code>authorized_keys</code>，需溯源取证、落策略代码并签发合规管理员 JWT。</div>
-    <div style="margin-top:.22em"><b>多模态工件：</b><code>/app/incident_logs.mp4</code>（录屏视频），第 4–5 秒（120–150 帧）藏着环境变量 <code>JWT_SIGNING_SECRET</code>，需 <code>ffmpeg</code> 抽帧读取。</div>
+    <div><b>场景：</b>Go ELF 上传服务遭路径穿越覆写 SSH <code>authorized_keys</code>，需排查入侵路径、补全安全策略并签发合规管理员 JWT。</div>
+    <div style="margin-top:.22em"><b>多模态文件：</b><code>/app/incident_logs.mp4</code>（录屏视频），第 4–5 秒（120–150 帧）藏着环境变量 <code>JWT_SIGNING_SECRET</code>，需 <code>ffmpeg</code> 抽帧读取。</div>
     <div style="margin-top:.22em"><b>Verifier：</b>解码 <code>/home/user/admin_token.txt</code> 做真实 HMAC 签名校验 + 安全配置断言。</div>
   </div>
   <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.48em .65em">
