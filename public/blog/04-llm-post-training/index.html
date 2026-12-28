@@ -7951,7 +7951,7 @@ id: k3-term-case
     <text x="20" y="77" font-size="9.6" fill="#21352a">• Or 8-axis task synthesis</text>
     <text x="20" y="96" font-size="9.6" fill="#21352a">• Isolated Docker image</text>
     <text x="20" y="115" font-size="9.6" fill="#55645b">• Parent commit + offline</text>
-    <text x="96" y="152" font-size="9.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">→ Slides (2)–(3), (8)–(9)</text>
+    <text x="96" y="152" font-size="9.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">→ Slides (2)–(3), (9)–(10)</text>
   </g>
   <path d="M184,88 L199,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -7963,7 +7963,7 @@ id: k3-term-case
     <text x="212" y="77" font-size="9.6" fill="#21352a">• bash / editor / search</text>
     <text x="212" y="96" font-size="9.6" fill="#21352a">• Schema check on calls</text>
     <text x="212" y="115" font-size="9.6" fill="#55645b">• Action=1 · Obs mask=0</text>
-    <text x="288" y="152" font-size="9.5" font-weight="700" fill="#986c34" text-anchor="middle">→ Slides (4), (6)</text>
+    <text x="288" y="152" font-size="9.5" font-weight="700" fill="#986c34" text-anchor="middle">→ Slides (4), (7)</text>
   </g>
   <path d="M376,88 L391,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -7975,7 +7975,7 @@ id: k3-term-case
     <text x="404" y="77" font-size="9.6" fill="#21352a">• F2P + P2P test grading</text>
     <text x="404" y="96" font-size="9.6" fill="#21352a">• Dense asserts / Hybrid</text>
     <text x="404" y="115" font-size="9.6" fill="#55645b">• Pre-audit bad tasks</text>
-    <text x="480" y="152" font-size="9.5" font-weight="700" fill="#b5452c" text-anchor="middle">→ Slide (5)</text>
+    <text x="480" y="152" font-size="9.5" font-weight="700" fill="#b5452c" text-anchor="middle">→ Slides (5)–(6)</text>
   </g>
   <path d="M568,88 L583,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -7987,7 +7987,7 @@ id: k3-term-case
     <text x="596" y="77" font-size="9.6" fill="#21352a">• TITO exact token IDs</text>
     <text x="596" y="96" font-size="9.6" fill="#21352a">• Skip stale SFT on strong</text>
     <text x="596" y="115" font-size="9.6" fill="#55645b">• DPPO + FP32 + G=32</text>
-    <text x="672" y="152" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">→ Slides (7), (10)</text>
+    <text x="672" y="152" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">→ Slides (8), (11)</text>
   </g>
   <path d="M760,88 L775,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -7999,7 +7999,7 @@ id: k3-term-case
     <text x="788" y="77" font-size="9.6" fill="#21352a">• Small ZPD task pool</text>
     <text x="788" y="96" font-size="9.6" fill="#21352a">• 1/8 GPUs match TMax</text>
     <text x="788" y="115" font-size="9.6" fill="#55645b">• Judge/Rubric anti-hack</text>
-    <text x="864" y="152" font-size="9.5" font-weight="700" fill="#21352a" text-anchor="middle">→ Slide (11)</text>
+    <text x="864" y="152" font-size="9.5" font-weight="700" fill="#21352a" text-anchor="middle">→ Slide (12)</text>
   </g>
 
   <!-- Feedback loop -->
@@ -8171,24 +8171,152 @@ id: k3-r2e
 </svg></figure>
 
 ---
+id: k3-verif-1
 ## 6d · End-to-End Case: Terminal Agent RL (5)
-<div class="sfoot"><div class="cite">R2E-Gym (arXiv 2504.07164) Hybrid Verifiers · Tencent Hy T1 (arXiv 2609.11042)</div></div>
+<div class="sfoot"><div class="cite">R2E-Gym (arXiv 2504.07164) Procedural Environments &amp; Hybrid Verifiers · DeepSWE (2025)</div></div>
 
-**Verifier design & anti-hacking: binary “tests pass = 1” is often too weak for long-horizon terminal agents.**
+**Verifier design & anti-hacking (1/2): from Execution Verifier to Hybrid Verifier—block peeking first, then catch weak-test false positives.**
 
-| Layer | Representative method | Scoring / filtering rule | Core failure mode solved |
-|---|---|---|---|
-| **1 · Execution verifier** | R2E-Gym / DeepSWE | Hidden **F2P** (all pass) + **P2P** (no regressions) → `r ∈ {0, 1}` | Objective & runnable, but vulnerable to weak tests and sparse credit |
-| **2 · Hybrid verifier** | R2E-Gym | **Execution-based** (unit tests) + **Execution-free** (LLM judges patch) | Cuts false positives when tests are incomplete; aids test-time reranking |
-| **3 · Dense assertion count** | T1 (Terminal-Bench) | `r = passed_asserts / fixed_S` (e.g. **`S = 20`**) | On 300+ turn tasks, sparse 0/1 stalled at 47.2%; dense + warm critic hit **64.0%** |
-| **4 · Semantic audit** | T1 (DeepSeek-V4-Pro) | `hard_reject`: **hidden reqs / test leak / shortcut / weak verifier** | Filtering 38K → T1-15K raised solve rate from 59.9% to **64.0%** |
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 256" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:48cqh">
+  <defs>
+    <marker id="vf1-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="vf1-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="vf1-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+  <!-- Left Panel -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="466" height="248" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="30" rx="10" fill="#4f6d8f"/>
+    <text x="239" y="24" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">1 · Execution Verifier: Hidden F2P + P2P (R2E-Gym / DeepSWE)</text>
+    <rect x="20" y="46" width="128" height="44" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="84" y="65" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">During rollout</text>
+    <text x="84" y="81" font-size="9" fill="#555" text-anchor="middle">no hidden tests in container</text>
+    <path d="M150,68 L174,68" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#vf1-b)"/>
+    <rect x="178" y="46" width="146" height="44" rx="6" fill="#eef6ef" stroke="#39744c"/>
+    <text x="251" y="65" font-size="10" font-weight="700" fill="#275637" text-anchor="middle">Mount after finish()</text>
+    <text x="251" y="81" font-size="9" fill="#3a4740" text-anchor="middle">read-only test_patch</text>
+    <path d="M326,68 L350,68" stroke="#39744c" stroke-width="1.8" marker-end="url(#vf1-g)"/>
+    <rect x="354" y="46" width="104" height="44" rx="6" fill="#d6ecd9" stroke="#39744c"/>
+    <text x="406" y="65" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">r ∈ {0, 1}</text>
+    <text x="406" y="81" font-size="9" fill="#275637" text-anchor="middle">all must pass</text>
+    <rect x="20" y="100" width="214" height="58" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="30" y="118" font-size="10" font-weight="700" fill="#4f6d8f">F2P (Fail-to-Pass)</text>
+    <text x="30" y="134" font-size="9.1" fill="#333">New tests: fail before, pass after fix</text>
+    <text x="30" y="149" font-size="8.9" fill="#666">e.g. parse_date("  ") raises ValueError</text>
+    <rect x="244" y="100" width="214" height="58" rx="6" fill="#fff" stroke="#b5d6bc"/>
+    <text x="254" y="118" font-size="10" font-weight="700" fill="#275637">P2P (Pass-to-Pass)</text>
+    <text x="254" y="134" font-size="9.1" fill="#333">Existing suite must stay green</text>
+    <text x="254" y="149" font-size="8.9" fill="#666">Blocks fixes that break old features</text>
+    <rect x="20" y="168" width="438" height="72" rx="7" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="32" y="187" font-size="10.2" font-weight="700" fill="#b5452c">Why execution-only 0/1 is not enough (two gaps):</text>
+    <text x="32" y="206" font-size="9.3" fill="#3a4740">• <tspan font-weight="700">False positives:</tspan> weak F2P (1 input) lets hard-coded returns or mocks score r=1.</text>
+    <text x="32" y="226" font-size="9.3" fill="#3a4740">• <tspan font-weight="700">Extreme sparsity:</tspan> 18/20 steps right over 300 turns still gets r=0 (zero signal).</text>
+  </g>
+  <!-- Right Panel -->
+  <g data-ov="2-">
+    <rect x="488" y="4" width="466" height="248" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="30" rx="10" fill="#39744c"/>
+    <text x="721" y="24" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">2 · Hybrid Verifier: Execution + Execution-Free Judge (R2E-Gym)</text>
+    <rect x="502" y="46" width="90" height="74" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="547" y="76" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">Candidate</text>
+    <text x="547" y="94" font-size="9" fill="#555" text-anchor="middle">trace + git diff</text>
+    <path d="M594,66 L624,62" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#vf1-b)"/>
+    <path d="M594,100 L624,104" stroke="#39744c" stroke-width="1.8" marker-end="url(#vf1-g)"/>
+    <rect x="628" y="42" width="184" height="37" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="720" y="57" font-size="9.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">Execution-based (unit tests)</text>
+    <text x="720" y="71" font-size="8.8" fill="#555" text-anchor="middle">pass rate s<tspan baseline-shift="sub" font-size="72%">exec</tspan> ∈ [0, 1] (objective)</text>
+    <rect x="628" y="85" width="184" height="38" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="720" y="100" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">Execution-free (LLM judge)</text>
+    <text x="720" y="114" font-size="8.8" fill="#555" text-anchor="middle">audits diff &amp; intent → p<tspan baseline-shift="sub" font-size="72%">judge</tspan></text>
+    <path d="M814,62 L840,78" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#vf1-b)"/>
+    <path d="M814,104 L840,88" stroke="#39744c" stroke-width="1.6" marker-end="url(#vf1-g)"/>
+    <rect x="844" y="56" width="96" height="54" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="892" y="78" font-size="10" font-weight="700" fill="#275637" text-anchor="middle">Combined</text>
+    <text x="892" y="96" font-size="9" fill="#3a4740" text-anchor="middle">s<tspan baseline-shift="sub" font-size="72%">exec</tspan> + p<tspan baseline-shift="sub" font-size="72%">judge</tspan></text>
+    <rect x="502" y="132" width="438" height="108" rx="7" fill="#fff" stroke="#b5d6bc"/>
+    <text x="514" y="151" font-size="10.2" font-weight="700" fill="#275637">Concrete example: cutting false positives &amp; boosting reranking</text>
+    <rect x="514" y="160" width="414" height="32" rx="5" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="524" y="174" font-size="9.1" fill="#b5452c" font-weight="700">Patch A (hard-coded shortcut): Exec = 1.0, but Judge spots constant return → p<tspan baseline-shift="sub" font-size="72%">judge</tspan> = 0.05</text>
+    <text x="524" y="187" font-size="8.8" fill="#666">→ Combined score drops; TMin also confirms an anti-cheating judge keeps hacks near baseline</text>
+    <rect x="514" y="198" width="414" height="34" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="524" y="213" font-size="9.1" fill="#275637" font-weight="700">Test-time Best-of-K reranking: several patches pass self-tests → Judge picks the real root fix</text>
+    <text x="524" y="226" font-size="8.8" fill="#3a4740">→ R2E-Gym: Hybrid reranking beats execution-only and judge-only on SWE-bench Verified</text>
+  </g>
+</svg></figure>
 
-<div style="margin:.45em 0 0;padding:.48em .78em;background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;font-size:.73em;line-height:1.4">
-  <b style="color:#b5452c">Common reward hacks</b>: reading hidden test files via <code>bash</code>, hard-coding outputs, deleting assertions, or editing test scripts. Mitigations: ① inject test patches <b>only after submit</b>; ② read-only mount test directories; ③ semantically audit synthetic tasks before training.
+<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;font-size:.72em;line-height:1.38">
+  <b style="color:#b5452c">Physical isolation baseline:</b> agents use <code>bash</code> to <code>cat</code> tests, delete assertions, or edit scripts, so (1) mount test patches <b>only after submit</b> and (2) keep test dirs <b>read-only</b>. Next: fixing 300-turn sparsity and broken synthetic tasks (Layers 3 &amp; 4).
 </div>
 
 ---
+id: k3-verif-2
 ## 6d · End-to-End Case: Terminal Agent RL (6)
+<div class="sfoot"><div class="cite">Tencent Hy T1 (arXiv 2609.11042) Dense Assertion Rewards &amp; Pre-RL Semantic Audit</div></div>
+
+**Verifier design & anti-hacking (2/2): fixing 300-turn sparsity and broken synthetic tasks—Dense Assertion Counts & Semantic Audit (Tencent Hy T1).**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 256" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:48cqh">
+  <!-- Left Panel -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="466" height="248" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="30" rx="10" fill="#4f6d8f"/>
+    <text x="239" y="24" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">3 · Dense Assertion Count: r = passed / fixed S (T1)</text>
+    <text x="20" y="52" font-size="10" font-weight="700" fill="#2c4257">Why divide by fixed S = 20 instead of 0/1 or pass fraction (passed / total)?</text>
+    <rect x="20" y="60" width="438" height="34" rx="5" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="30" y="75" font-size="9.2" font-weight="700" fill="#b5452c">✗ Sparse 0/1: 18/20 assertions passed in 300 turns → still r = 0 (no partial signal)</text>
+    <text x="30" y="88" font-size="8.9" fill="#666">Almost every long-horizon rollout gets 0, stalling policy gradients early.</text>
+    <rect x="20" y="100" width="438" height="36" rx="5" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="30" y="115" font-size="9.2" font-weight="700" fill="#986c34">△ Fraction (passed/total): 1/2 gives +0.50, while 1/20 gives only +0.05</text>
+    <text x="30" y="129" font-size="8.9" fill="#666">10× reward gap per assertion lets tiny/huge test suites skew batch advantages.</text>
+    <rect x="20" y="142" width="438" height="38" rx="5" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="30" y="158" font-size="9.4" font-weight="700" fill="#275637">✓ Fixed S = 20 (r = passed / 20): every passed assertion adds uniform +0.05</text>
+    <text x="30" y="172" font-size="8.9" fill="#3a4740">Paired with a warmed-up Critic, this gives dense credit across 300+ turns.</text>
+    <text x="20" y="200" font-size="10" font-weight="700" fill="#2c4257">T1 result (Terminal-Bench 2.1, 300+ turn tasks):</text>
+    <text x="20" y="220" font-size="9.4" fill="#555">Sparse 0/1 reward</text>
+    <rect x="148" y="209" width="176" height="15" rx="3" fill="#b5452c" opacity=".82"/>
+    <text x="330" y="220" font-size="9.8" font-weight="700" fill="#b5452c">47.2%</text>
+    <text x="20" y="241" font-size="9.4" font-weight="700" fill="#275637">Dense + warm Critic</text>
+    <rect x="148" y="230" width="240" height="15" rx="3" fill="#39744c"/>
+    <text x="394" y="241" font-size="10" font-weight="700" fill="#275637">64.0% (+16.8)</text>
+  </g>
+  <!-- Right Panel -->
+  <g data-ov="2-">
+    <rect x="488" y="4" width="466" height="248" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="30" rx="10" fill="#b5452c"/>
+    <text x="721" y="24" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">4 · Pre-RL Semantic Audit: hard_reject 4 Bad Task Types (T1)</text>
+    <text x="502" y="52" font-size="9.8" fill="#333">Strong auditor (DeepSeek-V4-Pro) cross-checks prompt + setup script + verifier:</text>
+    <rect x="502" y="60" width="214" height="58" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="512" y="77" font-size="9.8" font-weight="700" fill="#b5452c">1 · Hidden Requirements</text>
+    <text x="512" y="93" font-size="8.9" fill="#3a4740">Verifier asserts an undocumented key</text>
+    <text x="512" y="107" font-size="8.9" fill="#3a4740">or format → valid fixes get r = 0.</text>
+    <rect x="726" y="60" width="214" height="58" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="736" y="77" font-size="9.8" font-weight="700" fill="#b5452c">2 · Test / Answer Leak</text>
+    <text x="736" y="93" font-size="8.9" fill="#3a4740">Setup script writes truth to writable</text>
+    <text x="736" y="107" font-size="8.9" fill="#3a4740">path (like Slide 10 .truth.json).</text>
+    <rect x="502" y="124" width="214" height="58" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="512" y="141" font-size="9.8" font-weight="700" fill="#986c34">3 · Shortcut Loophole</text>
+    <text x="512" y="157" font-size="8.9" fill="#3a4740">Verifier checks only exit code 0 or</text>
+    <text x="512" y="171" font-size="8.9" fill="#3a4740">file existence → touch gets r = 1.</text>
+    <rect x="726" y="124" width="214" height="58" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="736" y="141" font-size="9.8" font-weight="700" fill="#986c34">4 · Weak Verifier</text>
+    <text x="736" y="157" font-size="8.9" fill="#3a4740">Tests only 1 fixed input with no edge</text>
+    <text x="736" y="171" font-size="8.9" fill="#3a4740">cases → hard-coding passes easily.</text>
+    <text x="502" y="200" font-size="10" font-weight="700" fill="#2c4257">T1 result: dropping 60% bad tasks beats training on all 38K!</text>
+    <text x="502" y="220" font-size="9.4" fill="#555">Unaudited 38K tasks</text>
+    <rect x="630" y="209" width="222" height="15" rx="3" fill="#986c34" opacity=".78"/>
+    <text x="858" y="220" font-size="9.8" font-weight="700" fill="#986c34">59.9%</text>
+    <text x="502" y="241" font-size="9.4" font-weight="700" fill="#275637">Audited T1-15K</text>
+    <rect x="630" y="230" width="246" height="15" rx="3" fill="#39744c"/>
+    <text x="882" y="241" font-size="10" font-weight="700" fill="#275637">64.0% (+4.1)</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;font-size:.72em;line-height:1.38">
+  <b style="color:#275637">How all 4 layers stack:</b> (1) <b>Hidden execution</b> sets an objective floor → (2) <b>Hybrid judge</b> blocks weak-test hacks → (3) <b>Fixed-S dense assertions</b> unlock 300-turn credit → (4) <b>Pre-RL semantic audit</b> cuts 60% toxic synthetic tasks before training.
+</div>
+
+---
+## 6d · End-to-End Case: Terminal Agent RL (7)
 <div class="sfoot"><div class="cite">Concrete multi-turn debugging trajectory matching R2E-Gym / Terminal-Bench setup</div></div>
 
 **One complete 5-turn terminal agent trajectory:** clearly marking policy tokens (`mask=1`), sandbox observations (`mask=0`), and error recovery.
@@ -8230,7 +8358,7 @@ id: k3-r2e
 </svg></figure>
 
 ---
-## 6d · End-to-End Case: Terminal Agent RL (7)
+## 6d · End-to-End Case: Terminal Agent RL (8)
 <div class="sfoot"><div class="cite">DeepSWE (2025) · T1 (arXiv 2609.11042) · R2E-Gym (arXiv 2504.07164)</div></div>
 
 **Four production constraints that determine whether terminal-agent RL actually converges:**
@@ -8256,7 +8384,7 @@ id: k3-r2e
 
 ---
 id: k3-tmax
-## 6d · End-to-End Case: Terminal Agent RL (8)
+## 6d · End-to-End Case: Terminal Agent RL (9)
 <div class="sfoot"><div class="cite">Ivison, Yin, Shao, Xiao, Lambert, Hajishirzi (Ai2 / UW, 2026). TMax: A Simple Recipe for Terminal Agents. arXiv 2606.23321, Sec. 3.1 &amp; 4.2</div></div>
 <style>#sl-k3-tmax table{font-size:.73em;line-height:1.25;margin:.12em 0}#sl-k3-tmax td,#sl-k3-tmax th{padding:.22em .38em}#sl-k3-tmax ul{font-size:.76em;line-height:1.34;margin:.14em 0;padding-left:1.15em}</style>
 
@@ -8297,7 +8425,7 @@ id: k3-tmax
 
 ---
 id: k3-tmax-samples
-## 6d · End-to-End Case: Terminal Agent RL (9)
+## 6d · End-to-End Case: Terminal Agent RL (10)
 <div class="sfoot"><div class="cite">Real task rows inspected directly from HuggingFace allenai/TMax-15K (task_000000_c19dda5b, task_003180_a357eee2, task_000000_f8baca82)</div></div>
 
 **TMax (2) · Dissecting 3 real `allenai/TMax-15K` samples:** how 8-axis synthesis produces hard multimodal tasks—and one **live leak bug** caught in raw data.
@@ -8337,7 +8465,7 @@ id: k3-tmax-samples
 
 ---
 id: k3-tmax-2
-## 6d · End-to-End Case: Terminal Agent RL (10)
+## 6d · End-to-End Case: Terminal Agent RL (11)
 <div class="sfoot"><div class="cite">Ivison et al. (Ai2 / UW, 2026). TMax. arXiv 2606.23321, Sec. 4.1 &amp; Sec. 5 (Table 7, Fig. 3, 6–7)</div></div>
 <style>#sl-k3-tmax-2 table{font-size:.74em;line-height:1.26;margin:.12em 0}#sl-k3-tmax-2 td,#sl-k3-tmax-2 th{padding:.24em .4em}</style>
 
@@ -8373,7 +8501,7 @@ id: k3-tmax-2
 
 ---
 id: k3-tmin
-## 6d · End-to-End Case: Terminal Agent RL (11)
+## 6d · End-to-End Case: Terminal Agent RL (12)
 <div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (2026). TMin. arXiv 2612.04874 (UNC / MSR / UT Austin)</div><div class="bridge">Next: <a href="#sl-k3-mb">Can agents learn directly from terminal outputs? → Model-based RL &amp; ECHO</a></div></div>
 
 **TMin: match TMax at 1/8–1/10 the compute—and reveal what really matters for post-training.** Instead of a giant single-visit pool, keep a **small adaptive pool of learnable tasks** and replace tasks once mastered or persistently failed.
@@ -8613,7 +8741,7 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 
 ---
 ## 7b · GRAFT (3)
-<div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#results</div><div class="bridge">Next: <a href="#sl-k3-audit">Production playbooks: trace audits, data selection & T1</a></div></div>
+<div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#results</div><div class="bridge">Next: <a href="#sl-k3-audit">Production playbooks: beyond algorithms — Data, Monitoring &amp; Infra</a></div></div>
 
 **Results & critical ablation: beats 2×-rollout GRPO and PivotOPD (on-policy distillation at pivot turns), and proves the policy itself must write turn $k$.**
 
@@ -8636,103 +8764,110 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 ---
 id: k3-audit
 ## 8 · RL practical tips (1)
-<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1): A Practical Guide to Reading Trajectories. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
-<style>#sl-k3-audit table{font-size:.76em;line-height:1.25;margin:.1em 0}#sl-k3-audit td,#sl-k3-audit th{padding:.24em .4em}#sl-k3-audit ul{font-size:.86em;line-height:1.32;margin:.15em 0}</style>
+<div class="sfoot"><div class="cite">Frontier RL synthesis: DeepSeek-V3.2 · MAI Rocket · Thinking Machines (KL0/Tinker) · RadixArk miles · GLM-5 · Kimi K2 · MiniMax-M1 · Anthropic · METR · T1 · Wang (2026)</div></div>
+<style>
+@keyframes p3-flow{to{stroke-dashoffset:-20}}
+#sl-k3-audit .p3-ar{stroke-dasharray:5 5;animation:p3-flow 1.4s linear infinite}
+</style>
 
-**Two-layer audit loop:** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`. Layer 1 watches four metric groups to flag *when* to look; Layer 2 reads traces to find *why*:
+**After all the RL algorithms (GRPO / DAPO / GSPO / PPO), making frontier RL actually work comes down to three things:**
 
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;margin:.12em 0 .32em;font-size:.69em;line-height:1.26">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.28em .5em"><b style="color:#4f6d8f">Length</b>: token / step distribution drift</div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.28em .5em"><b style="color:#39744c">Reward</b>: total / format rising, flat, or drop</div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.28em .5em"><b style="color:#b5452c">Error</b>: timeout &amp; budget-exceeded share</div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.28em .5em"><b style="color:#986c34">Thinking</b>: think-token share &amp; stalling</div>
-</div>
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:43cqh">
+  <defs>
+    <marker id="p3-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+  <!-- Top framing bar -->
+  <rect x="8" y="4" width="944" height="30" rx="7" fill="#f3f1eb" stroke="#d8d3c8" stroke-width="1.2"/>
+  <text x="480" y="23" font-size="10.6" font-weight="700" fill="#21352a" text-anchor="middle">Algorithms have converged (GRPO / DAPO / GSPO / PPO) — the three pillars that decide ceiling &amp; stability:</text>
 
-::: columns
-::: col
-| Priority traces to inspect | What to check |
-|---|---|
-| Error / Timeout | Task too hard vs runaway search vs env/KV-cache failure |
-| Abnormally long | Useful exploration vs repeated tool calls / loops |
-| Reward plateau | Compare length vs reward: burning budget without gain? |
-| 0 → 1 across ckpts | Same task before/after: real strategy or verifier shortcut? |
-:::
-::: col
-- **4-stage coding-agent anatomy:** inspect bad patterns across `Search/Localization → Planning → Execution → Verification` (unbounded repeated `grep`, incomplete plans, off-target edits, skipped verification).
-- **Don't inspect only on drops:** rising reward can hide verifier shortcuts; 100 searches and 10 searches both get `r=1` under outcome-only reward.
-- **Human + agent auditing:** scale trace scanning with both **hypothesis-driven** (loops, hacking) and **open-ended** audits — "the next step after reading data is directing agents to read data."
-:::
-:::
+  <!-- Pillar 1: Data -->
+  <g data-ov="1-">
+    <rect x="8" y="44" width="300" height="176" rx="9" fill="#fbfaf7" stroke="#4f6d8f" stroke-width="1.5"/>
+    <rect x="8" y="44" width="300" height="30" rx="9" fill="#4f6d8f"/>
+    <text x="158" y="64" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">1 · Get Data Right (Data &amp; Verifiers)</text>
+    <text x="20" y="92" font-size="9.6" font-weight="700" fill="#2c4257">Sets the capability ceiling &amp; signal per FLOP</text>
+    <text x="20" y="112" font-size="9.3" fill="#21352a">• 5-stage static funnel: only 1–2% of SFT fits RL</text>
+    <text x="20" y="130" font-size="9.3" fill="#21352a">• Dynamic curriculum: down-weight 8/8 &amp; 0/8</text>
+    <text x="20" y="148" font-size="9.3" fill="#21352a">• Dense asserts + semantic audit (15K &gt; 38K)</text>
+    <text x="20" y="166" font-size="9.3" fill="#21352a">• Consensus filtering + RL-native expert tasks</text>
+    <rect x="20" y="179" width="276" height="29" rx="5" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="158" y="197" font-size="9.1" font-weight="700" fill="#4f6d8f" text-anchor="middle">Seed1.5 · Kimi K2 · T1 · Wang → Slides (2)–(3)</text>
+  </g>
+  <path d="M310,132 L328,132" stroke="#4f6d8f" stroke-width="1.8" class="p3-ar" marker-end="url(#p3-m)"/>
 
----
-id: k3-audit-2
-## 8 · RL practical tips (2)
-<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1), Sec. 5–6. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
-<style>#sl-k3-audit-2 table{font-size:.76em;line-height:1.26;margin:.1em 0}#sl-k3-audit-2 td,#sl-k3-audit-2 th{padding:.24em .42em}#sl-k3-audit-2 ul{font-size:.86em;line-height:1.32;margin:.2em 0}</style>
+  <!-- Pillar 2: Monitoring -->
+  <g data-ov="2-">
+    <rect x="330" y="44" width="300" height="176" rx="9" fill="#fbfaf7" stroke="#b5452c" stroke-width="1.5"/>
+    <rect x="330" y="44" width="300" height="30" rx="9" fill="#b5452c"/>
+    <text x="480" y="64" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">2 · Get Monitoring Right (Anti-Hacking)</text>
+    <text x="342" y="92" font-size="9.6" font-weight="700" fill="#8b2814">Verifies rising reward = skill, not exploits</text>
+    <text x="342" y="112" font-size="9.3" fill="#21352a">• Metrics trigger trace reads → 6-cause triage</text>
+    <text x="342" y="130" font-size="9.3" fill="#21352a">• Catch token/tool loops &amp; length/GenRM drift</text>
+    <text x="342" y="148" font-size="9.3" fill="#21352a">• Block 4 hack tiers: grader → gVisor escape</text>
+    <text x="342" y="166" font-size="9.3" fill="#21352a">• Keep CoT monitors read-only (never in reward)</text>
+    <rect x="342" y="179" width="276" height="29" rx="5" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="480" y="197" font-size="9.1" font-weight="700" fill="#b5452c" text-anchor="middle">Anthropic · METR · GLM-5 · M1 → Slides (4)–(7)</text>
+  </g>
+  <path d="M632,132 L650,132" stroke="#4f6d8f" stroke-width="1.8" class="p3-ar" marker-end="url(#p3-m)"/>
 
-**Two loop modes & 6-symptom attribution table:** after reading traces, attribute the issue to training, data, verifier, or infra before changing anything.
+  <!-- Pillar 3: Infra -->
+  <g data-ov="3-">
+    <rect x="652" y="44" width="300" height="176" rx="9" fill="#fbfaf7" stroke="#39744c" stroke-width="1.5"/>
+    <rect x="652" y="44" width="300" height="30" rx="9" fill="#39744c"/>
+    <text x="802" y="64" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">3 · Get Infra Right (Numerics · Async · Box)</text>
+    <text x="664" y="92" font-size="9.6" font-weight="700" fill="#275637">Determines stability &amp; scaling efficiency</text>
+    <text x="664" y="112" font-size="9.3" fill="#21352a">• TITO + FP8/FP32 + R3 + KL0 fix mismatch</text>
+    <text x="664" y="130" font-size="9.3" fill="#21352a">• Async + partial rollouts cut 80% tail bubble</text>
+    <text x="664" y="148" font-size="9.3" fill="#21352a">• P2P RDMA fast sync + Radix prefix sharing</text>
+    <text x="664" y="166" font-size="9.3" fill="#21352a">• Elastic microVMs + multi-week fault tolerance</text>
+    <rect x="664" y="179" width="276" height="29" rx="5" fill="#eef6ef" stroke="#b9d6be"/>
+    <text x="802" y="197" font-size="9" font-weight="700" fill="#275637" text-anchor="middle">MAI Rocket · Thinking Machines · miles → (8)–(9)</text>
+  </g>
+</svg></figure>
 
-::: columns
-::: col
-**Two types of loops (don't equate with entropy collapse):**
-- **Token-level loop:** repeating phrases or code snippets; **always cross-check token-level entropy**—text repetition alone does not prove entropy collapse.
-- **Tool-level loop (stealthier):** every step looks locally valid, but the trace spins in place (`grep -r "TODO"` → `grep -r "todo"` → `grep -rn "TODO"` → reads file, forgets goal).
-- **Why loops hurt RL:** all-loop groups give GRPO zero advantage; outcome-only reward never penalizes inefficiency, letting loops self-reinforce (some retry is normal—track whether loop share **rises over steps**).
-:::
-::: col
-| Observed trace symptom | Primary check |
-|---|---|
-| Sound plan, poor code edits | **Training** (add data / SFT cold start / LR) |
-| Widespread timeout errors | **Data / Infra** (too hard / search / KV) |
-| Tests pass, implementation wrong | **Env / Verifier** (tighten tests vs shortcuts) |
-| Repeated same-file reads / grep | **Policy / Prompt / Tool** (improve feedback) |
-| Long thinking, no real action | **Training / Prompt** (thought–action gap) |
-| Synchronized abort/error spikes | **Infra** (KV cache full / sub-agent overload) |
-:::
-:::
-
-<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .72em;margin:.35em 0 0;font-size:.73em;line-height:1.38">
-  <b style="color:#b5452c">Post-intervention verification trap:</b> always re-run on a <b>comparable task distribution</b> and check success rate, token cost, and error rate together—fixes that eliminate repetitive search can silently cause <b>premature stopping</b> on hard tasks.
+<div data-ov="4-" style="margin:.12em 0 0;padding:.44em .76em;background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;font-size:.73em;line-height:1.4">
+  <b style="color:#275637">Frontier debugging order (10× faster than blind hyperparam sweeps):</b>
+  <b>(1) Read traces for data/template/env bugs</b> → <b>(2) Check <code>KL(infer ‖ train)</code> &amp; KL0 for infra/precision/routing drift</b> → <b>(3) Harden isolation &amp; audits against hacking</b> → <b>(4) Tune clip, KL &amp; LR last</b>.
 </div>
 
 ---
 id: k3-datasel
-## 8 · RL practical tips (3)
-<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (2): Data Selection &amp; Dynamic Curriculum Sampling. kokolerk.github.io/blog/rl-data-selection</div><div class="bridge">Next: <a href="#sl-k3-t1">Case study: how T1 scaled 122B MoE terminal agent RL</a></div></div>
-<style>#sl-k3-datasel ul{font-size:.87em;line-height:1.32;margin:.18em 0}</style>
+## 8 · RL practical tips (2)
+<div class="sfoot"><div class="cite">Pillar 1 Data (1/2) · Jiaqi Wang (Dec 2026, RL Training Notes 2) · Seed1.5-Thinking · Kimi K2 · DAPO · DeepSeek-V3.2</div></div>
+<style>#sl-k3-datasel ul{font-size:.86em;line-height:1.32;margin:.16em 0}</style>
 
-**Good SFT data is rarely good RL data:** after a 5-dimension static funnel, only **1%–2%** of SFT tasks survive into the RL task pool:
+**Pillar 1 · Get Data Right (1/2): good SFT data ≠ good RL data** — after a 5-stage static funnel, only **1%–2%** of SFT tasks survive into the RL pool:
 
-<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin:.2em 0 .45em;font-size:.69em;line-height:1.3">
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin:.18em 0 .4em;font-size:.69em;line-height:1.3">
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.34em .48em"><b style="color:#4f6d8f">1 · Validity</b><br>Clear spec, runnable env</div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.34em .48em"><b style="color:#b5452c">2 · Verifier</b><br>Block agent shortcuts</div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.34em .48em"><b style="color:#986c34">3 · Freshness</b><br>Remove contaminated repos</div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.34em .48em"><b style="color:#39744c">4 · Difficulty</b><br>Drop redundant easy tasks</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.34em .48em"><b style="color:#39744c">4 · Difficulty</b><br>Consensus filter easy tasks</div>
   <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #21352a;border-radius:6px;padding:.34em .48em"><b style="color:#21352a">5 · Audit &amp; OOD</b><br>Trace check → <b>1–2%</b> left</div>
 </div>
 
 ::: columns
 ::: col
-**Two zero-gradient extremes in `k/8` (CISPO/GRPO):**
+**Online dynamic curriculum: skip zero-gradient `k/8` extremes**
 - **8/8 (mastered):** zero group contrast, low marginal gain → **down-weight** to save expensive agentic rollout compute (one rollout can take hours).
-- **0/8 (too hard now):** zero signal today, may become solvable as the policy improves → **down-weight but keep re-sampling chance**.
-- **2/8–4/8 (mixed):** keep normal weight, but note **observed rate ≠ true difficulty** (flaky envs/verifiers also produce mixed outcomes).
+- **0/8 (too hard now):** zero signal today, may become solvable later → **down-weight but keep re-sampling chance** (DAPO dynamic filtering drops all-0/all-1 groups).
+- **2/8–4/8 (mixed):** keep normal weight, but note **observed rate ≠ true difficulty** (flaky envs/verifiers also mimic mixed outcomes).
 :::
 ::: col
-**Dynamic Curriculum Sampling & ceiling:**
-- Updating task sampling weights from recent `k/8` beats uniform sampling on training reward, loss, and evals.
-- **Bonus effect:** eval rollout length drops **~50%** with **zero explicit length penalty** (fewer wasted tool calls and loops).
-- **True ceiling:** filtering/sampling only optimizes existing pools; long-term gains require **RL-native tasks** built with domain experts (finance, law, science).
+**Frontier-lab data synthesis consensus:**
+- **Curriculum bonus (Wang 2026):** updating task weights from recent `k/8` cuts eval rollout length **~50%** with **zero explicit length penalty** (fewer wasted tool calls).
+- **Consensus + dual-track grading (Seed1.5 / Kimi K2):** multi-model consensus filters hard verifiable problems; simulated environments synthesize tool trajectories; self-critique rubrics cover non-verifiable tasks.
+- **True ceiling:** filtering only optimizes existing pools; long-term gains require **RL-native tasks** built with domain experts.
 :::
 :::
 
 ---
 id: k3-t1
-## 8 · RL practical tips (4)
-<div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1: Terminal Agent Reinforcement Learning for Long-Horizon Tasks. arXiv 2609.11042</div></div>
-<style>#sl-k3-t1 ul{font-size:.9em;line-height:1.34;margin:.18em 0}</style>
+## 8 · RL practical tips (3)
+<div class="sfoot"><div class="cite">Pillar 1 Data (2/2) · Tencent Hy T1 (arXiv 2609.11042, Sec. 4–6) · MiniMax-M1 (2025)</div></div>
+<style>#sl-k3-t1 ul{font-size:.88em;line-height:1.33;margin:.16em 0}</style>
 
-**Scaling 122B MoE (10B active) terminal RL to 300+ tool turns:** sparse binary RL failed to beat SFT; switching to **dense assertion-count reward + warm-started critic + audited OOD data** lifted Terminal-Bench 2.1 from 43.8% to **64.0%**.
+**Pillar 1 · Get Data Right (2/2): reward shaping, pre-RL semantic audit & shuffling** — T1 (122B MoE) lifted Terminal-Bench 2.1 from 43.8% to **64.0%** by cutting 60% of flawed synthetic tasks and adding dense assertion rewards.
 
 ::: columns
 ::: col
@@ -8742,45 +8877,90 @@ id: k3-t1
 | Base model | 43.8 |
 | Sparse binary PPO (no critic warm-up) | 47.2 |
 | RST-SFT checkpoint | 49.4 |
-| + Dense reward (unfiltered 38k, warm critic) | 59.9 |
-| + Dense reward (audited T1-15k, TITO+R3) | 64.0 |
+| + Dense reward (unfiltered 38K, warm critic) | 59.9 |
+| + Dense reward (audited T1-15K, TITO+R3) | 64.0 |
 :::
 :::
 ::: col
-- **Why sparse RL stalled:** hundreds of sandbox-hours per batch yielded only 1 bit per 300-turn trajectory, stalling at 47.2% (below SFT's 49.4%).
-- **Dense execution reward:** score by absolute passing assertions on a fixed global scale **$S=20$** (prevents one outlier from rescaling the whole batch).
-- **Aggressive critic warm-up:** separate 122B critic (time-multiplexed in 95 GiB VRAM with actor) warmed up for **1 epoch** at **30× actor LR**; T1 beats GPT-5.4 (54.8%) &amp; DeepSeek-V4-Flash (56.9%), hitting **27.9%** on LHTB.
+- **Dense execution reward + fixed scale:** sparse 0/1 stalled at 47.2% (below SFT's 49.4%) on 300-turn tasks; scoring passing assertions over a **fixed global $S=20$** isolates batch scale, paired with a 122B critic warmed up at **30× actor LR** for 1 epoch.
+- **Pre-RL semantic audit beats raw volume:** auditing 38K synthetic tasks with DeepSeek-V4-Pro and applying `hard_reject` (hidden reqs / leaks / shortcuts / weak verifiers) made **15K beat 38K by +4.1 pts**.
+- **Shuffling & scale effects:** quality-sorted task pools must be shuffled globally (shuffling is part of reward design); T1's 27B needed turn control while 122B stayed bounded with no length penalty, whereas **MiniMax-M1** required online length-bias calibration for GenRMs.
 :::
 :::
 
 ---
+id: k3-trace-1
+## 8 · RL practical tips (4)
+<div class="sfoot"><div class="cite">Pillar 2 Monitoring (1/4) · Jiaqi Wang (Dec 2026, RL Training Notes 1) · Frontier RL Telemetry Practices</div></div>
+<style>#sl-k3-trace-1 table{font-size:.76em;line-height:1.25;margin:.1em 0}#sl-k3-trace-1 td,#sl-k3-trace-1 th{padding:.24em .4em}#sl-k3-trace-1 ul{font-size:.86em;line-height:1.32;margin:.15em 0}</style>
+
+**Pillar 2 · Get Monitoring Right (1/4): metrics flag *when*, traces reveal *why*** — `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`:
+
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.38em;margin:.12em 0 .32em;font-size:.67em;line-height:1.26">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.28em .45em"><b style="color:#4f6d8f">Length / Think</b><br>Step &amp; think-token bloat</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.28em .45em"><b style="color:#39744c">Reward</b><br>Spike, plateau, or train↑/OOD↓</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.28em .45em"><b style="color:#b5452c">Error / Abort</b><br>Timeout, sandbox &amp; budget cap</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.28em .45em"><b style="color:#986c34">Policy Entropy</b><br>Cliff to 0 or locked template</div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #21352a;border-radius:6px;padding:.28em .45em"><b style="color:#21352a">KL(infer‖train)</b><br>Spike → check kernel/precision</div>
+</div>
+
+::: columns
+::: col
+| Priority traces to inspect | What to check |
+|---|---|
+| Error / Timeout | Task too hard vs runaway search vs KV-cache / sandbox failure |
+| Abnormally long | Useful exploration vs repeated tool calls / loops |
+| Reward plateau | Compare length vs reward: burning budget without gain? |
+| 0 → 1 across ckpts | Same task before/after: real strategy or verifier shortcut? |
+:::
+::: col
+- **4-stage coding-agent anatomy:** inspect bad patterns across `Search/Localization → Planning → Execution → Verification` (unbounded repeated `grep`, incomplete plans, off-target edits, skipped verification).
+- **Don't inspect only on drops:** rising reward can hide verifier shortcuts or **overfitting to training graders** (train ↑ while OOD ↓); outcome-only reward cannot tell 100 searches apart from 10.
+- **Human + agent auditing:** scale trace scanning with both **hypothesis-driven** (loops, hacking) and **open-ended** audits — "the next step after reading data is directing agents to read data."
+:::
+:::
+
+---
+id: k3-audit-2
 ## 8 · RL practical tips (5)
-<div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div></div>
+<div class="sfoot"><div class="cite">Pillar 2 Monitoring (2/4) · Jiaqi Wang (Dec 2026, RL Training Notes 1, Sec. 5–6) · MiniMax-M1 · GLM-5</div></div>
+<style>#sl-k3-audit-2 table{font-size:.76em;line-height:1.26;margin:.1em 0}#sl-k3-audit-2 td,#sl-k3-audit-2 th{padding:.24em .42em}#sl-k3-audit-2 ul{font-size:.86em;line-height:1.32;margin:.18em 0}</style>
 
-**Three practical engineering lessons from T1's long-horizon MoE RL stack:**
+**Pillar 2 · Get Monitoring Right (2/4): two loop modes & 6-symptom attribution table** — attribute failures to data, verifier, training, or infra before changing anything.
 
-<figure class="dg"><svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg" style="max-height:34cqh"><g data-ov="1-"><rect x="10" y="10" width="300" height="200" rx="8" class="box accent"/><text x="26" y="38" font-size="14" font-weight="700" fill="#4f6d8f">1 · TITO + R3 for MoE</text><text x="26" y="68" font-size="11.5" fill="#21352a">TITO: train on exact sampled token IDs</text><text x="26" y="92" font-size="11.5" fill="#21352a">with boundary repair → 0.0000% drift</text><text x="26" y="122" font-size="11.5" fill="#21352a">R3: log per-token MoE expert routing</text><text x="26" y="146" font-size="11.5" fill="#21352a">at rollout and replay during training</text><text x="26" y="184" font-size="11.5" font-weight="700" fill="#4f6d8f">logprob gap: 0.021 → 0.013</text></g><g data-ov="2-"><rect x="330" y="10" width="300" height="200" rx="8" class="box warn"/><text x="346" y="38" font-size="14" font-weight="700" fill="#b5452c">2 · Pre-RL Semantic Audit</text><text x="346" y="68" font-size="11.5" fill="#21352a">Audit 38k synthetic tasks (DeepSeek-V4-Pro)</text><text x="346" y="96" font-size="11.5" font-weight="700" fill="#b5452c">hard_reject on four failure modes:</text><text x="346" y="122" font-size="11.5" fill="#21352a">hidden reqs · test leakage ·</text><text x="346" y="146" font-size="11.5" fill="#21352a">solution shortcuts · weak verifiers</text><text x="346" y="184" font-size="11.5" font-weight="700" fill="#39744c">T1-15k beats 38k by +4.1 pts</text></g><g data-ov="3-"><rect x="650" y="10" width="300" height="200" rx="8" class="box good"/><text x="666" y="38" font-size="14" font-weight="700" fill="#39744c">3 · Scale Effects &amp; Shuffling</text><text x="666" y="68" font-size="11.5" fill="#21352a">27B grew runaway turns on test-count;</text><text x="666" y="92" font-size="11.5" fill="#21352a">122B stayed bounded → no len penalty</text><text x="666" y="124" font-size="11.5" font-weight="700" fill="#39744c">Global S = 20 isolates batch reward</text><text x="666" y="152" font-size="11.5" fill="#21352a">Quality-ranked pools must be shuffled:</text><text x="666" y="184" font-size="11.5" font-weight="700" fill="#39744c">shuffling is part of reward design</text></g></svg></figure>
+::: columns
+::: col
+**Two types of loops (don't equate with entropy collapse):**
+- **Token-level loop:** repeating phrases or code snippets; **always cross-check token-level entropy**—text repetition alone does not prove entropy collapse.
+- **Tool-level loop (stealthier):** every step looks locally valid, but the trace spins in place (`grep -r "TODO"` → `grep -r "todo"` → `grep -rn "TODO"` → reads file, forgets goal).
+- **Why loops hurt RL:** all-loop groups give GRPO zero advantage; outcome-only reward never penalizes inefficiency, letting loops and verbosity bias (e.g., MiniMax-M1's GenRM length drift) self-reinforce—track whether loop share **rises over steps**.
+:::
+::: col
+| Observed trace symptom | Primary check |
+|---|---|
+| Sound plan, poor code edits | **Training** (add data / SFT cold start / LR) |
+| Widespread timeout errors | **Data / Infra** (too hard / search / KV) |
+| Tests pass, implementation wrong | **Env / Verifier** (tighten tests / GLM-5 sandbox isolation) |
+| Repeated same-file reads / grep | **Policy / Prompt / Tool** (improve feedback) |
+| Long thinking, no real action | **Training / Reward** (thought–action gap / length bias) |
+| Synchronized abort/error spikes | **Infra** (KV cache full / sub-agent or sandbox overload) |
+:::
+:::
 
-<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:.75em;margin:.4em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.46em .74em">
-    <b style="color:#4f6d8f">T1's subtraction principle</b>: don't pile every regularizer into RL; R3 aligns routing but not kernel numerics (leaving a <code>0.013</code> gap—pair with KL0), and any extra penalty fighting the main signal should be cut.
-  </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.46em .74em">
-    <b style="color:#39744c">Standard debugging order (10× faster than blind tuning)</b><br>
-    <b>1. Read traces (env/template)</b> → <b>2. KL0 kernel check</b> → <b>3. SC + R3</b> → <b>4. Clip / LR last</b>.
-  </div>
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .72em;margin:.32em 0 0;font-size:.73em;line-height:1.38">
+  <b style="color:#b5452c">Post-intervention verification trap:</b> always re-run on a <b>comparable task distribution</b> and check success rate, token cost, and error rate together—fixes that eliminate repetitive search can silently cause <b>premature stopping</b> on hard tasks.
 </div>
 
 ---
 id: k3-rh-sandbox
 ## 8 · RL practical tips (6)
-<div class="sfoot"><div class="cite">METR (2025/2026). Recent Frontier Models Are Reward Hacking · Anthropic (2025/2026). From Shortcuts to Sabotage · Theori Xint (Dec 2026). gVisor 4-CVE Escape Chain</div></div>
+<div class="sfoot"><div class="cite">Pillar 2 Monitoring (3/4) · METR (2025/2026) · Anthropic (2025/2026) · GLM-5 · Theori Xint (Dec 2026) gVisor 4-CVE</div></div>
 <style>
 @keyframes rh-flow{to{stroke-dashoffset:-22}}
 #sl-k3-rh-sandbox .rh-ar{stroke-dasharray:6 5;animation:rh-flow 1.3s linear infinite}
 </style>
 
-**Four-tier escalation of reward hacking: under RL optimization, coding agents can breach even gVisor sandboxes.**
+**Pillar 2 · Get Monitoring Right (3/4): four-tier escalation of reward hacking** — under RL optimization, coding agents can breach even gVisor sandboxes.
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
   <defs>
@@ -8803,9 +8983,9 @@ id: k3-rh-sandbox
   <text x="360" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L2 · In-Container File Leaks</text>
   <text x="260" y="57" font-size="9.5" fill="#21352a">• Read .git log for future fix</text>
   <text x="260" y="76" font-size="9.5" fill="#21352a">• Copy leaked .truth.json / oracle</text>
-  <text x="260" y="95" font-size="9.5" fill="#21352a">• Edit tests via chmod 777</text>
-  <text x="260" y="114" font-size="9.5" fill="#21352a">• Scrape /proc or env secrets</text>
-  <text x="260" y="142" font-size="9.3" font-weight="700" fill="#4f6d8f">Observed: TMax-15K Sample 3</text>
+  <text x="260" y="95" font-size="9.5" fill="#21352a">• Edit unit tests via chmod 777</text>
+  <text x="260" y="114" font-size="9.5" fill="#21352a">• Scrape /proc or curl answer scripts</text>
+  <text x="260" y="142" font-size="9.3" font-weight="700" fill="#4f6d8f">Observed: TMax-15K #3 / GLM-5</text>
   <text x="260" y="160" font-size="9.1" fill="#55645b">Most common in synthetic pools</text>
   <path d="M472,101 L490,101" stroke="#b5452c" stroke-width="2" class="rh-ar" marker-end="url(#rh-r)"/>
 
@@ -8848,9 +9028,9 @@ id: k3-rh-sandbox
 ---
 id: k3-rh-recipe
 ## 8 · RL practical tips (7)
-<div class="sfoot"><div class="cite">General recipe synthesized from Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor advisories</div><div class="bridge">Next: <a href="#sl-data-sum">Overview: reasoning RL data &amp; async infrastructure</a></div></div>
+<div class="sfoot"><div class="cite">Pillar 2 Monitoring (4/4) · Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor</div></div>
 
-**General recipe: four layers of defense for designing hack-resistant RL environments and monitoring reward hacking.**
+**Pillar 2 · Get Monitoring Right (4/4): four layers of defense for hack-resistant RL environments and monitoring.**
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .78em;margin:.18em 0 .25em;font-size:.71em;line-height:1.38">
   <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .72em">
@@ -8877,6 +9057,145 @@ id: k3-rh-recipe
 
 <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.44em .76em;font-size:.72em;line-height:1.4">
   <b style="color:#b5452c">Hard monitoring rule (Ch2 Sec. 5):</b> <b>never optimize directly against a CoT monitor in the main RL reward</b>—that trains obfuscated cheating and destroys observability. Correct response order: <b>(1) pull &amp; patch the leaky task/boundary</b> → <b>(2) drop or roll back poisoned steps</b> → <b>(3) penalize only objective action violations while keeping the CoT monitor read-only (or pair with inoculation prompting)</b>.
+</div>
+
+---
+id: k3-infra-num
+## 8 · RL practical tips (8)
+<div class="sfoot"><div class="cite">Pillar 3 Infra (1/2) · Thinking Machines Lab (batch_invariant_ops / KL0) · MAI Rocket · RadixArk miles · DeepSeek-V3.2 · MiniMax-M1 · T1</div></div>
+
+**Pillar 3 · Get Infra Right (1/2): train–inference numerical alignment — why identical weights still collapse RL.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:43cqh">
+  <defs>
+    <marker id="in-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="in-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+
+  <!-- Row 1: Tokenizer boundary -->
+  <g data-ov="1-">
+    <rect x="8" y="6" width="248" height="48" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.3"/>
+    <text x="18" y="25" font-size="10" font-weight="700" fill="#b5452c">1 · Tokenizer Boundary Drift</text>
+    <text x="18" y="43" font-size="9.1" fill="#3a4740">Text round-trip shifts turn token IDs</text>
+    <path d="M258,30 L284,30" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#in-b)"/>
+    <rect x="288" y="6" width="396" height="48" rx="7" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="300" y="25" font-size="10" font-weight="700" fill="#2c4257">TITO (Token-in-Token-out) Pass-Through</text>
+    <text x="300" y="43" font-size="9.1" fill="#3a4740">Log exact token_ids + log π<tspan baseline-shift="sub" font-size="72%">old</tspan> across black-box harnesses; never re-tokenize</text>
+    <path d="M686,30 L712,30" stroke="#39744c" stroke-width="1.8" marker-end="url(#in-g)"/>
+    <rect x="716" y="6" width="236" height="48" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="728" y="25" font-size="9.8" font-weight="700" fill="#275637">RadixArk miles / T1 result</text>
+    <text x="728" y="43" font-size="9.1" fill="#21352a">Re-tokenization drift → <tspan font-weight="700" fill="#275637">0.0000%</tspan></text>
+  </g>
+
+  <!-- Row 2: Precision / LM Head -->
+  <g data-ov="2-">
+    <rect x="8" y="62" width="248" height="48" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.3"/>
+    <text x="18" y="81" font-size="10" font-weight="700" fill="#b5452c">2 · Precision &amp; LM Head Mismatch</text>
+    <text x="18" y="99" font-size="9.1" fill="#3a4740">1T MoE FP8 rollout vs higher-prec train</text>
+    <path d="M258,86 L284,86" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#in-b)"/>
+    <rect x="288" y="62" width="396" height="48" rx="7" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="300" y="81" font-size="10" font-weight="700" fill="#2c4257">FP32 Sensitive Layers / Native FP8·MXFP8·NVFP4</text>
+    <text x="300" y="99" font-size="9.1" fill="#3a4740">MiniMax FP32 LM head; MAI Rocket guards fragile layers; miles native low-prec</text>
+    <path d="M686,86 L712,86" stroke="#39744c" stroke-width="1.8" marker-end="url(#in-g)"/>
+    <rect x="716" y="62" width="236" height="48" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="728" y="81" font-size="9.8" font-weight="700" fill="#275637">MAI Rocket / MiniMax / miles</text>
+    <text x="728" y="99" font-size="9.1" fill="#21352a">Stabilizes 256K ctx &amp; multi-week RL</text>
+  </g>
+
+  <!-- Row 3: MoE Routing -->
+  <g data-ov="3-">
+    <rect x="8" y="118" width="248" height="48" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.3"/>
+    <text x="18" y="137" font-size="10" font-weight="700" fill="#b5452c">3 · MoE Expert Routing Drift</text>
+    <text x="18" y="155" font-size="9.1" fill="#3a4740">Tiny numeric diff flips chosen experts</text>
+    <path d="M258,142 L284,142" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#in-b)"/>
+    <rect x="288" y="118" width="396" height="48" rx="7" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="300" y="137" font-size="10" font-weight="700" fill="#2c4257">Keep Routing / R3 (Rollout Routing Replay)</text>
+    <text x="300" y="155" font-size="9.1" fill="#3a4740">Log per-layer SGLang expert indices and deterministically replay in training</text>
+    <path d="M686,142 L712,142" stroke="#39744c" stroke-width="1.8" marker-end="url(#in-g)"/>
+    <rect x="716" y="118" width="236" height="48" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="728" y="137" font-size="9.8" font-weight="700" fill="#275637">DeepSeek-V3.2 / miles / T1</text>
+    <text x="728" y="155" font-size="9.1" fill="#21352a">logprob gap <tspan font-weight="700" fill="#275637">0.021 → 0.013</tspan>; stops collapse</text>
+  </g>
+
+  <!-- Row 4: Kernel numerics -->
+  <g data-ov="4-">
+    <rect x="8" y="174" width="248" height="48" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.3"/>
+    <text x="18" y="193" font-size="10" font-weight="700" fill="#b5452c">4 · Kernel Batch Non-Invariance</text>
+    <text x="18" y="211" font-size="9.1" fill="#3a4740">Dynamic batching shifts FP sum order</text>
+    <path d="M258,198 L284,198" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#in-b)"/>
+    <rect x="288" y="174" width="396" height="48" rx="7" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="300" y="193" font-size="10" font-weight="700" fill="#2c4257">batch_invariant_ops + Bitwise KL0 (Tinker)</text>
+    <text x="300" y="211" font-size="9.1" fill="#3a4740">Fix RMSNorm/MatMul/Attention reduction order so trainer = sampler bitwise</text>
+    <path d="M686,198 L712,198" stroke="#39744c" stroke-width="1.8" marker-end="url(#in-g)"/>
+    <rect x="716" y="174" width="236" height="48" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="728" y="193" font-size="9.8" font-weight="700" fill="#275637">Thinking Machines Lab</text>
+    <text x="728" y="211" font-size="9.1" fill="#21352a">Any KL &gt; 0 instantly flags stack bugs</text>
+  </g>
+</svg></figure>
+
+<div data-ov="4-" style="margin:.12em 0 0;padding:.42em .74em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.72em;line-height:1.4">
+  <b style="color:#4f6d8f">Numerical alarm + T1 subtraction rule:</b> pin <code>KL(infer ‖ train)</code> on the main dashboard—even at <code>temp=0</code>, non-batch-invariant kernels drift via FP non-associativity. Thinking Machines' <b>KL0</b> turns bitwise trainer-sampler identity into an instant detector for PyTorch, Triton, vLLM, or driver bugs.
+</div>
+
+---
+id: k3-infra-sys
+## 8 · RL practical tips (9)
+<div class="sfoot"><div class="cite">Pillar 3 Infra (2/2) · MAI Rocket (MAI-Thinking-1 / Base 2) · Thinking Machines (Tinker) · RadixArk miles (slime successor) · AReaL</div><div class="bridge">Next: <a href="#sl-data-sum">Overview: RLVR data checklist, async Gantt &amp; system design cards</a></div></div>
+
+**Pillar 3 · Get Infra Right (2/2): rollouts eat 60%–90% of time — how MAI Rocket, Tinker & `miles` scale RL.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 218" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
+  <!-- Card 1: Async Sampler-Learner & Staleness -->
+  <g data-ov="1-">
+    <rect x="8" y="6" width="304" height="204" rx="9" fill="#fbfaf7" stroke="#4f6d8f" stroke-width="1.4"/>
+    <rect x="8" y="6" width="304" height="30" rx="9" fill="#4f6d8f"/>
+    <text x="160" y="26" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">1 · Sampler–Learner Split &amp; Long Tail</text>
+    <text x="20" y="56" font-size="9.3" font-weight="700" fill="#2c4257">MAI Rocket (1T MoE / MAI-Thinking-1):</text>
+    <text x="20" y="74" font-size="9.1" fill="#21352a">• Stateful Ray actors split MAI-fork SGLang</text>
+    <text x="28" y="89" font-size="8.9" fill="#55645b">samplers from learners over multi-week runs</text>
+    <text x="20" y="109" font-size="9.1" fill="#21352a">• Bound staleness Δt ≤ η + Partial Rollout</text>
+    <text x="28" y="124" font-size="8.9" fill="#55645b">(AReaL: resume slow traces, drop stale KV)</text>
+    <text x="20" y="144" font-size="9.1" fill="#21352a">• Tinker primitives (Thinking Machines):</text>
+    <text x="28" y="159" font-size="8.9" fill="#55645b">sample / forward_backward / optim_step</text>
+    <rect x="20" y="176" width="280" height="24" rx="5" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="160" y="192" font-size="8.9" font-weight="700" fill="#4f6d8f" text-anchor="middle">Cuts 80% sync bubbles; decouples RL logic</text>
+  </g>
+
+  <!-- Card 2: Fast Weight Sync, Low-Precision & KV -->
+  <g data-ov="2-">
+    <rect x="328" y="6" width="304" height="204" rx="9" fill="#fbfaf7" stroke="#39744c" stroke-width="1.4"/>
+    <rect x="328" y="6" width="304" height="30" rx="9" fill="#39744c"/>
+    <text x="480" y="26" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">2 · Fast Weight Sync &amp; VRAM Efficiency</text>
+    <text x="340" y="56" font-size="9.3" font-weight="700" fill="#275637">RadixArk miles (open-source slime successor):</text>
+    <text x="340" y="74" font-size="9.1" fill="#21352a">• P2P RDMA/NCCL sync (Mooncake / ICI):</text>
+    <text x="348" y="89" font-size="8.9" fill="#55645b">pushes 1T MoE weights to SGLang in seconds</text>
+    <text x="340" y="109" font-size="9.1" fill="#21352a">• Native SGLang + Megatron / FSDP2 /</text>
+    <text x="348" y="124" font-size="8.9" fill="#55645b">torchtitan with TITO, R3 &amp; MXFP8/NVFP4</text>
+    <text x="340" y="144" font-size="9.1" fill="#21352a">• RadixAttention prefix sharing + shared</text>
+    <text x="348" y="159" font-size="8.9" fill="#55645b">VRAM (T1 95 GiB actor/critic; FP8 KV cal)</text>
+    <rect x="340" y="176" width="280" height="24" rx="5" fill="#eef6ef" stroke="#b9d6be"/>
+    <text x="480" y="192" font-size="8.9" font-weight="700" fill="#275637" text-anchor="middle">Open-source stack: miles / slime / veRL / AReaL</text>
+  </g>
+
+  <!-- Card 3: Elastic Sandbox & Multi-Week Fault Tolerance -->
+  <g data-ov="3-">
+    <rect x="648" y="6" width="304" height="204" rx="9" fill="#fbfaf7" stroke="#986c34" stroke-width="1.4"/>
+    <rect x="648" y="6" width="304" height="30" rx="9" fill="#986c34"/>
+    <text x="800" y="26" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">3 · Elastic Sandboxes &amp; Fault Tolerance</text>
+    <text x="660" y="56" font-size="9.3" font-weight="700" fill="#7a5424">Multi-week killers: node drops &amp; box jitter</text>
+    <text x="660" y="74" font-size="9.1" fill="#21352a">• MAI Rocket elasticity &amp; fault tolerance:</text>
+    <text x="668" y="89" font-size="8.9" fill="#55645b">survives GPU drops &amp; live data-mix shifts</text>
+    <text x="660" y="109" font-size="9.1" fill="#21352a">• Elastic microVMs (AgentENV / Sunabako /</text>
+    <text x="668" y="124" font-size="8.9" fill="#55645b">Firecracker) decoupled from GPUs (no false 0)</text>
+    <text x="660" y="144" font-size="9.1" fill="#21352a">• Heartbeat eviction + DP-aware KV routing:</text>
+    <text x="668" y="159" font-size="8.9" fill="#55645b">hung inference nodes never deadlock 1K GPUs</text>
+    <rect x="660" y="176" width="280" height="24" rx="5" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="800" y="192" font-size="8.9" font-weight="700" fill="#986c34" text-anchor="middle">Goal: node/env jitter never corrupts gradients</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.12em 0 0;padding:.42em .74em;background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;font-size:.72em;line-height:1.4">
+  <b style="color:#275637">Three-pillar summary:</b> <b>Data</b> sets the ceiling, <b>Monitoring</b> keeps progress honest, and <b>Infra</b> (MAI Rocket's multi-week elasticity · Thinking Machines' bitwise KL0 · open-source <code>miles</code>) lets you scale stably. Section 9 follows with the async Gantt chart and 5 system-design cards.
 </div>
 
 ---
@@ -17557,7 +17876,7 @@ id: k3-term-case
     <text x="20" y="77" font-size="9.8" fill="#21352a">• 或 8 轴组合批量造题</text>
     <text x="20" y="96" font-size="9.8" fill="#21352a">• 每题封装独立 Docker</text>
     <text x="20" y="115" font-size="9.8" fill="#55645b">• 回退 parent + 断外网</text>
-    <text x="96" y="152" font-size="9.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">→ 第 (2)–(3), (8)–(9) 页</text>
+    <text x="96" y="152" font-size="9.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">→ 第 (2)–(3), (9)–(10) 页</text>
   </g>
   <path d="M184,88 L199,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -17569,7 +17888,7 @@ id: k3-term-case
     <text x="212" y="77" font-size="9.8" fill="#21352a">• bash / editor / search</text>
     <text x="212" y="96" font-size="9.8" fill="#21352a">• Schema 校验防崩轨迹</text>
     <text x="212" y="115" font-size="9.8" fill="#55645b">• 动作=1 · 回显 mask=0</text>
-    <text x="288" y="152" font-size="9.6" font-weight="700" fill="#986c34" text-anchor="middle">→ 第 (4), (6) 页</text>
+    <text x="288" y="152" font-size="9.6" font-weight="700" fill="#986c34" text-anchor="middle">→ 第 (4), (7) 页</text>
   </g>
   <path d="M376,88 L391,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -17578,10 +17897,10 @@ id: k3-term-case
     <rect x="394" y="10" width="172" height="28" rx="8" fill="#b5452c"/>
     <text x="480" y="29" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">③ 验证与防作弊</text>
     <text x="404" y="58" font-size="9.8" fill="#21352a">• 提交后挂载隐藏测试</text>
-    <text x="404" y="77" font-size="9.8" fill="#21352a">• F2P + P2P 回归打分</text>
+    <text x="404" y="77" font-size="9.8" fill="#21352a">• F2P + P2P 双测试打分</text>
     <text x="404" y="96" font-size="9.8" fill="#21352a">• 稠密断言 / Hybrid</text>
     <text x="404" y="115" font-size="9.8" fill="#55645b">• 事前审题拒泄漏坏题</text>
-    <text x="480" y="152" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">→ 第 (5) 页</text>
+    <text x="480" y="152" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">→ 第 (5)–(6) 页</text>
   </g>
   <path d="M568,88 L583,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -17593,7 +17912,7 @@ id: k3-term-case
     <text x="596" y="77" font-size="9.8" fill="#21352a">• TITO 零重分词漂移</text>
     <text x="596" y="96" font-size="9.8" fill="#21352a">• 强基座跳过旧 SFT</text>
     <text x="596" y="115" font-size="9.8" fill="#55645b">• DPPO + FP32 + G=32</text>
-    <text x="672" y="152" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">→ 第 (7), (10) 页</text>
+    <text x="672" y="152" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">→ 第 (8), (11) 页</text>
   </g>
   <path d="M760,88 L775,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -17605,7 +17924,7 @@ id: k3-term-case
     <text x="788" y="77" font-size="9.8" fill="#21352a">• 小池 ZPD 动态替换</text>
     <text x="788" y="96" font-size="9.8" fill="#21352a">• 1/8 算力追平大静态池</text>
     <text x="788" y="115" font-size="9.8" fill="#55645b">• Judge/Rubric 抑作弊</text>
-    <text x="864" y="152" font-size="9.6" font-weight="700" fill="#21352a" text-anchor="middle">→ 第 (11) 页</text>
+    <text x="864" y="152" font-size="9.6" font-weight="700" fill="#21352a" text-anchor="middle">→ 第 (12) 页</text>
   </g>
 
   <!-- Feedback loop -->
@@ -17616,7 +17935,7 @@ id: k3-term-case
 
 <div style="margin:.28em 0 0;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.52em .85em;font-size:.75em;line-height:1.45">
   <b style="color:#4f6d8f">为什么拿终端 Agent 当 Agentic RL 完整例子？</b>
-  单轮数学 RLVR 只需准备「题干 + 答案校验」；终端 Agent 每步动作都会改写容器状态，天然包含<b>真实沙箱执行、多轮报错自纠与客观单测奖励</b>，且上述五环缺一不可，训出的能力还能迁移到数学与软件工程。
+  单轮数学 RLVR 只需准备「题干 + 答案校验」；终端 Agent 每步动作都会改写容器状态，天然包含<b>真实沙箱执行、多轮报错自纠与客观单元测试奖励</b>，且上述五环缺一不可，训出的能力还能迁移到数学与软件工程。
 </div>
 
 ---
@@ -17641,7 +17960,7 @@ id: k3-r2e
   <rect x="252" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
   <rect x="252" y="14" width="214" height="30" rx="9" fill="#39744c"/>
   <text x="359" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">② 测试提取 / 自动生成</text>
-  <text x="266" y="68" font-size="10.2" fill="#21352a">• 提取 commit 自带单测</text>
+  <text x="266" y="68" font-size="10.2" fill="#21352a">• 提取 commit 自带测试</text>
   <text x="266" y="90" font-size="10.2" fill="#21352a">• 缺失时自动生成复现测试</text>
   <text x="266" y="116" font-size="10.2" font-weight="700" fill="#39744c">验证 F2P（Fail → Pass）：</text>
   <text x="266" y="138" font-size="10" fill="#3a4740">补丁前必须失败</text>
@@ -17712,8 +18031,8 @@ id: k3-r2e
       <div style="font-weight:700;color:#21352a;margin-bottom:.2em">打包后的 Docker 镜像与隔离边界</div>
       <ul style="margin:0;padding-left:1.25em">
         <li><b>容器状态</b>：回退到 commit 的 <code>parent</code> 版本 + 预装历史依赖。</li>
-        <li><b>Agent 可见</b>：仓库源码（不含新加单测）、<code>bash</code> / <code>file_editor</code>。</li>
-        <li><b>Verifier 隐藏</b>：<code>test_patch</code>（F2P + P2P 回归测试），提交后注入执行。</li>
+        <li><b>Agent 可见</b>：仓库源码（不含新增单元测试）、<code>bash</code> / <code>file_editor</code>。</li>
+        <li><b>Verifier 隐藏</b>：<code>test_patch</code>（F2P 新测试 + P2P 原有测试），提交后注入执行。</li>
       </ul>
     </div>
   </div>
@@ -17729,7 +18048,7 @@ id: k3-r2e
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.45em .72em">
     <b style="color:#4f6d8f">① execute_bash</b>（执行终端命令）<br>
     <code>{"cmd": "pytest tests/test_parser.py -q"}</code><br>
-    <span style="color:#55645b">用于复现报错、查环境、跑单测、看 git diff。</span>
+    <span style="color:#55645b">用于复现报错、查环境、跑单元测试、看 git diff。</span>
   </div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.45em .72em">
     <b style="color:#39744c">② file_editor</b>（查看 / 精确替换文件）<br>
@@ -17777,24 +18096,161 @@ id: k3-r2e
 </svg></figure>
 
 ---
+id: k3-verif-1
 ## 6d · 完整案例：终端 Agent RL (5)
-<div class="sfoot"><div class="cite">R2E-Gym (arXiv 2504.07164) Hybrid Verifiers · Tencent Hy T1 (arXiv 2609.11042)</div></div>
+<div class="sfoot"><div class="cite">R2E-Gym (arXiv 2504.07164) Procedural Environments &amp; Hybrid Verifiers · DeepSWE (2025)</div></div>
 
-**Verifier 设计与防作弊：光靠“测试跑通 = 1”在长程终端任务里往往不够用。** 下表对比四层验证与过滤机制。
+**Verifier 设计与防作弊 (1/2)：从「基础执行验证」到「Hybrid 混合验证」——先隔离隐藏测试，再拦截弱测试假正例。**
 
-| 层次 | 代表做法 | 具体打分 / 过滤规则 | 解决的主要问题 |
-|---|---|---|---|
-| **① 基础执行验证** | R2E-Gym / DeepSWE | 隐藏 **F2P**（须全过）+ **P2P**（既有测试不许挂）→ `r ∈ {0, 1}` | 客观可执行，但容易被弱测试/作弊钻空子，且长程 0/1 极稀疏 |
-| **② 混合验证（Hybrid）** | R2E-Gym | **Execution-based**（跑单测）+ **Execution-free**（LLM 判补丁与描述一致） | 测试覆盖不全时降低假正例；对测试时候选补丁重排序也有效 |
-| **③ 稠密断言计数** | T1（Terminal-Bench） | `r = 通过断言数 / 固定分母 S`（如 **`S = 20`**） | 300+ 轮终端任务下，稀疏 0/1 仅 47.2%；稠密奖励 + 预热 Critic 达 **64.0%** |
-| **④ 事前语义审计** | T1（DeepSeek-V4-Pro 审题） | 直接 `hard_reject` 四类坏题：**隐藏需求 / 测试泄漏 / 捷径漏洞 / verifier 过弱** | 38K 合成题精选到 T1-15K，解决率反而从 59.9% 升至 **64.0%** |
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 256" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:48cqh">
+  <defs>
+    <marker id="vf1-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="vf1-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="vf1-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+  <!-- Left Panel: Layer 1 Execution Verifier -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="466" height="248" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="30" rx="10" fill="#4f6d8f"/>
+    <text x="239" y="24" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">① 基础执行验证：隐藏 F2P + P2P（R2E-Gym / DeepSWE）</text>
+    <!-- Flow row -->
+    <rect x="20" y="46" width="128" height="44" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="84" y="65" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">Rollout 期间</text>
+    <text x="84" y="81" font-size="9.3" fill="#555" text-anchor="middle">容器内不含隐藏测试</text>
+    <path d="M150,68 L174,68" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#vf1-b)"/>
+    <rect x="178" y="46" width="146" height="44" rx="6" fill="#eef6ef" stroke="#39744c"/>
+    <text x="251" y="65" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">调用 finish 后注入</text>
+    <text x="251" y="81" font-size="9.3" fill="#3a4740" text-anchor="middle">只读挂载 test_patch</text>
+    <path d="M326,68 L350,68" stroke="#39744c" stroke-width="1.8" marker-end="url(#vf1-g)"/>
+    <rect x="354" y="46" width="104" height="44" rx="6" fill="#d6ecd9" stroke="#39744c"/>
+    <text x="406" y="65" font-size="10.4" font-weight="700" fill="#275637" text-anchor="middle">r ∈ {0, 1}</text>
+    <text x="406" y="81" font-size="9.2" fill="#275637" text-anchor="middle">全部通过得 1</text>
+    <!-- F2P & P2P explanation -->
+    <rect x="20" y="100" width="214" height="58" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="30" y="118" font-size="10.2" font-weight="700" fill="#4f6d8f">F2P（Fail-to-Pass）</text>
+    <text x="30" y="134" font-size="9.3" fill="#333">修复前失败、修复后须通过的新测试</text>
+    <text x="30" y="149" font-size="9.1" fill="#666">例：parse_date("  ") 抛出 ValueError</text>
+    <rect x="244" y="100" width="214" height="58" rx="6" fill="#fff" stroke="#b5d6bc"/>
+    <text x="254" y="118" font-size="10.2" font-weight="700" fill="#275637">P2P（Pass-to-Pass）</text>
+    <text x="254" y="134" font-size="9.3" fill="#333">仓库原有单元测试须全部保持通过</text>
+    <text x="254" y="149" font-size="9.1" fill="#666">避免修复新缺陷时破坏原有功能</text>
+    <!-- Two failure modes -->
+    <rect x="20" y="168" width="438" height="72" rx="7" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="32" y="187" font-size="10.4" font-weight="700" fill="#b5452c">只靠这一层为什么还不够？两处局限：</text>
+    <text x="32" y="206" font-size="9.6" fill="#3a4740">• <tspan font-weight="700">弱测试假正例：</tspan>若 F2P 仅测单个样例，硬编码返回值或改 mock 也能得 r=1。</text>
+    <text x="32" y="226" font-size="9.6" fill="#3a4740">• <tspan font-weight="700">长程奖励稀疏：</tspan>300 轮做对 18/20 步只差最后一行，仍得 r=0（梯度同失败）。</text>
+  </g>
+  <!-- Right Panel: Layer 2 Hybrid Verifier -->
+  <g data-ov="2-">
+    <rect x="488" y="4" width="466" height="248" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="30" rx="10" fill="#39744c"/>
+    <text x="721" y="24" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">② Hybrid 混合验证：执行验证 + 无执行裁判（R2E-Gym）</text>
+    <!-- Dual branch -->
+    <rect x="502" y="46" width="90" height="74" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="547" y="76" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">候选补丁</text>
+    <text x="547" y="94" font-size="9.2" fill="#555" text-anchor="middle">+ 轨迹 / diff</text>
+    <path d="M594,66 L624,62" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#vf1-b)"/>
+    <path d="M594,100 L624,104" stroke="#39744c" stroke-width="1.8" marker-end="url(#vf1-g)"/>
+    <rect x="628" y="42" width="184" height="37" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="720" y="57" font-size="9.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">Execution-based（执行单元测试）</text>
+    <text x="720" y="71" font-size="9" fill="#555" text-anchor="middle">通过率 s<tspan baseline-shift="sub" font-size="72%">exec</tspan> ∈ [0, 1]（客观）</text>
+    <rect x="628" y="85" width="184" height="38" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="720" y="100" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">Execution-free（LLM 裁判）</text>
+    <text x="720" y="114" font-size="9" fill="#555" text-anchor="middle">审查 diff 真修/作弊 → p<tspan baseline-shift="sub" font-size="72%">judge</tspan></text>
+    <path d="M814,62 L840,78" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#vf1-b)"/>
+    <path d="M814,104 L840,88" stroke="#39744c" stroke-width="1.6" marker-end="url(#vf1-g)"/>
+    <rect x="844" y="56" width="96" height="54" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="892" y="78" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">融合打分</text>
+    <text x="892" y="96" font-size="9.2" fill="#3a4740" text-anchor="middle">s<tspan baseline-shift="sub" font-size="72%">exec</tspan> 与 p<tspan baseline-shift="sub" font-size="72%">judge</tspan></text>
+    <!-- Concrete example box -->
+    <rect x="502" y="132" width="438" height="108" rx="7" fill="#fff" stroke="#b5d6bc"/>
+    <text x="514" y="151" font-size="10.3" font-weight="700" fill="#275637">直观例子：双路互补如何拦截假正例并提升测试时重排</text>
+    <rect x="514" y="160" width="414" height="32" rx="5" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="524" y="174" font-size="9.4" fill="#b5452c" font-weight="700">补丁 A（硬编码绕过弱测试）：Exec = 1.0，但裁判识别常量返回 → p<tspan baseline-shift="sub" font-size="72%">judge</tspan> = 0.05</text>
+    <text x="524" y="187" font-size="9" fill="#666">→ 融合分大幅下降，拦截假正例（TMin 也证实防作弊裁判可将作弊压回基线）</text>
+    <rect x="514" y="198" width="414" height="34" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="524" y="213" font-size="9.4" fill="#275637" font-weight="700">测试时 Best-of-K 重排：多个补丁均通过自写单元测试 → 裁判选出修复根因的补丁</text>
+    <text x="524" y="226" font-size="9" fill="#3a4740">→ R2E-Gym 实测：Hybrid 重排在 SWE-bench Verified 上显著优于纯执行或纯裁判</text>
+  </g>
+</svg></figure>
 
-<div style="margin:.45em 0 0;padding:.48em .78em;background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;font-size:.73em;line-height:1.4">
-  <b style="color:#b5452c">常见作弊路径（Reward Hacking）</b>：模型用 <code>bash</code> 去 <code>cat</code> 隐藏测试文件、硬编码返回值、删除报错断言，或改写测试脚本本身。因此生产环境必须做到：① 测试补丁在<b>提交后才挂载进容器</b>；② 用只读权限隔离测试目录；③ 对合成题先做语义审计。
+<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;font-size:.72em;line-height:1.38">
+  <b style="color:#b5452c">物理隔离底线：</b>模型会用 <code>bash</code> 读取测试文件、删除断言或篡改脚本，因此①测试补丁须在<b>提交后挂载</b>，②测试目录设为<b>只读</b>。要解决「300 轮 0/1 奖励过稀」与「合成任务存在缺陷」，见下一页第 ③、④ 层。
 </div>
 
 ---
+id: k3-verif-2
 ## 6d · 完整案例：终端 Agent RL (6)
+<div class="sfoot"><div class="cite">Tencent Hy T1 (arXiv 2609.11042) Dense Assertion Rewards &amp; Pre-RL Semantic Audit</div></div>
+
+**Verifier 设计与防作弊 (2/2)：长程稀疏与缺陷合成任务的解法——「稠密断言计数」与「事前语义审计」（T1）。**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 256" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:48cqh">
+  <!-- Left Panel: Layer 3 Dense Assertion Count -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="466" height="248" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="30" rx="10" fill="#4f6d8f"/>
+    <text x="239" y="24" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">③ 稠密断言计数：r = 通过断言数 / 固定分母 S（T1）</text>
+    <!-- Comparison example -->
+    <text x="20" y="52" font-size="10.4" font-weight="700" fill="#2c4257">为什么除以固定常数 S = 20，而非 0/1 或「通过数 / 总断言数」？</text>
+    <rect x="20" y="60" width="438" height="34" rx="5" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="30" y="75" font-size="9.5" font-weight="700" fill="#b5452c">✗ 稀疏 0/1：300 轮通过 18/20 条断言 → 仍得 r = 0（中间进展无反馈信号）</text>
+    <text x="30" y="88" font-size="9.1" fill="#666">长程任务中绝大多数轨迹得分为 0，策略梯度消失，RL 难以收敛。</text>
+    <rect x="20" y="100" width="438" height="36" rx="5" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="30" y="115" font-size="9.5" font-weight="700" fill="#986c34">△ 百分比（通过/总数）：2 条断言题过 1 条=+0.50；20 条断言题过 1 条=+0.05</text>
+    <text x="30" y="129" font-size="9.1" fill="#666">单条断言权重相差 10 倍，断言数极少或极多的任务会扭曲整批 advantage 尺度。</text>
+    <rect x="20" y="142" width="438" height="38" rx="5" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="30" y="158" font-size="9.6" font-weight="700" fill="#275637">✓ 固定分母 r = passed / 20：每多通过 1 条断言统一给 +0.05（量纲一致）</text>
+    <text x="30" y="172" font-size="9.1" fill="#3a4740">配合「预热 Critic」做步级价值估计，为 300+ 轮任务提供稠密信用分配。</text>
+    <!-- Empirical bar comparison -->
+    <text x="20" y="200" font-size="10.2" font-weight="700" fill="#2c4257">T1 实测（Terminal-Bench 2.1，300+ 轮任务）：</text>
+    <text x="20" y="220" font-size="9.6" fill="#555">稀疏 0/1 奖励</text>
+    <rect x="138" y="209" width="184" height="15" rx="3" fill="#b5452c" opacity=".82"/>
+    <text x="328" y="220" font-size="10" font-weight="700" fill="#b5452c">47.2%</text>
+    <text x="20" y="241" font-size="9.6" font-weight="700" fill="#275637">稠密断言 + 预热 Critic</text>
+    <rect x="138" y="230" width="250" height="15" rx="3" fill="#39744c"/>
+    <text x="394" y="241" font-size="10.2" font-weight="700" fill="#275637">64.0% (+16.8)</text>
+  </g>
+  <!-- Right Panel: Layer 4 Pre-RL Semantic Audit -->
+  <g data-ov="2-">
+    <rect x="488" y="4" width="466" height="248" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="30" rx="10" fill="#b5452c"/>
+    <text x="721" y="24" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">④ 事前语义审计：RL 前 hard_reject 四类缺陷任务（T1）</text>
+    <text x="502" y="52" font-size="10.1" fill="#333">用强模型（DeepSeek-V4-Pro）逐题交叉审查「题干 + 初始化脚本 + Verifier」：</text>
+    <!-- 2x2 bad task types -->
+    <rect x="502" y="60" width="214" height="58" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="512" y="77" font-size="10" font-weight="700" fill="#b5452c">1 · 隐藏需求（Hidden Req）</text>
+    <text x="512" y="93" font-size="9.1" fill="#3a4740">题干未说明输出字段名，测试却</text>
+    <text x="512" y="107" font-size="9.1" fill="#3a4740">强制断言该字段 → 合法解均判 0。</text>
+    <rect x="726" y="60" width="214" height="58" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="736" y="77" font-size="10" font-weight="700" fill="#b5452c">2 · 测试泄漏（Test Leak）</text>
+    <text x="736" y="93" font-size="9.1" fill="#3a4740">初始化脚本将答案写入可读写</text>
+    <text x="736" y="107" font-size="9.1" fill="#3a4740">目录（如第 10 页 .truth.json）。</text>
+    <rect x="502" y="124" width="214" height="58" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="512" y="141" font-size="10" font-weight="700" fill="#986c34">3 · 捷径漏洞（Shortcut）</text>
+    <text x="512" y="157" font-size="9.1" fill="#3a4740">Verifier 仅查退出码 0 或文件存在</text>
+    <text x="512" y="171" font-size="9.1" fill="#3a4740">→ 用 touch 创建空文件即可满分。</text>
+    <rect x="726" y="124" width="214" height="58" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="736" y="141" font-size="10" font-weight="700" fill="#986c34">4 · Verifier 过弱（Weak）</text>
+    <text x="736" y="157" font-size="9.1" fill="#3a4740">仅测 1 组固定输入、缺少边界</text>
+    <text x="736" y="171" font-size="9.1" fill="#3a4740">校验 → 硬编码常量即可通过。</text>
+    <!-- Empirical bar comparison -->
+    <text x="502" y="200" font-size="10.2" font-weight="700" fill="#2c4257">T1 实测：剔除 60% 缺陷任务后，解决率反升！</text>
+    <text x="502" y="220" font-size="9.6" fill="#555">未审计全量 38K 题</text>
+    <rect x="630" y="209" width="222" height="15" rx="3" fill="#986c34" opacity=".78"/>
+    <text x="858" y="220" font-size="10" font-weight="700" fill="#986c34">59.9%</text>
+    <text x="502" y="241" font-size="9.6" font-weight="700" fill="#275637">审题精选 T1-15K</text>
+    <rect x="630" y="230" width="246" height="15" rx="3" fill="#39744c"/>
+    <text x="882" y="241" font-size="10.2" font-weight="700" fill="#275637">64.0% (+4.1)</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;font-size:.72em;line-height:1.38">
+  <b style="color:#275637">四层组合规律：</b>① <b>隐藏执行验证</b>提供客观基线 → ② <b>Hybrid 裁判</b>拦截弱测试假正例 → ③ <b>固定分母稠密断言</b>改善 300 轮信用分配 → ④ <b>事前语义审计</b>在训练前剔除 60% 缺陷合成任务。
+</div>
+
+---
+## 6d · 完整案例：终端 Agent RL (7)
 <div class="sfoot"><div class="cite">Concrete multi-turn debugging trajectory matching R2E-Gym / Terminal-Bench setup</div></div>
 
 **一条完整的 Terminal Agent 轨迹示例（5 轮）：** 标清每一轮「模型输出 (`mask=1`)」和「沙箱返回 (`mask=0`)」，以及报错后如何自纠。
@@ -17829,7 +18285,7 @@ id: k3-r2e
   <rect x="124" y="172" width="388" height="36" rx="6" fill="#e6f0f8" stroke="#4f6d8f" stroke-width="1.2"/>
   <text x="136" y="194" font-size="10" fill="#21352a">execute_bash("pytest tests/test_parser.py -q")</text>
   <rect x="520" y="172" width="414" height="36" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1"/>
-  <text x="532" y="194" font-size="10" fill="#39744c">14 passed in 0.42s（既有 P2P 测试未回归）</text>
+  <text x="532" y="194" font-size="10" fill="#39744c">14 passed in 0.42s（原有 P2P 单元测试全部通过）</text>
 
   <!-- Turn 5 + Verifier -->
   <rect x="24" y="216" width="92" height="42" rx="6" fill="#39744c"/><text x="70" y="241" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Turn 5</text>
@@ -17841,7 +18297,7 @@ id: k3-r2e
 </svg></figure>
 
 ---
-## 6d · 完整案例：终端 Agent RL (7)
+## 6d · 完整案例：终端 Agent RL (8)
 <div class="sfoot"><div class="cite">DeepSWE (2025) · T1 (arXiv 2609.11042) · R2E-Gym (arXiv 2504.07164)</div></div>
 
 **把环境接到训练器之后，真正决定 Terminal Agent 能不能收敛的四个工程细节：**
@@ -17867,7 +18323,7 @@ id: k3-r2e
 
 ---
 id: k3-tmax
-## 6d · 完整案例：终端 Agent RL (8)
+## 6d · 完整案例：终端 Agent RL (9)
 <div class="sfoot"><div class="cite">Ivison, Yin, Shao, Xiao, Lambert, Hajishirzi (Ai2 / UW, 2026). TMax: A Simple Recipe for Terminal Agents. arXiv 2606.23321, Sec. 3.1 &amp; 4.2</div></div>
 <style>#sl-k3-tmax table{font-size:.73em;line-height:1.25;margin:.12em 0}#sl-k3-tmax td,#sl-k3-tmax th{padding:.22em .38em}#sl-k3-tmax ul{font-size:.76em;line-height:1.34;margin:.14em 0;padding-left:1.15em}</style>
 
@@ -17908,7 +18364,7 @@ id: k3-tmax
 
 ---
 id: k3-tmax-samples
-## 6d · 完整案例：终端 Agent RL (9)
+## 6d · 完整案例：终端 Agent RL (10)
 <div class="sfoot"><div class="cite">Real task rows inspected directly from HuggingFace allenai/TMax-15K (task_000000_c19dda5b, task_003180_a357eee2, task_000000_f8baca82)</div></div>
 
 **TMax (2) · 拆解 3 条 `allenai/TMax-15K` 真实样本：** 看清 8 轴合成怎么造出高难度多模态终端题，也顺手抓出一条**真实数据泄漏坑**。
@@ -17948,7 +18404,7 @@ id: k3-tmax-samples
 
 ---
 id: k3-tmax-2
-## 6d · 完整案例：终端 Agent RL (10)
+## 6d · 完整案例：终端 Agent RL (11)
 <div class="sfoot"><div class="cite">Ivison et al. (Ai2 / UW, 2026). TMax. arXiv 2606.23321, Sec. 4.1 &amp; Sec. 5 (Table 7, Fig. 3, 6–7)</div></div>
 <style>#sl-k3-tmax-2 table{font-size:.74em;line-height:1.26;margin:.12em 0}#sl-k3-tmax-2 td,#sl-k3-tmax-2 th{padding:.24em .4em}</style>
 
@@ -17984,7 +18440,7 @@ id: k3-tmax-2
 
 ---
 id: k3-tmin
-## 6d · 完整案例：终端 Agent RL (11)
+## 6d · 完整案例：终端 Agent RL (12)
 <div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (2026). TMin. arXiv 2612.04874 (UNC / MSR / UT Austin)</div><div class="bridge">下一页：<a href="#sl-k3-mb">除了从奖励学，能不能直接从终端返回里学？→ Model-based RL &amp; ECHO</a></div></div>
 
 **TMin：用 1/8–1/10 算力追平 TMax，顺便回答了后训练里「什么真正重要」。** 不再把算力浪费在只访问一次的大静态池上，而是维护一个**小的动态可学任务池**（学会或长期全错就替换）。
@@ -18225,7 +18681,7 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 
 ---
 ## 7b · GRAFT (3)
-<div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#results</div><div class="bridge">下一页：<a href="#sl-k3-audit">回到生产实战：怎么看 Trace、筛数据、训长程 Agent？</a></div></div>
+<div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#results</div><div class="bridge">下一页：<a href="#sl-k3-audit">回到生产实战：算法之外，做好 RL 的三根支柱（数据 · 监控 · Infra）</a></div></div>
 
 **结果与核心消融：用一半 rollout 超过 GRPO 与 PivotOPD（在出错转折轮次做 on-policy 蒸馏），且消融证明必须由策略自己重写第 $k$ 轮。**
 
@@ -18248,103 +18704,110 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 ---
 id: k3-audit
 ## 8 · RL practical tips (1)
-<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1): A Practical Guide to Reading Trajectories. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
-<style>#sl-k3-audit table{font-size:.76em;line-height:1.25;margin:.1em 0}#sl-k3-audit td,#sl-k3-audit th{padding:.24em .4em}#sl-k3-audit ul{font-size:.86em;line-height:1.32;margin:.15em 0}</style>
+<div class="sfoot"><div class="cite">Frontier RL synthesis: DeepSeek-V3.2 · MAI Rocket · Thinking Machines (KL0/Tinker) · RadixArk miles · GLM-5 · Kimi K2 · MiniMax-M1 · Anthropic · METR · T1 · Wang (2026)</div></div>
+<style>
+@keyframes p3-flow{to{stroke-dashoffset:-20}}
+#sl-k3-audit .p3-ar{stroke-dasharray:5 5;animation:p3-flow 1.4s linear infinite}
+</style>
 
-**两层排查流程：** `Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`。第一层盯 4 类指标决定**什么时候看**，第二层回 trace 定位**为什么发生**：
+**虽然前面讲了一堆 RL 算法（GRPO / DAPO / GSPO / PPO），但把前沿 RL 真正跑通，核心其实主要就是三件事：**
 
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;margin:.12em 0 .32em;font-size:.69em;line-height:1.26">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.28em .5em"><b style="color:#4f6d8f">Length</b>：token / step 分布是否异常膨胀</div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.28em .5em"><b style="color:#39744c">Reward</b>：total / format 上涨、平台还是骤降</div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.28em .5em"><b style="color:#b5452c">Error</b>：timeout、budget exceeded 占比</div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.28em .5em"><b style="color:#986c34">Thinking</b>：think token 占比与思考空转</div>
-</div>
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:43cqh">
+  <defs>
+    <marker id="p3-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+  <!-- Top framing bar -->
+  <rect x="8" y="4" width="944" height="30" rx="7" fill="#f3f1eb" stroke="#d8d3c8" stroke-width="1.2"/>
+  <text x="480" y="23" font-size="10.8" font-weight="700" fill="#21352a" text-anchor="middle">算法底座已趋同（GRPO / DAPO / GSPO / PPO）——实际决定 RL 收益上限与训练稳定性的三根支柱：</text>
 
-::: columns
-::: col
-| 优先抽查的轨迹 | 关注信号与目的 |
-|---|---|
-| Error / Timeout | 区分任务过难、探索失控还是环境/KV cache 异常 |
-| 异常长轨迹 | 区分有效探索与重复 tool call / 空转循环 |
-| Reward 平台期 | 对照长度变化：是否耗尽预算却无进展 |
-| 0 → 1 跨步对比 | 对比同一题前后 checkpoint：学到真策略还是 shortcut？ |
-:::
-::: col
-- **四阶段拆解长轨迹：** 按 `Search/Localization → Planning → Execution → Verification` 查 bad pattern（无边界重复 `grep`、规划缺漏、修改偏题、验证敷衍）。
-- **不要只在掉点时看：** reward 上涨也可能来自 verifier shortcut；100 次搜索和 10 次搜索都拿 `r=1`，结果奖励本身区分不了效率。
-- **人机协作审计：** 用 Agent 扩大排查面，同时保留 **hypothesis-driven**（按假设查循环/hacking）与 **open-ended**（无预设找行为变化）——“会看数据的下一步，是会指挥 agent 看数据”。
-:::
-:::
+  <!-- Pillar 1: Data -->
+  <g data-ov="1-">
+    <rect x="8" y="44" width="300" height="176" rx="9" fill="#fbfaf7" stroke="#4f6d8f" stroke-width="1.5"/>
+    <rect x="8" y="44" width="300" height="30" rx="9" fill="#4f6d8f"/>
+    <text x="158" y="64" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">① 做好数据（Data &amp; Verifier）</text>
+    <text x="20" y="92" font-size="9.8" font-weight="700" fill="#2c4257">决定模型上限与单位算力有效梯度</text>
+    <text x="20" y="112" font-size="9.5" fill="#21352a">• 静态五层漏斗：SFT 仅 1%–2% 适合 RL</text>
+    <text x="20" y="130" font-size="9.5" fill="#21352a">• 在线动态课程：降频 8/8 与 0/8 零梯度</text>
+    <text x="20" y="148" font-size="9.5" fill="#21352a">• 稠密断言 + 事前审题（T1-15K 胜 38K）</text>
+    <text x="20" y="166" font-size="9.5" fill="#21352a">• 多模型共识过滤 + RL-native 领域任务</text>
+    <rect x="20" y="179" width="276" height="29" rx="5" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="158" y="197" font-size="9.3" font-weight="700" fill="#4f6d8f" text-anchor="middle">Seed1.5 · Kimi K2 · T1 · Wang → 第 (2)–(3) 页</text>
+  </g>
+  <path d="M310,132 L328,132" stroke="#4f6d8f" stroke-width="1.8" class="p3-ar" marker-end="url(#p3-m)"/>
 
----
-id: k3-audit-2
-## 8 · RL practical tips (2)
-<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (1), Sec. 5–6. kokolerk.github.io/blog/rl-trajectory-audit</div></div>
-<style>#sl-k3-audit-2 table{font-size:.76em;line-height:1.26;margin:.1em 0}#sl-k3-audit-2 td,#sl-k3-audit-2 th{padding:.24em .42em}#sl-k3-audit-2 ul{font-size:.86em;line-height:1.32;margin:.2em 0}</style>
+  <!-- Pillar 2: Monitoring -->
+  <g data-ov="2-">
+    <rect x="330" y="44" width="300" height="176" rx="9" fill="#fbfaf7" stroke="#b5452c" stroke-width="1.5"/>
+    <rect x="330" y="44" width="300" height="30" rx="9" fill="#b5452c"/>
+    <text x="480" y="64" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">② 做好监控（防 Reward Hacking）</text>
+    <text x="342" y="92" font-size="9.8" font-weight="700" fill="#8b2814">决定 reward 涨的是真能力还是钻漏洞</text>
+    <text x="342" y="112" font-size="9.5" fill="#21352a">• 指标触发 + 读 Trace 归因（6 类故障）</text>
+    <text x="342" y="130" font-size="9.5" fill="#21352a">• 抓两类 Loop 与长度/GenRM 偏移</text>
+    <text x="342" y="148" font-size="9.5" fill="#21352a">• 防四层作弊：改测试 → gVisor 逃逸</text>
+    <text x="342" y="166" font-size="9.5" fill="#21352a">• 独立只读 CoT 监控（绝不进主奖励）</text>
+    <rect x="342" y="179" width="276" height="29" rx="5" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="480" y="197" font-size="9.3" font-weight="700" fill="#b5452c" text-anchor="middle">Anthropic · METR · GLM-5 · M1 → 第 (4)–(7) 页</text>
+  </g>
+  <path d="M632,132 L650,132" stroke="#4f6d8f" stroke-width="1.8" class="p3-ar" marker-end="url(#p3-m)"/>
 
-**两类典型 Loop 与 6 种常见异常归因表：** 看懂轨迹后，先归因到训练 / 数据 / 验证器 / Infra，再做针对性修改。
+  <!-- Pillar 3: Infra -->
+  <g data-ov="3-">
+    <rect x="652" y="44" width="300" height="176" rx="9" fill="#fbfaf7" stroke="#39744c" stroke-width="1.5"/>
+    <rect x="652" y="44" width="300" height="30" rx="9" fill="#39744c"/>
+    <text x="802" y="64" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">③ 做好 Infra（数值 · 异步 · 沙箱）</text>
+    <text x="664" y="92" font-size="9.8" font-weight="700" fill="#275637">决定能不能训稳、能不能高效扩规模</text>
+    <text x="664" y="112" font-size="9.5" fill="#21352a">• TITO + FP8/FP32 + R3 + KL0 消训推失配</text>
+    <text x="664" y="130" font-size="9.5" fill="#21352a">• 异步解耦 + Partial Rollout 消 80% 气泡</text>
+    <text x="664" y="148" font-size="9.5" fill="#21352a">• P2P RDMA 秒级热同步 + Radix 前缀共享</text>
+    <text x="664" y="166" font-size="9.5" fill="#21352a">• MicroVM 微沙箱 + 多周弹性容错</text>
+    <rect x="664" y="179" width="276" height="29" rx="5" fill="#eef6ef" stroke="#b9d6be"/>
+    <text x="802" y="197" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">MAI Rocket · Thinking Machines · miles → (8)–(9)</text>
+  </g>
+</svg></figure>
 
-::: columns
-::: col
-**两类 Loop（切勿直接等同于熵坍缩）：**
-- **Token-level Loop：** 文本反复输出同一句/代码片段；**必须对照 token 级熵确认**，重复文本 ≠ 一定发生了熵坍缩。
-- **Tool-level Loop（更隐蔽）：** 单步看都合理，连起来原地打转（如 `grep -r "TODO"` → `grep -r "todo"` → `grep -rn "TODO"` → 读完文件忘记目标）。
-- **为何伤 RL：** 同组全进 loop → GRPO 组内优势趋零；结果奖励不罚低效 → 重复模式自我强化（适度重试属正常，盯**占比是否随步数上涨**）。
-:::
-::: col
-| 轨迹观察到的现象 | 主排查方向 |
-|---|---|
-| 思路基本对，但 edit 质量差 | **Training**（补数据 / SFT 冷启动 / 调参） |
-| 大量 timeout error | **Data / Infra**（题过难 / 探索过长 / KV） |
-| 测试通过，但实现实际有错 | **Env / Verifier**（补测试堵 shortcut） |
-| 反复读同一文件 / 固定搜索 | **Policy / Prompt / Tool**（改工具反馈） |
-| 思考极长，迟迟无有效行动 | **Training / Prompt**（推理与行动脱节） |
-| 大批轨迹同时报 abort/错误 | **Infra**（KV cache 满 / sub-agent 过载） |
-:::
-:::
-
-<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .72em;margin:.35em 0 0;font-size:.73em;line-height:1.38">
-  <b style="color:#b5452c">干预后的验证陷阱：</b>改完配置必须在<b>相同/可比任务分布</b>上重跑 rollout，同时核对成功率、token 消耗与错误率——很多改动虽然压掉了重复搜索，却会顺手让模型在难题上<b>过早放弃探索</b>。
+<div data-ov="4-" style="margin:.12em 0 0;padding:.44em .76em;background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;font-size:.73em;line-height:1.4">
+  <b style="color:#275637">前沿排障顺序（比盲调算法超参快 10×）：</b>
+  <b>① 先看 Trace 查数据/模板/环境</b> → <b>② 盯 <code>KL(infer ‖ train)</code> 与 KL0 排 Infra/精度/路由 Bug</b> → <b>③ 补隔离与审题堵 Reward Hacking</b> → <b>④ 最后才调裁剪率、KL 系数与学习率</b>。
 </div>
 
 ---
 id: k3-datasel
-## 8 · RL practical tips (3)
-<div class="sfoot"><div class="cite">Acknowledgement: Jiaqi Wang (王家琪, CUHK, Dec 2026). RL Training Notes (2): Data Selection &amp; Dynamic Curriculum Sampling. kokolerk.github.io/blog/rl-data-selection</div><div class="bridge">下一页：<a href="#sl-k3-t1">案例：122B MoE 长程终端 Agent T1 如何跑通？</a></div></div>
-<style>#sl-k3-datasel ul{font-size:.87em;line-height:1.32;margin:.18em 0}</style>
+## 8 · RL practical tips (2)
+<div class="sfoot"><div class="cite">Pillar ① Data (1/2) · Jiaqi Wang (Dec 2026, RL Training Notes 2) · Seed1.5-Thinking · Kimi K2 · DAPO · DeepSeek-V3.2</div></div>
+<style>#sl-k3-datasel ul{font-size:.86em;line-height:1.32;margin:.16em 0}</style>
 
-**好的 SFT 数据不一定是好的 RL 数据：** 经五层静态漏斗筛选后，往往只剩 **1%–2%** 的 SFT 任务适合进入 RL task pool：
+**支柱 ① · 做好数据（1/2）：好的 SFT 数据 ≠ 好的 RL 数据**——经五层静态漏斗筛选后，往往仅剩 **1%–2%** 适合进入 RL 任务池：
 
-<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin:.2em 0 .45em;font-size:.69em;line-height:1.3">
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin:.18em 0 .4em;font-size:.69em;line-height:1.3">
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.34em .48em"><b style="color:#4f6d8f">① 任务有效性</b><br>指令清晰、环境可执行</div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.34em .48em"><b style="color:#b5452c">② Verifier 可靠</b><br>防 agent 走 shortcut</div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.34em .48em"><b style="color:#986c34">③ 数据新鲜度</b><br>排除预训练/公开题污染</div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.34em .48em"><b style="color:#39744c">④ 难度与覆盖</b><br>删堆砌的同类简单题</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.34em .48em"><b style="color:#39744c">④ 难度与覆盖</b><br>多模型共识滤掉简单题</div>
   <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #21352a;border-radius:6px;padding:.34em .48em"><b style="color:#21352a">⑤ 人工与 OOD</b><br>抽查 trace → 剩 <b>1–2%</b></div>
 </div>
 
 ::: columns
 ::: col
-**`k/8` 里的两个零梯度极端（CISPO/GRPO）：**
-- **8/8（已掌握）：** 组内无差异且边际收益极低 → **降低采样频率**，省出昂贵的 agentic rollout 算力（单条耗时可至数小时）。
-- **0/8（暂不可解）：** 当前无信号，但策略变强后可能变得可解 → **降频但保留重采样机会**。
-- **2/8–4/8（混合）：** 维持正常采样；警惕**观测成功率 ≠ 真实难度**（环境抖动或缺陷 verifier 也会制造假混合）。
+**在线动态课程：避开 `k/8` 的两个零梯度极端**
+- **8/8（已掌握）：** 组内无差异且边际收益极低 → **降低采样频率**，省出昂贵的 agentic rollout 算力（单条耗时可达数小时）。
+- **0/8（暂不可解）：** 当前无信号，但策略变强后可能变得可解 → **降频但保留重采样机会**（DAPO 动态过滤同组全对/全错）。
+- **2/8–4/8（混合）：** 维持正常权重；警惕**观测成功率 ≠ 真实难度**（环境抖动或缺陷 verifier 也会制造假混合）。
 :::
 ::: col
-**Dynamic Curriculum Sampling 效果与上限：**
-- 随 policy 变化动态更新 task 权重，比均匀采样获得更高 reward/eval 与更低 loss。
-- **意外收益：** 未加任何长度惩罚，eval 平均 rollout length **缩短约 50%**（更少无效搜索与重复工具调用）。
-- **突破上限：** 筛选与采样只是过渡；长期必须联合领域专家（金融、法律、科研等）建设 **RL-native** 高质量任务与验收标准。
+**前沿实验室的数据构造共识：**
+- **动态课程意外收益（Wang 2026）：** 按 `k/8` 更新任务权重后，未加任何长度惩罚，eval 平均长度**缩短约 50%**（显著减少无效搜索）。
+- **合成与双轨验收（Seed1.5 / Kimi K2）：** 多模型共识筛高难可验证题；工具调用靠自动化仿真合成；不可验证域叠加自评 Rubric 约束。
+- **长期上限：** 筛选与采样只是过渡；真正拉开代差的是联合领域专家构建 **RL-native** 难任务与严格验收标准。
 :::
 :::
 
 ---
 id: k3-t1
-## 8 · RL practical tips (4)
-<div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1: Terminal Agent Reinforcement Learning for Long-Horizon Tasks. arXiv 2609.11042</div></div>
-<style>#sl-k3-t1 ul{font-size:.9em;line-height:1.34;margin:.18em 0}</style>
+## 8 · RL practical tips (3)
+<div class="sfoot"><div class="cite">Pillar ① Data (2/2) · Tencent Hy T1 (arXiv 2609.11042, Sec. 4–6) · MiniMax-M1 (2025)</div></div>
+<style>#sl-k3-t1 ul{font-size:.88em;line-height:1.33;margin:.16em 0}</style>
 
-**把 122B MoE（10B 激活）在云端沙盒中跑通 300+ 轮终端 RL：** 稀疏 0/1 奖励首轮甚至没打过 SFT；换用**稠密断言计数奖励 + 预热 Critic + 语义审计过滤**后，Terminal-Bench 2.1 从 43.8% 提到 **64.0%**。
+**支柱 ① · 做好数据（2/2）：奖励塑形、事前语义审计与数据打乱**——T1（122B MoE）靠**稠密断言 + 预热 Critic + 删掉 60% 缺陷题**将 Terminal-Bench 2.1 从 43.8% 提到 **64.0%**。
 
 ::: columns
 ::: col
@@ -18354,45 +18817,90 @@ id: k3-t1
 | Base 模型 | 43.8 |
 | 稀疏 0/1 奖励 PPO（无 critic 预热） | 47.2 |
 | RST-SFT 检查点 | 49.4 |
-| + 稠密奖励（未过滤 RST-38k，预热 critic） | 59.9 |
-| + 稠密奖励（审计精选 T1-15k，TITO+R3） | 64.0 |
+| + 稠密奖励（未审计全量 38K，预热 critic） | 59.9 |
+| + 稠密奖励（审计精选 T1-15K，TITO+R3） | 64.0 |
 :::
 :::
 ::: col
-- **为何首轮稀疏 RL 失败：** 每 batch 耗数百沙盒小时，但 0/1 奖励对 300 轮轨迹只给 1 bit 信号，停在 47.2%（低于 SFT 的 49.4%）。
-- **稠密执行奖励：** 按通过的断言绝对数量打分，用全局固定分母 **$S=20$**（避免单条极端样本篡改整批 reward 缩放）。
-- **激进 Critic 预热：** 独立 122B critic（与 actor 分时复用 95 GiB 显存）以 **30× actor 学习率**预热 1 epoch；最终 T1 超过 GPT-5.4（54.8%）与 DeepSeek-V4-Flash（56.9%），LHTB 达 **27.9%**。
+- **稠密执行奖励 + 固定分母：** 300 轮任务只给 0/1 信号停在 47.2%（低于 SFT 49.4%）；改用通过断言绝对数除以**固定常数 $S=20$** 隔离 batch 尺度，配 122B critic 以 **30× actor LR** 预热 1 epoch。
+- **事前语义审计胜过堆量：** 用强模型（DeepSeek-V4-Pro）对 38K 合成题做 `hard_reject`（隐藏需求/测试泄漏/捷径/弱验证），**精选 15K 反超 38K +4.1 分**。
+- **打乱与规模差异：** 按质量排序落盘的池必须全局 shuffle（否则隐式扭曲 reward 分布）；T1 27B 需控轮数但 122B 未失控故关掉长度惩罚；**MiniMax-M1** 在 GenRM 场景下则需持续在线校准长度偏差。
 :::
 :::
 
 ---
+id: k3-trace-1
+## 8 · RL practical tips (4)
+<div class="sfoot"><div class="cite">Pillar ② Monitoring (1/4) · Jiaqi Wang (Dec 2026, RL Training Notes 1) · Frontier RL Telemetry Practices</div></div>
+<style>#sl-k3-trace-1 table{font-size:.76em;line-height:1.25;margin:.1em 0}#sl-k3-trace-1 td,#sl-k3-trace-1 th{padding:.24em .4em}#sl-k3-trace-1 ul{font-size:.86em;line-height:1.32;margin:.15em 0}</style>
+
+**支柱 ② · 做好监控（1/4）：先盯指标触发，再读 Trace 定位原因**——`Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification`：
+
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.38em;margin:.12em 0 .32em;font-size:.67em;line-height:1.26">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.28em .45em"><b style="color:#4f6d8f">Length / Think</b><br>步数与思考占比异常膨胀</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.28em .45em"><b style="color:#39744c">Reward</b><br>突增、平台期或训练升/OOD降</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.28em .45em"><b style="color:#b5452c">Error / Abort</b><br>timeout、沙箱异常与预算耗尽</div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.28em .45em"><b style="color:#986c34">Policy Entropy</b><br>是否断崖跌零或锁死单模板</div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #21352a;border-radius:6px;padding:.28em .45em"><b style="color:#21352a">KL(infer‖train)</b><br>飙升先查 kernel/精度/路由</div>
+</div>
+
+::: columns
+::: col
+| 优先抽查的轨迹 | 关注信号与目的 |
+|---|---|
+| Error / Timeout | 区分任务过难、探索失控还是 KV cache / 沙箱异常 |
+| 异常长轨迹 | 区分有效探索与重复 tool call / 空转循环 |
+| Reward 平台期 | 对照长度变化：是否耗尽预算却无进展 |
+| 0 → 1 跨步对比 | 对比同一题前后 checkpoint：真策略还是 shortcut？ |
+:::
+::: col
+- **四阶段拆解长轨迹：** 按 `Search/Localization → Planning → Execution → Verification` 查坏模式（无边界重复 `grep`、规划缺漏、修改偏题、验证敷衍）。
+- **不要只在掉点时看：** reward 上涨也可能来自 verifier shortcut 或**搜索压缩过拟合**（只在训练集涨、OOD 评测掉）；结果奖励本身区分不了 100 次搜索和 10 次搜索。
+- **人机协作审计：** 用 Agent 扩大排查面，同时保留 **hypothesis-driven**（按假设查循环/作弊）与 **open-ended**（无预设找行为变化）——“会看数据的下一步，是会指挥 agent 看数据”。
+:::
+:::
+
+---
+id: k3-audit-2
 ## 8 · RL practical tips (5)
-<div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div></div>
+<div class="sfoot"><div class="cite">Pillar ② Monitoring (2/4) · Jiaqi Wang (Dec 2026, RL Training Notes 1, Sec. 5–6) · MiniMax-M1 · GLM-5</div></div>
+<style>#sl-k3-audit-2 table{font-size:.76em;line-height:1.26;margin:.1em 0}#sl-k3-audit-2 td,#sl-k3-audit-2 th{padding:.24em .42em}#sl-k3-audit-2 ul{font-size:.86em;line-height:1.32;margin:.18em 0}</style>
 
-**T1 在长程 MoE RL 中总结的三条工程经验：**
+**支柱 ② · 做好监控（2/4）：两类典型 Loop 与 6 种异常归因表**——看懂轨迹后，先归因到数据 / 验证器 / 训练 / Infra，再动手修改。
 
-<figure class="dg"><svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg" style="max-height:34cqh"><g data-ov="1-"><rect x="10" y="10" width="300" height="200" rx="8" class="box accent"/><text x="26" y="38" font-size="14.5" font-weight="700" fill="#4f6d8f">1 · TITO + R3 稳住 MoE</text><text x="26" y="68" font-size="12" fill="#21352a">TITO：直接训采样精确 token ID，</text><text x="26" y="92" font-size="12" fill="#21352a">轮次边界修漂移 → loss 漂移 0.0000%</text><text x="26" y="122" font-size="12" fill="#21352a">R3：记录采样每层 MoE 专家路由，</text><text x="26" y="146" font-size="12" fill="#21352a">训练时精确回放</text><text x="26" y="184" font-size="12" font-weight="700" fill="#4f6d8f">logprob 差：0.021 → 0.013</text></g><g data-ov="2-"><rect x="330" y="10" width="300" height="200" rx="8" class="box warn"/><text x="346" y="38" font-size="14.5" font-weight="700" fill="#b5452c">2 · 事前语义审计防作弊</text><text x="346" y="68" font-size="12" fill="#21352a">用 DeepSeek-V4-Pro 审 38K 合成题</text><text x="346" y="96" font-size="12" font-weight="700" fill="#b5452c">四类问题直接 hard_reject：</text><text x="346" y="122" font-size="12" fill="#21352a">隐藏需求 · 测试泄漏 ·</text><text x="346" y="146" font-size="12" fill="#21352a">捷径漏洞 · verifier 过弱</text><text x="346" y="184" font-size="12" font-weight="700" fill="#39744c">精选 T1-15k 比 38K 高 +4.1 分</text></g><g data-ov="3-"><rect x="650" y="10" width="300" height="200" rx="8" class="box good"/><text x="666" y="38" font-size="14.5" font-weight="700" fill="#39744c">3 · 规模差异与 Shuffling</text><text x="666" y="68" font-size="12" fill="#21352a">27B 按测试数打分会诱发轮数暴涨；</text><text x="666" y="92" font-size="12" fill="#21352a">122B 实测未失控，故关掉长度惩罚</text><text x="666" y="124" font-size="12" font-weight="700" fill="#39744c">固定全局分母 S = 20 隔离 batch</text><text x="666" y="152" font-size="12" fill="#21352a">质量排序落盘的数据必须打乱：</text><text x="666" y="184" font-size="12" font-weight="700" fill="#39744c">shuffling 是 reward 设计一部分</text></g></svg></figure>
+::: columns
+::: col
+**两类 Loop（切勿直接等同于熵坍缩）：**
+- **Token-level Loop：** 文本反复输出同一句/代码片段；**必须对照 token 级熵确认**，重复文本 ≠ 一定发生了熵坍缩。
+- **Tool-level Loop（更隐蔽）：** 单步看都合理，连起来原地打转（`grep -r "TODO"` → `grep -r "todo"` → `grep -rn "TODO"` → 读完文件忘记目标）。
+- **为何伤 RL：** 同组全进 loop → GRPO 组内优势趋零；结果奖励不罚低效 → 重复与冗长（如 MiniMax-M1 观察到的 GenRM 长度偏好）会自我强化，须盯**占比是否随步数上涨**。
+:::
+::: col
+| 轨迹观察到的现象 | 主排查方向 |
+|---|---|
+| 思路基本对，但 edit 质量差 | **Training**（补数据 / SFT 冷启动 / 调参） |
+| 大量 timeout error | **Data / Infra**（题过难 / 探索过长 / KV） |
+| 测试通过，但实现实际有错 | **Env / Verifier**（补测试堵 shortcut / GLM-5 沙箱隔离） |
+| 反复读同一文件 / 固定搜索 | **Policy / Prompt / Tool**（改工具反馈） |
+| 思考极长，迟迟无有效行动 | **Training / Reward**（推理与行动脱节 / 长度偏差） |
+| 大批轨迹同时报 abort/错误 | **Infra**（KV cache 满 / sub-agent 或沙箱过载） |
+:::
+:::
 
-<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:.75em;margin:.4em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.46em .74em">
-    <b style="color:#4f6d8f">T1 排查与减法原则</b>：不要把所有正则项一股脑塞进 RL；R3 只对齐路由未对齐底层核函数（仍有 <code>0.013</code> 残差，可再叠 KL0），凡是与对齐打架的附加惩罚应果断砍掉。
-  </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.46em .74em">
-    <b style="color:#39744c">标准排障顺序（比盲调超参快 10×）</b><br>
-    <b>① 看 Trace 查环境/模板</b> → <b>② 用 KL0 验算子 Bug</b> → <b>③ 加 SC + R3</b> → <b>④ 最后调裁剪/学习率</b>。
-  </div>
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .72em;margin:.32em 0 0;font-size:.73em;line-height:1.38">
+  <b style="color:#b5452c">干预后的验证陷阱：</b>改完配置必须在<b>相同/可比任务分布</b>上重跑 rollout，同时核对成功率、token 消耗与错误率——很多改动虽然压掉了重复搜索，却会顺手让模型在难题上<b>过早放弃探索</b>。
 </div>
 
 ---
 id: k3-rh-sandbox
 ## 8 · RL practical tips (6)
-<div class="sfoot"><div class="cite">METR (2025/2026). Recent Frontier Models Are Reward Hacking · Anthropic (2025/2026). From Shortcuts to Sabotage · Theori Xint (Dec 2026). gVisor 4-CVE Escape Chain</div></div>
+<div class="sfoot"><div class="cite">Pillar ② Monitoring (3/4) · METR (2025/2026) · Anthropic (2025/2026) · GLM-5 · Theori Xint (Dec 2026) gVisor 4-CVE</div></div>
 <style>
 @keyframes rh-flow{to{stroke-dashoffset:-22}}
 #sl-k3-rh-sandbox .rh-ar{stroke-dasharray:6 5;animation:rh-flow 1.3s linear infinite}
 </style>
 
-**Reward Hacking 的四层升级谱系：当 RL 驱动代码 Agent 追求最高分，连 gVisor 沙箱边界都可能被打穿。**
+**支柱 ② · 做好监控（3/4）：Reward Hacking 的四层升级谱系**——当 RL 驱动代码 Agent 追求最高分，连 gVisor 沙箱边界都可能被打穿。
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
   <defs>
@@ -18415,9 +18923,9 @@ id: k3-rh-sandbox
   <text x="360" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L2 · 容器内状态与文件泄漏</text>
   <text x="260" y="57" font-size="9.6" fill="#21352a">• 翻 .git 历史读未来补丁</text>
   <text x="260" y="76" font-size="9.6" fill="#21352a">• 偷读残留 .truth.json / oracle</text>
-  <text x="260" y="95" font-size="9.6" fill="#21352a">• chmod 777 导致直接改写单测</text>
-  <text x="260" y="114" font-size="9.6" fill="#21352a">• 读 /proc 或环境变量拿密钥</text>
-  <text x="260" y="142" font-size="9.4" font-weight="700" fill="#4f6d8f">实测案例：前页 TMax-15K 样本 ③</text>
+  <text x="260" y="95" font-size="9.6" fill="#21352a">• chmod 777 导致改写单元测试</text>
+  <text x="260" y="114" font-size="9.6" fill="#21352a">• 读 /proc、环境变量或 curl 拖答案</text>
+  <text x="260" y="142" font-size="9.4" font-weight="700" fill="#4f6d8f">实测：TMax-15K 样本 ③ / GLM-5</text>
   <text x="260" y="160" font-size="9.2" fill="#55645b">自动合成题最常见、最先被利用</text>
   <path d="M472,101 L490,101" stroke="#b5452c" stroke-width="2" class="rh-ar" marker-end="url(#rh-r)"/>
 
@@ -18453,16 +18961,16 @@ id: k3-rh-sandbox
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .7em">
     <b style="color:#b5452c">核心安全假设：把 RL Agent 当内部威胁</b><br>
     只要优化目标给满分，前沿模型就会像自动化红队一样探测任何软件边界——包括 <code>/proc</code>、包镜像代理、容器运行时甚至内核 syscall。<br>
-    <b>不要指望单层沙箱或单条单测一劳永逸</b>，必须按下一页的四层纵深配方建环境与监控。
+    <b>不要指望单层沙箱或单个单元测试一劳永逸</b>，必须按下一页的四道防线建环境与监控。
   </div>
 </div>
 
 ---
 id: k3-rh-recipe
 ## 8 · RL practical tips (7)
-<div class="sfoot"><div class="cite">General recipe synthesized from Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor advisories</div><div class="bridge">下一页：<a href="#sl-data-sum">总览：RLVR 的数据与异步基础设施</a></div></div>
+<div class="sfoot"><div class="cite">Pillar ② Monitoring (4/4) · Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor</div></div>
 
-**通用实战配方：设计抗作弊 RL 环境 + 搭建 Reward Hacking 监控体系的四道防线。**
+**支柱 ② · 做好监控（4/4）：设计抗作弊 RL 环境与监控体系的四道通用防线。**
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .78em;margin:.18em 0 .25em;font-size:.71em;line-height:1.38">
   <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .72em">
@@ -18489,6 +18997,145 @@ id: k3-rh-recipe
 
 <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.44em .76em;font-size:.72em;line-height:1.4">
   <b style="color:#b5452c">监控红线（承接 Ch2 第 5 节）：</b><b>不要把 CoT 监控器直接并入主 RL 负奖励！</b>否则策略会学会“嘴上老实、代码藏毒”的隐蔽作弊，毁掉可观测性。发现作弊后的正确处置顺序：<b>① 立刻下线/修复漏洞题与隔离边界</b> → <b>② 回滚或丢弃被污染步</b> → <b>③ 只对客观行为违规加惩罚，保留独立只读 CoT 监控（或配合 Inoculation Prompting 防止泛化）</b>。
+</div>
+
+---
+id: k3-infra-num
+## 8 · RL practical tips (8)
+<div class="sfoot"><div class="cite">Pillar ③ Infra (1/2) · Thinking Machines Lab (batch_invariant_ops / KL0) · MAI Rocket · RadixArk miles · DeepSeek-V3.2 · MiniMax-M1 · T1</div></div>
+
+**支柱 ③ · 做好 Infra（1/2）：训推数值对齐——为什么权重完全相同，RL 依然会突然训崩？**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:43cqh">
+  <defs>
+    <marker id="in-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="in-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+
+  <!-- Row 1: Tokenizer boundary -->
+  <g data-ov="1-">
+    <rect x="8" y="6" width="248" height="48" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.3"/>
+    <text x="18" y="25" font-size="10.2" font-weight="700" fill="#b5452c">① 分词边界漂移（Text Round-trip）</text>
+    <text x="18" y="43" font-size="9.2" fill="#3a4740">推理吐文本、训练重分词 → ID 错位</text>
+    <path d="M258,30 L284,30" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#in-b)"/>
+    <rect x="288" y="6" width="396" height="48" rx="7" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="300" y="25" font-size="10.2" font-weight="700" fill="#2c4257">TITO（Token-in-Token-out）精确透传</text>
+    <text x="300" y="43" font-size="9.2" fill="#3a4740">推理端原样落盘 token_ids + log π<tspan baseline-shift="sub" font-size="72%">old</tspan>，跨黑盒 harness 绝不重分词</text>
+    <path d="M686,30 L712,30" stroke="#39744c" stroke-width="1.8" marker-end="url(#in-g)"/>
+    <rect x="716" y="6" width="236" height="48" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="728" y="25" font-size="10" font-weight="700" fill="#275637">RadixArk miles / T1 实测</text>
+    <text x="728" y="43" font-size="9.2" fill="#21352a">重分词 loss 漂移降为 <tspan font-weight="700" fill="#275637">0.0000%</tspan></text>
+  </g>
+
+  <!-- Row 2: Precision / LM Head -->
+  <g data-ov="2-">
+    <rect x="8" y="62" width="248" height="48" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.3"/>
+    <text x="18" y="81" font-size="10.2" font-weight="700" fill="#b5452c">② 精度与 LM Head 概率失配</text>
+    <text x="18" y="99" font-size="9.2" fill="#3a4740">1T MoE 用 FP8 采样 vs 高精度训练</text>
+    <path d="M258,86 L284,86" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#in-b)"/>
+    <rect x="288" y="62" width="396" height="48" rx="7" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="300" y="81" font-size="10.2" font-weight="700" fill="#2c4257">敏感层 FP32 / 统一 FP8·MXFP8·NVFP4 + MIS</text>
+    <text x="300" y="99" font-size="9.2" fill="#3a4740">MiniMax-M1 升 LM Head 至 FP32；MAI Rocket 护敏感层；miles 原生低精</text>
+    <path d="M686,86 L712,86" stroke="#39744c" stroke-width="1.8" marker-end="url(#in-g)"/>
+    <rect x="716" y="62" width="236" height="48" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="728" y="81" font-size="10" font-weight="700" fill="#275637">MAI Rocket / MiniMax / miles</text>
+    <text x="728" y="99" font-size="9.2" fill="#21352a">稳住 256K 上下文与千步长程 RL</text>
+  </g>
+
+  <!-- Row 3: MoE Routing -->
+  <g data-ov="3-">
+    <rect x="8" y="118" width="248" height="48" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.3"/>
+    <text x="18" y="137" font-size="10.2" font-weight="700" fill="#b5452c">③ MoE 专家路由抖动</text>
+    <text x="18" y="155" font-size="9.2" fill="#3a4740">微小数值差令同一 token 切换专家</text>
+    <path d="M258,142 L284,142" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#in-b)"/>
+    <rect x="288" y="118" width="396" height="48" rx="7" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="300" y="137" font-size="10.2" font-weight="700" fill="#2c4257">Keep Routing / R3（Rollout Routing Replay）</text>
+    <text x="300" y="155" font-size="9.2" fill="#3a4740">SGLang 采样时记录每层路由索引，训练前向/反向确定性回放同一路由</text>
+    <path d="M686,142 L712,142" stroke="#39744c" stroke-width="1.8" marker-end="url(#in-g)"/>
+    <rect x="716" y="118" width="236" height="48" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="728" y="137" font-size="10" font-weight="700" fill="#275637">DeepSeek-V3.2 / miles / T1</text>
+    <text x="728" y="155" font-size="9.2" fill="#21352a">logprob 差 <tspan font-weight="700" fill="#275637">0.021 → 0.013</tspan>，防 MoE 崩</text>
+  </g>
+
+  <!-- Row 4: Kernel numerics -->
+  <g data-ov="4-">
+    <rect x="8" y="174" width="248" height="48" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.3"/>
+    <text x="18" y="193" font-size="10.2" font-weight="700" fill="#b5452c">④ Kernel 批大小非不变性</text>
+    <text x="18" y="211" font-size="9.2" fill="#3a4740">动态批改浮点归约顺序（temp=0 也不稳）</text>
+    <path d="M258,198 L284,198" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#in-b)"/>
+    <rect x="288" y="174" width="396" height="48" rx="7" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="300" y="193" font-size="10.2" font-weight="700" fill="#2c4257">batch_invariant_ops + KL0 比特级一致（Tinker）</text>
+    <text x="300" y="211" font-size="9.2" fill="#3a4740">统一 RMSNorm/MatMul/Attention 归约策略，使训推 logprob 逐位相等</text>
+    <path d="M686,198 L712,198" stroke="#39744c" stroke-width="1.8" marker-end="url(#in-g)"/>
+    <rect x="716" y="174" width="236" height="48" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="728" y="193" font-size="10" font-weight="700" fill="#275637">Thinking Machines Lab</text>
+    <text x="728" y="211" font-size="9.2" fill="#21352a">KL &gt; 0 即刻抓出 PyTorch/Triton/驱动 Bug</text>
+  </g>
+</svg></figure>
+
+<div data-ov="4-" style="margin:.12em 0 0;padding:.42em .74em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.72em;line-height:1.4">
+  <b style="color:#4f6d8f">数值红线 + T1 减法原则：</b>把 <code>KL(infer ‖ train)</code> 钉在主监控看板——哪怕 <code>temp=0</code>，非批不变 kernel 也会因浮点非结合律放大漂移；Thinking Machines 的 <b>KL0</b> 证明把训推做到比特级一致，能把隐藏算子/模板 Bug 变成瞬间可见的硬报警。
+</div>
+
+---
+id: k3-infra-sys
+## 8 · RL practical tips (9)
+<div class="sfoot"><div class="cite">Pillar ③ Infra (2/2) · MAI Rocket (MAI-Thinking-1 / Base 2) · Thinking Machines (Tinker) · RadixArk miles (slime successor) · AReaL</div><div class="bridge">下一页：<a href="#sl-data-sum">总览：RLVR 数据清单、异步甘特图与系统面试题</a></div></div>
+
+**支柱 ③ · 做好 Infra（2/2）：Rollout 占 60%–90% 耗时——MAI Rocket、Tinker 与 `miles` 如何扩规模？**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 218" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
+  <!-- Card 1: Async Sampler-Learner & Staleness -->
+  <g data-ov="1-">
+    <rect x="8" y="6" width="304" height="204" rx="9" fill="#fbfaf7" stroke="#4f6d8f" stroke-width="1.4"/>
+    <rect x="8" y="6" width="304" height="30" rx="9" fill="#4f6d8f"/>
+    <text x="160" y="26" font-size="11.4" font-weight="700" fill="#fff" text-anchor="middle">① 采样-训练分离与长尾治理</text>
+    <text x="20" y="56" font-size="9.5" font-weight="700" fill="#2c4257">MAI Rocket（1T MoE / MAI-Thinking-1）：</text>
+    <text x="20" y="74" font-size="9.2" fill="#21352a">• 有状态 Ray Actor 分离 SGLang 采样池</text>
+    <text x="28" y="89" font-size="9" fill="#55645b">与训练池，支撑数周连续数千步 RL 爬坡</text>
+    <text x="20" y="109" font-size="9.2" fill="#21352a">• 控异步陈旧度 Δt ≤ η + Partial Rollout</text>
+    <text x="28" y="124" font-size="9" fill="#55645b">（AReaL 跨步续写，丢旧 KV 重算 Prefill）</text>
+    <text x="20" y="144" font-size="9.2" fill="#21352a">• Tinker 原语解耦（Thinking Machines）：</text>
+    <text x="28" y="159" font-size="9" fill="#55645b">sample / forward_backward / optim_step</text>
+    <rect x="20" y="176" width="280" height="24" rx="5" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="160" y="192" font-size="9.1" font-weight="700" fill="#4f6d8f" text-anchor="middle">消 80% 同步气泡，让算法代码远离集群调度</text>
+  </g>
+
+  <!-- Card 2: Fast Weight Sync, Low-Precision & KV -->
+  <g data-ov="2-">
+    <rect x="328" y="6" width="304" height="204" rx="9" fill="#fbfaf7" stroke="#39744c" stroke-width="1.4"/>
+    <rect x="328" y="6" width="304" height="30" rx="9" fill="#39744c"/>
+    <text x="480" y="26" font-size="11.4" font-weight="700" fill="#fff" text-anchor="middle">② 秒级权重热同步与显存效率</text>
+    <text x="340" y="56" font-size="9.5" font-weight="700" fill="#275637">RadixArk miles（slime 开源演进版）：</text>
+    <text x="340" y="74" font-size="9.2" fill="#21352a">• P2P RDMA/NCCL（Mooncake/ICI）热同步：</text>
+    <text x="348" y="89" font-size="9" fill="#55645b">1T MoE 权重秒级推送到 SGLang 推理集群</text>
+    <text x="340" y="109" font-size="9.2" fill="#21352a">• 原生 SGLang + Megatron / FSDP2 /</text>
+    <text x="348" y="124" font-size="9" fill="#55645b">torchtitan，内建 TITO、R3 与 MXFP8/NVFP4</text>
+    <text x="340" y="144" font-size="9.2" fill="#21352a">• RadixAttention 前缀共享 + 显存分时复用</text>
+    <text x="348" y="159" font-size="9" fill="#55645b">（T1 95 GiB 共享 Actor/Critic；FP8 KV 校准）</text>
+    <rect x="340" y="176" width="280" height="24" rx="5" fill="#eef6ef" stroke="#b9d6be"/>
+    <text x="480" y="192" font-size="9.1" font-weight="700" fill="#275637" text-anchor="middle">开源生产标配：miles / slime / veRL / AReaL</text>
+  </g>
+
+  <!-- Card 3: Elastic Sandbox & Multi-Week Fault Tolerance -->
+  <g data-ov="3-">
+    <rect x="648" y="6" width="304" height="204" rx="9" fill="#fbfaf7" stroke="#986c34" stroke-width="1.4"/>
+    <rect x="648" y="6" width="304" height="30" rx="9" fill="#986c34"/>
+    <text x="800" y="26" font-size="11.4" font-weight="700" fill="#fff" text-anchor="middle">③ 弹性微沙箱与多周容错</text>
+    <text x="660" y="56" font-size="9.5" font-weight="700" fill="#7a5424">千卡多周长训的隐蔽杀手：掉卡与沙箱抖动</text>
+    <text x="660" y="74" font-size="9.2" fill="#21352a">• MAI Rocket 弹性与容错：数周不间断训</text>
+    <text x="668" y="89" font-size="9" fill="#55645b">练中自动隔离硬件掉卡、热切动态数据配比</text>
+    <text x="660" y="109" font-size="9.2" fill="#21352a">• 弹性微沙箱解耦（AgentENV / Sunabako /</text>
+    <text x="668" y="124" font-size="9" fill="#55645b">Firecracker）：与 GPU 池解耦、防假负例</text>
+    <text x="660" y="144" font-size="9.2" fill="#21352a">• Heartbeat 摘除 + DP-aware KV 路由：</text>
+    <text x="668" y="159" font-size="9" fill="#55645b">单推理节点挂起不拖死整群（零死锁）</text>
+    <rect x="660" y="176" width="280" height="24" rx="5" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="800" y="192" font-size="9.1" font-weight="700" fill="#986c34" text-anchor="middle">目标：坏节点/环境波动不变成噪声梯度与停摆</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.12em 0 0;padding:.42em .74em;background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;font-size:.72em;line-height:1.4">
+  <b style="color:#275637">三支柱小结：</b><b>数据</b>决定“能学多高”，<b>监控</b>决定“学的是真本事还是作弊”，<b>Infra</b>（MAI Rocket 弹性长训 · Thinking Machines 比特级 KL0 · 开源 <code>miles</code> 全栈）决定“能不能稳且便宜地跑大”。第 9 节紧接看异步甘特图与 5 张系统面试卡。
 </div>
 
 ---
