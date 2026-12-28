@@ -8482,7 +8482,7 @@ id: k3-tmax-2
 | Qwen3.5-9B + TMax SFT | 35.5 ± 4.5 | 15.0 ± 3.0 |
 | Qwen3.5-9B + large SFT mix | **31.3 ± 3.5** | 16.9 ± 0.9 |
 
-- **Counter-intuitive finding:** warm-starting heavily post-trained `Qwen3.5-9B` with older/weaker-teacher SFT drops TB Lite by **−10.6 pts**; skip SFT and go straight to RL.
+- **TMax's observation:** adding its older/mixed SFT to heavily post-trained `Qwen3.5-9B` dropped TB Lite by **−10.6 pts**, so TMax skipped SFT and went straight to RL.
 :::
 ::: col
 <div style="display:grid;grid-template-columns:1fr;gap:.36em;font-size:.71em;line-height:1.35">
@@ -8498,6 +8498,10 @@ id: k3-tmax-2
 </div>
 :::
 :::
+
+<div style="margin:.22em 0 0;padding:.4em .72em;background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;font-size:.71em;line-height:1.38">
+  <b style="color:#7a5424">Caveat — do not read this as "SFT doesn't work":</b> the drop likely reflects <b>weaker teachers, data-mix mismatch, or under-tuned SFT</b> rather than an inherent flaw of SFT. Counter-examples: <b>NVIDIA Nemotron-Terminal</b> (arXiv 2602.21193) used <b>pure SFT</b> on curated <code>Terminal-Corpus</code> to lift Qwen3-8B/14B/32B on TB 2.0 from <code>2.5%/4.0%/3.4%</code> to <b>13.0% / 20.2% / 27.4%</b>, and <b>T1</b>'s RST-SFT lifted Qwen3.5-122B from <code>43.8%</code> to <code>49.4%</code>. Avoid <b>weaker/mismatched SFT</b>, not strong SFT.
+</div>
 
 ---
 id: k3-tmin
@@ -18509,7 +18513,7 @@ id: k3-tmax-2
 | Qwen3.5-9B + TMax SFT | 35.5 ± 4.5 | 15.0 ± 3.0 |
 | Qwen3.5-9B + 大混合 SFT | **31.3 ± 3.5** | 16.9 ± 0.9 |
 
-- **反直觉结论：** 对已深度后训练的 `Qwen3.5-9B`，用旧数据或较弱教师做 SFT 冷启动反倒让 TB Lite 暴跌 **−10.6 分**；强模型应直接跳过 SFT 上 RL。
+- **TMax 的观察：** 对已深度后训练的 `Qwen3.5-9B`，加其旧数据/混合 SFT 反而令 TB Lite 掉 **−10.6 分**，故 TMax 选择跳过 SFT 直接上 RL。
 :::
 ::: col
 <div style="display:grid;grid-template-columns:1fr;gap:.36em;font-size:.71em;line-height:1.35">
@@ -18525,6 +18529,10 @@ id: k3-tmax-2
 </div>
 :::
 :::
+
+<div style="margin:.22em 0 0;padding:.4em .72em;background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;font-size:.71em;line-height:1.38">
+  <b style="color:#7a5424">辩证审视（勿将此当成“不要做 SFT”的普适结论）：</b>此处掉点很可能是 <b>SFT 教师偏弱、数据配比/分布错位或超参未做好</b>所致。反例：<b>NVIDIA Nemotron-Terminal</b>（arXiv 2602.21193）仅靠高质量纯 SFT（<code>Terminal-Corpus</code> + 课程/长上下文），就把 Qwen3-8B/14B/32B 在 TB 2.0 上从 <code>2.5%/4.0%/3.4%</code> 提至 <b>13.0% / 20.2% / 27.4%</b>；<b>T1</b> 的 RST-SFT 也把 Qwen3.5-122B 从 <code>43.8%</code> 提至 <code>49.4%</code>。真正伤模型的是<b>劣于当前策略的脏 SFT</b>，而非 SFT 本身。
+</div>
 
 ---
 id: k3-tmin
