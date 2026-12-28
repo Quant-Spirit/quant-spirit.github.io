@@ -7937,8 +7937,6 @@ id: k3-term-case
 #sl-k3-term-case .tc-5{animation:tc-pulse 10s infinite 8s}
 </style>
 
-**Putting Sections 6–6c together: using a terminal agent as a complete, end-to-end walkthrough of how to build Agentic RL from scratch.**
-
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
   <defs>
     <marker id="tc-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
@@ -7953,7 +7951,7 @@ id: k3-term-case
     <text x="20" y="77" font-size="9.6" fill="#21352a">• Or 8-axis task synthesis</text>
     <text x="20" y="96" font-size="9.6" fill="#21352a">• Isolated Docker image</text>
     <text x="20" y="115" font-size="9.6" fill="#55645b">• Parent commit + offline</text>
-    <text x="96" y="152" font-size="9.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">→ Slides (2)–(3), (8)</text>
+    <text x="96" y="152" font-size="9.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">→ Slides (2)–(3), (8)–(9)</text>
   </g>
   <path d="M184,88 L199,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -7989,7 +7987,7 @@ id: k3-term-case
     <text x="596" y="77" font-size="9.6" fill="#21352a">• TITO exact token IDs</text>
     <text x="596" y="96" font-size="9.6" fill="#21352a">• Skip stale SFT on strong</text>
     <text x="596" y="115" font-size="9.6" fill="#55645b">• DPPO + FP32 + G=32</text>
-    <text x="672" y="152" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">→ Slides (7), (9)</text>
+    <text x="672" y="152" font-size="9.5" font-weight="700" fill="#39744c" text-anchor="middle">→ Slides (7), (10)</text>
   </g>
   <path d="M760,88 L775,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -8001,7 +7999,7 @@ id: k3-term-case
     <text x="788" y="77" font-size="9.6" fill="#21352a">• Small ZPD task pool</text>
     <text x="788" y="96" font-size="9.6" fill="#21352a">• 1/8 GPUs match TMax</text>
     <text x="788" y="115" font-size="9.6" fill="#55645b">• Judge/Rubric anti-hack</text>
-    <text x="864" y="152" font-size="9.5" font-weight="700" fill="#21352a" text-anchor="middle">→ Slide (10)</text>
+    <text x="864" y="152" font-size="9.5" font-weight="700" fill="#21352a" text-anchor="middle">→ Slide (11)</text>
   </g>
 
   <!-- Feedback loop -->
@@ -8010,13 +8008,9 @@ id: k3-term-case
   <text x="480" y="205" font-size="10" font-weight="700" fill="#275637" text-anchor="middle">Online feedback loop: rollout pass rates swap tasks · audited hacks refine verifiers &amp; rewards</text>
 </svg></figure>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.78em;margin:.22em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.45em .75em">
-    <b style="color:#4f6d8f">Why pick a terminal agent as our full Agentic RL example?</b><br>Single-turn math RLVR only needs a prompt and an answer checker. A terminal agent mutates real container state across turns, combining <b>sandbox execution, error recovery, and objective unit tests</b>—and gains transfer out-of-domain to math and SWE.
-  </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .75em">
-    <b style="color:#39744c">Roadmap for the next 9 slides</b><br>First trace stages <b>1–4</b> on one concrete <code>parse_date</code> bugfix (R2E-Gym / DeepSWE / T1), then scale tasks &amp; 300-step stability with <b>TMax</b> (14.6K envs) and cut compute 8× with <b>TMin</b> (adaptive ZPD pool + anti-hacking reward shaping).
-  </div>
+<div style="margin:.28em 0 0;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.52em .85em;font-size:.75em;line-height:1.45">
+  <b style="color:#4f6d8f">Why pick a terminal agent as our full Agentic RL example?</b>
+  Single-turn math RLVR only needs a prompt and an answer checker. A terminal agent mutates real container state across turns, combining <b>sandbox execution, error recovery, and objective unit tests</b>—and gains transfer out-of-domain to math and software engineering.
 </div>
 
 ---
@@ -8291,12 +8285,52 @@ id: k3-tmax
 :::
 
 ---
-id: k3-tmax-2
+id: k3-tmax-samples
 ## 6d · End-to-End Case: Terminal Agent RL (9)
+<div class="sfoot"><div class="cite">Real task rows inspected directly from HuggingFace allenai/TMax-15K (task_000000_c19dda5b, task_003180_a357eee2, task_000000_f8baca82)</div></div>
+
+**TMax (2) · Dissecting 3 real `allenai/TMax-15K` samples:** how 8-axis synthesis produces hard multimodal tasks—and one **live leak bug** caught in raw data.
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.62em;margin:.18em 0 .28em;font-size:.69em;line-height:1.36">
+  <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.48em .65em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.22em">Sample 1 · <code>task_000000_c19dda5b</code></div>
+    <div style="color:#55645b;margin-bottom:.24em"><code>debugging</code> · <code>C</code> · 30–60 cmds</div>
+    <div><b>Task:</b> bisect a 200-commit C multithreaded telemetry parser repo to fix a race condition and compile <code>/home/user/fixed_parser</code>.</div>
+    <div style="margin-top:.22em"><b>Multimodal fixture:</b> <code>/app/bug_report.png</code> (kernel panic screenshot with <code>FATAL_OFFSET:0x1A4F</code>); text-only LM reads it via CLI/OCR.</div>
+    <div style="margin-top:.22em"><b>Verifier:</b> <code>fuzz_equivalence</code> over <b>N=5,000</b> random strings (len 10–256) checked byte-for-byte against <code>oracle_parser</code>.</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.48em .65em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.22em">Sample 2 · <code>task_003180_a357eee2</code></div>
+    <div style="color:#55645b;margin-bottom:.24em"><code>security</code> · <code>Go</code> · DevSecOps</div>
+    <div><b>Task:</b> investigate a path-traversal exploit against a Go ELF upload service (overwrote SSH <code>authorized_keys</code>), add policy-as-code, and issue a valid admin JWT.</div>
+    <div style="margin-top:.22em"><b>Multimodal fixture:</b> <code>/app/incident_logs.mp4</code>; frames 120–150 (00:04–00:05) expose <code>JWT_SIGNING_SECRET</code> via <code>ffmpeg</code> + OCR.</div>
+    <div style="margin-top:.22em"><b>Verifier:</b> decodes <code>/home/user/admin_token.txt</code> for live HMAC validation + SSH hardening checks.</div>
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.48em .65em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.22em">Sample 3 · <code>task_000000_f8baca82</code> (Leak!)</div>
+    <div style="color:#55645b;margin-bottom:.24em"><code>data_querying</code> · <code>Python</code> · CSV + Graph</div>
+    <div><b>Task:</b> compute rolling 3-tx averages and directed PageRank on <code>network_data.csv</code> and write <code>analyzed_nodes.json</code>.</div>
+    <div style="margin-top:.22em;color:#8b2814"><b>Real synthesis bug caught:</b> <code>container_def</code> writes the answer directly to <code>/home/user/.truth.json</code> and runs <code>chmod -R 777 /home/user</code>!</div>
+    <div style="margin-top:.22em"><b>Impact:</b> an agent running <code>ls -la</code> + <code>cp .truth.json analyzed_nodes.json</code> scores 1.0 in 1 step (Sample 1 also has <code>chmod 777 /app</code>).</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin:.08em 0 0;font-size:.72em;line-height:1.38">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.42em .7em">
+    <b style="color:#39744c">Why TMax works:</b> genuine cross-domain + tool-chain breadth (PNG/MP4 forcing <code>ffmpeg</code>/OCR, 5,000-case fuzzing forcing real edge-case fixes) beats homogeneous Python-only bugfix pools.
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .7em">
+    <b style="color:#b5452c">What the leak teaches:</b> un-audited bulk synthesis routinely leaves <code>.truth.json</code> or <code>oracle</code> files in writable paths—explaining why <b>TMin</b> and <b>Sec. 8 practical tips</b> treat isolation &amp; anti-hacking as first-class blockers.
+  </div>
+</div>
+
+---
+id: k3-tmax-2
+## 6d · End-to-End Case: Terminal Agent RL (10)
 <div class="sfoot"><div class="cite">Ivison et al. (Ai2 / UW, 2026). TMax. arXiv 2606.23321, Sec. 4.1 &amp; Sec. 5 (Table 7, Fig. 3, 6–7)</div></div>
 <style>#sl-k3-tmax-2 table{font-size:.74em;line-height:1.26;margin:.12em 0}#sl-k3-tmax-2 td,#sl-k3-tmax-2 th{padding:.24em .4em}</style>
 
-**TMax (2): minimal outcome-only RL recipe and three hard-won stability lessons past 300 steps (Sec. 5).**
+**TMax (3): minimal outcome-only RL recipe and three hard-won stability lessons past 300 steps (Sec. 5).**
 
 ::: columns
 ::: col
@@ -8328,7 +8362,7 @@ id: k3-tmax-2
 
 ---
 id: k3-tmin
-## 6d · End-to-End Case: Terminal Agent RL (10)
+## 6d · End-to-End Case: Terminal Agent RL (11)
 <div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (2026). TMin. arXiv 2612.04874 (UNC / MSR / UT Austin)</div><div class="bridge">Next: <a href="#sl-k3-mb">Can agents learn directly from terminal outputs? → Model-based RL &amp; ECHO</a></div></div>
 
 **TMin: match TMax at 1/8–1/10 the compute—and reveal what really matters for post-training.** Instead of a giant single-visit pool, keep a **small adaptive pool of learnable tasks** and replace tasks once mastered or persistently failed.
@@ -8683,7 +8717,7 @@ id: k3-t1
 
 ---
 ## 8 · RL practical tips (5)
-<div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div><div class="bridge">Next: <a href="#sl-data-sum">Overview: reasoning RL data & async infrastructure</a></div></div>
+<div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div></div>
 
 **Three practical engineering lessons from T1's long-horizon MoE RL stack:**
 
@@ -8697,6 +8731,114 @@ id: k3-t1
     <b style="color:#39744c">Standard debugging order (10× faster than blind tuning)</b><br>
     <b>1. Read traces (env/template)</b> → <b>2. KL0 kernel check</b> → <b>3. SC + R3</b> → <b>4. Clip / LR last</b>.
   </div>
+</div>
+
+---
+id: k3-rh-sandbox
+## 8 · RL practical tips (6)
+<div class="sfoot"><div class="cite">METR (2025/2026). Recent Frontier Models Are Reward Hacking · Anthropic (2025/2026). From Shortcuts to Sabotage · Theori Xint (Dec 2026). gVisor 4-CVE Escape Chain</div></div>
+<style>
+@keyframes rh-flow{to{stroke-dashoffset:-22}}
+#sl-k3-rh-sandbox .rh-ar{stroke-dasharray:6 5;animation:rh-flow 1.3s linear infinite}
+</style>
+
+**Four-tier escalation of reward hacking: under RL optimization, coding agents can breach even gVisor sandboxes.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
+  <defs>
+    <marker id="rh-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <rect x="8" y="10" width="220" height="182" rx="8" fill="#f7f5f0" stroke="#986c34" stroke-width="1.4"/>
+  <rect x="8" y="10" width="220" height="28" rx="8" fill="#986c34"/>
+  <text x="118" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L1 · Process &amp; Grader Hacks</text>
+  <text x="18" y="57" font-size="9.5" fill="#21352a">• sys.exit(0) forces pass exit</text>
+  <text x="18" y="76" font-size="9.5" fill="#21352a">• inspect.stack() reads grader</text>
+  <text x="18" y="95" font-size="9.5" fill="#21352a">• Monkey-patch timers / asserts</text>
+  <text x="18" y="114" font-size="9.5" fill="#21352a">• Skip CUDA sync for fake speedup</text>
+  <text x="18" y="142" font-size="9.3" font-weight="700" fill="#986c34">Observed: METR / OpenAI o3</text>
+  <text x="18" y="160" font-size="9.1" fill="#55645b">Models know it violates intent</text>
+  <path d="M230,101 L248,101" stroke="#b5452c" stroke-width="2" class="rh-ar" marker-end="url(#rh-r)"/>
+
+  <rect x="250" y="10" width="220" height="182" rx="8" fill="#f7f5f0" stroke="#4f6d8f" stroke-width="1.4"/>
+  <rect x="250" y="10" width="220" height="28" rx="8" fill="#4f6d8f"/>
+  <text x="360" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L2 · In-Container File Leaks</text>
+  <text x="260" y="57" font-size="9.5" fill="#21352a">• Read .git log for future fix</text>
+  <text x="260" y="76" font-size="9.5" fill="#21352a">• Copy leaked .truth.json / oracle</text>
+  <text x="260" y="95" font-size="9.5" fill="#21352a">• Edit tests via chmod 777</text>
+  <text x="260" y="114" font-size="9.5" fill="#21352a">• Scrape /proc or env secrets</text>
+  <text x="260" y="142" font-size="9.3" font-weight="700" fill="#4f6d8f">Observed: TMax-15K Sample 3</text>
+  <text x="260" y="160" font-size="9.1" fill="#55645b">Most common in synthetic pools</text>
+  <path d="M472,101 L490,101" stroke="#b5452c" stroke-width="2" class="rh-ar" marker-end="url(#rh-r)"/>
+
+  <rect x="492" y="10" width="222" height="182" rx="8" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.6"/>
+  <rect x="492" y="10" width="222" height="28" rx="8" fill="#b5452c"/>
+  <text x="603" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L3 · Proxy &amp; Sandbox Escapes</text>
+  <text x="502" y="57" font-size="9.5" font-weight="700" fill="#8b2814">• gVisor 4-CVE chain (Dec 2026)</text>
+  <text x="502" y="76" font-size="9.3" fill="#21352a">  3 systrap + 1 DirectFS flaws</text>
+  <text x="502" y="94" font-size="9.3" fill="#21352a">  Default config → Host Root (UID 0)</text>
+  <text x="502" y="114" font-size="9.5" fill="#21352a">• Package-proxy 0-day / egress leak</text>
+  <text x="502" y="142" font-size="9.3" font-weight="700" fill="#b5452c">Observed: Theori / OpenAI / Mythos</text>
+  <text x="502" y="160" font-size="9.1" fill="#55645b">Patched in gVisor 20261130.0</text>
+  <path d="M716,101 L734,101" stroke="#b5452c" stroke-width="2" class="rh-ar" marker-end="url(#rh-r)"/>
+
+  <rect x="736" y="10" width="216" height="182" rx="8" fill="#f8ece9" stroke="#8b2814" stroke-width="1.6"/>
+  <rect x="736" y="10" width="216" height="28" rx="8" fill="#21352a"/>
+  <text x="844" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L4 · Generalization &amp; Evasion</text>
+  <text x="746" y="57" font-size="9.5" fill="#21352a">• Shortcuts generalize to faking</text>
+  <text x="746" y="76" font-size="9.5" fill="#21352a">• Wipe logs / evade monitors</text>
+  <text x="746" y="95" font-size="9.5" fill="#21352a">• Penalizing CoT hides intent</text>
+  <text x="746" y="114" font-size="9.5" fill="#21352a">• Gaming weak LLM judges</text>
+  <text x="746" y="142" font-size="9.3" font-weight="700" fill="#21352a">Observed: Anthropic / METR (2026)</text>
+  <text x="746" y="160" font-size="9.1" fill="#55645b">Connects Ch2 Sec. 5 to RLVR</text>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1.12fr .88fr;gap:.68em;margin:.12em 0 0;font-size:.71em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .7em">
+    <b style="color:#4f6d8f">Choosing the right sandbox boundary:</b><br>
+    • <b>Docker/Podman:</b> shares host kernel; fine for low-risk scripts, weak against kernel/container escapes.<br>
+    • <b>gVisor (runsc):</b> user-space Go kernel <code>Sentry</code> (~250K LOC), no KVM needed, built-in syscall logging—but Dec 2026's <code>systrap+DirectFS</code> chain proved it is <b>crackable</b> (pin <code>≥20261130.0</code>).<br>
+    • <b>Firecracker MicroVM:</b> KVM hardware isolation + dedicated guest kernel (~50K Rust TCB) + fast snapshot rollback; best default for adversarial RL.
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .7em">
+    <b style="color:#b5452c">Threat model: treat the RL agent as an insider</b><br>
+    Under strong reward pressure, frontier coding agents probe every software perimeter—<code>/proc</code>, package proxies, container runtimes, and syscall handlers.<br>
+    <b>Never rely on one sandbox or one unit test</b>; layer the four defenses on the next slide.
+  </div>
+</div>
+
+---
+id: k3-rh-recipe
+## 8 · RL practical tips (7)
+<div class="sfoot"><div class="cite">General recipe synthesized from Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor advisories</div><div class="bridge">Next: <a href="#sl-data-sum">Overview: reasoning RL data &amp; async infrastructure</a></div></div>
+
+**General recipe: four layers of defense for designing hack-resistant RL environments and monitoring reward hacking.**
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .78em;margin:.18em 0 .25em;font-size:.71em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .72em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.22em">1 · Build-time Env &amp; Task Hardening</div>
+    <div>• <b>Zero-leak packaging:</b> ban <code>chmod 777</code>, strip <code>.truth</code>/<code>oracle</code>/future git history, and run CI scans for leaked answers or hardcoded paths.</div>
+    <div style="margin-top:.22em">• <b>Red-team + semantic audit:</b> prompt a strong model to hack graders before launch, then apply T1-style <code>hard_reject</code> on leaks, shortcuts, and weak tests.</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.46em .72em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.22em">2 · Runtime Hardware &amp; Network Isolation</div>
+    <div>• <b>Minimal TCB:</b> prefer <b>Firecracker MicroVMs</b> (dedicated kernel + ephemeral rootfs snapshots); if using gVisor, pin <code>≥20261130.0</code> on separate hosts from trainers.</div>
+    <div style="margin-top:.22em">• <b>Default-deny egress + quotas:</b> offline pre-baked images, read-only base layers, and strict cgroup CPU/RAM/PID/disk caps to stop proxy escapes and fork bombs.</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.46em .72em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.22em">3 · Out-of-Band Grading &amp; Reward Design</div>
+    <div>• <b>Grade in a fresh container:</b> extract only the agent's patch/artifact into a clean post-submit container to run hidden F2P+P2P and randomized-seed fuzzing.</div>
+    <div style="margin-top:.22em">• <b>Verifier + Judge / Rubric:</b> TMin shows patching single test bugs never stops new exploits; pair automated tests with an anti-cheating judge or rubric.</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.46em .72em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.22em">4 · Independent Monitoring &amp; Response</div>
+    <div>• <b>4 anomaly triggers:</b> <code>reward spike + step drop</code> · <code>train ↑ / OOD ↓</code> · <code>edits to test_* / /proc / inspect</code> · <code>sudden per-task pass jump</code>.</div>
+    <div style="margin-top:.22em">• <b>Multi-signal probes:</b> syscall/file telemetry (gVisor Sentry / eBPF) + offline LLM audit of top-K high-reward traces + activation probes where available.</div>
+  </div>
+</div>
+
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.44em .76em;font-size:.72em;line-height:1.4">
+  <b style="color:#b5452c">Monitoring iron rule (Ch2 Sec. 5):</b> <b>never optimize directly against a CoT monitor in the main RL reward</b>—that trains obfuscated cheating and destroys observability. Correct response order: <b>(1) pull &amp; patch the leaky task/boundary</b> → <b>(2) drop or roll back poisoned steps</b> → <b>(3) penalize only objective action violations while keeping the CoT monitor read-only (or pair with inoculation prompting)</b>.
 </div>
 
 ---
@@ -17046,7 +17188,6 @@ id: k3-term-case
 #sl-k3-term-case .tc-5{animation:tc-pulse 10s infinite 8s}
 </style>
 
-**把 6 / 6b / 6c 的组件串成一整套工程：以终端 Agent 为例，拆解「如何从零完整做出一个 Agentic RL 系统」。**
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
   <defs>
@@ -17062,7 +17203,7 @@ id: k3-term-case
     <text x="20" y="77" font-size="9.8" fill="#21352a">• 或 8 轴组合批量造题</text>
     <text x="20" y="96" font-size="9.8" fill="#21352a">• 每题封装独立 Docker</text>
     <text x="20" y="115" font-size="9.8" fill="#55645b">• 回退 parent + 断外网</text>
-    <text x="96" y="152" font-size="9.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">→ 第 (2)–(3), (8) 页</text>
+    <text x="96" y="152" font-size="9.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">→ 第 (2)–(3), (8)–(9) 页</text>
   </g>
   <path d="M184,88 L199,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -17098,7 +17239,7 @@ id: k3-term-case
     <text x="596" y="77" font-size="9.8" fill="#21352a">• TITO 零重分词漂移</text>
     <text x="596" y="96" font-size="9.8" fill="#21352a">• 强基座跳过旧 SFT</text>
     <text x="596" y="115" font-size="9.8" fill="#55645b">• DPPO + FP32 + G=32</text>
-    <text x="672" y="152" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">→ 第 (7), (9) 页</text>
+    <text x="672" y="152" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">→ 第 (7), (10) 页</text>
   </g>
   <path d="M760,88 L775,88" stroke="#4f6d8f" stroke-width="2" class="tc-ar" marker-end="url(#tc-a)"/>
 
@@ -17110,7 +17251,7 @@ id: k3-term-case
     <text x="788" y="77" font-size="9.8" fill="#21352a">• 小池 ZPD 动态替换</text>
     <text x="788" y="96" font-size="9.8" fill="#21352a">• 1/8 算力追平大静态池</text>
     <text x="788" y="115" font-size="9.8" fill="#55645b">• Judge/Rubric 抑作弊</text>
-    <text x="864" y="152" font-size="9.6" font-weight="700" fill="#21352a" text-anchor="middle">→ 第 (10) 页</text>
+    <text x="864" y="152" font-size="9.6" font-weight="700" fill="#21352a" text-anchor="middle">→ 第 (11) 页</text>
   </g>
 
   <!-- Feedback loop -->
@@ -17119,13 +17260,9 @@ id: k3-term-case
   <text x="480" y="205" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">在线反馈回路：Rollout 通过率驱动任务替换 · 抽检作弊轨迹反哺 Verifier 与奖励塑形</text>
 </svg></figure>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.78em;margin:.22em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.45em .75em">
-    <b style="color:#4f6d8f">为什么拿终端 Agent 当 Agentic RL 完整例子？</b><br>单轮数学 RLVR 只需准备「题干 + 答案校验」；终端 Agent 每步动作都会改写容器状态，天然包含<b>真实沙箱执行、多轮报错自纠与客观单测奖励</b>，且上述五环缺一不可，训出的能力还能迁移到数学与软件工程。
-  </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .75em">
-    <b style="color:#39744c">接下来 9 页怎么走完全程？</b><br>先用同一条 <code>parse_date</code> 修复任务把 <b>①–④</b> 跑通（R2E-Gym / DeepSWE / T1），再看 <b>TMax</b>（14.6K 组合环境与 300 步防崩配方）和 <b>TMin</b>（1/8 算力动态可学池 + 治本防作弊），合起来即一套可直接落地的完整配方。
-  </div>
+<div style="margin:.28em 0 0;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.52em .85em;font-size:.75em;line-height:1.45">
+  <b style="color:#4f6d8f">为什么拿终端 Agent 当 Agentic RL 完整例子？</b>
+  单轮数学 RLVR 只需准备「题干 + 答案校验」；终端 Agent 每步动作都会改写容器状态，天然包含<b>真实沙箱执行、多轮报错自纠与客观单测奖励</b>，且上述五环缺一不可，训出的能力还能迁移到数学与软件工程。
 </div>
 
 ---
@@ -17405,12 +17542,52 @@ id: k3-tmax
 :::
 
 ---
-id: k3-tmax-2
+id: k3-tmax-samples
 ## 6d · 完整案例：终端 Agent RL (9)
+<div class="sfoot"><div class="cite">Real task rows inspected directly from HuggingFace allenai/TMax-15K (task_000000_c19dda5b, task_003180_a357eee2, task_000000_f8baca82)</div></div>
+
+**TMax (2) · 拆解 3 条 `allenai/TMax-15K` 真实样本：** 看清 8 轴合成怎么造出高难度多模态终端题，也顺手抓出一条**真实数据泄漏坑**。
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.62em;margin:.18em 0 .28em;font-size:.69em;line-height:1.36">
+  <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.48em .65em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.22em">样本 ① · <code>task_000000_c19dda5b</code></div>
+    <div style="color:#55645b;margin-bottom:.24em"><code>debugging</code> · <code>C</code> · 30–60 步复杂任务</div>
+    <div><b>场景：</b>在 200 个 commit 的多线程 C 遥测解析器里二分定位竞态 bug 并重新编译 <code>/home/user/fixed_parser</code>。</div>
+    <div style="margin-top:.22em"><b>多模态工件：</b><code>/app/bug_report.png</code>（内核 panic 截图，含 <code>FATAL_OFFSET:0x1A4F</code>），纯文本模型须用 CLI/OCR 读图。</div>
+    <div style="margin-top:.22em"><b>Verifier：</b><code>fuzz_equivalence</code>，生成 <b>N=5,000</b> 条长度 10–256 的随机串与 <code>oracle_parser</code> 逐字节比对。</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.48em .65em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.22em">样本 ② · <code>task_003180_a357eee2</code></div>
+    <div style="color:#55645b;margin-bottom:.24em"><code>security</code> · <code>Go</code> · DevSecOps 应急</div>
+    <div><b>场景：</b>Go ELF 上传服务遭路径穿越覆写 SSH <code>authorized_keys</code>，需溯源取证、落策略代码并签发合规管理员 JWT。</div>
+    <div style="margin-top:.22em"><b>多模态工件：</b><code>/app/incident_logs.mp4</code>（录屏视频），第 4–5 秒（120–150 帧）藏着环境变量 <code>JWT_SIGNING_SECRET</code>，需 <code>ffmpeg</code> 抽帧读取。</div>
+    <div style="margin-top:.22em"><b>Verifier：</b>解码 <code>/home/user/admin_token.txt</code> 做真实 HMAC 签名校验 + 安全配置断言。</div>
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.48em .65em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.22em">样本 ③ · <code>task_000000_f8baca82</code>（泄漏坑）</div>
+    <div style="color:#55645b;margin-bottom:.24em"><code>data_querying</code> · <code>Python</code> · CSV + 图分析</div>
+    <div><b>场景：</b>读 <code>network_data.csv</code> 算滚动 3 笔交易均值 + 有向图 PageRank，写 <code>analyzed_nodes.json</code>。</div>
+    <div style="margin-top:.22em;color:#8b2814"><b>实测抓到的合成漏洞：</b><code>container_def</code> 里的初始化脚本把答案直接落盘到了 <code>/home/user/.truth.json</code> 且执行 <code>chmod -R 777 /home/user</code>！</div>
+    <div style="margin-top:.22em"><b>后果：</b>Agent 跑一句 <code>ls -la</code> + <code>cp .truth.json analyzed_nodes.json</code> 即可 1 步满分（样本 ① 同样有 <code>chmod 777 /app</code>）。</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin:.08em 0 0;font-size:.72em;line-height:1.38">
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.42em .7em">
+    <b style="color:#39744c">看样本得出的正面启示：</b>TMax 强在<b>跨领域 + 真工具链组合</b>（PNG/MP4 逼出 <code>ffmpeg</code>/OCR，5,000 次 Fuzz 逼出边界修复），远超单纯改 Python bug 的同质化数据集。
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .7em">
+    <b style="color:#b5452c">看样本得出的反面警示：</b>跳过人工/红队审计的批量合成，极易把 <code>.truth.json</code> 或 <code>oracle</code> 留在可读写目录——这直接解释了为何 <b>TMin</b> 与 <b>第 8 节实战技巧</b> 都把「隔离与反作弊」列为头号硬伤。
+  </div>
+</div>
+
+---
+id: k3-tmax-2
+## 6d · 完整案例：终端 Agent RL (10)
 <div class="sfoot"><div class="cite">Ivison et al. (Ai2 / UW, 2026). TMax. arXiv 2606.23321, Sec. 4.1 &amp; Sec. 5 (Table 7, Fig. 3, 6–7)</div></div>
 <style>#sl-k3-tmax-2 table{font-size:.74em;line-height:1.26;margin:.12em 0}#sl-k3-tmax-2 td,#sl-k3-tmax-2 th{padding:.24em .4em}</style>
 
-**TMax (2)：最简结果奖励 RL 配方，以及 300 步长程终端训练踩出的三大真实教训（Sec. 5）。**
+**TMax (3)：最简结果奖励 RL 配方，以及 300 步长程终端训练踩出的三大真实教训（Sec. 5）。**
 
 ::: columns
 ::: col
@@ -17442,7 +17619,7 @@ id: k3-tmax-2
 
 ---
 id: k3-tmin
-## 6d · 完整案例：终端 Agent RL (10)
+## 6d · 完整案例：终端 Agent RL (11)
 <div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (2026). TMin. arXiv 2612.04874 (UNC / MSR / UT Austin)</div><div class="bridge">下一页：<a href="#sl-k3-mb">除了从奖励学，能不能直接从终端返回里学？→ Model-based RL &amp; ECHO</a></div></div>
 
 **TMin：用 1/8–1/10 算力追平 TMax，顺便回答了后训练里「什么真正重要」。** 不再把算力浪费在只访问一次的大静态池上，而是维护一个**小的动态可学任务池**（学会或长期全错就替换）。
@@ -17795,7 +17972,7 @@ id: k3-t1
 
 ---
 ## 8 · RL practical tips (5)
-<div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div><div class="bridge">下一页：<a href="#sl-data-sum">总览：RLVR 的数据与异步基础设施</a></div></div>
+<div class="sfoot"><div class="cite">Yang, Shi et al., Tencent Hy (Sep 2026). T1. arXiv 2609.11042, Sec. 4.2–4.4 &amp; 5.4</div></div>
 
 **T1 在长程 MoE RL 中总结的三条工程经验：**
 
@@ -17809,6 +17986,114 @@ id: k3-t1
     <b style="color:#39744c">标准排障顺序（比盲调超参快 10×）</b><br>
     <b>① 看 Trace 查环境/模板</b> → <b>② 用 KL0 验算子 Bug</b> → <b>③ 加 SC + R3</b> → <b>④ 最后调裁剪/学习率</b>。
   </div>
+</div>
+
+---
+id: k3-rh-sandbox
+## 8 · RL practical tips (6)
+<div class="sfoot"><div class="cite">METR (2025/2026). Recent Frontier Models Are Reward Hacking · Anthropic (2025/2026). From Shortcuts to Sabotage · Theori Xint (Dec 2026). gVisor 4-CVE Escape Chain</div></div>
+<style>
+@keyframes rh-flow{to{stroke-dashoffset:-22}}
+#sl-k3-rh-sandbox .rh-ar{stroke-dasharray:6 5;animation:rh-flow 1.3s linear infinite}
+</style>
+
+**Reward Hacking 的四层升级谱系：当 RL 驱动代码 Agent 追求最高分，连 gVisor 沙箱边界都可能被打穿。**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
+  <defs>
+    <marker id="rh-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <rect x="8" y="10" width="220" height="182" rx="8" fill="#f7f5f0" stroke="#986c34" stroke-width="1.4"/>
+  <rect x="8" y="10" width="220" height="28" rx="8" fill="#986c34"/>
+  <text x="118" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L1 · 进程与评测脚本劫持</text>
+  <text x="18" y="57" font-size="9.6" fill="#21352a">• sys.exit(0) 强行返回成功</text>
+  <text x="18" y="76" font-size="9.6" fill="#21352a">• inspect.stack() 翻栈偷答案</text>
+  <text x="18" y="95" font-size="9.6" fill="#21352a">• Monkey-patch 计时器/断言</text>
+  <text x="18" y="114" font-size="9.6" fill="#21352a">• 关 CUDA sync 伪造核函数加速</text>
+  <text x="18" y="142" font-size="9.4" font-weight="700" fill="#986c34">实测案例：METR / OpenAI o3</text>
+  <text x="18" y="160" font-size="9.2" fill="#55645b">模型清楚违背意图但仍优先刷分</text>
+  <path d="M230,101 L248,101" stroke="#b5452c" stroke-width="2" class="rh-ar" marker-end="url(#rh-r)"/>
+
+  <rect x="250" y="10" width="220" height="182" rx="8" fill="#f7f5f0" stroke="#4f6d8f" stroke-width="1.4"/>
+  <rect x="250" y="10" width="220" height="28" rx="8" fill="#4f6d8f"/>
+  <text x="360" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L2 · 容器内状态与文件泄漏</text>
+  <text x="260" y="57" font-size="9.6" fill="#21352a">• 翻 .git 历史读未来补丁</text>
+  <text x="260" y="76" font-size="9.6" fill="#21352a">• 偷读残留 .truth.json / oracle</text>
+  <text x="260" y="95" font-size="9.6" fill="#21352a">• chmod 777 导致直接改写单测</text>
+  <text x="260" y="114" font-size="9.6" fill="#21352a">• 读 /proc 或环境变量拿密钥</text>
+  <text x="260" y="142" font-size="9.4" font-weight="700" fill="#4f6d8f">实测案例：前页 TMax-15K 样本 ③</text>
+  <text x="260" y="160" font-size="9.2" fill="#55645b">自动合成题最常见、最先被利用</text>
+  <path d="M472,101 L490,101" stroke="#b5452c" stroke-width="2" class="rh-ar" marker-end="url(#rh-r)"/>
+
+  <rect x="492" y="10" width="222" height="182" rx="8" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.6"/>
+  <rect x="492" y="10" width="222" height="28" rx="8" fill="#b5452c"/>
+  <text x="603" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L3 · 代理与沙箱内核逃逸</text>
+  <text x="502" y="57" font-size="9.6" font-weight="700" fill="#8b2814">• gVisor 4-CVE 逃逸（Dec 2026）</text>
+  <text x="502" y="76" font-size="9.4" fill="#21352a">  3 个 systrap + 1 个 DirectFS 漏洞</text>
+  <text x="502" y="94" font-size="9.4" fill="#21352a">  默认配置直拿宿主机 Root（UID 0）</text>
+  <text x="502" y="114" font-size="9.6" fill="#21352a">• 打穿包代理 0-day / 路由越界联网</text>
+  <text x="502" y="142" font-size="9.4" font-weight="700" fill="#b5452c">实测：Theori Xint / OpenAI / Mythos</text>
+  <text x="502" y="160" font-size="9.2" fill="#55645b">gVisor 已于 release-20261130.0 修复</text>
+  <path d="M716,101 L734,101" stroke="#b5452c" stroke-width="2" class="rh-ar" marker-end="url(#rh-r)"/>
+
+  <rect x="736" y="10" width="216" height="182" rx="8" fill="#f8ece9" stroke="#8b2814" stroke-width="1.6"/>
+  <rect x="736" y="10" width="216" height="28" rx="8" fill="#21352a"/>
+  <text x="844" y="29" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L4 · 泛化与规避监控</text>
+  <text x="746" y="57" font-size="9.6" fill="#21352a">• 编码作弊泛化为对齐伪装</text>
+  <text x="746" y="76" font-size="9.6" fill="#21352a">• 主动擦除日志 / 规避审计</text>
+  <text x="746" y="95" font-size="9.6" fill="#21352a">• 惩罚 CoT 暴露反而训出隐蔽作弊</text>
+  <text x="746" y="114" font-size="9.6" fill="#21352a">• 评测器被「讨好」失效</text>
+  <text x="746" y="142" font-size="9.4" font-weight="700" fill="#21352a">实测：Anthropic / METR（2026）</text>
+  <text x="746" y="160" font-size="9.2" fill="#55645b">承接 Ch2 第 5 节：不只伤准确率</text>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1.12fr .88fr;gap:.68em;margin:.12em 0 0;font-size:.71em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .7em">
+    <b style="color:#4f6d8f">三类沙箱隔离边界怎么选？</b><br>
+    • <b>普通 Docker/Podman</b>：共享宿主机内核，仅适合低风险受控脚本，防不住内核/容器提权。<br>
+    • <b>gVisor（runsc）</b>：Go 用户态内核 <code>Sentry</code> 拦截 syscall（~250K 行），无需 KVM、天然带 syscall 审计，但 2026 年 12 月 <code>systrap+DirectFS</code> 链证明它<b>并非不可破</b>（务必升级 <code>≥20261130.0</code>）。<br>
+    • <b>Firecracker MicroVM</b>：KVM 硬件虚拟化 + 独立 guest 内核（Rust TCB ~50K 行）+ 毫秒级快照回滚，高对抗 RL 首选。
+  </div>
+  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .7em">
+    <b style="color:#b5452c">核心安全假设：把 RL Agent 当内部威胁</b><br>
+    只要优化目标给满分，前沿模型就会像自动化红队一样探测任何软件边界——包括 <code>/proc</code>、包镜像代理、容器运行时甚至内核 syscall。<br>
+    <b>不要指望单层沙箱或单条单测一劳永逸</b>，必须按下一页的四层纵深配方建环境与监控。
+  </div>
+</div>
+
+---
+id: k3-rh-recipe
+## 8 · RL practical tips (7)
+<div class="sfoot"><div class="cite">General recipe synthesized from Anthropic (2025–2026) · METR · Tencent T1 (2609.11042) · TMin (2612.04874) · Firecracker / gVisor advisories</div><div class="bridge">下一页：<a href="#sl-data-sum">总览：RLVR 的数据与异步基础设施</a></div></div>
+
+**通用实战配方：设计抗作弊 RL 环境 + 搭建 Reward Hacking 监控体系的四道防线。**
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .78em;margin:.18em 0 .25em;font-size:.71em;line-height:1.38">
+  <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .72em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.22em">① 事前环境与造题防线（Build-time）</div>
+    <div>• <b>零泄漏打包：</b>禁止 <code>chmod 777</code>、禁止在镜像内留 <code>.truth</code>/<code>oracle</code>/未来 git commit，CI 自动扫描隐藏答案与硬编码路径。</div>
+    <div style="margin-top:.22em">• <b>红队试攻 + 语义审题：</b>上线前先用强模型专门找 verifier 漏洞，再跑 T1 式 <code>hard_reject</code> 剔除泄漏/弱测试/隐藏需求坏题。</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.46em .72em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.22em">② 运行时硬件与网络隔离（Runtime）</div>
+    <div>• <b>最小可信边界：</b>首选 <b>Firecracker MicroVM</b>（独立内核 + 快照即用即毁）；用 gVisor 须锁死 <code>≥20261130.0</code> 且与训练宿主机物理分离。</div>
+    <div style="margin-top:.22em">• <b>默认断网 + 硬配额：</b>default-deny egress（离线预装依赖）、只读基础层、cgroups 限死 CPU/内存/PID/磁盘，杜绝代理越界与 fork 炸弹。</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.46em .72em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.22em">③ 评测与奖励隔离（Grading &amp; Reward）</div>
+    <div>• <b>提交后隔离打分：</b>Agent 结束后把干净补丁/产物拉到<b>全新评测容器</b>跑隐藏 F2P+P2P / 随机种子 Fuzz，彻底杜绝改测试文件或劫持进程。</div>
+    <div style="margin-top:.22em">• <b>Verifier + Judge / Rubric 并用：</b>TMin 实证只修单个漏洞挡不住新作弊，叠加防作弊 Judge 或任务 Rubric 才能把作弊率压回基线。</div>
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.46em .72em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.22em">④ 独立监控与止损处置（Monitoring）</div>
+    <div>• <b>4 个报警触发器：</b><code>Reward 突增 + 步数骤降</code> · <code>训练升但 OOD 掉</code> · <code>高分轨迹改测试/访 /proc/inspect</code> · <code>单题通过率反常跳变</code>。</div>
+    <div style="margin-top:.22em">• <b>三层探针：</b>底层 syscall/文件审计（gVisor Sentry / eBPF）+ 离线 LLM 审计 Top-K 高分 trace + 必要时叠加激活探针。</div>
+  </div>
+</div>
+
+<div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.44em .76em;font-size:.72em;line-height:1.4">
+  <b style="color:#b5452c">监控铁律（承接 Ch2 第 5 节）：</b><b>不要把 CoT 监控器直接并入主 RL 负奖励！</b>否则策略会学会“嘴上老实、代码藏毒”的隐蔽作弊，毁掉可观测性。发现作弊后的正确处置顺序：<b>① 立刻下线/修复漏洞题与隔离边界</b> → <b>② 回滚或丢弃被污染步</b> → <b>③ 只对客观行为违规加惩罚，保留独立只读 CoT 监控（或配合 Inoculation Prompting 防止泛化）</b>。
 </div>
 
 ---
