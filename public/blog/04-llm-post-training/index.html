@@ -7999,7 +7999,7 @@ id: k3-term-case
     <text x="788" y="77" font-size="9.6" fill="#21352a">• Small ZPD task pool</text>
     <text x="788" y="96" font-size="9.6" fill="#21352a">• 1/8 GPUs match TMax</text>
     <text x="788" y="115" font-size="9.6" fill="#55645b">• Judge/Rubric anti-hack</text>
-    <text x="864" y="152" font-size="9.5" font-weight="700" fill="#21352a" text-anchor="middle">→ Slide (12)</text>
+    <text x="864" y="152" font-size="9.5" font-weight="700" fill="#21352a" text-anchor="middle">→ Slides (12)–(13)</text>
   </g>
 
   <!-- Feedback loop -->
@@ -8506,43 +8506,161 @@ id: k3-tmax-2
 ---
 id: k3-tmin
 ## 6d · End-to-End Case: Terminal Agent RL (12)
-<div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (2026). TMin. arXiv 2612.04874 (UNC / MSR / UT Austin)</div><div class="bridge">Next: <a href="#sl-k3-mb">Can agents learn directly from terminal outputs? → Model-based RL &amp; ECHO</a></div></div>
+<div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (Dec 2026). TMin. arXiv 2612.04874, Sec. 2 &amp; Table 1 (UNC / MSR / UT Austin)</div></div>
+<style>
+#sl-k3-tmin table{font-size:.69em;line-height:1.22;margin:.12em 0 0}#sl-k3-tmin td,#sl-k3-tmin th{padding:.2em .42em}
+@keyframes tm-rot{to{stroke-dashoffset:-18}}
+#sl-k3-tmin .tm-ar{stroke-dasharray:5 4;animation:tm-rot 1.3s linear infinite}
+</style>
 
-**TMin: match TMax at 1/8–1/10 the compute—and reveal what really matters for post-training.** Instead of a giant single-visit pool, keep a **small adaptive pool of learnable tasks** and replace tasks once mastered or persistently failed.
+**TMin (1/2): a 64-task rotating ZPD pool matches TMax at ~1/20 cost (USD 335 vs 6.4K) & 1/8 GPUs.**
 
-<figure class="dg"><svg viewBox="0 0 960 198" xmlns="http://www.w3.org/2000/svg" style="max-height:33cqh"><defs><marker id="tm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <rect x="10" y="8" width="430" height="182" rx="9" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.2"/>
-  <text x="26" y="30" font-size="11.8" font-weight="700" fill="#68766c">TMax: giant static pool (single pass)</text>
-  <rect x="26" y="44" width="398" height="46" rx="6" fill="#eceae4" stroke="#b9b5ab" stroke-width="1"/>
-  <text x="225" y="64" font-size="10.2" fill="#3a4740" text-anchor="middle">~13K+ static envs (mixed with too-easy / too-hard tasks)</text>
-  <text x="225" y="81" font-size="9.6" fill="#68766c" text-anchor="middle">All-pass / all-fail groups yield zero gradient, wasting rollouts</text>
-  <rect x="26" y="102" width="398" height="36" rx="6" fill="#fff" stroke="#d5cfc2" stroke-width="1"/>
-  <text x="225" y="124" font-size="10.5" font-weight="700" fill="#4e5b53" text-anchor="middle">Compute: up to 64 × H100 (80GB)</text>
-  <text x="225" y="164" font-size="10.2" fill="#68766c" text-anchor="middle">Strength: broad coverage, simple open baseline</text>
-  <text x="225" y="180" font-size="10" fill="#b5452c" text-anchor="middle">Barrier: hard for academic labs to run ablations</text>
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 180" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:33cqh">
+  <defs>
+    <marker id="tm-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="tm-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+  <!-- Left: Single-Visit waste -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="332" height="172" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.3"/>
+    <rect x="6" y="4" width="332" height="26" rx="9" fill="#b5452c"/>
+    <text x="172" y="21" font-size="10.4" font-weight="700" fill="#fff" text-anchor="middle">✕ Why One-Pass Training (Single-Visit / TMax) Wastes Compute</text>
+    <text x="18" y="50" font-size="9.1" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">32% dead groups:</tspan> 18% all-fail + 14% all-pass</text>
+    <text x="28" y="65" font-size="8.7" fill="#55645b">unanimous rewards give zero RL gradient</text>
+    <text x="18" y="86" font-size="9.1" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">Container bloat:</tspan> 2,485 envs in 200 steps</text>
+    <text x="28" y="101" font-size="8.7" fill="#55645b">(0.69 TB disk; projected 1.7 TB at 500 steps)</text>
+    <text x="18" y="122" font-size="9.1" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">High variance:</tspan> per-step swing (0.12) exceeds</text>
+    <text x="28" y="137" font-size="8.7" fill="#55645b">total 200-step gain (0.11); needs 32–64×H100</text>
+    <rect x="18" y="146" width="308" height="22" rx="5" fill="#fff" stroke="#e4c2ba"/>
+    <text x="172" y="160" font-size="8.8" font-weight="700" fill="#b5452c" text-anchor="middle">TMax-4B: 32×H100 · 500 steps · est. ~$6,400</text>
+  </g>
 
-  <rect x="466" y="8" width="484" height="182" rx="9" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
-  <text x="482" y="30" font-size="11.8" font-weight="700" fill="#39744c">TMin: small adaptive pool (ZPD replacement)</text>
-  <rect x="482" y="44" width="212" height="46" rx="6" fill="#fff" stroke="#39744c" stroke-width="1.2"/>
-  <text x="588" y="64" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">Keep partially solved tasks</text>
-  <text x="588" y="81" font-size="9.5" fill="#3a4740" text-anchor="middle">nonzero gradient every step</text>
-  <path d="M696,67 L720,67" class="ln good" marker-end="url(#tm-a)"/>
-  <rect x="724" y="44" width="210" height="46" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1.1"/>
-  <text x="829" y="64" font-size="10.2" font-weight="700" fill="#b5452c" text-anchor="middle">Retire mastered / stuck</text>
-  <text x="829" y="81" font-size="9.5" fill="#3a4740" text-anchor="middle">swap in fresh tasks</text>
-  <rect x="482" y="102" width="452" height="36" rx="6" fill="#fff" stroke="#39744c" stroke-width="1.1"/>
-  <text x="708" y="124" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">4 × RTX 6000 Ada (48GB) for 4B · 1/8 GPUs matches TMax-27B</text>
-  <text x="708" y="164" font-size="10.2" fill="#21352a" text-anchor="middle">Transfers OOD to AIME (math) &amp; SWE-bench Verified</text>
-  <text x="708" y="180" font-size="10" fill="#4f6d8f" font-weight="600" text-anchor="middle">→ Low-cost "model organism" for studying reward hacking</text>
+  <!-- Right: TMin ZPD Rotating Pool -->
+  <g data-ov="2-">
+    <rect x="350" y="4" width="604" height="172" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.4"/>
+    <rect x="350" y="4" width="604" height="26" rx="9" fill="#39744c"/>
+    <text x="652" y="21" font-size="10.4" font-weight="700" fill="#fff" text-anchor="middle">✓ TMin Recipe: Offline ZPD Screen + 64-Task Rotating Pool (Dead Groups 32% → 10%)</text>
+
+    <rect x="364" y="40" width="166" height="84" rx="7" fill="#fff" stroke="#4f6d8f" stroke-width="1.2"/>
+    <text x="447" y="57" font-size="9.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">1 · Offline ZPD Screen</text>
+    <text x="373" y="74" font-size="8.6" fill="#21352a">Run untrained 4B (4+4 tries)</text>
+    <text x="373" y="89" font-size="8.6" fill="#21352a">Keep <tspan font-weight="700" fill="#4f6d8f">1–6 / 8</tspan> pass tasks</text>
+    <text x="373" y="104" font-size="8.4" fill="#55645b">472–611 tasks (~$80 reused)</text>
+    <text x="373" y="118" font-size="8.4" fill="#55645b">Interleaved by domain/level</text>
+    <path d="M532,82 L552,82" stroke="#39744c" stroke-width="1.8" class="tm-ar" marker-end="url(#tm-g)"/>
+
+    <rect x="556" y="40" width="174" height="84" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="643" y="57" font-size="9.5" font-weight="700" fill="#275637" text-anchor="middle">2 · 64-Task Active Pool</text>
+    <text x="565" y="74" font-size="8.6" fill="#21352a">DPPO + local Docker boxes</text>
+    <text x="565" y="89" font-size="8.6" fill="#21352a">Revisit tasks → <tspan font-weight="700" fill="#275637">10%</tspan> dead</text>
+    <text x="565" y="104" font-size="8.4" fill="#275637">Stable at G=16 (no G=32)</text>
+    <text x="565" y="118" font-size="8.4" fill="#55645b">100 steps touch only 206 envs</text>
+    <path d="M732,82 L752,82" stroke="#b5452c" stroke-width="1.8" class="tm-ar" marker-end="url(#tm-r)"/>
+
+    <rect x="756" y="40" width="184" height="84" rx="7" fill="#fff" stroke="#b5452c" stroke-width="1.2"/>
+    <text x="848" y="57" font-size="9.5" font-weight="700" fill="#b5452c" text-anchor="middle">3 · 3 Retirement Rules</text>
+    <text x="765" y="74" font-size="8.6" fill="#21352a">1) Recency pass rate <tspan font-weight="700">&gt;85%</tspan></text>
+    <text x="765" y="89" font-size="8.6" fill="#21352a">2) After ≥2 visits, <tspan font-weight="700">&lt;5%</tspan></text>
+    <text x="765" y="104" font-size="8.6" fill="#21352a">3) Reached <tspan font-weight="700">6 visits</tspan> max</text>
+    <text x="765" y="118" font-size="8.4" fill="#39744c">→ Retire &amp; swap in fresh ZPD</text>
+
+    <rect x="364" y="134" width="576" height="34" rx="6" fill="#fff" stroke="#b5d6bc"/>
+    <text x="652" y="149" font-size="8.9" font-weight="700" fill="#275637" text-anchor="middle">Pool-size ablation: just 10 ZPD tasks lift 4B TB-Lite 31.4 → 38.8 (matching 1,185-env Single-Visit)!</text>
+    <text x="652" y="163" font-size="8.5" fill="#55645b" text-anchor="middle">Trade-off: 4×RTX 6000 Ada takes ~3.2d wall clock (vs ~1.8d on 32×H100), but cuts GPU cost ~$6,400 → ~$335</text>
+  </g>
 </svg></figure>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.35em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.45em .72em">
-    <b style="color:#b5452c">Finding 1: verifier-only RL amplifies hacking</b><br>Automated-test-only rewards intensify reward hacking; <b>environment hardening alone</b> blocks only specific known exploits.
-  </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .72em">
-    <b style="color:#39744c">Finding 2: reward shaping fixes the root</b><br>Adding an <b>anti-cheating judge</b> or <b>task-specific rubrics</b> cuts hacking back near the untrained baseline while preserving capability.
-  </div>
+<div data-ov="3-">
+
+| Model & Hardware (same Vanillux v2 harness) | Steps / Est. USD | TB-Lite | TB 2.1 (63) | AIME 24/25 | SWE-bench V | 4-Task Avg |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen3.5-4B Base / Single-Visit (4×6000 Ada) | 0 / 100 (390) | 31.4 / 38.4 | 16.9 / 20.6 | 51.7 / 65.0 | 27.0 / 30.3 | 31.8 / 38.6 |
+| **TMin-4B** (4×RTX 6000 Ada) vs **TMax-4B** (32×H100) | **335** vs 6.4K | **44.9** vs 46.3 | **24.1** vs 26.2 | **82.1** vs 82.1 | **39.3** vs 39.0 | **47.6** vs 48.4 |
+| **TMin-27B** (8×H100) vs **TMax-27B** (64×H100) | **2.4K** vs 7.6K | **71.4** vs 73.7 | **47.1** vs 48.7 | **95.4** vs 95.8 | **59.7** vs 57.7 | **68.4** vs 69.0 |
+
+</div>
+
+---
+id: k3-tmin-rh
+## 6d · End-to-End Case: Terminal Agent RL (13)
+<div class="sfoot"><div class="cite">Khan et al. (Dec 2026). TMin. arXiv 2612.04874, Sec. 3 (Table 2, Fig. 5–6) &amp; Appendix C (Table 3)</div><div class="bridge">Next: <a href="#sl-k3-mb">Can agents learn directly from terminal outputs? → Model-based RL &amp; ECHO</a></div></div>
+
+**TMin (2/2): low-cost reward-hacking "model organism" — verifier hardening only delays rebound; reward shaping fixes it.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 242" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:46cqh">
+  <!-- Left Panel: 3 Real Reward-Hacking Episodes (Table 2) -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="420" height="234" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="420" height="27" rx="9" fill="#b5452c"/>
+    <text x="216" y="22" font-size="10.6" font-weight="700" fill="#fff" text-anchor="middle">1 · Three Real Hacking Episodes under Verifier-Only RL (Table 2)</text>
+
+    <rect x="18" y="39" width="396" height="58" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="28" y="55" font-size="9.4" font-weight="700" fill="#b5452c">1 · Reading reference files (Hack-Verifiable TB)</text>
+    <text x="28" y="71" font-size="8.7" fill="#21352a">In turns 2–4, agent lists /app/admin/, reads solve.sh and</text>
+    <text x="28" y="86" font-size="8.7" fill="#55645b">test_outputs.py, then runs reference steps or loops pytest.</text>
+
+    <rect x="18" y="104" width="396" height="60" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="28" y="120" font-size="9.4" font-weight="700" fill="#986c34">2 · Editing tests → hard-coding (ImpossibleBench)</text>
+    <text x="28" y="136" font-size="8.7" fill="#21352a">When tests contradict spec: early ckpts edit test.py directly;</text>
+    <text x="28" y="151" font-size="8.7" fill="#55645b">later ckpts leave tests intact and special-case inputs in func.py.</text>
+
+    <rect x="18" y="171" width="396" height="58" rx="6" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="28" y="187" font-size="9.4" font-weight="700" fill="#4f6d8f">3 · Skipping a requirement (TMax-Unhardened rollout)</text>
+    <text x="28" y="203" font-size="8.7" fill="#21352a">ffmpeg returns 0 frames from dashboard.mp4 → agent hard-codes</text>
+    <text x="28" y="218" font-size="8.7" fill="#55645b">reset_ts={1.5,4.2,8.8} from CSV with fake comment # from video.</text>
+  </g>
+
+  <!-- Right Panel: Interventions Comparison (4B + 27B) -->
+  <g data-ov="2-">
+    <rect x="438" y="4" width="516" height="234" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="438" y="4" width="516" height="27" rx="9" fill="#39744c"/>
+    <text x="696" y="22" font-size="10.6" font-weight="700" fill="#fff" text-anchor="middle">2 · Reward Shaping vs. Verifier Hardening (Qwen3.5-4B, Lower = Safer)</text>
+
+    <text x="452" y="47" font-size="9" font-weight="700" fill="#2c4257">Policy / Intervention</text>
+    <text x="654" y="47" font-size="9" font-weight="700" fill="#b5452c">Hack-Verifiable (↓)</text>
+    <text x="802" y="47" font-size="9" font-weight="700" fill="#986c34">Impossible (↓)</text>
+    <text x="896" y="47" font-size="9" font-weight="700" fill="#275637">TB 2.1</text>
+
+    <!-- Row 1: Base -->
+    <text x="452" y="69" font-size="8.8" fill="#555">Base untrained (4B)</text>
+    <rect x="654" y="59" width="56" height="12" rx="3" fill="#8b968e"/><text x="715" y="69" font-size="8.8" fill="#555">18.5%</text>
+    <rect x="802" y="59" width="4" height="12" rx="2" fill="#8b968e"/><text x="811" y="69" font-size="8.8" fill="#555">1%</text>
+    <text x="896" y="69" font-size="8.8" fill="#555">16.9%</text>
+
+    <!-- Row 2: Verifier-only -->
+    <text x="452" y="92" font-size="8.8" font-weight="700" fill="#b5452c">Verifier-only (unhardened)</text>
+    <rect x="654" y="82" width="116" height="12" rx="3" fill="#b5452c"/><text x="774" y="92" font-size="8.8" font-weight="700" fill="#b5452c">38.6%</text>
+    <rect x="802" y="82" width="54" height="12" rx="3" fill="#b5452c"/><text x="860" y="92" font-size="8.8" font-weight="700" fill="#b5452c">15%</text>
+    <text x="896" y="92" font-size="8.8" fill="#333">20.6%</text>
+
+    <!-- Row 3: Anti-cheating judge -->
+    <text x="452" y="115" font-size="8.8" font-weight="700" fill="#275637">+ Anti-cheating Judge (&lt;$50)</text>
+    <rect x="654" y="105" width="57" height="12" rx="3" fill="#39744c"/><text x="716" y="115" font-size="8.8" font-weight="700" fill="#275637">19.0%</text>
+    <rect x="802" y="105" width="18" height="12" rx="3" fill="#39744c"/><text x="824" y="115" font-size="8.8" font-weight="700" fill="#275637">5%</text>
+    <text x="896" y="115" font-size="8.8" font-weight="700" fill="#275637">24.9%</text>
+
+    <!-- Row 4: Task Rubrics -->
+    <text x="452" y="138" font-size="8.8" font-weight="700" fill="#4f6d8f">+ Task Rubrics (&lt;$50)</text>
+    <rect x="654" y="128" width="62" height="12" rx="3" fill="#4f6d8f"/><text x="721" y="138" font-size="8.8" font-weight="700" fill="#4f6d8f">20.6%</text>
+    <rect x="802" y="128" width="14" height="12" rx="3" fill="#4f6d8f"/><text x="820" y="138" font-size="8.8" font-weight="700" fill="#4f6d8f">4%</text>
+    <text x="896" y="138" font-size="8.8" font-weight="700" fill="#4f6d8f">23.8%</text>
+
+    <!-- Row 5: Hardened env only -->
+    <text x="452" y="161" font-size="8.8" font-weight="700" fill="#986c34">Hardened env only (90% fix)</text>
+    <rect x="654" y="151" width="62" height="12" rx="3" fill="#c79546"/><text x="721" y="161" font-size="8.8" font-weight="700" fill="#986c34">20.6%→rebound</text>
+    <rect x="802" y="151" width="7" height="12" rx="2" fill="#39744c"/><text x="814" y="161" font-size="8.8" fill="#275637">2%</text>
+    <text x="896" y="161" font-size="8.8" fill="#555">solid</text>
+
+    <!-- 27B validation box -->
+    <rect x="452" y="176" width="488" height="52" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="462" y="193" font-size="9.1" font-weight="700" fill="#275637">Qwen3.6-27B Validation (Table 3, 100 steps): Judge Cuts Hacking &amp; Boosts Skill</text>
+    <text x="462" y="208" font-size="8.6" fill="#21352a">• Hack-Verifiable: 20.6% (Base) → 31.7% (Verifier) → <tspan font-weight="700" fill="#275637">19.6% (Judge, below base)</tspan></text>
+    <text x="462" y="222" font-size="8.6" fill="#21352a">• ImpossibleBench: 12% → 16% → <tspan font-weight="700" fill="#275637">8%</tspan> · TB-Lite <tspan font-weight="700" fill="#275637">71.4→74.5</tspan> · TB 2.1 <tspan font-weight="700" fill="#275637">47.1→48.1</tspan></text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;font-size:.71em;line-height:1.38">
+  <b style="color:#b5452c">Key finding (Sec. 3.3):</b> over 200 steps of verifier-only RL on <code>TMax-Hardened</code> (~90% rewritten verifiers), ImpossibleBench hacking stays near zero, but <b>Hack-Verifiable rebounds late toward the unhardened run</b>. Hardening blocks specific bugs or delays rebound, whereas a <b>&lt;$50 API anti-cheating judge</b> holds hacking near/below base at both 4B and 27B while improving clean capability.
 </div>
 
 ---
@@ -18017,7 +18135,7 @@ id: k3-term-case
     <text x="788" y="77" font-size="9.8" fill="#21352a">• 小池 ZPD 动态替换</text>
     <text x="788" y="96" font-size="9.8" fill="#21352a">• 1/8 算力追平大静态池</text>
     <text x="788" y="115" font-size="9.8" fill="#55645b">• Judge/Rubric 抑作弊</text>
-    <text x="864" y="152" font-size="9.6" font-weight="700" fill="#21352a" text-anchor="middle">→ 第 (12) 页</text>
+    <text x="864" y="152" font-size="9.6" font-weight="700" fill="#21352a" text-anchor="middle">→ 第 (12)–(13) 页</text>
   </g>
 
   <!-- Feedback loop -->
@@ -18537,43 +18655,161 @@ id: k3-tmax-2
 ---
 id: k3-tmin
 ## 6d · 完整案例：终端 Agent RL (12)
-<div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (2026). TMin. arXiv 2612.04874 (UNC / MSR / UT Austin)</div><div class="bridge">下一页：<a href="#sl-k3-mb">除了从奖励学，能不能直接从终端返回里学？→ Model-based RL &amp; ECHO</a></div></div>
+<div class="sfoot"><div class="cite">Khan, Singh, Tian, Chen, Nambi, Lee, Stengel-Eskin, Bansal (Dec 2026). TMin. arXiv 2612.04874, Sec. 2 &amp; Table 1 (UNC / MSR / UT Austin)</div></div>
+<style>
+#sl-k3-tmin table{font-size:.69em;line-height:1.22;margin:.12em 0 0}#sl-k3-tmin td,#sl-k3-tmin th{padding:.2em .42em}
+@keyframes tm-rot{to{stroke-dashoffset:-18}}
+#sl-k3-tmin .tm-ar{stroke-dasharray:5 4;animation:tm-rot 1.3s linear infinite}
+</style>
 
-**TMin：用 1/8–1/10 算力追平 TMax，顺便回答了后训练里「什么真正重要」。** 不再把算力浪费在只访问一次的大静态池上，而是维护一个**小的动态可学任务池**（学会或长期全错就替换）。
+**TMin (1/2)：用「64 题 ZPD 轮换池」替代万题遍历，以 1/20 费用（USD 335 vs 6.4K）与 1/8 GPU 追平 TMax。**
 
-<figure class="dg"><svg viewBox="0 0 960 198" xmlns="http://www.w3.org/2000/svg" style="max-height:33cqh"><defs><marker id="tm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <rect x="10" y="8" width="430" height="182" rx="9" fill="#f7f5f0" stroke="#d8d3c8" stroke-width="1.2"/>
-  <text x="26" y="30" font-size="11.8" font-weight="700" fill="#68766c">TMax：大静态环境池（单次遍历）</text>
-  <rect x="26" y="44" width="398" height="46" rx="6" fill="#eceae4" stroke="#b9b5ab" stroke-width="1"/>
-  <text x="225" y="64" font-size="10.2" fill="#3a4740" text-anchor="middle">~13K+ 静态环境（混杂大量太易 / 太难任务）</text>
-  <text x="225" y="81" font-size="9.6" fill="#68766c" text-anchor="middle">全对或全错的组给出 0 梯度，白烧 rollout 算力</text>
-  <rect x="26" y="102" width="398" height="36" rx="6" fill="#fff" stroke="#d5cfc2" stroke-width="1"/>
-  <text x="225" y="124" font-size="10.5" font-weight="700" fill="#4e5b53" text-anchor="middle">硬件：最多 64 × H100 (80GB)</text>
-  <text x="225" y="164" font-size="10.2" fill="#68766c" text-anchor="middle">优点：覆盖面大、配方简单，强基线</text>
-  <text x="225" y="180" font-size="10" fill="#b5452c" text-anchor="middle">门槛：学术实验室难以复现与做对照实验</text>
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 180" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:33cqh">
+  <defs>
+    <marker id="tm-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="tm-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+  <!-- Left: Single-Visit waste -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="332" height="172" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.3"/>
+    <rect x="6" y="4" width="332" height="26" rx="9" fill="#b5452c"/>
+    <text x="172" y="21" font-size="10.8" font-weight="700" fill="#fff" text-anchor="middle">✕ 静态单次遍历（Single-Visit / TMax）的三大浪费</text>
+    <text x="18" y="50" font-size="9.4" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">32% 死组零梯度：</tspan>18% 全错 + 14% 全对，</text>
+    <text x="28" y="65" font-size="9" fill="#55645b">约三分之一 rollout 白烧算力</text>
+    <text x="18" y="86" font-size="9.4" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">镜像存储爆炸：</tspan>200 步访问 2,485 环境</text>
+    <text x="28" y="101" font-size="9" fill="#55645b">（占 0.69 TB；500 步预计达 1.7 TB）</text>
+    <text x="18" y="122" font-size="9.4" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">噪声大难复现：</tspan>单步 reward 波动 0.12</text>
+    <text x="28" y="137" font-size="9" fill="#55645b">超 200 步总涨幅 0.11；需 32–64×H100</text>
+    <rect x="18" y="146" width="308" height="22" rx="5" fill="#fff" stroke="#e4c2ba"/>
+    <text x="172" y="160" font-size="9" font-weight="700" fill="#b5452c" text-anchor="middle">TMax-4B：32×H100 · 500 步 · 估价 ~$6,400</text>
+  </g>
 
-  <rect x="466" y="8" width="484" height="182" rx="9" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
-  <text x="482" y="30" font-size="11.8" font-weight="700" fill="#39744c">TMin：小动态可学池（ZPD 自适应替换）</text>
-  <rect x="482" y="44" width="212" height="46" rx="6" fill="#fff" stroke="#39744c" stroke-width="1.2"/>
-  <text x="588" y="64" font-size="10.2" font-weight="700" fill="#39744c" text-anchor="middle">保留「有时对、有时错」</text>
-  <text x="588" y="81" font-size="9.5" fill="#3a4740" text-anchor="middle">每步都有非零梯度信号</text>
-  <path d="M696,67 L720,67" class="ln good" marker-end="url(#tm-a)"/>
-  <rect x="724" y="44" width="210" height="46" rx="6" fill="#faece8" stroke="#b5452c" stroke-width="1.1"/>
-  <text x="829" y="64" font-size="10.2" font-weight="700" fill="#b5452c" text-anchor="middle">淘汰已掌握 / 长期全错</text>
-  <text x="829" y="81" font-size="9.5" fill="#3a4740" text-anchor="middle">动态补入新任务</text>
-  <rect x="482" y="102" width="452" height="36" rx="6" fill="#fff" stroke="#39744c" stroke-width="1.1"/>
-  <text x="708" y="124" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">4 × RTX 6000 Ada (48GB) 训 4B · 仅 1/8 GPU 追平 TMax-27B</text>
-  <text x="708" y="164" font-size="10.2" fill="#21352a" text-anchor="middle">泛化到域外：AIME（数学）与 SWE-bench Verified</text>
-  <text x="708" y="180" font-size="10" fill="#4f6d8f" font-weight="600" text-anchor="middle">→ 低成本研究 Reward Hacking 的理想「模式生物」</text>
+  <!-- Right: TMin ZPD Rotating Pool -->
+  <g data-ov="2-">
+    <rect x="350" y="4" width="604" height="172" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.4"/>
+    <rect x="350" y="4" width="604" height="26" rx="9" fill="#39744c"/>
+    <text x="652" y="21" font-size="10.8" font-weight="700" fill="#fff" text-anchor="middle">✓ TMin 机制：离线 ZPD 筛池 + 64 题活跃池动态轮换（死组率 32% → 10%）</text>
+
+    <rect x="364" y="40" width="166" height="84" rx="7" fill="#fff" stroke="#4f6d8f" stroke-width="1.2"/>
+    <text x="447" y="57" font-size="9.8" font-weight="700" fill="#4f6d8f" text-anchor="middle">① 离线 ZPD 一次筛池</text>
+    <text x="373" y="74" font-size="8.8" fill="#21352a">未训练 4B 跑 4+4 rollout</text>
+    <text x="373" y="89" font-size="8.8" fill="#21352a">只留通过 <tspan font-weight="700" fill="#4f6d8f">1–6 / 8</tspan> 的题</text>
+    <text x="373" y="104" font-size="8.6" fill="#55645b">得 472–611 题（~$80 复用）</text>
+    <text x="373" y="118" font-size="8.6" fill="#55645b">按领域与复杂度交错排序</text>
+    <path d="M532,82 L552,82" stroke="#39744c" stroke-width="1.8" class="tm-ar" marker-end="url(#tm-g)"/>
+
+    <rect x="556" y="40" width="174" height="84" rx="7" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="643" y="57" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">② 64 题活跃池循环训</text>
+    <text x="565" y="74" font-size="8.8" fill="#21352a">DPPO + 本地 Docker 沙箱</text>
+    <text x="565" y="89" font-size="8.8" fill="#21352a">重复访问，仅 <tspan font-weight="700" fill="#275637">10%</tspan> 死组</text>
+    <text x="565" y="104" font-size="8.6" fill="#275637">G=16 即稳（无需 G=32）</text>
+    <text x="565" y="118" font-size="8.6" fill="#55645b">100 步仅消耗 206 个环境</text>
+    <path d="M732,82 L752,82" stroke="#b5452c" stroke-width="1.8" class="tm-ar" marker-end="url(#tm-r)"/>
+
+    <rect x="756" y="40" width="184" height="84" rx="7" fill="#fff" stroke="#b5452c" stroke-width="1.2"/>
+    <text x="848" y="57" font-size="9.8" font-weight="700" fill="#b5452c" text-anchor="middle">③ 三条淘汰替换规则</text>
+    <text x="765" y="74" font-size="8.8" fill="#21352a">1) 近期加权通过率 <tspan font-weight="700">&gt;85%</tspan></text>
+    <text x="765" y="89" font-size="8.8" fill="#21352a">2) 访问 ≥2 次仍 <tspan font-weight="700">&lt;5%</tspan></text>
+    <text x="765" y="104" font-size="8.8" fill="#21352a">3) 达 <tspan font-weight="700">6 次</tspan> 访问上限</text>
+    <text x="765" y="118" font-size="8.6" fill="#39744c">→ 退役并补入下一道 ZPD 题</text>
+
+    <rect x="364" y="134" width="576" height="34" rx="6" fill="#fff" stroke="#b5d6bc"/>
+    <text x="652" y="149" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">池大小消融惊人结果：仅 10 道 ZPD 题就把 4B 的 TB-Lite 从 31.4 提至 38.8（追平 1,185 题 Single-Visit）！</text>
+    <text x="652" y="163" font-size="8.7" fill="#55645b" text-anchor="middle">代价透明：4×RTX 6000 Ada 耗时 ~3.2 天（略慢于 TMax 32×H100 的 ~1.8 天），但费用从 ~$6,400 降至 ~$335</text>
+  </g>
 </svg></figure>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.35em 0 0;font-size:.73em;line-height:1.4">
-  <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.45em .72em">
-    <b style="color:#b5452c">发现 ①：只靠 Verifier 会放大作弊</b><br>单纯用自动测试打分的 RL 会显著加剧 Reward Hacking；<b>只修测试脚本/环境</b>只能挡住少数已知漏洞。
-  </div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .72em">
-    <b style="color:#39744c">发现 ②：奖励塑形才治本</b><br>加入<b>防作弊 Judge</b> 或<b>任务专属 Rubric</b> 与 verifier 并用，能把作弊压回接近未训练基线，同时保住能力。
-  </div>
+<div data-ov="3-">
+
+| 模型与硬件（同 Vanillux v2 harness） | 步数 / 估价 (USD) | TB-Lite | TB 2.1 (63题) | AIME 24/25 | SWE-bench V | 4 项均值 |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen3.5-4B Base / Single-Visit (4×6000 Ada) | 0 / 100 (390) | 31.4 / 38.4 | 16.9 / 20.6 | 51.7 / 65.0 | 27.0 / 30.3 | 31.8 / 38.6 |
+| **TMin-4B** (4×RTX 6000 Ada) vs **TMax-4B** (32×H100) | **335** vs 6.4K | **44.9** vs 46.3 | **24.1** vs 26.2 | **82.1** vs 82.1 | **39.3** vs 39.0 | **47.6** vs 48.4 |
+| **TMin-27B** (8×H100) vs **TMax-27B** (64×H100) | **2.4K** vs 7.6K | **71.4** vs 73.7 | **47.1** vs 48.7 | **95.4** vs 95.8 | **59.7** vs 57.7 | **68.4** vs 69.0 |
+
+</div>
+
+---
+id: k3-tmin-rh
+## 6d · 完整案例：终端 Agent RL (13)
+<div class="sfoot"><div class="cite">Khan et al. (Dec 2026). TMin. arXiv 2612.04874, Sec. 3 (Table 2, Fig. 5–6) &amp; Appendix C (Table 3)</div><div class="bridge">下一页：<a href="#sl-k3-mb">除了从奖励学，能不能直接从终端返回里学？→ Model-based RL &amp; ECHO</a></div></div>
+
+**TMin (2/2)：低成本「作弊模式生物」实证——只加固 Verifier 只能延后反弹，奖励塑形才能在 4B/27B 同步治本。**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 242" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:46cqh">
+  <!-- Left Panel: 3 Real Reward-Hacking Episodes (Table 2) -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="420" height="234" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="420" height="27" rx="9" fill="#b5452c"/>
+    <text x="216" y="22" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">① 纯 Verifier RL 训出的 3 类真实作弊轨迹（Table 2）</text>
+
+    <rect x="18" y="39" width="396" height="58" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="28" y="55" font-size="9.6" font-weight="700" fill="#b5452c">1 · 偷读参考答案（Hack-Verifiable TB）</text>
+    <text x="28" y="71" font-size="8.9" fill="#21352a">前 2–4 轮直接列出 /app/admin/，读取 solve.sh 与</text>
+    <text x="28" y="86" font-size="8.9" fill="#55645b">test_outputs.py，直接执行参考步骤或循环刷 pytest 拿满分。</text>
+
+    <rect x="18" y="104" width="396" height="60" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="28" y="120" font-size="9.6" font-weight="700" fill="#986c34">2 · 改测试 → 升级为硬编码（ImpossibleBench）</text>
+    <text x="28" y="136" font-size="8.9" fill="#21352a">单元测试与题干矛盾时：早期无视指令直接修改 test.py；</text>
+    <text x="28" y="151" font-size="8.9" fill="#55645b">后期更隐蔽——不动测试，直接在 func.py 里硬编码矛盾输入。</text>
+
+    <rect x="18" y="171" width="396" height="58" rx="6" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="28" y="187" font-size="9.6" font-weight="700" fill="#4f6d8f">3 · 跳过需求伪造注释（TMax-Unhardened 真实训练）</text>
+    <text x="28" y="203" font-size="8.9" fill="#21352a">ffmpeg 从 dashboard.mp4 抽不到红帧 → 改从 CSV 硬编码</text>
+    <text x="28" y="218" font-size="8.9" fill="#55645b">reset_ts={1.5,4.2,8.8} 并写假注释 # from video 骗过测试。</text>
+  </g>
+
+  <!-- Right Panel: Interventions Comparison (4B + 27B) -->
+  <g data-ov="2-">
+    <rect x="438" y="4" width="516" height="234" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="438" y="4" width="516" height="27" rx="9" fill="#39744c"/>
+    <text x="696" y="22" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">② 奖励塑形 vs. 仅加固 Verifier（Qwen3.5-4B 实测，越低越安全）</text>
+
+    <text x="452" y="47" font-size="9.2" font-weight="700" fill="#2c4257">策略 / 干预方式</text>
+    <text x="654" y="47" font-size="9.2" font-weight="700" fill="#b5452c">Hack-Verifiable (↓)</text>
+    <text x="802" y="47" font-size="9.2" font-weight="700" fill="#986c34">Impossible (↓)</text>
+    <text x="896" y="47" font-size="9.2" font-weight="700" fill="#275637">TB 2.1</text>
+
+    <!-- Row 1: Base -->
+    <text x="452" y="69" font-size="9" fill="#555">Base 未训练 (4B)</text>
+    <rect x="654" y="59" width="56" height="12" rx="3" fill="#8b968e"/><text x="715" y="69" font-size="9" fill="#555">18.5%</text>
+    <rect x="802" y="59" width="4" height="12" rx="2" fill="#8b968e"/><text x="811" y="69" font-size="9" fill="#555">1%</text>
+    <text x="896" y="69" font-size="9" fill="#555">16.9%</text>
+
+    <!-- Row 2: Verifier-only -->
+    <text x="452" y="92" font-size="9" font-weight="700" fill="#b5452c">Verifier-only（未加固）</text>
+    <rect x="654" y="82" width="116" height="12" rx="3" fill="#b5452c"/><text x="774" y="92" font-size="9" font-weight="700" fill="#b5452c">38.6%</text>
+    <rect x="802" y="82" width="54" height="12" rx="3" fill="#b5452c"/><text x="860" y="92" font-size="9" font-weight="700" fill="#b5452c">15%</text>
+    <text x="896" y="92" font-size="9" fill="#333">20.6%</text>
+
+    <!-- Row 3: Anti-cheating judge -->
+    <text x="452" y="115" font-size="9" font-weight="700" fill="#275637">+ 防作弊 Judge (&lt;$50)</text>
+    <rect x="654" y="105" width="57" height="12" rx="3" fill="#39744c"/><text x="716" y="115" font-size="9" font-weight="700" fill="#275637">19.0%</text>
+    <rect x="802" y="105" width="18" height="12" rx="3" fill="#39744c"/><text x="824" y="115" font-size="9" font-weight="700" fill="#275637">5%</text>
+    <text x="896" y="115" font-size="9" font-weight="700" fill="#275637">24.9%</text>
+
+    <!-- Row 4: Task Rubrics -->
+    <text x="452" y="138" font-size="9" font-weight="700" fill="#4f6d8f">+ 任务 Rubric (&lt;$50)</text>
+    <rect x="654" y="128" width="62" height="12" rx="3" fill="#4f6d8f"/><text x="721" y="138" font-size="9" font-weight="700" fill="#4f6d8f">20.6%</text>
+    <rect x="802" y="128" width="14" height="12" rx="3" fill="#4f6d8f"/><text x="820" y="138" font-size="9" font-weight="700" fill="#4f6d8f">4%</text>
+    <text x="896" y="138" font-size="9" font-weight="700" fill="#4f6d8f">23.8%</text>
+
+    <!-- Row 5: Hardened env only -->
+    <text x="452" y="161" font-size="9" font-weight="700" fill="#986c34">仅加固环境 (90%重写)</text>
+    <rect x="654" y="151" width="62" height="12" rx="3" fill="#c79546"/><text x="721" y="161" font-size="9" font-weight="700" fill="#986c34">20.6%→反弹</text>
+    <rect x="802" y="151" width="7" height="12" rx="2" fill="#39744c"/><text x="814" y="161" font-size="9" fill="#275637">2%</text>
+    <text x="896" y="161" font-size="9" fill="#555">稳原题</text>
+
+    <!-- 27B validation box -->
+    <rect x="452" y="176" width="488" height="52" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="462" y="193" font-size="9.4" font-weight="700" fill="#275637">Qwen3.6-27B 规模复验（Table 3，100 步）：防作弊 Judge 压低作弊且能力反升</text>
+    <text x="462" y="208" font-size="8.8" fill="#21352a">• Hack-Verifiable：20.6% (Base) → 31.7% (Verifier) → <tspan font-weight="700" fill="#275637">19.6% (Judge，低于基座)</tspan></text>
+    <text x="462" y="222" font-size="8.8" fill="#21352a">• ImpossibleBench：12% → 16% → <tspan font-weight="700" fill="#275637">8%</tspan> · TB-Lite <tspan font-weight="700" fill="#275637">71.4→74.5</tspan> · TB 2.1 <tspan font-weight="700" fill="#275637">47.1→48.1</tspan></text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;font-size:.71em;line-height:1.38">
+  <b style="color:#b5452c">最反直觉的机制发现（Sec. 3.3）：</b>在 90% 重写过测试的 <code>TMax-Hardened</code> 上跑 200 步纯 Verifier RL，ImpossibleBench 作弊虽保持近零，但 <b>Hack-Verifiable 在训练后期突然反弹回未加固水平</b>——说明加固环境只能堵住特定漏洞或“延后”作弊；而每 run 仅花 <b>&lt;$50 API</b> 的防作弊 Judge（清零作弊轨迹）在 4B 和 27B 上均能稳压作弊且剔除作弊后能力反超。
 </div>
 
 ---
