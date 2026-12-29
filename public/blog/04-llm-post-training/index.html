@@ -1448,6 +1448,8 @@ id: iv-index-3
 | 23 | [How to choose between veRL, slime, AReaL, TRL? How does slime flow data?](#sl-iv-23) | Ch. 3 · RL infra |
 | 24 | [MoE EP throughput bottleneck, long-ctx overlap, and batch invariance?](#sl-iv-24) | Ch. 3 · Off-policy / KL0 |
 | 25 | [If SFT is already strong (even for terminal agents), why do we still need RL?](#sl-iv-25) | Ch. 3 · Reasoning RL |
+| 26 | [Can you model RLVR as an MDP? Define states, actions, and transitions.](#sl-iv-26) | Ch. 3 · Reasoning RL |
+| 27 | [Colocated vs. decoupled RL system architectures: benefits & tradeoffs?](#sl-iv-27) | Ch. 3 · RL infra |
 :::
 ---
 
@@ -5010,6 +5012,22 @@ id: iv-25
 - **3 · Teacher ceiling:** Synthetic SFT cannot surpass the teacher that generated it; RLVR uses objective sandbox/test verifiers to discover stronger or more efficient strategies beyond any teacher.
 - **4 · Higher forgetting (RL's Razor):** Massive SFT causes larger KL drift and catastrophic forgetting than online RL, and over-fitting SFT collapses entropy.
 - **5 · Real division of labor for terminal agents:** Effective SFT recipes handle cheap **cold-start seeding** (tool syntax, workflows, support); RL pushes long-horizon recovery and breaks the teacher ceiling in live sandboxes (e.g., T1).
+:::
+---
+id: iv-26
+## Interview: modeling RLVR as an MDP (states, actions, transitions)
+<div class="sfoot"><div class="bridge"><a href="#sl-iv-index-3">All interview questions (3)</a></div></div>
+<style>#sl-iv-26 .iv ul{font-size:.86em;line-height:1.32;margin:.18em 0}#sl-iv-26 .iv li{margin:.18em 0}</style>
+
+::: block Interview question 26 {.iv}
+<p class="iv-q">Can you model RLVR as an MDP? If so, define the states, actions, and transitions.</p>
+
+- **Yes—as a finite-horizon token-level MDP $\mathcal{M}=(\mathcal{S},\mathcal{A},P,R,\gamma)$ matching autoregressive decoding:**
+- **State $s_t$:** prompt plus generated prefix $s_t=(x, y_{<t})$ (in multi-turn agents, also tool observations $o_{1:m}$ and external container state).
+- **Action $a_t$:** next token $y_t \in V$ sampled from $\pi_\theta(a_t\mid s_t)$ until `<eos>` or length cap $T_{\max}$.
+- **Transition $P(s_{t+1}\mid s_t, a_t)$:** **deterministic concatenation** $s_{t+1}=s_t\oplus a_t$ in single-turn RLVR (zero environment randomness); in **multi-turn tool / agent RLVR**, tool calls create **external stochastic transitions** $s_{t+1}=s_t\oplus a_t\oplus o_t$ (observation tokens must set `loss_mask = 0`).
+- **Reward $R$ & discount $\gamma$:** sparse terminal verifier reward $r_t=0\ (t<T)$, $r_T=V(x,y)\in\{0,1\}$ (plus optional per-token KL penalty $-\beta\log\frac{\pi_\theta}{\pi_{\text{ref}}}$); typically $\gamma=1$ for single-turn reasoning.
+- **Sequence-level view (Contextual Bandit):** treating the full response $y$ as one macro-action collapses single-turn RLVR to a 1-step **contextual bandit** (no transition)—explaining why **GRPO drops the Critic** and uses the group mean for $V(x)$. Multi-turn environments break this and require true MDP credit assignment.
 :::
 ---
 id: k3-trpo
@@ -9551,7 +9569,7 @@ id: iv-22
 ---
 id: iv-23
 ## Interview: choosing async RL frameworks (veRL / slime / AReaL)
-<div class="sfoot"><div class="bridge"><a href="#sl-iv-index-3">All interview questions (3)</a></div></div>
+<div class="sfoot"><div class="bridge"><a href="#sl-iv-index-3">All interview questions (3)</a> · Next: <a href="#sl-iv-27">Colocated vs. decoupled</a></div></div>
 
 ::: block Interview question 23 {.iv}
 <p class="iv-q">How do you choose among veRL, slime, AReaL, TRL, and Unsloth? How does slime stream data with Megatron?</p>
@@ -9564,6 +9582,26 @@ id: iv-23
 | Long CoT (&gt;8K) / max throughput | **AReaL** | Fully async + interruptible partial rollouts remove stragglers |
 
 - **slime 5-step dataflow:** SGLang rollouts + `logprobs` → Data Buffer computes rewards &amp; group advantages → varlen sequence packing → Megatron fwd/bwd step → **bucketed NCCL (~1GB/bucket)** broadcast to SGLang `update_weights`. slime targets weight-sync dead time &amp; engine speed; AReaL targets long-tail blocking.
+:::
+---
+id: iv-27
+## Interview: colocated vs. decoupled RL system architectures
+<div class="sfoot"><div class="bridge"><a href="#sl-iv-index-3">All interview questions (3)</a></div></div>
+<style>#sl-iv-27 table{font-size:.75em;line-height:1.26;margin:.18em 0}#sl-iv-27 th,#sl-iv-27 td{padding:.25em .42em}</style>
+
+::: block Interview question 27 {.iv}
+<p class="iv-q">Compare colocated vs. decoupled architectures for RL post-training systems—what are the benefits and tradeoffs?</p>
+
+- **Core split:** **Colocated** shares the **same GPUs** between inference (vLLM/SGLang) and training (FSDP/Megatron) via time-slicing + weight/KV/optimizer offload; **Decoupled (disaggregated)** partitions GPUs into **separate rollout and trainer pools** running concurrently with async NCCL/RDMA weight broadcast.
+
+| Axis | Colocated (Hybrid Engine) | Decoupled (Disaggregated Pools) |
+|---|---|---|
+| **Policy freshness** | **Strictly on-policy** (sync steps, staleness = 0) | **Async off-policy**; needs IS / Score Centering / staleness drop |
+| **Throughput & stragglers** | No pool-ratio waste, but hit by **long-tail stalls** + offload/reshard overhead | **Overlapped rollout & training**, higher throughput; needs pool-ratio tuning |
+| **Memory & parallelism** | Must fit both engines + reshard buffers per GPU; tight for 100B+/MoE | Independent optimal layouts (low-latency TP/EP vs. FSDP/PP) |
+| **Fault tolerance & fit** | Simpler ops; ideal for **≤70B / mid-scale / sync runs** (veRL Hybrid) | Isolates node drops & scales elastically; ideal for **100B+ / agents** (AReaL / Rocket) |
+
+- **Practical sweet spot:** Large clusters use **elastic disaggregation** (scaling rollout workers when rollouts take 60%–90% of wall time) or **1-step async pipelining** to bound staleness to 1 step while keeping near-full overlap.
 :::
 ---
 id: k3-recipe
@@ -12049,6 +12087,8 @@ id: iv-index-3
 | 23 | [veRL / slime / AReaL / TRL 如何选型？slime 数据流如何与 Megatron 集成？](#sl-iv-23) | 第 3 章 · RL 基础设施 |
 | 24 | [MoE EP 吞吐瓶颈、长上下文通信隐藏与 Batch Invariance 如何解决？](#sl-iv-24) | 第 3 章 · Off-policy / KL0 |
 | 25 | [SFT 很强了（含 Terminal Agent），为什么还需要 RL？海量 SFT 数据不行吗？](#sl-iv-25) | 第 3 章 · RLVR 开篇 |
+| 26 | [RLVR 能否建模为 MDP？状态、动作、转移与奖励分别如何定义？](#sl-iv-26) | 第 3 章 · RLVR 开篇 |
+| 27 | [RL 系统架构 Colocated vs. Decoupled 有何收益与权衡？](#sl-iv-27) | 第 3 章 · RL 基础设施 |
 :::
 ---
 
@@ -15613,6 +15653,22 @@ id: iv-25
 - **③ 教师上限（Teacher Ceiling）：** 合成 SFT 再海量也只能逼近数据生成教师；RLVR 靠沙箱/单元测试的客观真值，能发现超越教师的解法与更高效的工具策略。
 - **④ 遗忘代价更高（RL's Razor）：** 海量 SFT 强行拟合全轨迹导致 KL 偏移与遗忘远大于在线 RL，且过度 SFT 会提前榨干熵、锁死探索。
 - **⑤ Terminal Agent 分工：** SFT 负责低成本冷启动（工具语法与基本工作流）；RL 在沙箱中通过 on-policy 试错提升错误恢复率与上限（如 T1）。
+:::
+---
+id: iv-26
+## 面试题：如何把 RLVR 建模为 MDP？（状态、动作与转移）
+<div class="sfoot"><div class="bridge"><a href="#sl-iv-index-3">全部面试题 (3)</a></div></div>
+<style>#sl-iv-26 .iv ul{font-size:.88em;line-height:1.34;margin:.18em 0}#sl-iv-26 .iv li{margin:.2em 0}</style>
+
+::: block 常见面试题 26 {.iv}
+<p class="iv-q">能否把 RLVR 建模为一个 MDP？如果可以，状态（state）、动作（action）和状态转移（transition）分别如何定义？</p>
+
+- **可以建模为有限时域 MDP $\mathcal{M}=(\mathcal{S},\mathcal{A},P,R,\gamma)$（Token 级对齐自回归采样）：**
+- **状态 $s_t$：** 初始 prompt 加已生成前缀 $s_t=(x, y_{<t})$；多轮 Agent 中还包含历史工具观测 $o_{1:m}$ 与外部容器状态。
+- **动作 $a_t$：** 从词表 $V$ 中采样下一个 token $y_t\in V$（策略 $\pi_\theta(a_t\mid s_t)$），直到输出 `<eos>` 或达到长度上限 $T_{\max}$。
+- **状态转移 $P(s_{t+1}\mid s_t, a_t)$：** **单轮 RLVR 为确定性拼接** $s_{t+1}=s_t\oplus a_t$（无环境随机性）；**多轮工具 / Agent RLVR** 执行命令或检索后变为**外部随机转移** $s_{t+1}=s_t\oplus a_t\oplus o_t$（观测 token 须设 `loss_mask = 0`）。
+- **奖励 $R$ 与折扣 $\gamma$：** 稀疏终局可验证奖励 $r_t=0\ (t<T)$、$r_T=V(x,y)\in\{0,1\}$（可选逐 token KL 惩罚 $-\beta\log\frac{\pi_\theta}{\pi_{\text{ref}}}$）；单轮常取 $\gamma=1$。
+- **序列级视角（Contextual Bandit）：** 若把整条回答 $y$ 看作单个宏动作，单轮 RLVR 退化为 1 步 **Contextual Bandit**（无状态转移）——这正是 **GRPO 能去掉 Critic**、用组内均值替代 $V(x)$ 的根因；多轮环境交互则必须回到 MDP 做步级信用分配。
 :::
 ---
 id: k3-trpo
@@ -20185,7 +20241,7 @@ id: iv-22
 ---
 id: iv-23
 ## 面试题：异步 RL 框架选型（veRL / slime / AReaL）与数据流
-<div class="sfoot"><div class="bridge"><a href="#sl-iv-index-3">全部面试题 (3)</a></div></div>
+<div class="sfoot"><div class="bridge"><a href="#sl-iv-index-3">全部面试题 (3)</a> · 下一页：<a href="#sl-iv-27">Colocated vs. Decoupled 架构</a></div></div>
 
 ::: block 常见面试题 23 {.iv}
 <p class="iv-q">veRL、slime、AReaL、TRL、Unsloth 怎么选？slime 与 Megatron/SGLang 的数据流如何衔接？</p>
@@ -20198,6 +20254,26 @@ id: iv-23
 | 超长 CoT（>8K）/ 极高吞吐 | **AReaL** | 全异步 + Interruptible Partial Rollout 消除长尾阻塞 |
 
 - **slime 核心数据流（5 步）：** SGLang 生成轨迹 + `logprobs` → Data Buffer 算 Reward 与组内 Advantage → 变长序列 Packing → Megatron Forward/Backward 更新 → **分桶 NCCL（如 1GB/bucket）**广播权重至 SGLang `update_weights`；与 AReaL 的理念差异在于 slime 专攻权重同步死时间与引擎效率，AReaL 专攻长尾阻塞。
+:::
+---
+id: iv-27
+## 面试题：RL 系统的 Colocated 与 Decoupled 架构对比与权衡
+<div class="sfoot"><div class="bridge"><a href="#sl-iv-index-3">全部面试题 (3)</a></div></div>
+<style>#sl-iv-27 table{font-size:.76em;line-height:1.28;margin:.18em 0}#sl-iv-27 th,#sl-iv-27 td{padding:.26em .44em}</style>
+
+::: block 常见面试题 27 {.iv}
+<p class="iv-q">RL 后训练系统中 Colocated（共置）与 Decoupled（分离）架构各有什么优缺点与工程权衡？</p>
+
+- **核心区别：** **Colocated** 让推理（vLLM/SGLang）与训练（FSDP/Megatron）**共享同一批 GPU**，按阶段时间分片切换（空闲侧 offload 权重/KV/优化器）；**Decoupled** 把集群**物理拆成独立 Rollout 池与 Trainer 池**，推理与训练并行流水、通过异步 NCCL/RDMA 广播权重。
+
+| 维度 | Colocated（共置 / 混合引擎） | Decoupled（分离 / 异步池） |
+|---|---|---|
+| **策略同步与收敛** | **严格 On-policy**，无陈旧度（staleness = 0） | **异步 Off-policy**，须配 IS / Score Centering / 丢旧机制 |
+| **吞吐与长尾阻塞** | 无池间配比空转，但受**长尾 rollout 阻塞** + 切换 offload 开销 | **训推并行重叠、吞吐更高**，但需调优两池配比防一边闲置 |
+| **显存与并行策略** | 单卡需先后容纳两套引擎与重分片缓冲，100B+/MoE 吃紧 | 两池各自用最优并行（低延迟 TP/EP vs. FSDP/PP），互不干扰 |
+| **容错与适用场景** | 工程简单；适合 **≤70B / 中小集群 / 同步实验**（veRL Hybrid） | 故障隔离与弹性扩容；适合 **100B+ / 长程 Agent**（AReaL / Rocket） |
+
+- **工程折中：** 大集群常用**弹性分离**（rollout 占 60%–90% 耗时时动态扩推理池）或 **1-step 异步流水**，把陈旧度压在 1 步以内并保留近全重叠吞吐。
 :::
 ---
 id: k3-recipe
