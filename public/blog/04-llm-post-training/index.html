@@ -9566,8 +9566,8 @@ id: iv-23
 :::
 ---
 id: k3-recipe
-## 10 · General RLVR recipe (1)
-<div class="sfoot"><div class="cite">Synthesis of DeepSeek-R1/V3.2 · Qwen3 (GSPO) · DAPO · GLM-5.2 (SAO) · Beam · Rufus-Air · T1 · Ripple-65B · Tinker (KL0 / StableReinforce)</div></div>
+## 10 · General RLVR recipe
+<div class="sfoot"><div class="cite">Synthesis of DeepSeek-R1/V3.2 · Qwen3 (GSPO) · DAPO · GLM-5.2 (SAO) · Beam · Rufus-Air · T1 · Ripple-65B · Tinker (KL0 / StableReinforce)</div><div class="bridge">Next chapter: <a href="#sl-ch4">How do we compress or merge domain experts? → Ch. 4 Distillation</a></div></div>
 
 **Putting the 2025–2026 technical-report consensus into one five-stage reasoning-RL pipeline:**
 
@@ -9634,21 +9634,6 @@ id: k3-recipe
   <text x="26" y="252" class="sm r3-bot">2. Add <tspan class="good" style="font-weight:700">Score Centering + R3 routing replay</tspan> for async or MoE; 3. Add Critic / compaction &amp; MOPD merge for long agents.</text>
 </g>
 </svg></figure>
-
----
-## 10 · General RLVR recipe (2)
-<div class="sfoot"><div class="cite">Cross-chapter synthesis · links to Chapters 1, 3, and 4</div><div class="bridge">Next chapter: <a href="#sl-ch4">How do we compress or merge domain experts? → Ch. 4 Distillation</a></div></div>
-
-**2026 recommended defaults and when to switch across six engineering levers:**
-
-| Lever | 2026 recommended default | When to switch / key pitfall | Reports &amp; deck link |
-|---|---|---|---|
-| **1 · Start &amp; cold start** | Mid-training annealing + clean long-CoT SFT | Don't expect RL to invent search; fix base priors first | DeepSeek-V4, GLM-5, Beam (<a href="#sl-mid-1">Ch. 1</a>) |
-| **2 · Loss &amp; clipping** | Dr. GRPO / DAPO (debiased + clip-higher) or GSPO | 0 or tiny KL; prefer sequence ratios (GSPO) for MoE | DAPO, Qwen3, MiniMax-M1 (<a href="#sl-k3-3">Step 2</a>) |
-| **3 · Async / MoE fix** | **Score Centering** + **R3 / Keep Routing** (+ KL0 oracle) | Never apply IS after SC (weight first, then center); BF16 | Tinker, Ripple-65B, V3.2 (<a href="#sl-k3-5">Step 3</a> / <a href="#sl-k3-sc">3c</a>) |
-| **4 · Credit assignment** | Critic-free group baseline for single-turn; **PPO + Critic** for long agents | Uneven compaction &amp; distinct summaries break GRPO | GLM-5.2 SAO, CompactionRL (<a href="#sl-k3-glm">6b</a>) |
-| **5 · Data &amp; harness** | Dynamic pass-rate filter + **train in shipping harness** | Ship exact `token_ids + log π_old` (never re-tokenize) | T1, Rufus-Air, kokolerk (<a href="#sl-k3-h">6c</a> / <a href="#sl-k3-audit">Step 8</a>) |
-| **6 · Multi-domain** | Train domain experts → **MOPD** merge (not sequential RL) | Sequential RL loses earlier gains (0.78 vs. 0.94) | Beam, DeepSeek-V4 (<a href="#sl-k4-12">Ch. 4</a>) |
 
 ---
 layout: section
@@ -19508,7 +19493,7 @@ id: data-sum
 ## 9 · RLVR 上线前检查与异步调度 (1)
 <div class="sfoot"><div class="cite">RLVR pre-flight signal &amp; evaluation checks (non-redundant supplement to Sec. 8)</div></div>
 
-**开跑大规模 RL 前的四项容易漏掉的「信号与评测自检」**（承接第 8 节的数据筛选与监控，不重复基础过滤）：
+**开跑大规模 RL 前的四项容易漏掉的「信号与评测自检」**：
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .78em;margin:.22em 0 .28em;font-size:.73em;line-height:1.42">
   <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.5em .76em">
@@ -19529,7 +19514,6 @@ id: data-sum
   </div>
 </div>
 
-<p style="font-size:.72em;color:#4f6d8f;margin:.22em 0 0">下一页看同步 vs. 异步 Partial Rollout 甘特图；后续 5 张系统设计面试卡：<a href="#sl-iv-17">异步与陈旧度</a> · <a href="#sl-iv-20">显存与 FP8/INT8</a> · <a href="#sl-iv-21">Partial Rollout</a> · <a href="#sl-iv-22">vLLM/SGLang</a> · <a href="#sl-iv-23">框架选型</a></p>
 
 ---
 id: infra-async
@@ -19664,8 +19648,8 @@ id: iv-23
 :::
 ---
 id: k3-recipe
-## 10 · RLVR 通用配方 (1)
-<div class="sfoot"><div class="cite">Synthesis of DeepSeek-R1/V3.2 · Qwen3 (GSPO) · DAPO · GLM-5.2 (SAO) · Beam · Rufus-Air · T1 · Ripple-65B · Tinker (KL0 / StableReinforce)</div></div>
+## 10 · RLVR 通用配方
+<div class="sfoot"><div class="cite">Synthesis of DeepSeek-R1/V3.2 · Qwen3 (GSPO) · DAPO · GLM-5.2 (SAO) · Beam · Rufus-Air · T1 · Ripple-65B · Tinker (KL0 / StableReinforce)</div><div class="bridge">下一章：<a href="#sl-ch4">多专家训完后，如何用蒸馏压缩或无损合并？→ 第 4 章</a></div></div>
 
 **把 2025–2026 主流技术报告的共识串成一条可落地的五阶段 RLVR 流水线：**
 
@@ -19732,21 +19716,6 @@ id: k3-recipe
   <text x="26" y="252" class="sm r3-bot">② 切异步或 MoE 时加上 <tspan class="good" style="font-weight:700">Score Centering + R3 路由回放</tspan>；③ 进入长程多轮 Agent 再引入 Critic / 摘要压缩与多域 MOPD 合并。</text>
 </g>
 </svg></figure>
-
----
-## 10 · RLVR 通用配方 (2)
-<div class="sfoot"><div class="cite">Cross-chapter synthesis · links to Chapters 1, 3, and 4</div><div class="bridge">下一章：<a href="#sl-ch4">多专家训完后，如何用蒸馏压缩或无损合并？→ 第 4 章</a></div></div>
-
-**六个关键决策点的 2026 推荐默认值与切换边界：**
-
-| 环节 | 2026 推荐默认选项 | 何时切换 / 关键避坑 | 代表报告与讲义位置 |
-|---|---|---|---|
-| **1 · 起点与冷启动** | Mid-Training 退火 + 少而精 long-CoT SFT | 别指望 RL 凭空造搜索；先验不足先补 Mid-Training | DeepSeek-V4、GLM-5、Beam（<a href="#sl-mid-1">第 1 章</a>） |
-| **2 · 损失与裁剪** | Dr. GRPO / DAPO（去偏 + clip-higher）或 GSPO | 无 KL 或极小 KL；MoE 优先序列级比率（GSPO） | DAPO、Qwen3、MiniMax-M1（<a href="#sl-k3-3">第 2 步</a>） |
-| **3 · 异步 / MoE 稳定** | **Score Centering** + **R3 / Keep Routing**（+ KL0 验 Bug） | 绝不先 SC 再乘 IS（须先加权后中心化）；默认 BF16 | Tinker、Ripple-65B、V3.2（<a href="#sl-k3-5">第 3 步</a> / <a href="#sl-k3-sc">3c</a>） |
-| **4 · 信用分配** | 单轮用无 Critic 组基线；多轮长程 Agent 用 **PPO + Critic** | 压缩/异步导致耗时与起点摘要各异时 GRPO 失效 | GLM-5.2 SAO、CompactionRL（<a href="#sl-k3-glm">6b</a>） |
-| **5 · 数据与 Harness** | 在线过滤全对/全错题 + **在部署 Harness 中训** | 必须透传精确 `token_ids + log π_old`（绝不重 tokenize） | T1、Rufus-Air、kokolerk（<a href="#sl-k3-h">6c</a> / <a href="#sl-k3-audit">第 8 步</a>） |
-| **6 · 多域扩展** | 分领域训专家 → **MOPD** 合并（而非串行 RL） | 串行 RL 丢前序收益（0.78 vs MOPD 0.94） | Beam、DeepSeek-V4（<a href="#sl-k4-12">第 4 章</a>） |
 
 ---
 layout: section
