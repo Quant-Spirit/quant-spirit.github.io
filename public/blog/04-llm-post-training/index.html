@@ -9876,7 +9876,7 @@ $$\mathcal L=(1-\lambda)\,\mathbb E_{y\sim\text{data}}\,D+\lambda\,\mathbb E_{y\
 ---
 id: k4-5-pg-vs-logit
 ## 4 · GKD: Sampled-Token PG vs. Full-Vocab Logit KD (5)
-<div class="sfoot"><div class="cite">Lu, Thinking Machines (2025) · Agarwal et al. (2024) GKD · Qwen3 Technical Report (2505.09388)</div><div class="bridge">Next: <a href="#sl-k4-6">Is it worth it compared with RL?</a></div></div>
+<div class="sfoot"><div class="cite">Lu, Thinking Machines (2025) · Agarwal et al. (2024) GKD · Qwen3 Technical Report (2505.09388)</div><div class="bridge">Next: <a href="#sl-k4-5-pg-vs-logit-flow">Computation graph, gradient flow &amp; formulas for both routes</a></div></div>
 
 **Two ways to implement on-policy distillation in practice:** return only the sampled token's scalar logprob (policy gradient, Tinker) vs. return full-vocab / top-$k$ logits (direct backprop, GKD / Qwen3).
 
@@ -9885,8 +9885,8 @@ id: k4-5-pg-vs-logit
   <rect x="8" y="6" width="464" height="30" rx="9" fill="#4f6d8f"/>
   <text x="240" y="26" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">Route A · Sampled-Token Policy Gradient (Tinker / MOPD-PG)</text>
   <rect x="24" y="48" width="432" height="38" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
-  <text x="240" y="64" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">Teacher returns 1 float / token: log π_T(y_t | s_t)</text>
-  <text x="240" y="79" font-size="9.3" fill="#555" text-anchor="middle">Update: stop-grad A_t = log π_T − log π_θ via IS policy gradient</text>
+  <text x="240" y="64" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">Teacher returns 1 float / token: log π<tspan baseline-shift="sub" font-size="72%">T</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan> | s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+  <text x="240" y="79" font-size="9.3" fill="#555" text-anchor="middle">Update: stop-grad A<tspan baseline-shift="sub" font-size="72%">t</tspan> = log π<tspan baseline-shift="sub" font-size="72%">T</tspan> − log π<tspan baseline-shift="sub" font-size="72%">θ</tspan> via IS policy gradient</text>
   <text x="26" y="110" font-size="10" fill="#21352a">• <tspan font-weight="700" fill="#39744c">Pros:</tspan> tiny RPC payload (1 float/tok); drops straight into async RL.</text>
   <text x="26" y="132" font-size="10" fill="#21352a">• <tspan font-weight="700" fill="#39744c">Serving:</tspan> frozen experts run as standalone prefill microservices.</text>
   <text x="26" y="154" font-size="10" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">Limits:</tspan> reverse-KL only; higher single-sample gradient variance.</text>
@@ -9898,13 +9898,152 @@ id: k4-5-pg-vs-logit
   <text x="720" y="26" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">Route B · Full-Vocab / Top-k Logit KD (GKD / Qwen3)</text>
   <rect x="504" y="48" width="432" height="38" rx="6" fill="#eef6ef" stroke="#39744c"/>
   <text x="720" y="64" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">Teacher returns full |V| (~150K) or top-k (e.g. k=64) logits</text>
-  <text x="720" y="79" font-size="9.3" fill="#555" text-anchor="middle">Update: backprop directly through D(π_T(·|s_t) ‖ π_θ(·|s_t))</text>
+  <text x="720" y="79" font-size="9.3" fill="#555" text-anchor="middle">Update: backprop directly through D(π<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ‖ π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>))</text>
   <text x="506" y="110" font-size="10" fill="#21352a">• <tspan font-weight="700" fill="#39744c">Pros:</tspan> supports forward KL, JSD(β), and reverse KL; lower variance.</text>
   <text x="506" y="132" font-size="10" fill="#21352a">• <tspan font-weight="700" fill="#39744c">Diversity:</tspan> forward KL / JSD preserves multi-path pass@64 (Qwen3).</text>
   <text x="506" y="154" font-size="10" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">Limits:</tspan> heavy logit bandwidth &amp; VRAM; prod often truncates top-64.</text>
   <text x="506" y="176" font-size="10" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">Shared rule:</tspan> both require a matching tokenizer (Step 11).</text>
   <text x="506" y="198" font-size="9.4" fill="#55645b">Used by: GKD · Qwen3 Logit Distillation · MOPD Top-64</text>
 </svg></figure>
+
+---
+id: k4-5-pg-vs-logit-flow
+## 4 · GKD: Sampled-Token PG vs. Logit KD Computation Graph & Formulas (6)
+<div class="sfoot"><div class="cite">Agarwal et al. (2024) GKD · Lu, Thinking Machines (2025) · Gu et al. (2024) MiniLLM · Qwen3 (2025)</div><div class="bridge">Next: <a href="#sl-k4-6">Is it worth it compared with RL?</a></div></div>
+
+<style>
+@keyframes gkd-flow{to{stroke-dashoffset:-24}}
+#sl-k4-5-pg-vs-logit-flow .grad-r{stroke-dasharray:6 4;animation:gkd-flow 1.3s linear infinite}
+#sl-k4-5-pg-vs-logit-flow .grad-g{stroke-dasharray:6 4;animation:gkd-flow 1.3s linear infinite}
+</style>
+
+**Given the same student rollout $y_{1:T}\sim\pi_{\text{old}}(\cdot\mid x)$, at each prefix $s_t=(x,y_{<t})$ the two routes differ sharply in tensor shape and backward gradient flow:**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 294" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:55cqh">
+  <defs>
+    <marker id="gf-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="gf-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="gf-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <!-- LANE A: Sampled-Token PG -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="948" height="138" rx="9" fill="#f7f9fc" stroke="#b9cce0" stroke-width="1.4"/>
+    <rect x="6" y="4" width="184" height="24" rx="7" fill="#4f6d8f"/>
+    <text x="98" y="20" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Route A · Sampled-Token PG</text>
+    <text x="202" y="20" font-size="9.4" font-weight="700" fill="#2c4257">1 scalar over wire (4 B/tok) · gradient enters only through sampled token y<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+
+    <!-- Node 1: Rollout -->
+    <rect x="18" y="38" width="128" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="82" y="55" font-size="9.4" font-weight="700" fill="#2c4257" text-anchor="middle">Student Rollout</text>
+    <text x="82" y="71" font-size="8.8" fill="#4f6d8f" text-anchor="middle">s<tspan baseline-shift="sub" font-size="72%">t</tspan> = (x, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>) → y<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+    <text x="82" y="86" font-size="8.2" fill="#666" text-anchor="middle">log π<tspan baseline-shift="sub" font-size="72%">old</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) [1 float]</text>
+
+    <!-- Arrows to Teacher & Student -->
+    <path d="M148,54 L182,48" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#gf-b)"/>
+    <path d="M148,78 L182,92" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#gf-b)"/>
+
+    <!-- Teacher branch (no-grad) -->
+    <rect x="186" y="32" width="184" height="36" rx="6" fill="#f3f3f1" stroke="#999" stroke-dasharray="4 2"/>
+    <text x="278" y="47" font-size="9" font-weight="700" fill="#555" text-anchor="middle">Frozen Teacher π<tspan baseline-shift="sub" font-size="72%">T</tspan> (no-grad)</text>
+    <text x="278" y="61" font-size="8.4" fill="#4f6d8f" text-anchor="middle">gather(y<tspan baseline-shift="sub" font-size="72%">t</tspan>) → log π<tspan baseline-shift="sub" font-size="72%">T</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) [1]</text>
+
+    <!-- Student branch (with grad + 1-bar mini vector) -->
+    <rect x="186" y="74" width="184" height="54" rx="6" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.4"/>
+    <text x="250" y="90" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">Student logits z<tspan baseline-shift="sub" font-size="72%">θ</tspan> ∈ ℝ<tspan baseline-shift="super" font-size="72%">|V|</tspan></text>
+    <text x="250" y="106" font-size="8.4" fill="#2c4257" text-anchor="middle">gather y<tspan baseline-shift="sub" font-size="72%">t</tspan>: log π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="250" y="121" font-size="8" font-weight="700" fill="#b5452c" text-anchor="middle">↑ only sampled y<tspan baseline-shift="sub" font-size="72%">t</tspan> scored</text>
+    <!-- Mini 5-bar chart showing only 1 bar active -->
+    <rect x="318" y="95" width="6" height="17" rx="1" fill="#cbd5e1"/>
+    <rect x="327" y="100" width="6" height="12" rx="1" fill="#cbd5e1"/>
+    <rect x="336" y="81" width="7" height="31" rx="1" fill="#b5452c"/>
+    <rect x="346" y="97" width="6" height="15" rx="1" fill="#cbd5e1"/>
+    <rect x="355" y="102" width="6" height="10" rx="1" fill="#cbd5e1"/>
+    <text x="339" y="121" font-size="7.6" font-weight="700" fill="#b5452c" text-anchor="middle">y<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+
+    <!-- Arrows to Advantage (with stop-grad barrier) -->
+    <path d="M372,50 L422,50" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#gf-b)"/>
+    <path d="M372,88 L422,64" stroke="#999" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#gf-b)"/>
+
+    <!-- Advantage box with STOP-GRAD -->
+    <rect x="426" y="34" width="188" height="44" rx="6" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.4" stroke-dasharray="4 2"/>
+    <text x="520" y="51" font-size="9.1" font-weight="700" fill="#b5452c" text-anchor="middle">STOP-GRAD Advantage A<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+    <text x="520" y="67" font-size="8.8" fill="#21352a" text-anchor="middle">sg( log π<tspan baseline-shift="sub" font-size="72%">T</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>) − log π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>) )</text>
+
+    <!-- Loss box -->
+    <path d="M616,56 L648,68" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#gf-b)"/>
+    <path d="M372,100 L648,88" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#gf-b)"/>
+    <rect x="652" y="42" width="288" height="60" rx="6" fill="#fff" stroke="#4f6d8f" stroke-width="1.5"/>
+    <text x="796" y="60" font-size="9.6" font-weight="700" fill="#2c4257" text-anchor="middle">IS Policy-Gradient Loss L<tspan baseline-shift="sub" font-size="72%">PG</tspan></text>
+    <text x="796" y="78" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">− Σ<tspan baseline-shift="sub" font-size="72%">t</tspan> [ π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) / π<tspan baseline-shift="sub" font-size="72%">old</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ] · A<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+    <text x="796" y="94" font-size="8.4" fill="#555" text-anchor="middle">Reverse KL only (1-sample MC estimator, higher variance)</text>
+
+    <!-- Backward gradient flow arrow -->
+    <path d="M652,98 C572,122 455,122 374,112" fill="none" stroke="#b5452c" stroke-width="2.1" class="grad-r" marker-end="url(#gf-r)"/>
+    <text x="530" y="135" font-size="8.6" font-weight="700" fill="#b5452c" text-anchor="middle">⟵ Backprop: − A<tspan baseline-shift="sub" font-size="72%">t</tspan> · ∇<tspan baseline-shift="sub" font-size="72%">θ</tspan> log π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) (blocked at A<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+  </g>
+
+  <!-- LANE B: Full-Vocab / Top-k Logit KD -->
+  <g data-ov="2-">
+    <rect x="6" y="150" width="948" height="140" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.4"/>
+    <rect x="6" y="150" width="204" height="24" rx="7" fill="#39744c"/>
+    <text x="108" y="166" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Route B · Full-Vocab / Top-k KD</text>
+    <text x="222" y="166" font-size="9.4" font-weight="700" fill="#275637">Vector over wire (|V| ≈ 300 KB or Top-64 ≈ 256 B) · analytic grad across all tokens</text>
+
+    <!-- Node 1: Rollout prefix only -->
+    <rect x="18" y="184" width="128" height="58" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="82" y="201" font-size="9.4" font-weight="700" fill="#275637" text-anchor="middle">Student Prefixes</text>
+    <text x="82" y="217" font-size="8.8" fill="#39744c" text-anchor="middle">y<tspan baseline-shift="sub" font-size="72%">1:T</tspan> ~ sg(π<tspan baseline-shift="sub" font-size="72%">θ</tspan>)</text>
+    <text x="82" y="232" font-size="8.2" fill="#666" text-anchor="middle">no grad through sampling</text>
+
+    <!-- Arrows to Teacher & Student -->
+    <path d="M148,200 L182,194" stroke="#39744c" stroke-width="1.6" marker-end="url(#gf-g)"/>
+    <path d="M148,224 L182,238" stroke="#39744c" stroke-width="1.6" marker-end="url(#gf-g)"/>
+
+    <!-- Teacher branch (full/top-k vector) -->
+    <rect x="186" y="178" width="218" height="36" rx="6" fill="#f3f3f1" stroke="#999" stroke-dasharray="4 2"/>
+    <text x="295" y="193" font-size="9" font-weight="700" fill="#555" text-anchor="middle">Frozen Teacher π<tspan baseline-shift="sub" font-size="72%">T</tspan> (no-grad logits)</text>
+    <text x="295" y="207" font-size="8.4" fill="#275637" text-anchor="middle">p<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ∈ Δ<tspan baseline-shift="super" font-size="72%">|V|</tspan> (or Top-k vector)</text>
+
+    <!-- Student branch (all bars active) -->
+    <rect x="186" y="220" width="218" height="54" rx="6" fill="#e6f4e9" stroke="#39744c" stroke-width="1.5"/>
+    <text x="260" y="236" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">Student logits z<tspan baseline-shift="sub" font-size="72%">θ</tspan> ∈ ℝ<tspan baseline-shift="super" font-size="72%">|V|</tspan></text>
+    <text x="260" y="252" font-size="8.4" fill="#21352a" text-anchor="middle">p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) = softmax(z<tspan baseline-shift="sub" font-size="72%">θ</tspan>)</text>
+    <text x="260" y="267" font-size="8" font-weight="700" fill="#275637" text-anchor="middle">↑ unsampled tokens get grad too</text>
+    <!-- Mini 5-bar chart showing ALL bars active -->
+    <rect x="342" y="241" width="7" height="17" rx="1" fill="#39744c"/>
+    <rect x="352" y="245" width="7" height="13" rx="1" fill="#39744c"/>
+    <rect x="362" y="227" width="7" height="31" rx="1" fill="#275637"/>
+    <rect x="372" y="237" width="7" height="21" rx="1" fill="#39744c"/>
+    <rect x="382" y="247" width="7" height="11" rx="1" fill="#39744c"/>
+    <text x="365" y="268" font-size="7.6" font-weight="700" fill="#275637" text-anchor="middle">∀v ∈ V</text>
+
+    <!-- Arrows to Divergence -->
+    <path d="M406,196 L446,210" stroke="#39744c" stroke-width="1.6" marker-end="url(#gf-g)"/>
+    <path d="M406,238 L446,228" stroke="#39744c" stroke-width="1.8" marker-end="url(#gf-g)"/>
+
+    <!-- Divergence Box -->
+    <rect x="450" y="184" width="212" height="58" rx="6" fill="#fff" stroke="#39744c" stroke-width="1.5"/>
+    <text x="556" y="202" font-size="9.4" font-weight="700" fill="#275637" text-anchor="middle">Per-Position Divergence L<tspan baseline-shift="sub" font-size="72%">KD</tspan></text>
+    <text x="556" y="219" font-size="9.2" font-weight="700" fill="#21352a" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="72%">t</tspan> D( p<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ‖ p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) )</text>
+    <text x="556" y="235" font-size="8.2" fill="#39744c" text-anchor="middle">Any D: Forward KL / JSD(β) / Reverse KL</text>
+
+    <!-- Analytic gradient box -->
+    <path d="M664,213 L692,213" stroke="#39744c" stroke-width="1.6" marker-end="url(#gf-g)"/>
+    <rect x="696" y="184" width="244" height="58" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="818" y="202" font-size="9.4" font-weight="700" fill="#275637" text-anchor="middle">Exact Analytic Grad (Forward KL)</text>
+    <text x="818" y="220" font-size="9.2" font-weight="700" fill="#21352a" text-anchor="middle">∂L/∂z<tspan baseline-shift="sub" font-size="72%">θ</tspan>(v) = p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(v|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) − p<tspan baseline-shift="sub" font-size="72%">T</tspan>(v|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="818" y="235" font-size="8.2" fill="#555" text-anchor="middle">Zero vocab-sampling variance (Rao-Blackwell)</text>
+
+    <!-- Backward gradient flow arrow -->
+    <path d="M696,238 C610,268 492,268 406,256" fill="none" stroke="#39744c" stroke-width="2.3" class="grad-g" marker-end="url(#gf-g)"/>
+    <text x="572" y="282" font-size="8.6" font-weight="700" fill="#275637" text-anchor="middle">⟵ Backprop flows directly through softmax into all z<tspan baseline-shift="sub" font-size="72%">θ</tspan>(v) in parallel</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.06em 0 0;padding:.4em .72em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.71em;line-height:1.38">
+  <b style="color:#4f6d8f">Mathematical link &amp; systems trade-off:</b> for single-step reverse KL, <b>Route A</b> is a <b>1-sample Monte Carlo estimator</b> of <b>Route B</b>—cutting teacher-to-learner bandwidth from <code>~300 KB</code> to <code>4 B/token</code> and reusing async RL trainers, at the cost of higher variance and reverse-KL lock-in; <b>Route B</b> eliminates token-sampling variance and unlocks forward KL / JSD(β), with production <b>Top-64 + tail-mass</b> compressing payload to <code>~256 B/token</code>.
+</div>
 
 ---
 id: k4-6
@@ -20061,7 +20200,7 @@ $$\mathcal L=(1-\lambda)\,\mathbb E_{y\sim\text{data}}\,D+\lambda\,\mathbb E_{y\
 ---
 id: k4-5-pg-vs-logit
 ## 4 · GKD：采样 Token PG 还是全词表 Logit？ (5)
-<div class="sfoot"><div class="cite">Lu, Thinking Machines (2025) · Agarwal et al. (2024) GKD · Qwen3 Technical Report (2505.09388)</div><div class="bridge">下一节：<a href="#sl-k4-6">与 RL 相比，这样做值得吗？</a></div></div>
+<div class="sfoot"><div class="cite">Lu, Thinking Machines (2025) · Agarwal et al. (2024) GKD · Qwen3 Technical Report (2505.09388)</div><div class="bridge">下一页：<a href="#sl-k4-5-pg-vs-logit-flow">两种实现的计算图、梯度流与公式拆解</a></div></div>
 
 **On-policy 蒸馏在工程上有两条实现路线：** 教师只回传「被采样的 1 个 logprob」（策略梯度，Tinker），或回传「全词表 / Top-k logits」（直接反传，GKD / Qwen3）。
 
@@ -20070,8 +20209,8 @@ id: k4-5-pg-vs-logit
   <rect x="8" y="6" width="464" height="30" rx="9" fill="#4f6d8f"/>
   <text x="240" y="26" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">路线 A · 采样 Token 策略梯度（Tinker / MOPD-PG）</text>
   <rect x="24" y="48" width="432" height="38" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
-  <text x="240" y="64" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">教师每 token 只传 1 个标量：log π_T(y_t | s_t)</text>
-  <text x="240" y="79" font-size="9.4" fill="#555" text-anchor="middle">更新：stop-grad A_t = log π_T − log π_θ，走 RL IS 策略梯度</text>
+  <text x="240" y="64" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">教师每 token 只传 1 个标量：log π<tspan baseline-shift="sub" font-size="72%">T</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan> | s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+  <text x="240" y="79" font-size="9.4" fill="#555" text-anchor="middle">更新：stop-grad A<tspan baseline-shift="sub" font-size="72%">t</tspan> = log π<tspan baseline-shift="sub" font-size="72%">T</tspan> − log π<tspan baseline-shift="sub" font-size="72%">θ</tspan>，走 RL IS 策略梯度</text>
   <text x="26" y="110" font-size="10.2" fill="#21352a">• <tspan font-weight="700" fill="#39744c">优点：</tspan>跨节点通信极轻（1 float/token），直接复用异步 RL 框架。</text>
   <text x="26" y="132" font-size="10.2" fill="#21352a">• <tspan font-weight="700" fill="#39744c">部署：</tspan>多个冻结教师可做成独立 prefill 微服务按领域路由。</text>
   <text x="26" y="154" font-size="10.2" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">局限：</tspan>天然只优化反向 KL；单样本估计方差更高。</text>
@@ -20083,13 +20222,152 @@ id: k4-5-pg-vs-logit
   <text x="720" y="26" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">路线 B · 全词表 / Top-k Logit 反传（GKD / Qwen3）</text>
   <rect x="504" y="48" width="432" height="38" rx="6" fill="#eef6ef" stroke="#39744c"/>
   <text x="720" y="64" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">教师每 token 传整分布（|V| ≈ 150K）或 Top-k（如 k=64）logits</text>
-  <text x="720" y="79" font-size="9.4" fill="#555" text-anchor="middle">更新：直接对 D(π_T(·|s_t) ‖ π_θ(·|s_t)) 经学生 logits 反向传播</text>
+  <text x="720" y="79" font-size="9.4" fill="#555" text-anchor="middle">更新：直接对 D(π<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ‖ π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)) 经学生 logits 反向传播</text>
   <text x="506" y="110" font-size="10.2" fill="#21352a">• <tspan font-weight="700" fill="#39744c">优点：</tspan>支持任意散度（前向 KL / JSD(β) / 反向 KL），方差更低。</text>
   <text x="506" y="132" font-size="10.2" fill="#21352a">• <tspan font-weight="700" fill="#39744c">多样性：</tspan>可借前向 KL 或 JSD 保住多条解路径（如 Qwen3 pass@64 升）。</text>
   <text x="506" y="154" font-size="10.2" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">局限：</tspan>全词表传输带宽与显存开销大，工业界常截断为 Top-64。</text>
   <text x="506" y="176" font-size="10.2" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">共性：</tspan>两条路线都必须严格共用同一 tokenizer（第 11 步）。</text>
   <text x="506" y="198" font-size="9.5" fill="#55645b">代表：GKD · Qwen3 Logit Distillation · MOPD Top-64</text>
 </svg></figure>
+
+---
+id: k4-5-pg-vs-logit-flow
+## 4 · GKD：采样 Token PG vs. 全词表 Logit 计算图与公式 (6)
+<div class="sfoot"><div class="cite">Agarwal et al. (2024) GKD · Lu, Thinking Machines (2025) · Gu et al. (2024) MiniLLM · Qwen3 (2025)</div><div class="bridge">下一节：<a href="#sl-k4-6">与 RL 相比，这样做值得吗？</a></div></div>
+
+<style>
+@keyframes gkd-flow{to{stroke-dashoffset:-24}}
+#sl-k4-5-pg-vs-logit-flow .grad-r{stroke-dasharray:6 4;animation:gkd-flow 1.3s linear infinite}
+#sl-k4-5-pg-vs-logit-flow .grad-g{stroke-dasharray:6 4;animation:gkd-flow 1.3s linear infinite}
+</style>
+
+**同一条学生轨迹 $y_{1:T}\sim\pi_{\text{old}}(\cdot\mid x)$，在每个位置 $s_t=(x,y_{<t})$ 上，两条路线的张量形状与反向梯度流完全不同：**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 294" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:55cqh">
+  <defs>
+    <marker id="gf-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="gf-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="gf-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <!-- LANE A: Sampled-Token PG -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="948" height="138" rx="9" fill="#f7f9fc" stroke="#b9cce0" stroke-width="1.4"/>
+    <rect x="6" y="4" width="166" height="24" rx="7" fill="#4f6d8f"/>
+    <text x="89" y="20" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">路线 A · 采样 Token PG</text>
+    <text x="184" y="20" font-size="9.6" font-weight="700" fill="#2c4257">跨节点仅传 1 个标量（4 B/tok）· 梯度只经采样词 y<tspan baseline-shift="sub" font-size="72%">t</tspan> 反传</text>
+
+    <!-- Node 1: Rollout -->
+    <rect x="18" y="38" width="128" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="82" y="55" font-size="9.6" font-weight="700" fill="#2c4257" text-anchor="middle">学生采样轨迹</text>
+    <text x="82" y="71" font-size="9" fill="#4f6d8f" text-anchor="middle">s<tspan baseline-shift="sub" font-size="72%">t</tspan> = (x, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>) → y<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+    <text x="82" y="86" font-size="8.4" fill="#666" text-anchor="middle">存 π<tspan baseline-shift="sub" font-size="72%">old</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) [1 float]</text>
+
+    <!-- Arrows to Teacher & Student -->
+    <path d="M148,54 L182,48" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#gf-b)"/>
+    <path d="M148,78 L182,92" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#gf-b)"/>
+
+    <!-- Teacher branch (no-grad) -->
+    <rect x="186" y="32" width="184" height="36" rx="6" fill="#f3f3f1" stroke="#999" stroke-dasharray="4 2"/>
+    <text x="278" y="47" font-size="9.2" font-weight="700" fill="#555" text-anchor="middle">冻结教师 π<tspan baseline-shift="sub" font-size="72%">T</tspan>（no-grad prefill）</text>
+    <text x="278" y="61" font-size="8.6" fill="#4f6d8f" text-anchor="middle">gather(y<tspan baseline-shift="sub" font-size="72%">t</tspan>) → log π<tspan baseline-shift="sub" font-size="72%">T</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) [1]</text>
+
+    <!-- Student branch (with grad + 1-bar mini vector) -->
+    <rect x="186" y="74" width="184" height="54" rx="6" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.4"/>
+    <text x="250" y="90" font-size="9.4" font-weight="700" fill="#2c4257" text-anchor="middle">学生 logits z<tspan baseline-shift="sub" font-size="72%">θ</tspan> ∈ ℝ<tspan baseline-shift="super" font-size="72%">|V|</tspan></text>
+    <text x="250" y="106" font-size="8.6" fill="#2c4257" text-anchor="middle">仅取 y<tspan baseline-shift="sub" font-size="72%">t</tspan>：log π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="250" y="121" font-size="8.2" font-weight="700" fill="#b5452c" text-anchor="middle">↑ 仅采样词 y<tspan baseline-shift="sub" font-size="72%">t</tspan> 获显式梯度</text>
+    <!-- Mini 5-bar chart showing only 1 bar active -->
+    <rect x="318" y="95" width="6" height="17" rx="1" fill="#cbd5e1"/>
+    <rect x="327" y="100" width="6" height="12" rx="1" fill="#cbd5e1"/>
+    <rect x="336" y="81" width="7" height="31" rx="1" fill="#b5452c"/>
+    <rect x="346" y="97" width="6" height="15" rx="1" fill="#cbd5e1"/>
+    <rect x="355" y="102" width="6" height="10" rx="1" fill="#cbd5e1"/>
+    <text x="339" y="121" font-size="7.6" font-weight="700" fill="#b5452c" text-anchor="middle">y<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+
+    <!-- Arrows to Advantage (with stop-grad barrier) -->
+    <path d="M372,50 L422,50" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#gf-b)"/>
+    <path d="M372,88 L422,64" stroke="#999" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#gf-b)"/>
+
+    <!-- Advantage box with STOP-GRAD -->
+    <rect x="426" y="34" width="188" height="44" rx="6" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.4" stroke-dasharray="4 2"/>
+    <text x="520" y="51" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">STOP-GRAD 优势 A<tspan baseline-shift="sub" font-size="72%">t</tspan>（标量）</text>
+    <text x="520" y="67" font-size="9" fill="#21352a" text-anchor="middle">sg( log π<tspan baseline-shift="sub" font-size="72%">T</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>) − log π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>) )</text>
+
+    <!-- Loss box -->
+    <path d="M616,56 L648,68" stroke="#4f6d8f" stroke-width="1.6" marker-end="url(#gf-b)"/>
+    <path d="M372,100 L648,88" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#gf-b)"/>
+    <rect x="652" y="42" width="288" height="60" rx="6" fill="#fff" stroke="#4f6d8f" stroke-width="1.5"/>
+    <text x="796" y="60" font-size="9.8" font-weight="700" fill="#2c4257" text-anchor="middle">IS 策略梯度目标 L<tspan baseline-shift="sub" font-size="72%">PG</tspan></text>
+    <text x="796" y="78" font-size="9.5" font-weight="700" fill="#b5452c" text-anchor="middle">− Σ<tspan baseline-shift="sub" font-size="72%">t</tspan> [ π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) / π<tspan baseline-shift="sub" font-size="72%">old</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ] · A<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+    <text x="796" y="94" font-size="8.6" fill="#555" text-anchor="middle">仅优化反向 KL（单样本 MC 估计，方差较高）</text>
+
+    <!-- Backward gradient flow arrow -->
+    <path d="M652,98 C572,122 455,122 374,112" fill="none" stroke="#b5452c" stroke-width="2.1" class="grad-r" marker-end="url(#gf-r)"/>
+    <text x="530" y="135" font-size="8.8" font-weight="700" fill="#b5452c" text-anchor="middle">⟵ 反向梯度：− A<tspan baseline-shift="sub" font-size="72%">t</tspan> · ∇<tspan baseline-shift="sub" font-size="72%">θ</tspan> log π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)（被 A<tspan baseline-shift="sub" font-size="72%">t</tspan> 截断）</text>
+  </g>
+
+  <!-- LANE B: Full-Vocab / Top-k Logit KD -->
+  <g data-ov="2-">
+    <rect x="6" y="150" width="948" height="140" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.4"/>
+    <rect x="6" y="150" width="186" height="24" rx="7" fill="#39744c"/>
+    <text x="99" y="166" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">路线 B · 全词表 / Top-k Logit</text>
+    <text x="204" y="166" font-size="9.6" font-weight="700" fill="#275637">每 token 传分布向量（|V| ≈ 300 KB 或 Top-64 ≈ 256 B）· 全部词同时解析反传</text>
+
+    <!-- Node 1: Rollout prefix only -->
+    <rect x="18" y="184" width="128" height="58" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="82" y="201" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">学生采样前缀</text>
+    <text x="82" y="217" font-size="9" fill="#39744c" text-anchor="middle">y<tspan baseline-shift="sub" font-size="72%">1:T</tspan> ~ sg(π<tspan baseline-shift="sub" font-size="72%">θ</tspan>)</text>
+    <text x="82" y="232" font-size="8.4" fill="#666" text-anchor="middle">采样过程不传梯度</text>
+
+    <!-- Arrows to Teacher & Student -->
+    <path d="M148,200 L182,194" stroke="#39744c" stroke-width="1.6" marker-end="url(#gf-g)"/>
+    <path d="M148,224 L182,238" stroke="#39744c" stroke-width="1.6" marker-end="url(#gf-g)"/>
+
+    <!-- Teacher branch (full/top-k vector) -->
+    <rect x="186" y="178" width="218" height="36" rx="6" fill="#f3f3f1" stroke="#999" stroke-dasharray="4 2"/>
+    <text x="295" y="193" font-size="9.2" font-weight="700" fill="#555" text-anchor="middle">冻结教师 π<tspan baseline-shift="sub" font-size="72%">T</tspan>（no-grad logits）</text>
+    <text x="295" y="207" font-size="8.6" fill="#275637" text-anchor="middle">p<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ∈ Δ<tspan baseline-shift="super" font-size="72%">|V|</tspan>（或 Top-k 向量）</text>
+
+    <!-- Student branch (all bars active) -->
+    <rect x="186" y="220" width="218" height="54" rx="6" fill="#e6f4e9" stroke="#39744c" stroke-width="1.5"/>
+    <text x="260" y="236" font-size="9.4" font-weight="700" fill="#275637" text-anchor="middle">学生 logits z<tspan baseline-shift="sub" font-size="72%">θ</tspan> ∈ ℝ<tspan baseline-shift="super" font-size="72%">|V|</tspan></text>
+    <text x="260" y="252" font-size="8.6" fill="#21352a" text-anchor="middle">p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) = softmax(z<tspan baseline-shift="sub" font-size="72%">θ</tspan>)</text>
+    <text x="260" y="267" font-size="8.2" font-weight="700" fill="#275637" text-anchor="middle">↑ 未采样的候选词同获梯度</text>
+    <!-- Mini 5-bar chart showing ALL bars active -->
+    <rect x="342" y="241" width="7" height="17" rx="1" fill="#39744c"/>
+    <rect x="352" y="245" width="7" height="13" rx="1" fill="#39744c"/>
+    <rect x="362" y="227" width="7" height="31" rx="1" fill="#275637"/>
+    <rect x="372" y="237" width="7" height="21" rx="1" fill="#39744c"/>
+    <rect x="382" y="247" width="7" height="11" rx="1" fill="#39744c"/>
+    <text x="365" y="268" font-size="7.6" font-weight="700" fill="#275637" text-anchor="middle">∀v ∈ V</text>
+
+    <!-- Arrows to Divergence -->
+    <path d="M406,196 L446,210" stroke="#39744c" stroke-width="1.6" marker-end="url(#gf-g)"/>
+    <path d="M406,238 L446,228" stroke="#39744c" stroke-width="1.8" marker-end="url(#gf-g)"/>
+
+    <!-- Divergence Box -->
+    <rect x="450" y="184" width="212" height="58" rx="6" fill="#fff" stroke="#39744c" stroke-width="1.5"/>
+    <text x="556" y="202" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">逐位置分布散度 L<tspan baseline-shift="sub" font-size="72%">KD</tspan></text>
+    <text x="556" y="219" font-size="9.4" font-weight="700" fill="#21352a" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="72%">t</tspan> D( p<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ‖ p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) )</text>
+    <text x="556" y="235" font-size="8.4" fill="#39744c" text-anchor="middle">可选：前向 KL / JSD(β) / 反向 KL</text>
+
+    <!-- Analytic gradient box -->
+    <path d="M664,213 L692,213" stroke="#39744c" stroke-width="1.6" marker-end="url(#gf-g)"/>
+    <rect x="696" y="184" width="244" height="58" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="818" y="202" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">精确解析梯度（以 FKL 为例）</text>
+    <text x="818" y="220" font-size="9.4" font-weight="700" fill="#21352a" text-anchor="middle">∂L/∂z<tspan baseline-shift="sub" font-size="72%">θ</tspan>(v) = p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(v|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) − p<tspan baseline-shift="sub" font-size="72%">T</tspan>(v|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="818" y="235" font-size="8.4" fill="#555" text-anchor="middle">对全部 v ∈ V 零采样方差（Rao-Blackwell）</text>
+
+    <!-- Backward gradient flow arrow -->
+    <path d="M696,238 C610,268 492,268 406,256" fill="none" stroke="#39744c" stroke-width="2.3" class="grad-g" marker-end="url(#gf-g)"/>
+    <text x="572" y="282" font-size="8.8" font-weight="700" fill="#275637" text-anchor="middle">⟵ 反向梯度直接穿 softmax 打到整个 z<tspan baseline-shift="sub" font-size="72%">θ</tspan> 向量（所有候选词并行更新）</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.06em 0 0;padding:.4em .72em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.71em;line-height:1.38">
+  <b style="color:#4f6d8f">两者数学联系与工程取舍：</b>在单步反向 KL 下，<b>路线 A</b> 是 <b>路线 B</b> 的 <b>1 样本蒙特卡洛估计</b>——因此省下了 <code>300 KB → 4 B/token</code> 的通信带宽并能直接复用异步 RL 集群，代价是更高方差且锁死反向 KL；<b>路线 B</b> 通过解析求导消掉词表级采样方差并解锁前向 KL / JSD(β)，生产中常用 <b>Top-64 + 尾概率归并</b>把通信压到 <code>~256 B/token</code> 折中两者。
+</div>
 
 ---
 id: k4-6
