@@ -11069,36 +11069,40 @@ $$q_c(a\mid s_t)=\mu\big(a\mid x\oplus c,\,y_{<t}\big),\qquad \mathcal{L}_{\math
 
 ---
 id: k4-10-tilda
-## 10 · TILDA: Bayes' rule & reverse-KL decomposition of SDPO (4)
+## 10 · TILDA: why SDPO collapses even with an ideal teacher (4)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda, Sec. 2 &amp; fn. 1</div></div>
-<style>#sl-k4-10-tilda .katex-display{margin:.14em 0 .14em;font-size:.87em;overflow:visible}#sl-k4-10-tilda p{font-size:.79em;line-height:1.38;margin:.1em 0}</style>
+<style>#sl-k4-10-tilda .katex-display{margin:.1em 0 .1em;font-size:.85em;overflow:visible}#sl-k4-10-tilda p{font-size:.77em;line-height:1.35;margin:.08em 0}</style>
 
-**1 · Setup & Bayes' rule (why $q_+=\mu\cdot Q^\mu/V^\mu$):** Fix prefix $s=(x,y_{<t})$ and EMA reference policy $\mu=\pi_{\bar\theta}$. Let $R\in\{0,1\}$ be the eventual outcome when $\mu$ finishes from $s$, with post-token success probability $Q^\mu(s,a)\triangleq P_\mu(R=1\mid s,a)$ and pre-token rate $V^\mu(s)\triangleq P_\mu(R=1\mid s)=\sum_{a'}\mu(a'\mid s)Q^\mu(s,a')$. The ideal self-teacher $q_+$ is the **success posterior** (keeping only winning continuations), expanded by Bayes' rule:
+<div style="background:#eef4fa;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.34em .62em;margin:.02em 0 .14em;font-size:.73em;line-height:1.36">
+  <b style="color:#2c4257">Why derive this (Motivation):</b> On long-thinking models, SDPO collapses sharply (Qwen3-8B AIME <b>0.5→0</b>, length <b>10K→100s</b>), and adding a KL penalty barely helps. People usually blame a "lazy prompted teacher" that skips steps after seeing the answer. <b>TILDA runs a controlled thought experiment:</b> assume an <b>ideal teacher <i>q</i><sub>+</sub></b> that never cheats (keeping only winning continuations of <i>μ</i>), and rewrite distillation as standard RL to expose the exact reward SDPO is implicitly optimizing.
+</div>
+
+**1 · Express the ideal teacher $q_+$ via Bayes' rule:** Fix prefix $s=(x,y_{<t})$ and reference policy $\mu=\pi_{\bar\theta}$. Let $R\in\{0,1\}$ be the outcome when $\mu$ finishes from $s$, with post-token win rate $Q^\mu(s,a)\triangleq P_\mu(R=1\mid s,a)$ and pre-token rate $V^\mu(s)\triangleq P_\mu(R=1\mid s)$. Keeping only winning continuations (rejection-sampling posterior) gives:
 
 $$q_+(a\mid s)\;\triangleq\;P_\mu(a\mid s,\,R=1)\;=\;\frac{P_\mu(a\mid s)\,P_\mu(R=1\mid s,a)}{P_\mu(R=1\mid s)}\;=\;\mu(a\mid s)\,\frac{Q^\mu(s,a)}{V^\mu(s)}$$
 
-*Empirical check (TILDA fn. 1):* On 256 DAPO math prompts, the prompted teacher $q_{y^\star}$ is 99.8% accurate (vs. 78.0% for $\mu$) with total variation distance just `0.002` from exact rejection samples of $q_+$ (vs. `0.220` for $\mu$), validating $q_{y^\star}\approx q_+$.
+*(Check: on 256 DAPO math prompts, the prompted teacher $q_{y^\star}$ is 99.8% accurate with TV distance just `0.002` from exact $q_+$, validating $q_{y^\star}\approx q_+$.)*
 
-**2 · Term-by-term reverse-KL expansion (turning distillation into RL):** Plug $q_+=\mu\cdot Q^\mu/V^\mu$ into SDPO's per-token reverse KL:
+**2 · Translate reverse-KL distillation into standard RL:** Substitute $q_+=\mu\cdot Q^\mu/V^\mu$ into $\mathrm{KL}(\pi\Vert q_+)$:
 
 $$\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,q_+(\cdot\mid s)\big)=\sum_a \pi(a\mid s)\log\frac{\pi(a\mid s)}{\mu(a\mid s)\,\frac{Q^\mu(s,a)}{V^\mu(s)}}=\underbrace{\sum_a \pi(a\mid s)\log\frac{\pi(a\mid s)}{\mu(a\mid s)}}_{\mathrm{KL}(\pi\Vert\mu)}-\mathbb{E}_{a\sim\pi}\!\big[\log Q^\mu(s,a)\big]+\underbrace{\log V^\mu(s)}_{\text{const in }\pi}$$
 
-Since $V^\mu(s)$ depends only on $s$ and $\mu$ (zero gradient w.r.t. $\pi$), negating $\min$ to $\max$ and dropping the constant yields the exact identity:
+Since $V^\mu(s)$ depends only on $s$ and $\mu$ (zero gradient w.r.t. $\pi$), negating $\min$ to $\max$ exposes SDPO's true objective:
 
 $$\min_\pi\,\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,q_+(\cdot\mid s)\big)\;\Longleftrightarrow\;\max_\pi\;\mathbb{E}_{a\sim\pi(\cdot\mid s)}\!\big[\log Q^\mu(s,a)\big]-\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,\mu(\cdot\mid s)\big)$$
 
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.22em 0 0;font-size:.70em;line-height:1.36">
-  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .58em">
-    <b style="color:#b5452c">1 · Unbounded reward (−∞)</b><br>
-    SDPO optimizes <b>log <i>Q</i><sup>μ</sup> ∈ (−∞, 0]</b>, not linear <i>Q</i><sup>μ</sup> ∈ [0,1]. Any exploratory token with <i>Q</i><sup>μ</sup>=0 under current μ receives −∞ reward and is forced to zero probability.
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.16em 0 0;font-size:.69em;line-height:1.34">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.34em .56em">
+    <b style="color:#b5452c">Finding 1: The objective is broken, not just the teacher</b><br>
+    Even with an ideal teacher, the implicit reward is <b>log <i>Q</i><sup>μ</sup> ∈ (−∞, 0]</b>, not linear <i>Q</i><sup>μ</sup> ∈ [0,1]—any token with <i>Q</i><sup>μ</sup>=0 gets −∞ and is wiped out.
   </div>
-  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;padding:.38em .58em">
-    <b style="color:#704c1d">2 · Concrete numbers (why CoT shrinks)</b><br>
-    Two tokens with equal μ: shortcut token has <i>Q</i><sup>μ</sup>=0.5, backtracking token has <i>Q</i><sup>μ</sup>=0.01. Linear gap is 0.49, yet <b>log 0.01 − log 0.5 = −3.91</b>, crushing its weight to 1/50.
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;padding:.34em .56em">
+    <b style="color:#704c1d">Finding 2: Why long CoT &amp; backtracking shrink</b><br>
+    Equal-μ tokens: shortcut has <i>Q</i><sup>μ</sup>=0.5, backtracking has <i>Q</i><sup>μ</sup>=0.01. Linear gap is 0.49, yet log gap is <b>−3.91</b>, crushing its weight to 1/50.
   </div>
-  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .58em">
-    <b style="color:#4f6d8f">3 · KL weight 1 ≠ temperature β=1</b><br>
-    Multiplying the objective by any β&gt;0 leaves the optimum unchanged, and reweighting KL only scales log <i>Q</i><sup>μ</sup>—still −∞ at <i>Q</i><sup>μ</sup>=0. Temperature comes from the floor (next).
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.34em .56em">
+    <b style="color:#4f6d8f">Finding 3: Why adding KL penalty fails</b><br>
+    Raising KL weight only rescales log <i>Q</i><sup>μ</sup>, which is still −∞ at <i>Q</i><sup>μ</sup>=0; only a probability floor ε inside the log fixes the root cause (next).
   </div>
 </div>
 
@@ -21924,36 +21928,40 @@ $$q_c(a\mid s_t)=\mu\big(a\mid x\oplus c,\,y_{<t}\big),\qquad \mathcal{L}_{\math
 
 ---
 id: k4-10-tilda
-## 10 · TILDA：理想自教师的贝叶斯推导与反向 KL 拆解 (4)
+## 10 · TILDA：为什么连「完美教师」做 SDPO 都会崩？ (4)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda, Sec. 2 &amp; fn. 1</div></div>
-<style>#sl-k4-10-tilda .katex-display{margin:.14em 0 .14em;font-size:.87em;overflow:visible}#sl-k4-10-tilda p{font-size:.79em;line-height:1.38;margin:.1em 0}</style>
+<style>#sl-k4-10-tilda .katex-display{margin:.1em 0 .1em;font-size:.85em;overflow:visible}#sl-k4-10-tilda p{font-size:.77em;line-height:1.35;margin:.08em 0}</style>
 
-**① 定义与贝叶斯定理（为什么理想自教师 $q_+=\mu\cdot Q^\mu/V^\mu$）：** 固定当前前缀 $s=(x,y_{<t})$ 与参考策略 $\mu=\pi_{\bar\theta}$。设从 $s$ 按 $\mu$ 续写到底的二值结果为 $R\in\{0,1\}$，定义选词 $a$ 后的成功率 $Q^\mu(s,a)\triangleq P_\mu(R=1\mid s,a)$，以及选词前的成功率 $V^\mu(s)\triangleq P_\mu(R=1\mid s)=\sum_{a'}\mu(a'\mid s)Q^\mu(s,a')$。所谓「理想自教师」$q_+$ 就是**只保留最终答对轨迹时的下一词条件分布**（拒绝采样后验），直接用贝叶斯公式展开：
+<div style="background:#eef4fa;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.34em .62em;margin:.02em 0 .14em;font-size:.74em;line-height:1.36">
+  <b style="color:#2c4257">为什么要推下面这个公式（Motivation）：</b>SDPO 跑长思考模型常剧烈坍塌（Qwen3-8B AIME <b>0.5→0</b>，长度 <b>10K→几百</b>），加 KL 惩罚也救不回来。直觉常怪“看过答案的教师偷懒跳步”。<b>TILDA 做一个控制变量思想实验：</b>假设换成一个绝不偷懒的<b>完美理想教师 <i>q</i><sub>+</sub></b>（只保留参考策略 <i>μ</i> 自己能答对的轨迹），把蒸馏损失翻译成我们熟悉的 RL 形式，就能直接看清 SDPO <b>暗地里到底在给每个词发什么奖励</b>。
+</div>
+
+**① 用贝叶斯定理写出「完美理想教师」$q_+$：** 固定前缀 $s=(x,y_{<t})$ 与参考策略 $\mu=\pi_{\bar\theta}$。设从 $s$ 按 $\mu$ 续写到底的二值结果为 $R\in\{0,1\}$，选词 $a$ 后最终答对的概率为 $Q^\mu(s,a)\triangleq P_\mu(R=1\mid s,a)$，选词前成功率为 $V^\mu(s)\triangleq P_\mu(R=1\mid s)$。只保留答对轨迹时的下一词分布（拒绝采样后验）满足：
 
 $$q_+(a\mid s)\;\triangleq\;P_\mu(a\mid s,\,R=1)\;=\;\frac{P_\mu(a\mid s)\,P_\mu(R=1\mid s,a)}{P_\mu(R=1\mid s)}\;=\;\mu(a\mid s)\,\frac{Q^\mu(s,a)}{V^\mu(s)}$$
 
-*实证检验（TILDA fn. 1）：* 在 256 道 DAPO 数学题上，拼入成功解的提示词教师 $q_{y^\star}$ 终答正确率达 99.8%（$\mu$ 为 78.0%），与精确拒绝采样 $q_+$ 的答案分布总变差 TV 仅 `0.002`（$\mu$ 为 `0.220`），故分析中可将 $q_{y^\star}$ 视为 $q_+$。
+*(注：DAPO 数学实测中，提示词教师 $q_{y^\star}$ 终答正确率 99.8%，与精确拒绝采样 $q_+$ 的答案总变差 TV 仅 `0.002`，故可视为 $q_+$。)*
 
-**② 逐项展开反向 KL（把蒸馏目标还原成 KL 正则 RL）：** 将 $q_+=\mu\cdot Q^\mu/V^\mu$ 代入 SDPO 的逐 token 反向 KL：
+**② 把反向 KL 蒸馏翻译成标准 RL 目标：** 将 $q_+=\mu\cdot Q^\mu/V^\mu$ 直接代入 $\mathrm{KL}(\pi\Vert q_+)$ 展开：
 
 $$\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,q_+(\cdot\mid s)\big)=\sum_a \pi(a\mid s)\log\frac{\pi(a\mid s)}{\mu(a\mid s)\,\frac{Q^\mu(s,a)}{V^\mu(s)}}=\underbrace{\sum_a \pi(a\mid s)\log\frac{\pi(a\mid s)}{\mu(a\mid s)}}_{\mathrm{KL}(\pi\Vert\mu)}-\mathbb{E}_{a\sim\pi}\!\big[\log Q^\mu(s,a)\big]+\underbrace{\log V^\mu(s)}_{\text{const in }\pi}$$
 
-因为 $V^\mu(s)$ 只依赖前缀 $s$ 与参考策略 $\mu$、与待优化的 $\pi$ 无关（对 $\pi$ 求导为 0），取负号化 $\min$ 为 $\max$ 即得严格等价式：
+因为 $V^\mu(s)$ 只依赖前缀 $s$ 与 $\mu$（对 $\pi$ 求导为 0），取负号化 $\min$ 为 $\max$ 即看出 SDPO 的真实目标：
 
 $$\min_\pi\,\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,q_+(\cdot\mid s)\big)\;\Longleftrightarrow\;\max_\pi\;\mathbb{E}_{a\sim\pi(\cdot\mid s)}\!\big[\log Q^\mu(s,a)\big]-\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,\mu(\cdot\mid s)\big)$$
 
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.22em 0 0;font-size:.71em;line-height:1.36">
-  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .58em">
-    <b style="color:#b5452c">① 隐式奖励无下界（−∞）</b><br>
-    SDPO 优化的不是线性成功率 <i>Q</i><sup>μ</sup> ∈ [0,1]，而是 <b>log <i>Q</i><sup>μ</sup> ∈ (−∞, 0]</b>。任一在当前 μ 下尚未答对的分支（<i>Q</i><sup>μ</sup> = 0）得 −∞ 惩罚，概率被强制清零。
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.16em 0 0;font-size:.70em;line-height:1.34">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.34em .56em">
+    <b style="color:#b5452c">结论 ①：病根在目标函数，不在教师</b><br>
+    哪怕教师完美，SDPO 发出的隐式奖励也不是成功率 <i>Q</i><sup>μ</sup> ∈ [0,1]，而是 <b>log <i>Q</i><sup>μ</sup> ∈ (−∞, 0]</b>——只要 <i>Q</i><sup>μ</sup>=0 就罚 −∞，直接清零。
   </div>
-  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;padding:.38em .58em">
-    <b style="color:#704c1d">② 数值直觉（为何长思考骤缩）</b><br>
-    设两词初始 μ 相同：直奔结论词 <i>Q</i><sup>μ</sup>=0.5，回溯/验算词当前 <i>Q</i><sup>μ</sup>=0.01。线性差仅 0.49，但对数差 <b>log 0.01 − log 0.5 = −3.91</b>，权重瞬间被压成 1/50。
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;padding:.34em .56em">
+    <b style="color:#704c1d">结论 ②：为何长思考与回溯骤缩</b><br>
+    两词初始 μ 相同：直出结论词 <i>Q</i><sup>μ</sup>=0.5，回溯/验算词当前 <i>Q</i><sup>μ</sup>=0.01。线性差 0.49，对数差 <b>−3.91</b>，权重直接被压成 1/50。
   </div>
-  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .58em">
-    <b style="color:#4f6d8f">③ KL 系数=1 不代表温度 β=1</b><br>
-    将整条目标乘任意 β&gt;0 不改最优解，加权 KL 也只给 log <i>Q</i><sup>μ</sup> 换比例尺——<i>Q</i><sup>μ</sup>=0 处仍是 −∞；真正控制温度的是奖励下界（见下页）。
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.34em .56em">
+    <b style="color:#4f6d8f">结论 ③：为何加 KL 惩罚救不回来</b><br>
+    调大 KL 权重只是给 log <i>Q</i><sup>μ</sup> 换比例尺，<i>Q</i><sup>μ</sup>=0 处仍是 −∞；只有给 log 里的 <i>Q</i><sup>μ</sup> 垫高下界 ε 才治本（见下页）。
   </div>
 </div>
 
