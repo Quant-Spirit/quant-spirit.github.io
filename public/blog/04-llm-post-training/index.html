@@ -12947,12 +12947,12 @@ id: k1-2
 
 
 ---
-## 8 · SFT 的数据工程 (5)：2026 年四个具体实战案例
+## 8 · SFT 的数据工程 (5)：2026 年四个具体案例
 <div class="sfoot"><div class="cite">Beam (arXiv 2611.26358) · Pistis (arXiv 2609.28554) · Apertus 1.5 (arXiv 2610.15542) · 详见<a href="#sl-k1-16">第 14 节 2026 配方</a></div><div class="bridge">下一页：<a href="#sl-k1-10">学生从推理轨迹中学到什么？</a></div></div>
 
 **把常见故障落到具体工程做法：**
 
-| 实际踩坑（Bad Case） | 2026 年实战解法 | 实测效果与来源 |
+| 实际踩坑（Bad Case） | 2026 年具体解法 | 实测效果与来源 |
 |---|---|---|
 | 长思考提升数学，但让简单指令遵循变冗长/掉点 | 8B 无思考辅助模型跑 8 次：解出过就不加 `<think>`，8 次全败才补推理轨迹 | 数学与指令遵循兼得（Apertus 1.5） |
 | 真实多轮对话含大量重复模板、后期复读，且模型对实时题硬猜 | WildChat 聚类上限 3 条；首次复读即截断；专项审计剔除无实时数据却瞎猜的 trace | 稳住先验，后续 RL 安全/校准/身份仅需 0.22% token 播种（Beam） |
@@ -16158,7 +16158,7 @@ layout: full
 ## RLVR 进阶
 <div class="sfoot"><div class="bridge">下一页：<a href="#sl-k3-1">只靠答案检查能教会推理吗？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="九个 RLVR 步骤分为四组的示意图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">算法与</text><text class="bl" x="10" y="62">稳定化</text><a href="#sl-k3-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero：答案</text><text x="182" y="64">检查教会推理</text></g></a><a href="#sl-k3-3"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> GRPO 变体：</text><text x="390" y="64">去偏与序列比率</text></g></a><a href="#sl-k3-5"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> Off-policy 与</text><text x="598" y="64">KL0（位级一致）</text></g></a><a href="#sl-k3-sc"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">3c</tspan> Score Centering：</text><text x="806" y="64">零漂移与近似</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 为什么会学不动或学偏？探索耗尽与信用分配瓶颈</text><text class="bl" x="10" y="156">学习</text><text class="bl" x="10" y="172">动力学</text><a href="#sl-k3-ex"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 探索与熵机制：</text><text x="182" y="174">pass@k 与 80/20</text></g></a><a href="#sl-k3-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> 信用分配：</text><text x="390" y="174">Critic 与 PRM</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 从单轮答题走向多轮 Agent、Harness 与元修复范式</text><text class="bl" x="10" y="266">Agent</text><text class="bl" x="10" y="282">与前沿</text><a href="#sl-k3-6"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">6</tspan> Agentic RL：</text><text x="182" y="284">多轮·Critic·Harness</text></g></a><a href="#sl-k3-mb"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">7</tspan> 前沿范式：</text><text x="390" y="284">世界模型与 GRAFT</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 2026 生产级落地：怎么看 Trace、选数据与搭异步系统？</text><text class="bl" x="10" y="376">实战与</text><text class="bl" x="10" y="392">系统总览</text><a href="#sl-k3-audit"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> RL practical tips：</text><text x="182" y="394">审计·筛数据·T1</text></g></a><a href="#sl-data-sum"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">9</tspan> 数据视角与</text><text x="390" y="394">异步基础设施总览</text></g></a><a href="#sl-k3-recipe"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">10</tspan> 2026 通用配方：</text><text x="598" y="394">默认选项与避坑</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框打开对应步骤。全章按「算法稳定 → 学习动力学 → Agent 前沿 → 生产实战」四层组织。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="九个 RLVR 步骤分为四组的示意图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="46">算法与</text><text class="bl" x="10" y="62">稳定化</text><a href="#sl-k3-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> R1-Zero：答案</text><text x="182" y="64">检查教会推理</text></g></a><a href="#sl-k3-3"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> GRPO 变体：</text><text x="390" y="64">去偏与序列比率</text></g></a><a href="#sl-k3-5"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> Off-policy 与</text><text x="598" y="64">KL0（位级一致）</text></g></a><a href="#sl-k3-sc"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">3c</tspan> Score Centering：</text><text x="806" y="64">零漂移与近似</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 为什么会学不动或学偏？探索耗尽与信用分配瓶颈</text><text class="bl" x="10" y="156">学习</text><text class="bl" x="10" y="172">动力学</text><a href="#sl-k3-ex"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 探索与熵机制：</text><text x="182" y="174">pass@k 与 80/20</text></g></a><a href="#sl-k3-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">5</tspan> 信用分配：</text><text x="390" y="174">Critic 与 PRM</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 从单轮答题走向多轮 Agent、Harness 与元修复方法</text><text class="bl" x="10" y="266">Agent</text><text class="bl" x="10" y="282">与前沿</text><a href="#sl-k3-6"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">6</tspan> Agentic RL：</text><text x="182" y="284">多轮·Critic·Harness</text></g></a><a href="#sl-k3-mb"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">7</tspan> 前沿方法：</text><text x="390" y="284">世界模型与 GRAFT</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 2026 生产级落地：怎么看 Trace、选数据与搭异步系统？</text><text class="bl" x="10" y="376">工程与</text><text class="bl" x="10" y="392">系统总览</text><a href="#sl-k3-audit"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">8</tspan> RL practical tips：</text><text x="182" y="394">审计·筛数据·T1</text></g></a><a href="#sl-data-sum"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">9</tspan> 数据视角与</text><text x="390" y="394">异步基础设施总览</text></g></a><a href="#sl-k3-recipe"><g class="n"><rect x="586" y="352" width="172" height="54" rx="7"/><text x="598" y="374"><tspan class="num">10</tspan> 2026 通用配方：</text><text x="598" y="394">默认选项与避坑</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="379.0" x2="582" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框打开对应步骤。全章按「算法稳定 → 学习动力学 → Agent 前沿 → 工程与系统」四层组织。</figcaption></figure>
 
 ---
 id: k3-1
@@ -19095,7 +19095,7 @@ id: k3-tmax-samples
     <b style="color:#39744c">看样本得出的正面启示：</b>TMax 强在<b>跨领域 + 真工具链组合</b>（PNG/MP4 逼出 <code>ffmpeg</code>/OCR，5,000 次 Fuzz 逼出边界修复），远超单纯改 Python bug 的同质化数据集。
   </div>
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .7em">
-    <b style="color:#b5452c">看样本得出的反面警示：</b>跳过人工/红队审计的批量合成，极易把 <code>.truth.json</code> 或 <code>oracle</code> 留在可读写目录——这直接解释了为何 <b>TMin</b> 与 <b>第 8 节实战技巧</b> 都把「隔离与反作弊」列为首要隐患。
+    <b style="color:#b5452c">看样本得出的反面警示：</b>跳过人工/红队审计的批量合成，极易把 <code>.truth.json</code> 或 <code>oracle</code> 留在可读写目录——这直接解释了为何 <b>TMin</b> 与 <b>第 8 节工程技巧</b> 都把「隔离与反作弊」列为首要隐患。
   </div>
 </div>
 
@@ -19105,7 +19105,7 @@ id: k3-tmax-2
 <div class="sfoot"><div class="cite">Ivison et al. (Ai2 / UW, 2026). TMax. arXiv 2606.23321, Sec. 4.1 &amp; Sec. 5 (Table 7, Fig. 3, 6–7)</div></div>
 <style>#sl-k3-tmax-2 table{font-size:.74em;line-height:1.26;margin:.12em 0}#sl-k3-tmax-2 td,#sl-k3-tmax-2 th{padding:.24em .4em}</style>
 
-**TMax (3)：最简结果奖励 RL 配方，以及 300 步长程终端训练总结出的三大实战教训（Sec. 5）。**
+**TMax (3)：最简结果奖励 RL 配方，以及 300 步长程终端训练总结出的三条关键教训（Sec. 5）。**
 
 ::: columns
 ::: col
@@ -19499,7 +19499,7 @@ $$\pi_1^\star(y\mid x)=\frac{\pi_{\text{edit}}(y\mid x)\,e^{r(x,y)/\beta}}{Z_{\t
 
 ---
 ## 7b · GRAFT (3)
-<div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#results</div><div class="bridge">下一页：<a href="#sl-k3-audit">回到生产实战：算法之外，做好 RL 的三根支柱（数据 · 监控 · Infra）</a></div></div>
+<div class="sfoot"><div class="cite">Lingam et al. (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io/#results</div><div class="bridge">下一页：<a href="#sl-k3-audit">回到工程实践：算法之外，做好 RL 的三根支柱（数据 · 监控 · Infra）</a></div></div>
 
 **结果与核心消融：用一半 rollout 超过 GRPO 与 PivotOPD（在出错转折轮次做 on-policy 蒸馏），且消融证明必须由策略自己重写第 $k$ 轮。**
 
@@ -19826,7 +19826,7 @@ id: k3-tml-rs
 #sl-k3-tml-rs .tml-ar{stroke-dasharray:5 4;animation:tml-fb 1.4s linear infinite}
 </style>
 
-**支柱 ② · 做好监控（5/5）：Thinking Machines 实战案例（Inkling 2）——纵深防御驯服长程 Reward-Seeking。**
+**支柱 ② · 做好监控（5/5）：Thinking Machines 案例（Inkling 2）——纵深防御驯服长程 Reward-Seeking。**
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 254" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:47cqh">
   <defs>
@@ -21575,12 +21575,12 @@ id: k4-10
     <b style="color:#4f6d8f">真实增益拆解：</b>学生拿到的有限涨点，很大一部分来自学到教师的<b>思考格式与长度分布</b>，而非学会新的解题步骤。
   </div>
   <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .68em">
-    <b style="color:#b5452c">社区复现共识：</b>朴素自蒸馏在实战中<b>上限低、泛化差</b>——下页拆解四处硬伤，再看 Pedagogical RL 如何反转采样与打分角色。
+    <b style="color:#b5452c">社区复现共识：</b>朴素自蒸馏在实际训练中<b>上限低、泛化差</b>——下页拆解四处硬伤，再看 Pedagogical RL 如何反转采样与打分角色。
   </div>
 </div>
 
 ---
-## 10 · 自蒸馏：为什么朴素 OPSD 在实战中效果有限？ (2)
+## 10 · 自蒸馏：为什么朴素 OPSD 在实际训练中效果有限？ (2)
 <div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Auditing OPSD, Hugging Face, OpenReview)</div><div class="bridge">下一页：<a href="#sl-k4-10-tilda">两条修复路径：先看 TILDA 如何修目标分布，再看 PRL 如何反转角色</a></div></div>
 
 **真实复现暴露出朴素自蒸馏（学生盲采 + 特权教师打分）的四处结构硬伤：**
@@ -21600,7 +21600,7 @@ id: k4-10
   </div>
   <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.55em .78em">
     <div style="font-weight:700;color:#39744c;margin-bottom:.2em">④ 工程结论：别拿朴素 OPSD 替代 RLVR</div>
-    <div>既没有外部大教师（OPD/MOPD）的上界，又缺少 RLVR 的客观验证；实战仍以 <b>RLVR + 外部教师</b>为主——除非像后几页用 <b>TILDA</b> 修正蒸馏目标，或用 <b>PRL</b> 反转角色。</div>
+    <div>既没有外部大教师（OPD/MOPD）的上界，又缺少 RLVR 的客观验证；目前仍以 <b>RLVR + 外部教师</b>为主——除非像后几页用 <b>TILDA</b> 修正蒸馏目标，或用 <b>PRL</b> 反转角色。</div>
   </div>
 </div>
 
@@ -22051,7 +22051,7 @@ layout: full
 ## System 1 与决策模型：六个步骤如何衔接
 <div class="sfoot"><div class="bridge">下一页：<a href="#sl-k6-dm1">决策模型如何直接输出概率而非自由文本？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六个 System 1 与决策模型步骤的衔接图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">原理与训练</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 决策模型：概率即输出</text><text x="182" y="64">单次前向 · 类型化原语</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD：如何训练</text><text x="452" y="64">恰当评分规则与 Bandit</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Jev 独立测试发现</text><text x="722" y="64">能力边界与可靠性实测</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 闭源之外如何从零复现与落地 System 1 决策模型？</text><text class="bl" x="10" y="164">开源与实战</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 开源决策模型复现</text><text x="182" y="174">OpenJev · THX-01 · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> System 1 配方与应用</text><text x="452" y="174">Skydive · 四阶段后训练</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> 常见陷阱与开放问题</text><text x="722" y="174">分布外失效与工程避坑</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框跳转到对应步骤。本章聚焦 System 1 快速决策模型的原理、开源复现与四阶段后训练配方。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六个 System 1 与决策模型步骤的衔接图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">原理与训练</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 决策模型：概率即输出</text><text x="182" y="64">单次前向 · 类型化原语</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD：如何训练</text><text x="452" y="64">恰当评分规则与 Bandit</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Jev 独立测试发现</text><text x="722" y="64">能力边界与可靠性实测</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 闭源之外如何从零复现与落地 System 1 决策模型？</text><text class="bl" x="10" y="164">开源与应用</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 开源决策模型复现</text><text x="182" y="174">OpenJev · THX-01 · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> System 1 配方与应用</text><text x="452" y="174">Skydive · 四阶段后训练</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> 常见陷阱与开放问题</text><text x="722" y="174">分布外失效与工程避坑</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框跳转到对应步骤。本章聚焦 System 1 快速决策模型的原理、开源复现与四阶段后训练配方。</figcaption></figure>
 ---
 id: k6-dm1
 ## 1 · 决策模型：概率即输出 (1)
@@ -22501,7 +22501,7 @@ id: k6-sys1-2
 </svg></figure>
 
 <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.38em .72em;font-size:.73em;line-height:1.38">
-  <b style="color:#275637">实战经验：</b>有完整标注且走单次前向时，阶段 3 用精确恰当评分损失（无采样方差）通常比采样 RL 更稳；只有在线 bandit 反馈或先生成依据文本时，才需要 REINFORCE / RLCD。
+  <b style="color:#275637">经验建议：</b>有完整标注且走单次前向时，阶段 3 用精确恰当评分损失（无采样方差）通常比采样 RL 更稳；只有在线 bandit 反馈或先生成依据文本时，才需要 REINFORCE / RLCD。
 </div>
 
 ---
