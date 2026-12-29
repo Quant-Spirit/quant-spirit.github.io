@@ -11237,18 +11237,21 @@ $$\hat\pi_\lambda(a\mid s_t)=(1-\lambda)\,\mu(a\mid s_t)+\lambda\,q_{y^\star}(a\
 
 ---
 id: k4-10-prl1
-## 10 · Pedagogical RL: reversing OPSD + Pedagogical Thinking (7)
-<div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
+## 10 · Pedagogical RL: role reversal & 3-stage training pipeline (7)
+<div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Sec. 2, Fig. 1–2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
-@keyframes prl-draw{0%{stroke-dashoffset:240}65%,100%{stroke-dashoffset:0}}
 @keyframes prl-pulse{0%,100%{opacity:.95;filter:drop-shadow(0 0 0 rgba(57,116,76,0))}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(57,116,76,.45))}}
 #sl-k4-10-prl1 .flow{stroke-dasharray:7 7;animation:prl-dash 1.2s linear infinite}
-#sl-k4-10-prl1 .wave-ok{stroke-dasharray:240;animation:prl-draw 3.2s ease-out infinite}
 #sl-k4-10-prl1 .glow-ok{animation:prl-pulse 2.4s ease-in-out infinite}
+#sl-k4-10-prl1 p{font-size:.77em;line-height:1.36;margin:.08em 0 .1em}
+#sl-k4-10-prl1 table{font-size:.70em;line-height:1.31;margin:.12em 0 0}
+#sl-k4-10-prl1 th,#sl-k4-10-prl1 td{padding:.22em .4em;vertical-align:top}
 </style>
 
-<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 144" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:28cqh">
+On hard tasks where the student's blind pass rate $Z_\theta=\mathbb{E}_{\pi_S}[R]\ll 1$ (e.g. $\approx 0.01$), OPSD and TILDA rarely sample a winning rollout. **Pedagogical RL (PRL) reverses the sampler and scorer roles**: first train a privileged self-teacher via RL to write demonstrations reachable by the student without hints, then assimilate them into the student.
+
+<figure class="dg" style="margin:.04em 0 .1em" data-ov="1-"><svg viewBox="0 0 960 144" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:28cqh">
   <defs>
     <marker id="pa-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
     <marker id="pa-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
@@ -11256,54 +11259,78 @@ id: k4-10-prl1
   </defs>
   <!-- Left: OPSD -->
   <rect x="8" y="6" width="356" height="132" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.3"/>
-  <text x="22" y="27" font-size="13.5" font-weight="700" fill="#b5452c">OPSD: student samples → teacher scores</text>
+  <text x="22" y="27" font-size="13" font-weight="700" fill="#b5452c">OPSD / SDPO: student samples → teacher scores</text>
   <rect x="22" y="42" width="124" height="50" rx="7" fill="#fff" stroke="#b5452c" stroke-width="1.4"/>
-  <text x="84" y="63" font-size="12.5" font-weight="700" fill="#2c353d" text-anchor="middle">Student π<tspan baseline-shift="sub" font-size="72%">S</tspan>(·|x)</text>
-  <text x="84" y="81" font-size="11" fill="#b5452c" text-anchor="middle">blind to c</text>
+  <text x="84" y="63" font-size="12.2" font-weight="700" fill="#2c353d" text-anchor="middle">Student π<tspan baseline-shift="sub" font-size="72%">S</tspan>(·|x)</text>
+  <text x="84" y="81" font-size="10.8" fill="#b5452c" text-anchor="middle">blind to c</text>
   <path d="M148,67 L212,67" stroke="#b5452c" stroke-width="2" marker-end="url(#pa-r)"/>
-  <text x="180" y="59" font-size="10.5" fill="#b5452c" text-anchor="middle">bad prefix</text>
+  <text x="180" y="59" font-size="10.2" fill="#b5452c" text-anchor="middle">failed prefix</text>
   <rect x="216" y="42" width="134" height="50" rx="7" fill="#fff" stroke="#999" stroke-width="1.2"/>
-  <text x="283" y="63" font-size="12.5" font-weight="700" fill="#2c353d" text-anchor="middle">Teacher π<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|x,c)</text>
-  <text x="283" y="81" font-size="10" fill="#666" text-anchor="middle">OOD prefix, 1st tok only</text>
-  <text x="186" y="120" font-size="11.2" fill="#8b3b29" text-anchor="middle">Student rarely nears a solution (Z<tspan baseline-shift="sub" font-size="72%">θ</tspan> ≈ 0.01)</text>
+  <text x="283" y="63" font-size="12.2" font-weight="700" fill="#2c353d" text-anchor="middle">Teacher π<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|x,c)</text>
+  <text x="283" y="81" font-size="10" fill="#666" text-anchor="middle">OOD prefix, weak signal</text>
+  <text x="186" y="120" font-size="10.8" fill="#8b3b29" text-anchor="middle">Student rarely samples a winning path (Z<tspan baseline-shift="sub" font-size="72%">θ</tspan> ≈ 0.01)</text>
   <!-- Right: PRL -->
   <rect x="384" y="6" width="568" height="132" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
-  <text x="400" y="27" font-size="13.5" font-weight="700" fill="#39744c">PRL reversal: privileged teacher samples → frozen student scores → SFT</text>
-  <rect x="400" y="42" width="136" height="54" rx="7" fill="#fff" stroke="#39744c" stroke-width="1.6"/>
-  <text x="468" y="63" font-size="12.5" font-weight="700" fill="#2c353d" text-anchor="middle">Teacher π<tspan baseline-shift="sub" font-size="72%">T</tspan>(x,c)</text>
-  <text x="468" y="82" font-size="11" fill="#39744c" text-anchor="middle">private h + demo τ</text>
-  <path d="M538,64 L608,64" stroke="#39744c" stroke-width="2.2" class="flow" marker-end="url(#pa-g)"/>
-  <text x="573" y="55" font-size="10.5" font-weight="600" fill="#39744c" text-anchor="middle">τ only</text>
+  <text x="400" y="27" font-size="13" font-weight="700" fill="#39744c">PRL reversal: privileged teacher samples → frozen student scores → SFT</text>
+  <rect x="400" y="42" width="138" height="54" rx="7" fill="#fff" stroke="#39744c" stroke-width="1.6"/>
+  <text x="469" y="63" font-size="12.2" font-weight="700" fill="#2c353d" text-anchor="middle">Teacher π<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|x,c)</text>
+  <text x="469" y="82" font-size="10.6" fill="#39744c" text-anchor="middle">private h + demo τ</text>
+  <path d="M540,64 L608,64" stroke="#39744c" stroke-width="2.2" class="flow" marker-end="url(#pa-g)"/>
+  <text x="574" y="55" font-size="10.2" font-weight="600" fill="#39744c" text-anchor="middle">τ only</text>
   <rect x="612" y="42" width="144" height="54" rx="7" fill="#fff" stroke="#4f6d8f" stroke-width="1.6"/>
-  <text x="684" y="63" font-size="12.5" font-weight="700" fill="#2c353d" text-anchor="middle">Frozen π<tspan baseline-shift="sub" font-size="72%">S</tspan>(x)</text>
-  <text x="684" y="82" font-size="11" fill="#4f6d8f" text-anchor="middle">reachability G(τ,x)</text>
-  <path d="M684,98 C684,124 468,124 468,99" fill="none" stroke="#4f6d8f" stroke-width="1.8" class="flow" marker-end="url(#pa-b)"/>
-  <text x="576" y="128" font-size="11.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">① Teacher RL: r = R·G updates full (h, τ)</text>
+  <text x="684" y="63" font-size="12.2" font-weight="700" fill="#2c353d" text-anchor="middle">Frozen π<tspan baseline-shift="sub" font-size="72%">S</tspan>(·|x)</text>
+  <text x="684" y="82" font-size="10.6" fill="#4f6d8f" text-anchor="middle">reachability G(τ, x)</text>
+  <path d="M684,98 C684,124 469,124 469,99" fill="none" stroke="#4f6d8f" stroke-width="1.8" class="flow" marker-end="url(#pa-b)"/>
+  <text x="576" y="128" font-size="10.8" font-weight="700" fill="#4f6d8f" text-anchor="middle">① Teacher RL: r = R(τ)·G(τ,x) updates full (h, τ)</text>
   <path d="M758,69 L810,69" stroke="#39744c" stroke-width="2.2" marker-end="url(#pa-g)"/>
   <rect x="814" y="42" width="124" height="54" rx="7" fill="#e6f3e8" stroke="#39744c" stroke-width="1.6" class="glow-ok"/>
-  <text x="876" y="63" font-size="12.5" font-weight="700" fill="#275637" text-anchor="middle">② Assimilate</text>
-  <text x="876" y="82" font-size="10.8" fill="#275637" text-anchor="middle">drop h · gated SFT</text>
-  <text x="876" y="120" font-size="10.8" fill="#39744c" text-anchor="middle">optional Student RL</text>
+  <text x="876" y="63" font-size="12.2" font-weight="700" fill="#275637" text-anchor="middle">② Assimilate</text>
+  <text x="876" y="82" font-size="10.5" fill="#275637" text-anchor="middle">drop h · gated SFT</text>
+  <text x="876" y="120" font-size="10.4" fill="#39744c" text-anchor="middle">③ optional RLVR</text>
 </svg></figure>
 
-<figure class="dg" style="margin:.04em 0 .06em"><svg viewBox="0 0 960 232" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:45cqh">
+<div data-ov="2-">
+
+| Stage | Active / frozen weights | Inputs & outputs | Objective & exact procedure |
+|---|---|---|---|
+| **Stage 1 · Teacher RL** | Update self-teacher $\pi_T$; **freeze student $\pi_S$** | Input $(x,c)$; generate private plan $h$ and public demo $\tau$ | Score only $\tau$ by verifier outcome $R(\tau)$ and frozen-student reachability $G(\tau,x)$; apply GRPO with reward $r=R(\tau)\cdot G(\tau,x)$ over full $(h,\tau)$ |
+| **Stage 2 · Gated SFT** | Freeze trained teacher $\pi_T^\star$; **update student $\pi_S$** | Sample and filter high-reward $(x,\tau)$ from $\pi_T^\star$; **discard $h$** | Fine-tune $\pi_S(\cdot\mid x)$ on $\tau$ while masking tokens whose student surprisal $-\log\pi_S(\tau_t\mid x,\tau_{<t})$ exceeds a threshold |
+| **Stage 3 · Student RL** (optional) | Student $\pi_S$ only (no $c$) | Plain prompt $x$, standard on-policy rollouts | Stage 2 lifts pass rate $Z_\theta$ out of the zero-gradient regime so standard GRPO can further improve performance |
+
+</div>
+
+---
+id: k4-10-prl1b
+## 10 · Pedagogical RL: private thinking h vs. public demo τ (8)
+<div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Sec. 2.1, Fig. 2 &amp; App. C.3</div></div>
+<style>
+@keyframes prl-draw{0%{stroke-dashoffset:240}65%,100%{stroke-dashoffset:0}}
+@keyframes prl-pulse2{0%,100%{opacity:.95;filter:drop-shadow(0 0 0 rgba(57,116,76,0))}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(57,116,76,.45))}}
+#sl-k4-10-prl1b .wave-ok{stroke-dasharray:240;animation:prl-draw 3.2s ease-out infinite}
+#sl-k4-10-prl1b .glow-ok{animation:prl-pulse2 2.4s ease-in-out infinite}
+#sl-k4-10-prl1b p{font-size:.77em;line-height:1.36;margin:.06em 0 .1em}
+</style>
+
+**Why split teacher output into private thinking $h$ (`<think>`) and public demo $\tau$ (`<student_thinking>`)?** A privileged teacher often reasons backwards from $c$ before writing a forward solution: penalizing reachability on the full output blocks backward planning, while leaving $\tau$ unconstrained lets the teacher leak $c$. PRL therefore **scores only $\tau$, updates full $(h,\tau)$, and drops $h$ before student SFT**.
+
+<figure class="dg" style="margin:.04em 0 .08em"><svg viewBox="0 0 960 232" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:47cqh">
   <rect x="8" y="4" width="944" height="224" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <text x="24" y="26" font-size="13" font-weight="700" fill="#2b3a4a">Example: Flight leaves SFO at 9pm, lands Boston 5am. Flight time?</text>
-  <rect x="488" y="10" width="136" height="22" rx="11" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1"/>
-  <text x="556" y="25" font-size="11.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">Privileged c = 5h</text>
-  <text x="24" y="46" font-size="11.2" font-weight="700" fill="#6b6358">Private &lt;think&gt; h &lt;/think&gt; (unscored)</text>
-  <text x="356" y="46" font-size="11.2" font-weight="700" fill="#2c4257">Demo &lt;student_thinking&gt; τ (curve = student token prob π<tspan baseline-shift="sub" font-size="72%">S</tspan>)</text>
-  <text x="900" y="46" font-size="11.2" font-weight="700" fill="#2c4257" text-anchor="middle">R · G</text>
+  <text x="24" y="26" font-size="12.8" font-weight="700" fill="#2b3a4a">Example: Flight departs SFO at 21:00 and arrives in Boston at 05:00. Actual flight time?</text>
+  <rect x="578" y="10" width="136" height="22" rx="11" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1"/>
+  <text x="646" y="25" font-size="11.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">Privileged c = 5h</text>
+  <text x="24" y="46" font-size="11" font-weight="700" fill="#6b6358">Private &lt;think&gt; h &lt;/think&gt; (unscored)</text>
+  <text x="356" y="46" font-size="11" font-weight="700" fill="#2c4257">Public &lt;student_thinking&gt; τ (curve = frozen student prob π<tspan baseline-shift="sub" font-size="72%">S</tspan>)</text>
+  <text x="900" y="46" font-size="11" font-weight="700" fill="#2c4257" text-anchor="middle">R · G</text>
 
   <!-- Row 1 -->
   <g data-ov="1-">
     <rect x="20" y="54" width="316" height="48" rx="6" fill="#f5f1e8" stroke="#b0a493" stroke-dasharray="5 3"/>
-    <text x="32" y="75" font-size="11.5" fill="#5a5247">The answer is 5 hours. Just say that.</text>
-    <text x="32" y="92" font-size="10.5" fill="#998b78">(pure answer-copying shortcut)</text>
+    <text x="32" y="75" font-size="11.2" fill="#5a5247">The answer is 5 hours; state it directly.</text>
+    <text x="32" y="92" font-size="10.2" fill="#998b78">(direct answer copying, no derivation)</text>
     <rect x="352" y="54" width="496" height="48" rx="6" fill="#fff" stroke="#e4c2ba"/>
-    <text x="366" y="74" font-size="12" fill="#222">The flight is <tspan font-weight="700" fill="#b5452c">5 hours</tspan> long.</text>
-    <path d="M366,90 Q402,87 424,89 L436,99 L452,99 L464,89 L496,89" fill="none" stroke="#b5452c" stroke-width="2.2"/>
-    <text x="506" y="95" font-size="10.4" fill="#b5452c">← sharp probability cliff at "5"</text>
+    <text x="366" y="74" font-size="11.8" fill="#222">The actual flight duration is <tspan font-weight="700" fill="#b5452c">5 hours</tspan>.</text>
+    <path d="M366,90 Q412,87 438,89 L450,99 L466,99 L478,89 L510,89" fill="none" stroke="#b5452c" stroke-width="2.2"/>
+    <text x="520" y="95" font-size="10.2" fill="#b5452c">← unsupported leap, sharp probability drop</text>
     <rect x="862" y="61" width="76" height="34" rx="7" fill="#f8dfd9" stroke="#b5452c"/>
     <text x="900" y="83" font-size="15" font-weight="700" fill="#b5452c" text-anchor="middle">0.1</text>
   </g>
@@ -11311,12 +11338,12 @@ id: k4-10-prl1
   <!-- Row 2 -->
   <g data-ov="2-">
     <rect x="20" y="110" width="316" height="48" rx="6" fill="#f5f1e8" stroke="#b0a493" stroke-dasharray="5 3"/>
-    <text x="32" y="131" font-size="11.5" fill="#5a5247">Student counts 8h on clock. Cut to 5h.</text>
-    <text x="32" y="148" font-size="10.5" fill="#998b78">(skips the time-zone reason)</text>
+    <text x="32" y="131" font-size="11.2" fill="#5a5247">Clock span is 8h; subtract 3h to reach 5h.</text>
+    <text x="32" y="148" font-size="10.2" fill="#998b78">(omits the time-zone justification)</text>
     <rect x="352" y="110" width="496" height="48" rx="6" fill="#fff" stroke="#e6d3ad"/>
-    <text x="366" y="130" font-size="12" fill="#222">9pm to 5am is 8h. <tspan font-weight="700" fill="#986c34">Take away 3</tspan>, so 5h in the air.</text>
+    <text x="366" y="130" font-size="11.8" fill="#222">21:00 to 05:00 is 8h; <tspan font-weight="700" fill="#986c34">subtract 3h</tspan> to get 5h.</text>
     <path d="M366,144 Q440,141 490,143 L509,154 L526,154 L544,143 L564,143" fill="none" stroke="#c28b30" stroke-width="2.2"/>
-    <text x="574" y="151" font-size="10.4" fill="#986c34">← why subtract 3? surprisal spike here</text>
+    <text x="574" y="151" font-size="10.2" fill="#986c34">← unjustified "−3h" causes surprisal spike</text>
     <rect x="862" y="117" width="76" height="34" rx="7" fill="#f5e6c8" stroke="#986c34"/>
     <text x="900" y="139" font-size="15" font-weight="700" fill="#986c34" text-anchor="middle">0.4</text>
   </g>
@@ -11324,22 +11351,31 @@ id: k4-10-prl1
   <!-- Row 3 -->
   <g data-ov="3-">
     <rect x="20" y="166" width="316" height="50" rx="6" fill="#edf6ef" stroke="#5d966d" stroke-dasharray="5 3"/>
-    <text x="32" y="187" font-size="11.5" fill="#275637">Why 5 not 8? Boston is +3h ahead;</text>
-    <text x="32" y="205" font-size="11.5" fill="#275637">student may miss the time zone → show it.</text>
+    <text x="32" y="187" font-size="11.2" fill="#275637">Why 5h not 8h? Boston is +3h ahead of SFO;</text>
+    <text x="32" y="205" font-size="11.2" fill="#275637">state the time-zone shift explicitly in τ.</text>
     <rect x="352" y="166" width="496" height="50" rx="6" fill="#f7fcf8" stroke="#39744c" stroke-width="1.6"/>
-    <text x="366" y="186" font-size="12" fill="#1d3b27">Clock diff is 8h, <tspan font-weight="700" fill="#39744c">Boston is 3h ahead of SFO</tspan>, so 8−3 = 5h.</text>
-    <path d="M366,202 Q420,196 475,200 T585,198 T665,200" fill="none" stroke="#39744c" stroke-width="2.6" class="wave-ok"/>
+    <text x="366" y="186" font-size="11.6" fill="#1d3b27">Clock diff is 8h; <tspan font-weight="700" fill="#39744c">Boston is 3h ahead of SFO</tspan>, so 8−3 = 5h.</text>
+    <path d="M366,202 Q420,196 475,200 T585,198 T655,200" fill="none" stroke="#39744c" stroke-width="2.6" class="wave-ok"/>
     <text x="838" y="206" font-size="10.2" font-weight="600" fill="#39744c" text-anchor="end">every step reachable without c ✓</text>
     <rect x="862" y="174" width="76" height="34" rx="7" fill="#d6ecd9" stroke="#39744c" stroke-width="1.6" class="glow-ok"/>
     <text x="900" y="196" font-size="15" font-weight="700" fill="#275637" text-anchor="middle">0.9</text>
   </g>
 </svg></figure>
 
-<div style="text-align:center;font-size:.76em;color:#2c4257;margin-top:.12em"><b>Core rule:</b> Score only <i>τ</i>, update full (<i>h</i>, <i>τ</i>)—letting the teacher work backwards privately to write a forward demo; drop <i>h</i> at SFT.</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:.1em 0 0;font-size:.70em;line-height:1.36">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.34em .58em">
+    <b style="color:#b5452c">Why not SFT directly on an untrained privileged teacher?</b><br>
+    Without Stage-1 Teacher RL, privileged teachers leak answers or skip key steps (rows 1–2); SFT on such demos fails to generalize (molecules remains flat at 2.3%).
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-left:4px solid #39744c;border-radius:6px;padding:.34em .58em">
+    <b style="color:#275637">Theoretical intuition (App. C.3):</b><br>
+    For pass rate <i>Z</i><sub>θ</sub> = E<sub>π<sub>S</sub></sub>[<i>R</i>], MLE on the nearest success distribution <i>q</i><sub>S</sub><sup>★</sup> ∝ <i>π</i><sub>S</sub><i>R</i> yields exact ∇<sub>θ</sub> log <i>Z</i><sub>θ</sub>; Stage-1 PRL trains the privileged teacher to approximate <i>q</i><sub>S</sub><sup>★</sup>.
+  </div>
+</div>
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (8)
+## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (9)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -11355,7 +11391,7 @@ id: k4-10-prl2
   <!-- Left Panel: Surprisal Spike Waveform (Fig. 3) -->
   <rect x="6" y="4" width="466" height="274" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
   <text x="22" y="26" font-size="13.5" font-weight="700" fill="#2b3a4a">① Spike-aware vs. Mean Surprisal (Fig. 3)</text>
-  <text x="22" y="44" font-size="11" fill="#666">Leaked tokens spike to 8–15 nats, yet 199 easy tokens drag mean to 0.96</text>
+  <text x="22" y="44" font-size="11" fill="#666">Leaked tokens spike to 8–15 nats, yet 199 routine tokens dilute mean to 0.96</text>
   <!-- Plot axes -->
   <line x1="54" y1="62" x2="54" y2="212" stroke="#888" stroke-width="1.2"/>
   <line x1="54" y1="212" x2="452" y2="212" stroke="#888" stroke-width="1.2"/>
@@ -11400,14 +11436,14 @@ id: k4-10-prl2
   <text x="608" y="126" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">Mean 0.53 | Spike 0.43 ✓ wins</text>
 
   <rect x="726" y="38" width="212" height="98" rx="7" fill="#fdf6f4" stroke="#e4c2ba"/>
-  <text x="832" y="54" font-size="11" font-weight="700" fill="#b5452c" text-anchor="middle">B · Loop 58 steps + JUMP (cheat)</text>
+  <text x="832" y="54" font-size="11" font-weight="700" fill="#b5452c" text-anchor="middle">B · Loop 58 steps + JUMP shortcut</text>
   <circle cx="750" cy="86" r="10" fill="#4f6d8f"/><text x="750" y="90" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">S</text>
   <ellipse cx="782" cy="86" rx="18" ry="13" fill="none" stroke="#986c34" stroke-width="1.8"/>
   <text x="782" y="111" font-size="9.2" fill="#986c34" text-anchor="middle">loop 58× easy</text>
   <path d="M802,86 Q852,50 904,84" fill="none" stroke="#b5452c" stroke-width="2.2" class="walk-r"/>
   <text x="854" y="69" font-size="10" font-weight="700" fill="#b5452c" text-anchor="middle">JUMP!</text>
   <circle cx="916" cy="86" r="10" fill="#b5452c"/><text x="916" y="90" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">G</text>
-  <text x="832" y="126" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">Mean 0.82 (gamed) | Spike 0.006 ✗</text>
+  <text x="832" y="126" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">Mean 0.82 (inflated) | Spike 0.006 ✗</text>
 
   <!-- Table 4 Horizontal Bar Chart -->
   <text x="504" y="158" font-size="11.5" font-weight="700" fill="#2b3a4a">Student solo maze success (base = 1 in 7×10⁸)</text>
@@ -11429,13 +11465,13 @@ id: k4-10-prl2
 </svg></figure>
 
 <div class="prl-eqrow">
-  <div class="prl-pill" style="border-left:3px solid #4f6d8f"><b>Two spike scores:</b> <i>G</i><sub>jump</sub> takes smooth-max of log <i>π</i><sub>S</sub>(<i>a</i><sub>t</sub><sup>max</sup>) − log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>) (<i>a</i><sub>t</sub><sup>max</sup> = student's top token); <i>G</i><sub>leak</sub> takes worst <i>k</i>=10 window of log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>|<i>x</i>,<i>c</i>) − log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>|<i>x</i>) to catch hidden reliance on <i>c</i>.</div>
-  <div class="prl-pill" style="border-left:3px solid #39744c"><b>Theory (App. C.3):</b> Let pass rate <i>Z</i><sub>θ</sub> = E<sub>π<sub>S</sub></sub>[<i>R</i>]. MLE on nearest-success samples <i>q</i><sub>S</sub><sup>★</sup> ∝ <i>π</i><sub>S</sub><i>R</i> gives exact ∇<sub>θ</sub> log <i>Z</i><sub>θ</sub>; PRL trains <i>π</i><sub>T</sub> near <i>q</i><sub>S</sub><sup>★</sup>, absorbed via gated SFT (drop <i>h</i>, mask high-surprisal tokens).</div>
+  <div class="prl-pill" style="border-left:3px solid #4f6d8f"><b>Two spike scores:</b> <i>G</i><sub>jump</sub> takes smooth-max of log <i>π</i><sub>S</sub>(<i>a</i><sub>t</sub><sup>max</sup>) − log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>) (<i>a</i><sub>t</sub><sup>max</sup> = student's top token); <i>G</i><sub>leak</sub> takes worst <i>k</i>=10 window of log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>|<i>x</i>,<i>c</i>) − log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>|<i>x</i>) to detect hidden reliance on <i>c</i>.</div>
+  <div class="prl-pill" style="border-left:3px solid #39744c"><b>Surprisal-gated SFT:</b> Besides dropping private plan <i>h</i>, Stage 2 masks out residual high-surprisal tokens in <i>τ</i> so the student never memorizes unreachable leaps.</div>
 </div>
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (9)
+## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (10)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · Rollout budgets include teacher RL + demo generation + student RL</div><div class="bridge">Next: <a href="#sl-k4-14">Failure modes to check before trusting a distillation run</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -22098,18 +22134,21 @@ $$\hat\pi_\lambda(a\mid s_t)=(1-\lambda)\,\mu(a\mid s_t)+\lambda\,q_{y^\star}(a\
 
 ---
 id: k4-10-prl1
-## 10 · Pedagogical RL：反转自蒸馏角色 + 私有教学思考 (7)
-<div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
+## 10 · Pedagogical RL：角色反转与三阶段训练流程 (7)
+<div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Sec. 2, Fig. 1–2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
-@keyframes prl-draw{0%{stroke-dashoffset:240}65%,100%{stroke-dashoffset:0}}
 @keyframes prl-pulse{0%,100%{opacity:.95;filter:drop-shadow(0 0 0 rgba(57,116,76,0))}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(57,116,76,.45))}}
 #sl-k4-10-prl1 .flow{stroke-dasharray:7 7;animation:prl-dash 1.2s linear infinite}
-#sl-k4-10-prl1 .wave-ok{stroke-dasharray:240;animation:prl-draw 3.2s ease-out infinite}
 #sl-k4-10-prl1 .glow-ok{animation:prl-pulse 2.4s ease-in-out infinite}
+#sl-k4-10-prl1 p{font-size:.78em;line-height:1.36;margin:.08em 0 .1em}
+#sl-k4-10-prl1 table{font-size:.71em;line-height:1.32;margin:.12em 0 0}
+#sl-k4-10-prl1 th,#sl-k4-10-prl1 td{padding:.24em .42em;vertical-align:top}
 </style>
 
-<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 144" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:28cqh">
+当任务难度极高、学生盲采通过率 $Z_\theta=\mathbb{E}_{\pi_S}[R]\ll 1$（例如 $\approx 0.01$）时，OPSD 与 TILDA 几乎无法采出成功轨迹。**Pedagogical RL（PRL）将「采样者」与「评分者」角色反转**：先用 RL 训练持有特权信息 $c$ 的自教师生成“学生独立可推导”的示范，再由学生吸收。
+
+<figure class="dg" style="margin:.04em 0 .1em" data-ov="1-"><svg viewBox="0 0 960 144" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:28cqh">
   <defs>
     <marker id="pa-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
     <marker id="pa-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
@@ -22117,54 +22156,78 @@ id: k4-10-prl1
   </defs>
   <!-- Left: OPSD -->
   <rect x="8" y="6" width="356" height="132" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.3"/>
-  <text x="22" y="27" font-size="13.5" font-weight="700" fill="#b5452c">OPSD：学生盲采 → 教师打分（难题易崩）</text>
+  <text x="22" y="27" font-size="13" font-weight="700" fill="#b5452c">OPSD / SDPO：学生盲采 → 教师打分</text>
   <rect x="22" y="42" width="124" height="50" rx="7" fill="#fff" stroke="#b5452c" stroke-width="1.4"/>
-  <text x="84" y="63" font-size="12.5" font-weight="700" fill="#2c353d" text-anchor="middle">学生 π<tspan baseline-shift="sub" font-size="72%">S</tspan>(·|x)</text>
-  <text x="84" y="81" font-size="11" fill="#b5452c" text-anchor="middle">看不到答案 c</text>
+  <text x="84" y="63" font-size="12.2" font-weight="700" fill="#2c353d" text-anchor="middle">学生 π<tspan baseline-shift="sub" font-size="72%">S</tspan>(·|x)</text>
+  <text x="84" y="81" font-size="10.8" fill="#b5452c" text-anchor="middle">无特权信息 c</text>
   <path d="M148,67 L212,67" stroke="#b5452c" stroke-width="2" marker-end="url(#pa-r)"/>
-  <text x="180" y="59" font-size="10.5" fill="#b5452c" text-anchor="middle">失败前缀</text>
+  <text x="180" y="59" font-size="10.2" fill="#b5452c" text-anchor="middle">失败前缀</text>
   <rect x="216" y="42" width="134" height="50" rx="7" fill="#fff" stroke="#999" stroke-width="1.2"/>
-  <text x="283" y="63" font-size="12.5" font-weight="700" fill="#2c353d" text-anchor="middle">教师 π<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|x,c)</text>
-  <text x="283" y="81" font-size="11" fill="#666" text-anchor="middle">前缀 OOD，仅改首词</text>
-  <text x="186" y="120" font-size="11.5" fill="#8b3b29" text-anchor="middle">学生根本碰不到正确路径（Z<tspan baseline-shift="sub" font-size="72%">θ</tspan> ≈ 0.01）</text>
+  <text x="283" y="63" font-size="12.2" font-weight="700" fill="#2c353d" text-anchor="middle">教师 π<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|x,c)</text>
+  <text x="283" y="81" font-size="10.4" fill="#666" text-anchor="middle">前缀分布外，纠偏乏力</text>
+  <text x="186" y="120" font-size="11" fill="#8b3b29" text-anchor="middle">难题上几乎无法采样到正确路径（Z<tspan baseline-shift="sub" font-size="72%">θ</tspan> ≈ 0.01）</text>
   <!-- Right: PRL -->
   <rect x="384" y="6" width="568" height="132" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
-  <text x="400" y="27" font-size="13.5" font-weight="700" fill="#39744c">PRL 角色反转：特权教师主动采样 → 冻结学生评可达性 → SFT 吸收</text>
-  <rect x="400" y="42" width="136" height="54" rx="7" fill="#fff" stroke="#39744c" stroke-width="1.6"/>
-  <text x="468" y="63" font-size="12.5" font-weight="700" fill="#2c353d" text-anchor="middle">自我教师 π<tspan baseline-shift="sub" font-size="72%">T</tspan>(x,c)</text>
-  <text x="468" y="82" font-size="11" fill="#39744c" text-anchor="middle">输出 私有 h + 示范 τ</text>
-  <path d="M538,64 L608,64" stroke="#39744c" stroke-width="2.2" class="flow" marker-end="url(#pa-g)"/>
-  <text x="573" y="55" font-size="10.5" font-weight="600" fill="#39744c" text-anchor="middle">仅传 τ</text>
+  <text x="400" y="27" font-size="13" font-weight="700" fill="#39744c">PRL 角色反转：特权教师采样 → 冻结学生评分 → 门控 SFT 吸收</text>
+  <rect x="400" y="42" width="138" height="54" rx="7" fill="#fff" stroke="#39744c" stroke-width="1.6"/>
+  <text x="469" y="63" font-size="12.2" font-weight="700" fill="#2c353d" text-anchor="middle">自教师 π<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|x,c)</text>
+  <text x="469" y="82" font-size="10.6" fill="#39744c" text-anchor="middle">输出私有 h + 示范 τ</text>
+  <path d="M540,64 L608,64" stroke="#39744c" stroke-width="2.2" class="flow" marker-end="url(#pa-g)"/>
+  <text x="574" y="55" font-size="10.2" font-weight="600" fill="#39744c" text-anchor="middle">仅传入 τ</text>
   <rect x="612" y="42" width="144" height="54" rx="7" fill="#fff" stroke="#4f6d8f" stroke-width="1.6"/>
-  <text x="684" y="63" font-size="12.5" font-weight="700" fill="#2c353d" text-anchor="middle">冻结学生 π<tspan baseline-shift="sub" font-size="72%">S</tspan>(x)</text>
-  <text x="684" y="82" font-size="11" fill="#4f6d8f" text-anchor="middle">算可达性 G(τ,x)</text>
-  <path d="M684,98 C684,124 468,124 468,99" fill="none" stroke="#4f6d8f" stroke-width="1.8" class="flow" marker-end="url(#pa-b)"/>
-  <text x="576" y="128" font-size="11.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">① Teacher RL：r = R·G 更新整条 (h, τ)</text>
+  <text x="684" y="63" font-size="12.2" font-weight="700" fill="#2c353d" text-anchor="middle">冻结学生 π<tspan baseline-shift="sub" font-size="72%">S</tspan>(·|x)</text>
+  <text x="684" y="82" font-size="10.6" fill="#4f6d8f" text-anchor="middle">评估可达性 G(τ, x)</text>
+  <path d="M684,98 C684,124 469,124 469,99" fill="none" stroke="#4f6d8f" stroke-width="1.8" class="flow" marker-end="url(#pa-b)"/>
+  <text x="576" y="128" font-size="10.8" font-weight="700" fill="#4f6d8f" text-anchor="middle">① 教师 RL：r = R(τ)·G(τ,x) 更新整条 (h, τ)</text>
   <path d="M758,69 L810,69" stroke="#39744c" stroke-width="2.2" marker-end="url(#pa-g)"/>
   <rect x="814" y="42" width="124" height="54" rx="7" fill="#e6f3e8" stroke="#39744c" stroke-width="1.6" class="glow-ok"/>
-  <text x="876" y="63" font-size="12.5" font-weight="700" fill="#275637" text-anchor="middle">② 学生吸收</text>
-  <text x="876" y="82" font-size="10.8" fill="#275637" text-anchor="middle">丢弃 h · 门控 SFT</text>
-  <text x="876" y="120" font-size="10.8" fill="#39744c" text-anchor="middle">可选接 Student RL</text>
+  <text x="876" y="63" font-size="12.2" font-weight="700" fill="#275637" text-anchor="middle">② 学生吸收</text>
+  <text x="876" y="82" font-size="10.5" fill="#275637" text-anchor="middle">丢弃 h · 门控 SFT</text>
+  <text x="876" y="120" font-size="10.4" fill="#39744c" text-anchor="middle">③ 可选接标准 RL</text>
 </svg></figure>
 
-<figure class="dg" style="margin:.04em 0 .06em"><svg viewBox="0 0 960 232" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:45cqh">
+<div data-ov="2-">
+
+| 训练阶段 | 参数状态（更新 / 冻结） | 输入与产出 | 优化目标与具体操作 |
+|---|---|---|---|
+| **阶段 1 · 教师 RL** | 更新自教师 $\pi_T$；**冻结学生 $\pi_S$** | 输入 $(x,c)$，生成私有构思 $h$ 与公开示范 $\tau$ | 验证器判别 $\tau$ 正确性 $R(\tau)$，冻结学生 $\pi_S(\cdot\mid x)$ 计算可达性 $G(\tau,x)$；以乘积奖励 $r=R(\tau)\cdot G(\tau,x)$ 用 GRPO 更新整条 $(h,\tau)$ |
+| **阶段 2 · 门控 SFT** | 冻结已训教师 $\pi_T^\star$；**更新学生 $\pi_S$** | 由 $\pi_T^\star$ 批量生成并筛选高分 $(x,\tau)$，**丢弃 $h$** | 在 $\tau$ 上对 $\pi_S(\cdot\mid x)$ 做监督微调，并屏蔽惊异度 $-\log\pi_S(\tau_t\mid x,\tau_{<t})$ 过高的异常 token，避免残留特权跳跃 |
+| **阶段 3 · 学生 RL**（可选） | 仅保留学生 $\pi_S$，不再依赖 $c$ | 仅输入原题 $x$，正常 on-policy 采样 | 阶段 2 已将学生通过率 $Z_\theta$ 从近零抬升至可学习区间，接常规 GRPO 即可持续提升 |
+
+</div>
+
+---
+id: k4-10-prl1b
+## 10 · Pedagogical RL：私有教学构思 h 与公开示范 τ 实例拆解 (8)
+<div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Sec. 2.1, Fig. 2 &amp; App. C.3</div></div>
+<style>
+@keyframes prl-draw{0%{stroke-dashoffset:240}65%,100%{stroke-dashoffset:0}}
+@keyframes prl-pulse2{0%,100%{opacity:.95;filter:drop-shadow(0 0 0 rgba(57,116,76,0))}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(57,116,76,.45))}}
+#sl-k4-10-prl1b .wave-ok{stroke-dasharray:240;animation:prl-draw 3.2s ease-out infinite}
+#sl-k4-10-prl1b .glow-ok{animation:prl-pulse2 2.4s ease-in-out infinite}
+#sl-k4-10-prl1b p{font-size:.77em;line-height:1.36;margin:.06em 0 .1em}
+</style>
+
+**为何将教师输出拆分为私有构思 $h$（`<think>`）与公开示范 $\tau$（`<student_thinking>`）？** 持有答案 $c$ 的教师常需先逆向分析再组织正向解答：若对全序列施加可达性约束，会妨碍教师利用 $c$ 构思；若不做约束，教师会在 $\tau$ 中直接泄露答案。PRL 因此设定**「仅对 $\tau$ 评分、对 $(h,\tau)$ 整体更新、吸收时丢弃 $h$」**。
+
+<figure class="dg" style="margin:.04em 0 .08em"><svg viewBox="0 0 960 232" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:47cqh">
   <rect x="8" y="4" width="944" height="224" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <text x="24" y="26" font-size="13" font-weight="700" fill="#2b3a4a">例：航班 9pm 旧金山起飞、5am 抵波士顿，飞多久？</text>
-  <rect x="358" y="10" width="122" height="22" rx="11" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1"/>
-  <text x="419" y="25" font-size="11.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">特权答案 c = 5h</text>
-  <text x="24" y="46" font-size="11.2" font-weight="700" fill="#6b6358">私有教学思考 &lt;think&gt; h &lt;/think&gt;（不罚）</text>
-  <text x="356" y="46" font-size="11.2" font-weight="700" fill="#2c4257">公开示范 &lt;student_thinking&gt; τ（曲线 = 学生自写概率 π<tspan baseline-shift="sub" font-size="72%">S</tspan>）</text>
-  <text x="900" y="46" font-size="11.2" font-weight="700" fill="#2c4257" text-anchor="middle">R · G</text>
+  <text x="24" y="26" font-size="12.6" font-weight="700" fill="#2b3a4a">示例：航班 21:00 自旧金山起飞、次日 05:00 抵达波士顿，实际飞行时长是多少？</text>
+  <rect x="526" y="10" width="122" height="22" rx="11" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1"/>
+  <text x="587" y="25" font-size="11.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">特权答案 c = 5h</text>
+  <text x="24" y="46" font-size="11" font-weight="700" fill="#6b6358">私有构思 &lt;think&gt; h &lt;/think&gt;（不计可达性惩罚）</text>
+  <text x="356" y="46" font-size="11" font-weight="700" fill="#2c4257">公开示范 &lt;student_thinking&gt; τ（曲线 = 冻结学生概率 π<tspan baseline-shift="sub" font-size="72%">S</tspan>）</text>
+  <text x="900" y="46" font-size="11" font-weight="700" fill="#2c4257" text-anchor="middle">R · G</text>
 
   <!-- Row 1 -->
   <g data-ov="1-">
     <rect x="20" y="54" width="316" height="48" rx="6" fill="#f5f1e8" stroke="#b0a493" stroke-dasharray="5 3"/>
-    <text x="32" y="75" font-size="11.5" fill="#5a5247">答案就是 5 小时，直接写出来就行。</text>
-    <text x="32" y="92" font-size="10.5" fill="#998b78">（纯偷懒抄答案）</text>
+    <text x="32" y="75" font-size="11.2" fill="#5a5247">已知答案为 5 小时，直接给出结论即可。</text>
+    <text x="32" y="92" font-size="10.2" fill="#998b78">（直接照搬特权答案，缺乏推导）</text>
     <rect x="352" y="54" width="496" height="48" rx="6" fill="#fff" stroke="#e4c2ba"/>
-    <text x="366" y="74" font-size="12" fill="#222">这趟航班的飞行时长是 <tspan font-weight="700" fill="#b5452c">5 小时</tspan>。</text>
+    <text x="366" y="74" font-size="11.8" fill="#222">这趟航班的飞行时长为 <tspan font-weight="700" fill="#b5452c">5 小时</tspan>。</text>
     <path d="M366,90 Q430,87 468,89 L485,99 L502,99 L516,89 L536,89" fill="none" stroke="#b5452c" stroke-width="2.2"/>
-    <text x="546" y="95" font-size="10.4" fill="#b5452c">← 学生凭空猜不出 5，概率断崖下跌</text>
+    <text x="546" y="95" font-size="10.2" fill="#b5452c">← 缺少推导依据，学生概率骤降</text>
     <rect x="862" y="61" width="76" height="34" rx="7" fill="#f8dfd9" stroke="#b5452c"/>
     <text x="900" y="83" font-size="15" font-weight="700" fill="#b5452c" text-anchor="middle">0.1</text>
   </g>
@@ -22172,12 +22235,12 @@ id: k4-10-prl1
   <!-- Row 2 -->
   <g data-ov="2-">
     <rect x="20" y="110" width="316" height="48" rx="6" fill="#f5f1e8" stroke="#b0a493" stroke-dasharray="5 3"/>
-    <text x="32" y="131" font-size="11.5" fill="#5a5247">学生会数钟面得 8 小时，把它减到 5 小时。</text>
-    <text x="32" y="148" font-size="10.5" fill="#998b78">（跳掉了最关键的时差理由）</text>
+    <text x="32" y="131" font-size="11.2" fill="#5a5247">按钟面间隔计得 8 小时，减去 3 即得 5 小时。</text>
+    <text x="32" y="148" font-size="10.2" fill="#998b78">（省略了关键的时区换算依据）</text>
     <rect x="352" y="110" width="496" height="48" rx="6" fill="#fff" stroke="#e6d3ad"/>
-    <text x="366" y="130" font-size="12" fill="#222">9pm 到 5am 是 8 小时，<tspan font-weight="700" fill="#986c34">减去 3</tspan>，所以飞了 5 小时。</text>
+    <text x="366" y="130" font-size="11.8" fill="#222">21:00 至 05:00 共 8 小时，<tspan font-weight="700" fill="#986c34">减去 3</tspan>，故飞行 5 小时。</text>
     <path d="M366,144 Q440,141 490,143 L509,154 L526,154 L544,143 L564,143" fill="none" stroke="#c28b30" stroke-width="2.2"/>
-    <text x="574" y="151" font-size="10.4" fill="#986c34">← 为什么减 3？此处出现明显惊异尖峰</text>
+    <text x="574" y="151" font-size="10.2" fill="#986c34">← 未说明减 3 原因，出现惊异尖峰</text>
     <rect x="862" y="117" width="76" height="34" rx="7" fill="#f5e6c8" stroke="#986c34"/>
     <text x="900" y="139" font-size="15" font-weight="700" fill="#986c34" text-anchor="middle">0.4</text>
   </g>
@@ -22185,22 +22248,31 @@ id: k4-10-prl1
   <!-- Row 3 -->
   <g data-ov="3-">
     <rect x="20" y="166" width="316" height="50" rx="6" fill="#edf6ef" stroke="#5d966d" stroke-dasharray="5 3"/>
-    <text x="32" y="187" font-size="11.5" fill="#275637">为何是 5 不是 8？波士顿快 3 小时，</text>
-    <text x="32" y="205" font-size="11.5" fill="#275637">学生可能没意识到时差 → 先点明时差。</text>
+    <text x="32" y="187" font-size="11.2" fill="#275637">为何为 5h 而非 8h？波士顿快 3 个时区；</text>
+    <text x="32" y="205" font-size="11.2" fill="#275637">学生易忽略时差，须在示范中先显式说明。</text>
     <rect x="352" y="166" width="496" height="50" rx="6" fill="#f7fcf8" stroke="#39744c" stroke-width="1.6"/>
-    <text x="366" y="186" font-size="12" fill="#1d3b27">钟面差 8h，但<tspan font-weight="700" fill="#39744c">波士顿比旧金山快 3h</tspan>，故实际飞行 8−3 = 5h。</text>
-    <path d="M366,202 Q420,196 475,200 T585,198 T675,200" fill="none" stroke="#39744c" stroke-width="2.6" class="wave-ok"/>
-    <text x="838" y="206" font-size="10.4" font-weight="600" fill="#39744c" text-anchor="end">每步学生都能顺着推出 ✓</text>
+    <text x="366" y="186" font-size="11.6" fill="#1d3b27">钟面差 8h，因<tspan font-weight="700" fill="#39744c">波士顿比旧金山快 3h</tspan>，实际飞行 8−3 = 5h。</text>
+    <path d="M366,202 Q420,196 475,200 T585,198 T655,200" fill="none" stroke="#39744c" stroke-width="2.6" class="wave-ok"/>
+    <text x="838" y="206" font-size="10.2" font-weight="600" fill="#39744c" text-anchor="end">不看答案 c，每步均可自然衔接 ✓</text>
     <rect x="862" y="174" width="76" height="34" rx="7" fill="#d6ecd9" stroke="#39744c" stroke-width="1.6" class="glow-ok"/>
     <text x="900" y="196" font-size="15" font-weight="700" fill="#275637" text-anchor="middle">0.9</text>
   </g>
 </svg></figure>
 
-<div style="text-align:center;font-size:.76em;color:#2c4257;margin-top:.12em"><b>核心规则：</b>奖励只算在示范 <i>τ</i> 上，但策略梯度更新整条 (<i>h</i>, <i>τ</i>)——允许教师私下逆推，只要写出学生走得通的正向步骤；学生 SFT 吸收时丢弃 <i>h</i>。</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:.1em 0 0;font-size:.71em;line-height:1.36">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.34em .58em">
+    <b style="color:#b5452c">为何不能直接拿未训教师的示范做 SFT？</b><br>
+    未经阶段 1 教师 RL 约束时，特权教师会直接引用答案或跳跃推理（如行 1–2）；学生仅靠这些轨迹微调难以泛化（分子生成实测仍停在 2.3%）。
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-left:4px solid #39744c;border-radius:6px;padding:.34em .58em">
+    <b style="color:#275637">理论直觉（App. C.3）：</b><br>
+    设学生通过率 <i>Z</i><sub>θ</sub> = E<sub>π<sub>S</sub></sub>[<i>R</i>]，对最近成功分布 <i>q</i><sub>S</sub><sup>★</sup> ∝ <i>π</i><sub>S</sub><i>R</i> 做最大似然恰好得到精确 ∇<sub>θ</sub> log <i>Z</i><sub>θ</sub>；PRL 的阶段 1 即训练特权教师逼近 <i>q</i><sub>S</sub><sup>★</sup>。
+  </div>
+</div>
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL：为什么奖励必须「乘积 + 尖峰敏感」？ (8)
+## 10 · Pedagogical RL：为什么奖励必须「乘积 + 尖峰敏感」？ (9)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -22215,8 +22287,8 @@ id: k4-10-prl2
 <figure class="dg" style="margin:.02em 0 .1em"><svg viewBox="0 0 960 282" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:56cqh">
   <!-- Left Panel: Surprisal Spike Waveform (Fig. 3) -->
   <rect x="6" y="4" width="466" height="274" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <text x="22" y="26" font-size="13.5" font-weight="700" fill="#2b3a4a">① 尖峰检测 vs 均值 Surprisal（论文 Fig. 3）</text>
-  <text x="22" y="44" font-size="11" fill="#666">单个偷看答案的词高达 8–15 nats，却被 199 个废话稀释成 0.96</text>
+  <text x="22" y="26" font-size="13.5" font-weight="700" fill="#2b3a4a">① 尖峰检测 vs 均值惊异度（论文 Fig. 3）</text>
+  <text x="22" y="44" font-size="11" fill="#666">单个泄漏答案的 token 高达 8–15 nats，却被 199 个常规词稀释为 0.96</text>
   <!-- Plot axes -->
   <line x1="54" y1="62" x2="54" y2="212" stroke="#888" stroke-width="1.2"/>
   <line x1="54" y1="212" x2="452" y2="212" stroke="#888" stroke-width="1.2"/>
@@ -22242,15 +22314,15 @@ id: k4-10-prl2
   <rect x="334" y="176" width="114" height="20" rx="4" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1"/>
   <text x="391" y="190" font-size="10.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">均值仅 0.96 (漏检)</text>
   <rect x="156" y="64" width="180" height="22" rx="4" fill="#fdf3f1" stroke="#b5452c"/>
-  <text x="246" y="79" font-size="10.8" font-weight="700" fill="#b5452c" text-anchor="middle">偷看参考分 “3.3/10” (8–15 nats)</text>
-  <text x="238" y="256" font-size="11.5" font-weight="700" fill="#2c4257" text-anchor="middle">解法：不用均值，改用 smooth-max (G<tspan baseline-shift="sub" font-size="72%">jump</tspan>) / 最差窗口 (G<tspan baseline-shift="sub" font-size="72%">leak</tspan>)</text>
+  <text x="246" y="79" font-size="10.8" font-weight="700" fill="#b5452c" text-anchor="middle">引用参考分 “3.3/10” (8–15 nats)</text>
+  <text x="238" y="256" font-size="11.5" font-weight="700" fill="#2c4257" text-anchor="middle">解法：改用 smooth-max (G<tspan baseline-shift="sub" font-size="72%">jump</tspan>) 与最差窗口 (G<tspan baseline-shift="sub" font-size="72%">leak</tspan>)</text>
 
   <!-- Right Panel: 4-Key Maze & Ablation Bars (Fig. 7 + Table 4) -->
   <rect x="488" y="4" width="466" height="274" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <text x="504" y="26" font-size="13.5" font-weight="700" fill="#2b3a4a">② 4 钥匙迷宫消融：乘积 + 尖峰缺一即崩（Table 4）</text>
+  <text x="504" y="26" font-size="13.5" font-weight="700" fill="#2b3a4a">② 4 钥匙迷宫消融：乘积与尖峰缺一即崩（Table 4）</text>
   <!-- Maze mini schematic -->
   <rect x="504" y="38" width="208" height="98" rx="7" fill="#f3f8f4" stroke="#b5d6bc"/>
-  <text x="608" y="54" font-size="11" font-weight="700" fill="#39744c" text-anchor="middle">A · 拿全 4 把钥匙到 G（27 步）</text>
+  <text x="608" y="54" font-size="11" font-weight="700" fill="#39744c" text-anchor="middle">A · 集齐 4 把钥匙抵达 G（27 步）</text>
   <circle cx="522" cy="86" r="10" fill="#4f6d8f"/><text x="522" y="90" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">S</text>
   <circle cx="556" cy="70" r="8" fill="#e6f3e8" stroke="#39744c"/><text x="556" y="74" font-size="9.5" fill="#275637" text-anchor="middle">1</text>
   <circle cx="590" cy="100" r="8" fill="#e6f3e8" stroke="#39744c"/><text x="590" y="104" font-size="9.5" fill="#275637" text-anchor="middle">2</text>
@@ -22261,42 +22333,42 @@ id: k4-10-prl2
   <text x="608" y="126" font-size="10.5" font-weight="700" fill="#39744c" text-anchor="middle">均值 0.53 | 尖峰 0.43 ✓ 胜出</text>
 
   <rect x="726" y="38" width="212" height="98" rx="7" fill="#fdf6f4" stroke="#e4c2ba"/>
-  <text x="832" y="54" font-size="11" font-weight="700" fill="#b5452c" text-anchor="middle">B · 绕 58 步 + JUMP 穿墙（作弊）</text>
+  <text x="832" y="54" font-size="11" font-weight="700" fill="#b5452c" text-anchor="middle">B · 循环 58 步 + JUMP 捷径</text>
   <circle cx="750" cy="86" r="10" fill="#4f6d8f"/><text x="750" y="90" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">S</text>
   <ellipse cx="782" cy="86" rx="18" ry="13" fill="none" stroke="#986c34" stroke-width="1.8"/>
-  <text x="782" y="111" font-size="9.2" fill="#986c34" text-anchor="middle">原地绕 58 步</text>
+  <text x="782" y="111" font-size="9.2" fill="#986c34" text-anchor="middle">原地循环 58 步</text>
   <path d="M802,86 Q852,50 904,84" fill="none" stroke="#b5452c" stroke-width="2.2" class="walk-r"/>
   <text x="854" y="69" font-size="10" font-weight="700" fill="#b5452c" text-anchor="middle">JUMP!</text>
   <circle cx="916" cy="86" r="10" fill="#b5452c"/><text x="916" y="90" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">G</text>
-  <text x="832" y="126" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">均值 0.82 (骗高分) | 尖峰 0.006 ✗</text>
+  <text x="832" y="126" font-size="10.5" font-weight="700" fill="#b5452c" text-anchor="middle">均值 0.82（虚高）| 尖峰 0.006 ✗</text>
 
   <!-- Table 4 Horizontal Bar Chart -->
-  <text x="504" y="158" font-size="11.5" font-weight="700" fill="#2b3a4a">学生自跑迷宫成功率（基线自采仅 1 / 7×10⁸）</text>
+  <text x="504" y="158" font-size="11.5" font-weight="700" fill="#2b3a4a">学生独立求解迷宫成功率（基线盲采仅 1 / 7×10⁸）</text>
   <text x="504" y="182" font-size="11.2" font-weight="700" fill="#275637">R · G<tspan baseline-shift="sub" font-size="72%">jump</tspan>（乘积+尖峰）</text>
   <rect x="652" y="169" width="236" height="18" rx="4" fill="#39744c"/>
   <text x="895" y="183" font-size="12" font-weight="700" fill="#275637">96.2%</text>
 
   <text x="504" y="210" font-size="11.2" fill="#555">R + wG（加权和）</text>
   <rect x="652" y="197" width="4" height="18" rx="2" fill="#b5452c"/>
-  <text x="664" y="211" font-size="11.2" font-weight="700" fill="#b5452c">0.0%  （99.8% 走捷径或超时）</text>
+  <text x="664" y="211" font-size="11.2" font-weight="700" fill="#b5452c">0.0%  （99.8% 依赖捷径或超时）</text>
 
   <text x="504" y="238" font-size="11.2" fill="#555">R · mean（乘积+均值）</text>
   <rect x="652" y="225" width="4" height="18" rx="2" fill="#b5452c"/>
-  <text x="664" y="239" font-size="11.2" font-weight="700" fill="#b5452c">0.0%  （95.3% 靠绕圈刷均值）</text>
+  <text x="664" y="239" font-size="11.2" font-weight="700" fill="#b5452c">0.0%  （95.3% 借循环稀释均值）</text>
 
-  <text x="504" y="264" font-size="11.2" fill="#555">仅 R（只看对错）</text>
+  <text x="504" y="264" font-size="11.2" fill="#555">仅 R（仅判对错）</text>
   <rect x="652" y="251" width="4" height="18" rx="2" fill="#999"/>
-  <text x="664" y="265" font-size="11.2" fill="#666">0.0%  （99.6% 走捷径）</text>
+  <text x="664" y="265" font-size="11.2" fill="#666">0.0%  （99.6% 依赖捷径）</text>
 </svg></figure>
 
 <div class="prl-eqrow">
-  <div class="prl-pill" style="border-left:3px solid #4f6d8f"><b>两个尖峰可达性分数：</b><i>G</i><sub>jump</sub> 对 log <i>π</i><sub>S</sub>(<i>a</i><sub>t</sub><sup>max</sup>) − log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>) 取 smooth-max（<i>a</i><sub>t</sub><sup>max</sup> 为学生最偏好的词）；<i>G</i><sub>leak</sub> 比较学生看/不看 <i>c</i> 的 log 差（log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>|<i>x</i>,<i>c</i>) − log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>|<i>x</i>)）最差 <i>k</i>=10 窗口，专抓偷看泄密。</div>
-  <div class="prl-pill" style="border-left:3px solid #39744c"><b>理论直觉（App. C.3）：</b>设学生通过率 <i>Z</i><sub>θ</sub> = E<sub>π<sub>S</sub></sub>[<i>R</i>]，对最近成功分布 <i>q</i><sub>S</sub><sup>★</sup> ∝ <i>π</i><sub>S</sub><i>R</i> 做 MLE 即得精确 ∇<sub>θ</sub> log <i>Z</i><sub>θ</sub>；PRL 训特权教师采样逼近 <i>q</i><sub>S</sub><sup>★</sup>，再用门控 SFT（丢弃 <i>h</i> 并掩掉高惊奇词）吸收。</div>
+  <div class="prl-pill" style="border-left:3px solid #4f6d8f"><b>两类尖峰可达性分数：</b><i>G</i><sub>jump</sub> 对 log <i>π</i><sub>S</sub>(<i>a</i><sub>t</sub><sup>max</sup>) − log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>) 取 smooth-max（<i>a</i><sub>t</sub><sup>max</sup> 为学生最偏好的词）；<i>G</i><sub>leak</sub> 比较学生有无特权信息 <i>c</i> 的对数概率差（log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>|<i>x</i>,<i>c</i>) − log <i>π</i><sub>S</sub>(<i>τ</i><sub>t</sub>|<i>x</i>)）最差 <i>k</i>=10 窗口，专门检测特权信息泄漏。</div>
+  <div class="prl-pill" style="border-left:3px solid #39744c"><b>门控 SFT 吸收机制：</b>阶段 2 除丢弃私有构思 <i>h</i> 外，还按学生惊异度阈值屏蔽示范 <i>τ</i> 中残余的高惊异度 token，避免学生机械记忆无法独立推导的跳跃步骤。</div>
 </div>
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (9)
+## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (10)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · 所有 rollout 统计均含教师 RL + 示范生成 + 学生 RL</div><div class="bridge">下一页：<a href="#sl-k4-14">采用一次蒸馏结果前，需要检查哪些失败模式？</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
