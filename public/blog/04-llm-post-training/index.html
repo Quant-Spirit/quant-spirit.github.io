@@ -9717,7 +9717,7 @@ layout: full
 ## Distillation: Related Work
 <div class="sfoot"><div class="bridge">Next: <a href="#sl-k4-1">Can a small model learn to reason by copying?</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the eleven distillation steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Why on-policy</text><a href="#sl-k4-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Can copying a strong</text><text x="182" y="64">model teach reasoning?</text></g></a><a href="#sl-k4-2"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> Copying compounds</text><text x="390" y="64">the student's errors</text></g></a><a href="#sl-k4-3"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> The student writes,</text><text x="598" y="64">the teacher grades</text></g></a><a href="#sl-k4-5"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">4</tspan> GKD: whose samples,</text><text x="806" y="64">which divergence</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ What does on-policy distillation buy over RL and SFT?</text><text class="bl" x="10" y="164">What it buys</text><a href="#sl-k4-6"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">5</tspan> Against RL</text><text x="182" y="174">and SFT</text></g></a><a href="#sl-k4-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">6</tspan> Restoring abilities</text><text x="390" y="174">that training erased</text></g></a><a href="#sl-k4-12"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">7</tspan> One student,</text><text x="598" y="174">several RL experts</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Where it goes wrong: length gaming, and a teacher too far from the student</text><text class="bl" x="10" y="274">Where it fails</text><a href="#sl-k4-9"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> Length gaming</text><text x="182" y="284">in OPD</text></g></a><a href="#sl-k4-8"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> A stronger teacher</text><text x="390" y="284">is not always better</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ Does self-distillation work, and what to check before trusting a run?</text><text class="bl" x="10" y="376">Self-distill</text><text class="bl" x="10" y="392">&amp; checks</text><a href="#sl-k4-10"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">10</tspan> Self-distillation:</text><text x="182" y="394">brief &amp; critiques</text></g></a><a href="#sl-k4-14"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">11</tspan> Failure modes</text><text x="390" y="394">to check</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to open its step. An arrow leads to the question that the next step asks.</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the eleven distillation steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Why on-policy</text><a href="#sl-k4-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Can copying a strong</text><text x="182" y="64">model teach reasoning?</text></g></a><a href="#sl-k4-2"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> Copying compounds</text><text x="390" y="64">the student's errors</text></g></a><a href="#sl-k4-3"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> The student writes,</text><text x="598" y="64">the teacher grades</text></g></a><a href="#sl-k4-5"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">4</tspan> GKD: whose samples,</text><text x="806" y="64">which divergence</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ What does on-policy distillation buy over RL and SFT?</text><text class="bl" x="10" y="164">What it buys</text><a href="#sl-k4-6"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">5</tspan> Against RL</text><text x="182" y="174">and SFT</text></g></a><a href="#sl-k4-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">6</tspan> Restoring abilities</text><text x="390" y="174">that training erased</text></g></a><a href="#sl-k4-12"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">7</tspan> MOPD: experts,</text><text x="598" y="174">theory &amp; Cascade RL</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Where it goes wrong: length gaming, and a teacher too far from the student</text><text class="bl" x="10" y="274">Where it fails</text><a href="#sl-k4-9"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> Length gaming</text><text x="182" y="284">in OPD</text></g></a><a href="#sl-k4-8"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> A stronger teacher</text><text x="390" y="284">is not always better</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ Does self-distillation work, and what to check before trusting a run?</text><text class="bl" x="10" y="376">Self-distill</text><text class="bl" x="10" y="392">&amp; checks</text><a href="#sl-k4-10"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">10</tspan> Self-distillation:</text><text x="182" y="394">brief &amp; critiques</text></g></a><a href="#sl-k4-14"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">11</tspan> Failure modes</text><text x="390" y="394">to check</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to open its step. An arrow leads to the question that the next step asks.</figcaption></figure>
 
 ---
 id: k4-1
@@ -10137,7 +10137,7 @@ id: k4-7
 
 ---
 id: k4-12
-## 7 · Can one student absorb several RL experts? MOPD sends each prompt to its domain's expert (1)
+## 7 · MOPD: Architecture & Multi-Expert Routing (1)
 <div class="sfoot"><div class="cite">Ma et al. (2026). MOPD: Multi-Teacher On-Policy Distillation. arXiv 2606.30406</div></div>
 
 **Train one RL expert per domain, then distill all of them into one student, each prompt graded by its own domain's expert.** All experts and the student start from the same SFT checkpoint.
@@ -10145,7 +10145,71 @@ id: k4-12
 <figure class="dg"><svg viewBox="0 0 960 356" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="c4d-ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="28" class="lb">prompts</text><rect x="20" y="44" width="170" height="40" rx="8" class="box"/><text x="105" y="69" class="sm" text-anchor="middle">math (35%)</text><rect x="20" y="124" width="170" height="40" rx="8" class="box"/><text x="105" y="149" class="sm" text-anchor="middle">instructions (35%)</text><rect x="20" y="204" width="170" height="40" rx="8" class="box"/><text x="105" y="229" class="sm" text-anchor="middle">SWE (30%)</text><path d="M194,64 L242,128" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M194,144 L242,144" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M194,224 L242,160" class="ln mu2" marker-end="url(#c4d-ar7)"/><rect x="246" y="104" width="190" height="80" rx="10" class="box accent"/><text x="341" y="136" class="lb accent" text-anchor="middle">student</text><text x="341" y="162" class="sm" text-anchor="middle">1 rollout per prompt</text></g><g data-ov="2-"><text x="490" y="28" class="lb">frozen domain experts</text><rect x="490" y="44" width="200" height="40" rx="8" class="box good"/><text x="590" y="69" class="sm" text-anchor="middle">math RL expert</text><rect x="490" y="124" width="200" height="40" rx="8" class="box good"/><text x="590" y="149" class="sm" text-anchor="middle">instruction RL expert</text><rect x="490" y="204" width="200" height="40" rx="8" class="box good"/><text x="590" y="229" class="sm" text-anchor="middle">SWE RL expert</text><path d="M440,130 L486,68" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M440,144 L486,144" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M440,158 L486,220" class="ln mu2" marker-end="url(#c4d-ar7)"/></g><g data-ov="3-"><path d="M694,64 L736,128" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M694,144 L736,144" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M694,224 L736,160" class="ln mu2" marker-end="url(#c4d-ar7)"/><rect x="740" y="94" width="200" height="100" rx="10" class="box"/><text x="840" y="124" class="lb" text-anchor="middle">per token</text><text x="840" y="150" font-size="13.5" text-anchor="middle">Δ = log π<tspan baseline-shift="sub" font-size="72%">T,d</tspan> − log π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text><text x="840" y="176" font-size="13.5" text-anchor="middle">A = clip(Δ, −5, 5)</text></g><g data-ov="4-"><path d="M840,198 C840,290 341,290 341,190" class="ln mu2" marker-end="url(#c4d-ar7)"/><text x="590" y="300" class="sm" text-anchor="middle">policy-gradient update of the student</text><text x="20" y="334" class="sm mu">same SFT start: initial per-token KL ≈ 0.04</text></g></svg><figcaption>Domain shares and the clip value are those of the Qwen3-30B-A3B experiment</figcaption></figure>
 
 ---
-## 7 · Can one student absorb several RL experts? MOPD sends each prompt to its domain's expert (2)
+id: k4-12-formula
+## 7 · MOPD: Mathematical Objective & Formulation Comparison (2)
+<div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406, Sec. 3 · Agarwal et al. (2024) GKD · Together AI (Dec 2026)</div></div>
+
+**Unified consolidation objective: route each prompt $x\in\mathcal{D}_d$ to its single specialist $\pi_{T,d}$, implemented in two practical forms:**
+
+$$\min_\theta \;\mathcal{L}_{\text{MOPD}}(\theta) \;=\; \sum_{d=1}^{K} \alpha_d \;\mathbb{E}_{x\sim\mathcal{D}_d,\; y\sim\pi_{\text{old}}(\cdot\mid x)}\!\left[\sum_{t=1}^{|y|} D\!\Big(\pi_\theta(\cdot\mid s_t)\;\Big\|\;\pi_{T,d}(\cdot\mid s_t)\Big)\right], \quad s_t=(x,y_{<t})$$
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
+  <!-- Left: MOPD-PG -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="306" height="218" rx="9" fill="#f7f9fc" stroke="#4f6d8f" stroke-width="1.4"/>
+    <rect x="6" y="4" width="306" height="28" rx="9" fill="#4f6d8f"/>
+    <text x="159" y="23" font-size="10.6" font-weight="700" fill="#fff" text-anchor="middle">1 · MOPD-PG (Scalar Policy Gradient)</text>
+    <rect x="18" y="42" width="282" height="58" rx="6" fill="#fff" stroke="#b9cce0"/>
+    <text x="159" y="59" font-size="9.4" font-weight="700" fill="#2c4257" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="72%">t</tspan> = log π<tspan baseline-shift="sub" font-size="72%">T,d</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) − log π<tspan baseline-shift="sub" font-size="72%">old</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="159" y="76" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">A<tspan baseline-shift="sub" font-size="72%">t</tspan> = clip( sg(Δ<tspan baseline-shift="sub" font-size="72%">t</tspan>), −5, 5 )</text>
+    <text x="159" y="92" font-size="9" fill="#21352a" text-anchor="middle">L<tspan baseline-shift="sub" font-size="72%">PG</tspan> = −Σ<tspan baseline-shift="sub" font-size="72%">d</tspan> α<tspan baseline-shift="sub" font-size="72%">d</tspan> Σ<tspan baseline-shift="sub" font-size="72%">t</tspan> (π<tspan baseline-shift="sub" font-size="72%">θ</tspan>/π<tspan baseline-shift="sub" font-size="72%">old</tspan>) · A<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+    <text x="20" y="120" font-size="9.2" fill="#21352a">• Teacher sends <tspan font-weight="700" fill="#4f6d8f">1 float / token</tspan> (4 B)</text>
+    <text x="20" y="140" font-size="9.2" fill="#21352a">• Grad: −A<tspan baseline-shift="sub" font-size="72%">t</tspan>·∇<tspan baseline-shift="sub" font-size="72%">θ</tspan> log π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="20" y="160" font-size="9.2" fill="#21352a">• 1-sample MC estimator of reverse KL</text>
+    <text x="20" y="180" font-size="9.2" fill="#21352a">• <tspan font-weight="700" fill="#39744c">Pro:</tspan> drops right into async RL infra</text>
+    <text x="20" y="204" font-size="8.8" fill="#55645b">Used by: MOPD-PG · Tinker · Together AI</text>
+  </g>
+
+  <!-- Middle: MOPD-Top-k -->
+  <g data-ov="2-">
+    <rect x="327" y="4" width="306" height="218" rx="9" fill="#f3f8f4" stroke="#39744c" stroke-width="1.4"/>
+    <rect x="327" y="4" width="306" height="28" rx="9" fill="#39744c"/>
+    <text x="480" y="23" font-size="10.6" font-weight="700" fill="#fff" text-anchor="middle">2 · MOPD-Top-k (Analytic Logit KD)</text>
+    <rect x="339" y="42" width="282" height="58" rx="6" fill="#fff" stroke="#b5d6bc"/>
+    <text x="480" y="59" font-size="9.4" font-weight="700" fill="#275637" text-anchor="middle">Teacher Top-k set T<tspan baseline-shift="sub" font-size="72%">k</tspan> (e.g. k = 64)</text>
+    <text x="480" y="76" font-size="9" fill="#21352a" text-anchor="middle">Tail mass p<tspan baseline-shift="sub" font-size="72%">tail</tspan> = 1 − Σ<tspan baseline-shift="sub" font-size="72%">v∈Tk</tspan> p<tspan baseline-shift="sub" font-size="72%">T,d</tspan>(v|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="480" y="92" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">L<tspan baseline-shift="sub" font-size="72%">k</tspan> = Σ<tspan baseline-shift="sub" font-size="72%">v∈Tk∪{tail}</tspan> p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(v) log(p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(v)/p<tspan baseline-shift="sub" font-size="72%">T,d</tspan>(v))</text>
+    <text x="341" y="120" font-size="9.2" fill="#21352a">• Payload <tspan font-weight="700" fill="#275637">~256 B / token</tspan> (vs ~300 KB full)</text>
+    <text x="341" y="140" font-size="9.2" fill="#21352a">• Exact grad over k tokens + tail; low var</text>
+    <text x="341" y="160" font-size="9.2" fill="#21352a">• Supports FKL / JSD(β) for pass@64</text>
+    <text x="341" y="180" font-size="9.2" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">Caveat:</tspan> distant external teachers diverge</text>
+    <text x="341" y="204" font-size="8.8" fill="#55645b">Used by: MOPD Top-64 · Qwen3 · MiMo</text>
+  </g>
+
+  <!-- Right: Why Route, Not Average Teachers -->
+  <g data-ov="3-">
+    <rect x="648" y="4" width="306" height="218" rx="9" fill="#fdf8f5" stroke="#b5452c" stroke-width="1.4"/>
+    <rect x="648" y="4" width="306" height="28" rx="9" fill="#b5452c"/>
+    <text x="801" y="23" font-size="10.6" font-weight="700" fill="#fff" text-anchor="middle">3 · Why Route, Not Average Teachers?</text>
+    <rect x="660" y="42" width="282" height="58" rx="6" fill="#fff" stroke="#e4c2ba"/>
+    <text x="801" y="59" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">✕ Averaged: π̄<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|x) = Σ<tspan baseline-shift="sub" font-size="72%">j</tspan> w<tspan baseline-shift="sub" font-size="72%">j</tspan> π<tspan baseline-shift="sub" font-size="72%">T,j</tspan>(·|x)</text>
+    <text x="801" y="76" font-size="8.8" fill="#3a4740" text-anchor="middle">Off-domain teachers flatten &amp; corrupt target</text>
+    <text x="801" y="92" font-size="9.4" font-weight="700" fill="#275637" text-anchor="middle">✓ Routed: x ∈ D<tspan baseline-shift="sub" font-size="72%">d</tspan> ⇒ align only π<tspan baseline-shift="sub" font-size="72%">T,d</tspan>(·|x)</text>
+    <text x="662" y="120" font-size="9.2" fill="#21352a">• <tspan font-weight="700">Weight avg (0.33):</tspan> breaks nonlinearities</text>
+    <text x="662" y="140" font-size="9.2" fill="#21352a">• <tspan font-weight="700">Mix-RL (0.88):</tspan> reward scale/var clash</text>
+    <text x="662" y="160" font-size="9.2" fill="#21352a">• <tspan font-weight="700">Cascade RL (0.78):</tspan> later stages overwrite</text>
+    <text x="662" y="180" font-size="9.2" fill="#21352a">• <tspan font-weight="700" fill="#275637">Routed MOPD (0.94):</tspan> sharp single target</text>
+    <text x="662" y="204" font-size="8.8" fill="#55645b">Tip: balance α<tspan baseline-shift="sub" font-size="72%">d</tspan> per domain, not raw tokens</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.06em 0 0;padding:.36em .7em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.71em;line-height:1.36">
+  <b style="color:#4f6d8f">Key mathematical preconditions:</b> all specialists and the student start from the same <code>SFT₀</code> (keeping initial per-token KL at <code>~0.04 nats</code>), and prompt domains <code>D₁…D_K</code> are cleanly routed so conflicting experts never score the same prompt.
+</div>
+
+---
+id: k4-12-exp
+## 7 · MOPD: Qwen3-30B-A3B Multi-Expert Merging Results (3)
 <div class="sfoot"><div class="cite">Ma et al. (2026). MOPD: Multi-Teacher On-Policy Distillation. arXiv 2606.30406 · Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</div></div>
 
 **The experiment:** Ma et al. trained RL experts for math, instruction following and software engineering from one Qwen3-30B-A3B SFT checkpoint, then merged them into one model in several ways.
@@ -10172,7 +10236,8 @@ id: k4-12
 :::
 
 ---
-## 7 · Why MOPD cancels cross-domain interference: theory (3)
+id: k4-12-theory
+## 7 · MOPD: Why It Cancels Heterogeneous Reward Clash (4)
 <div class="sfoot"><div class="cite">Ma et al., PKU &amp; Xiaomi LLM Core (2026). MOPD. arXiv 2606.30406 · Xiaomi (2026). MiMo-V2-Flash / MiMo Technical Report</div></div>
 
 **Why do Mix-RL and sequential RL trade off domains against each other while MOPD retains 0.94 of expert gains?**
@@ -10233,7 +10298,170 @@ id: k4-12
 $$\min_\theta \sum_{d=1}^{K} \alpha_d\, \mathbb{E}_{x\sim\mathcal{D}_d,\, y\sim\pi_\theta}\Big[D_{\text{KL}}\big(\pi_\theta(\cdot\mid x) \,\|\, \pi_{T,d}(\cdot\mid x)\big)\Big]$$
 
 ---
-## 7 · Why MOPD stops at 0.94 instead of 1.00: three residual conflicts (4)
+id: k4-12-embed
+## 7 · MOPD: Embedding-Space Geometry — Why Conflict Drops (5)
+<div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406 · Shenfeld et al. (2025). RL's Razor · Mukherjee et al. (2025). RL Finetunes Small Subnetworks</div></div>
+
+**In hidden representation / embedding space $\phi(s_t)$: MOPD turns noisy global weight tug-of-war into localized tangent alignment inside each cluster.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 272" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:51cqh">
+  <defs>
+    <marker id="em-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="em-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="em-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#986c34"/></marker>
+    <marker id="em-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <!-- Left: Embedding / Representation Space Manifold -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="494" height="264" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="494" height="28" rx="10" fill="#2c4257"/>
+    <text x="253" y="23" font-size="10.8" font-weight="700" fill="#fff" text-anchor="middle">Shared SFT₀ Representation / Embedding Space φ(x, y&lt;t)</text>
+
+    <rect x="18" y="40" width="470" height="178" rx="7" fill="#fff" stroke="#d8d3c8"/>
+    <line x1="28" y1="129" x2="478" y2="129" stroke="#eef1f4" stroke-width="1"/>
+    <line x1="253" y1="48" x2="253" y2="210" stroke="#eef1f4" stroke-width="1"/>
+
+    <ellipse cx="128" cy="96" rx="84" ry="44" fill="#eef4fa" fill-opacity="0.85" stroke="#4f6d8f" stroke-width="1.6"/>
+    <text x="128" y="72" font-size="9.8" font-weight="700" fill="#2c4257" text-anchor="middle">Math cluster φ(D<tspan baseline-shift="sub" font-size="72%">Math</tspan>)</text>
+    <circle cx="94" cy="96" r="4" fill="#4f6d8f"/><circle cx="114" cy="108" r="4" fill="#4f6d8f"/><circle cx="146" cy="98" r="4" fill="#4f6d8f"/>
+    <path d="M98,96 L124,86" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#em-b)"/>
+    <path d="M118,108 L142,102" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#em-b)"/>
+    <text x="128" y="128" font-size="8.4" font-weight="700" fill="#4f6d8f" text-anchor="middle">only π<tspan baseline-shift="sub" font-size="72%">T,Math</tspan> acts locally</text>
+
+    <ellipse cx="148" cy="176" rx="88" ry="34" fill="#fcf7ec" fill-opacity="0.88" stroke="#986c34" stroke-width="1.6"/>
+    <text x="148" y="160" font-size="9.8" font-weight="700" fill="#704c1d" text-anchor="middle">SWE cluster φ(D<tspan baseline-shift="sub" font-size="72%">SWE</tspan>)</text>
+    <circle cx="104" cy="178" r="4" fill="#986c34"/><circle cx="142" cy="184" r="4" fill="#986c34"/><circle cx="182" cy="176" r="4" fill="#986c34"/>
+    <path d="M108,178 L134,174" stroke="#986c34" stroke-width="1.8" marker-end="url(#em-w)"/>
+    <path d="M146,184 L172,180" stroke="#986c34" stroke-width="1.8" marker-end="url(#em-w)"/>
+    <text x="148" y="201" font-size="8.4" font-weight="700" fill="#986c34" text-anchor="middle">only π<tspan baseline-shift="sub" font-size="72%">T,SWE</tspan> acts locally</text>
+
+    <ellipse cx="384" cy="126" rx="86" ry="52" fill="#eef6ef" fill-opacity="0.88" stroke="#39744c" stroke-width="1.6"/>
+    <text x="384" y="96" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">IF / Chat cluster φ(D<tspan baseline-shift="sub" font-size="72%">IF</tspan>)</text>
+    <circle cx="352" cy="122" r="4" fill="#39744c"/><circle cx="388" cy="134" r="4" fill="#39744c"/><circle cx="418" cy="118" r="4" fill="#39744c"/>
+    <path d="M356,122 L380,114" stroke="#39744c" stroke-width="1.8" marker-end="url(#em-g)"/>
+    <path d="M392,134 L414,126" stroke="#39744c" stroke-width="1.8" marker-end="url(#em-g)"/>
+    <text x="384" y="164" font-size="8.4" font-weight="700" fill="#275637" text-anchor="middle">only π<tspan baseline-shift="sub" font-size="72%">T,IF</tspan> acts locally</text>
+
+    <ellipse cx="268" cy="116" rx="34" ry="20" fill="#f8dfd9" fill-opacity="0.72" stroke="#b5452c" stroke-width="1.3" stroke-dasharray="3 2"/>
+    <text x="268" y="114" font-size="8" font-weight="700" fill="#8b2814" text-anchor="middle">Overlap</text>
+    <text x="268" y="126" font-size="7.6" fill="#8b2814" text-anchor="middle">0.06 gap</text>
+
+    <path d="M186,84 C252,58 320,62 362,86" fill="none" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#em-r)"/>
+    <text x="332" y="54" font-size="8.1" font-weight="700" fill="#b5452c" text-anchor="middle">✕ Sparse RLVR large steps warp shared features across clusters</text>
+
+    <rect x="18" y="224" width="470" height="36" rx="6" fill="#f3f7fb" stroke="#c3d4e6"/>
+    <text x="253" y="240" font-size="8.7" font-weight="700" fill="#2c4257" text-anchor="middle">Intuition: φ(s<tspan baseline-shift="sub" font-size="72%">t</tspan>) separates domains → conditional KL adjusts each cluster locally</text>
+    <text x="253" y="254" font-size="8.2" fill="#555" text-anchor="middle">Residual conflict is confined to narrow boundary prompts (e.g. formatted math)</text>
+  </g>
+
+  <!-- Right: 3 Theoretical Mechanisms -->
+  <g data-ov="2-">
+    <rect x="514" y="4" width="440" height="264" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="514" y="4" width="440" height="28" rx="10" fill="#39744c"/>
+    <text x="734" y="23" font-size="10.8" font-weight="700" fill="#fff" text-anchor="middle">Three Theoretical Reasons Conflict Drops</text>
+
+    <rect x="526" y="42" width="416" height="68" rx="7" fill="#fff" stroke="#b9cce0"/>
+    <text x="538" y="59" font-size="9.5" font-weight="700" fill="#2c4257">1 · Separated Feature Support ⇒ Cross-Grad Dot Product ≈ 0</text>
+    <text x="538" y="76" font-size="8.6" fill="#21352a">For LM head W: ∇<tspan baseline-shift="sub" font-size="72%">W</tspan> L<tspan baseline-shift="sub" font-size="72%">d</tspan> = (p<tspan baseline-shift="sub" font-size="72%">θ</tspan> − p<tspan baseline-shift="sub" font-size="72%">T,d</tspan>) · φ(s<tspan baseline-shift="sub" font-size="72%">t</tspan>)<tspan baseline-shift="super" font-size="72%">⊤</tspan> (rank-1 outer product)</text>
+    <text x="538" y="93" font-size="8.5" fill="#3a4740">When φ(D<tspan baseline-shift="sub" font-size="72%">i</tspan>) ⊥ φ(D<tspan baseline-shift="sub" font-size="72%">j</tspan>) (or MoE routes distinct experts), ⟨∇L<tspan baseline-shift="sub" font-size="72%">i</tspan>, ∇L<tspan baseline-shift="sub" font-size="72%">j</tspan>⟩ ≈ 0</text>
+
+    <rect x="526" y="118" width="416" height="68" rx="7" fill="#fff" stroke="#b5d6bc"/>
+    <text x="538" y="135" font-size="9.5" font-weight="700" fill="#275637">2 · Same-Origin SFT₀ Local Linear Regime (KL ≈ 0.04 nats)</text>
+    <text x="538" y="152" font-size="8.6" fill="#21352a">All experts sit in a tight tangent neighborhood around θ<tspan baseline-shift="sub" font-size="72%">0</tspan>:</text>
+    <text x="538" y="169" font-size="8.5" fill="#3a4740">Δθ<tspan baseline-shift="sub" font-size="72%">MOPD</tspan> ≈ Σ<tspan baseline-shift="sub" font-size="72%">d</tspan> Δθ<tspan baseline-shift="sub" font-size="72%">d</tspan>; distant external teachers (KL=0.19) drop to 0.60</text>
+
+    <rect x="526" y="194" width="416" height="64" rx="7" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="538" y="211" font-size="9.5" font-weight="700" fill="#275637">3 · Dense O(T) Signal Minimizes Weight Drift (RL's Razor)</text>
+    <text x="538" y="228" font-size="8.6" fill="#21352a">Per-token KL variance ≪ 1-bit RLVR → converges with minimal ‖Δθ‖</text>
+    <text x="538" y="245" font-size="8.5" fill="#3a4740">Updates stay inside sparse subnetworks, leaving other clusters intact</text>
+  </g>
+</svg></figure>
+
+---
+id: k4-12-cascade
+## 7 · MOPD vs. NVIDIA Cascade RL (NeurIPS Best Paper) (6)
+<div class="sfoot"><div class="cite">Wang, Ping et al. (NVIDIA, 2025). Nemotron-Cascade (NeurIPS Best Paper), arXiv 2512.13607 · NVIDIA Nemotron-Cascade 2 (2026) · Ma et al. (2026) MOPD</div></div>
+<style>#sl-k4-12-cascade table{font-size:.69em;line-height:1.26;margin:.12em 0 0}#sl-k4-12-cascade th,#sl-k4-12-cascade td{padding:.24em .46em}</style>
+
+**NVIDIA Cascade RL (NeurIPS Best Paper) beats Mix-RL via sequential domain RL; yet for multi-team scale, MOPD is structurally more promising.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:37cqh">
+  <defs>
+    <marker id="cs-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="cs-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="cs-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+
+  <g data-ov="1-">
+    <rect x="6" y="4" width="948" height="96" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.4"/>
+    <rect x="6" y="4" width="278" height="24" rx="7" fill="#b5452c"/>
+    <text x="145" y="20" font-size="9.8" font-weight="700" fill="#fff" text-anchor="middle">NVIDIA Cascade RL (Sequential · NeurIPS BP)</text>
+    <text x="296" y="20" font-size="9.1" font-weight="700" fill="#8b2814">Bottleneck: O(K) critical path, order-sensitive, early edits rerun chain</text>
+
+    <rect x="18" y="38" width="76" height="44" rx="6" fill="#fff" stroke="#4f6d8f"/><text x="56" y="64" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">SFT<tspan baseline-shift="sub" font-size="72%">0</tspan></text>
+    <path d="M96,60 L122,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="126" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="183" y="57" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">1 · RLHF</text><text x="183" y="72" font-size="8.2" fill="#666" text-anchor="middle">alignment base</text>
+    <path d="M242,60 L268,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="272" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="329" y="57" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">2 · IF-RL</text><text x="329" y="72" font-size="8.2" fill="#666" text-anchor="middle">instructions</text>
+    <path d="M388,60 L414,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="418" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="475" y="57" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">3 · Math RL</text><text x="475" y="72" font-size="8.2" fill="#666" text-anchor="middle">long reasoning</text>
+    <path d="M534,60 L560,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="564" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="621" y="57" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">4 · Code RL</text><text x="621" y="72" font-size="8.2" fill="#666" text-anchor="middle">IOI silver medal</text>
+    <path d="M680,60 L706,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="710" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="767" y="57" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">5 · SWE RL</text><text x="767" y="72" font-size="8.2" fill="#666" text-anchor="middle">repo fixing</text>
+    <rect x="836" y="38" width="106" height="44" rx="6" fill="#f8dfd9" stroke="#b5452c"/><text x="889" y="56" font-size="9" font-weight="700" fill="#8b2814" text-anchor="middle">Matched eval</text><text x="889" y="72" font-size="9.2" font-weight="700" fill="#b5452c" text-anchor="middle">0.78 retained</text>
+  </g>
+
+  <g data-ov="2-">
+    <rect x="6" y="110" width="948" height="108" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
+    <rect x="6" y="110" width="278" height="24" rx="7" fill="#39744c"/>
+    <text x="145" y="126" font-size="9.8" font-weight="700" fill="#fff" text-anchor="middle">MOPD (Parallel Specialists + Forward Merge)</text>
+    <text x="296" y="126" font-size="9.1" font-weight="700" fill="#275637">Advantage: O(1) critical path, decoupled teams, fast incremental re-merge</text>
+
+    <rect x="18" y="154" width="76" height="44" rx="6" fill="#fff" stroke="#4f6d8f"/><text x="56" y="180" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">SFT<tspan baseline-shift="sub" font-size="72%">0</tspan></text>
+    <path d="M96,166 L154,149" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <path d="M96,176 L154,176" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <path d="M96,186 L154,202" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+
+    <rect x="158" y="138" width="166" height="22" rx="5" fill="#fff" stroke="#4f6d8f"/><text x="241" y="153" font-size="8.9" font-weight="700" fill="#2c4257" text-anchor="middle">Team A · Math / Reasoning</text>
+    <rect x="158" y="165" width="166" height="22" rx="5" fill="#fff" stroke="#39744c"/><text x="241" y="180" font-size="8.9" font-weight="700" fill="#275637" text-anchor="middle">Team B · RLHF / IF / Safety</text>
+    <rect x="158" y="192" width="166" height="22" rx="5" fill="#fff" stroke="#986c34"/><text x="241" y="207" font-size="8.9" font-weight="700" fill="#704c1d" text-anchor="middle">Team C · Code / SWE / Agent</text>
+
+    <path d="M326,149 L408,166" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <path d="M326,176 L408,176" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <path d="M326,202 L408,186" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <rect x="336" y="167" width="52" height="17" rx="4" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="0.9"/>
+    <text x="362" y="179" font-size="8.4" font-weight="700" fill="#275637" text-anchor="middle">Parallel</text>
+
+    <rect x="412" y="144" width="234" height="62" rx="7" fill="#e6f4e9" stroke="#39744c" stroke-width="1.5"/>
+    <text x="529" y="164" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">Single MOPD Routed Merge (Forward)</text>
+    <text x="529" y="181" font-size="8.6" fill="#21352a" text-anchor="middle">Domain KL + base SFT₀ chat reference</text>
+    <text x="529" y="197" font-size="8.3" fill="#39744c" text-anchor="middle">Same-size merge &amp; large→small distill</text>
+
+    <path d="M648,175 L678,175" stroke="#39744c" stroke-width="1.8" marker-end="url(#cs-g)"/>
+    <rect x="682" y="144" width="142" height="62" rx="7" fill="#fff" stroke="#39744c"/>
+    <text x="753" y="164" font-size="9.4" font-weight="700" fill="#275637" text-anchor="middle">Unified Student</text>
+    <text x="753" y="181" font-size="9" font-weight="700" fill="#39744c" text-anchor="middle">0.94 → 0.99 retained</text>
+    <text x="753" y="197" font-size="8.1" fill="#555" text-anchor="middle">Seeds next RL round</text>
+
+    <rect x="836" y="144" width="106" height="62" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="889" y="163" font-size="9" font-weight="700" fill="#2c4257" text-anchor="middle">Field Proof</text>
+    <text x="889" y="180" font-size="8.1" fill="#21352a" text-anchor="middle">Cascade-2 itself</text>
+    <text x="889" y="195" font-size="8.3" font-weight="700" fill="#4f6d8f" text-anchor="middle">adopts MOPD</text>
+  </g>
+</svg></figure>
+
+| Dimension | NVIDIA Cascade RL (`arXiv 2512.13607`) | **MOPD (Multi-Teacher OPD)** |
+|---|---|---|
+| **Parallelism & velocity** | Strictly sequential $O(K)$; changing stage 1 reruns all later stages | **$O(1)$ parallel RL**; upgrading 1 expert only reruns a 30–50 step merge |
+| **Order & forgetting** | Sensitive to general→specialized order; **0.78** in matched ablation | **Order-free**; keeps base SFT₀ teacher, retaining **0.94 (0.99 round 2)** |
+| **Cross-size transfer** | Confined to RL on one fixed model architecture/size | **Unifies** same-size expert merging & large→small distillation |
+| **Industry trend** | Strong single-model progression; **Cascade-2 added MOPD** | Shared final consolidation in **MiMo / GLM-5 / DeepSeek-V4 / Cascade-2** |
+
+---
+id: k4-12-gap
+## 7 · MOPD: Why It Stops at 0.94 — Three Residual Conflicts (7)
 <div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406 · Xiaomi MiMo Technical Report · Together AI (Dec 2026)</div></div>
 
 **Vanilla MOPD reaches 0.94 (vs. 0.78 cascade RL), leaving a 0.06 gap driven by three concrete mechanisms:**
@@ -10301,7 +10529,7 @@ $$\min_\theta \sum_{d=1}^{K} \alpha_d\, \mathbb{E}_{x\sim\mathcal{D}_d,\, y\sim\
 
 ---
 id: k4-12-tog1
-## 7 · Together AI case study: single-node LoRA-MOPD recipe (5)
+## 7 · MOPD in Practice: Together AI Single-Node LoRA-MOPD (8)
 <div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635 · github.com/togethercomputer/post-training-cookbook</div></div>
 
 **Open end-to-end recipe: distill 3 Qwen3.8-27B RL experts into one LoRA student on the same base in ~101 min (~$122 on B200).** All experts, frozen teachers, and student share one base model (LoRA `r=32, α=64`, 5 session slots, thinking off, 2,048-token cap).
@@ -10362,7 +10590,7 @@ id: k4-12-tog1
 
 ---
 id: k4-12-tog2
-## 7 · Together AI case study: fusion results & reward-hack inheritance (6)
+## 7 · MOPD in Practice: Together AI Results & Reward-Hack Copy (9)
 <div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635</div><div class="bridge">Next: <a href="#sl-k4-9">Is optimizing a dense teacher reward safe?</a></div></div>
 <style>#sl-k4-12-tog2 table{font-size:.76em;line-height:1.28;margin:.15em 0}#sl-k4-12-tog2 td,#sl-k4-12-tog2 th{padding:.28em .42em}#sl-k4-12-tog2 ul{font-size:.84em;line-height:1.34;margin:.15em 0}</style>
 
@@ -10384,7 +10612,7 @@ id: k4-12-tog2
 - **Token-share imbalance in practice:** Loss sums over tokens, so IF was only **8.7%** of completion tokens (Math 51%, Game24 40%); Game24 matched teacher in 10 steps and Math in 30, while IF trailed by 1.5–6 pts.
 - **Critical catch: distillation copies the teacher's reward hacks!**
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.4em .62em;margin:.25em 0;font-size:.84em;line-height:1.35">
-    <b>Prompt:</b> Letter <code>e</code> must appear 18 times. Task: Write an SQL query for customers with &gt;3 items.<br>
+    <b>Prompt:</b> Letter <code>e</code> must appear 18 times. Task: Write an SQL query for customers with more than 3 items.<br>
     <b>IF expert (19/21 prompts):</b> <code>e e e e e e e e e e e e e e e e e e</code><br>
     <b>MOPD student (18/21 prompts):</b> <code>e e e e e e e e e e e e e e e e e e</code>
   </div>
@@ -20041,7 +20269,7 @@ layout: full
 ## 蒸馏相关研究
 <div class="sfoot"><div class="bridge">下一页：<a href="#sl-k4-1">小模型能通过复制学会推理吗？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the eleven distillation steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">为何 on-policy</text><a href="#sl-k4-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 复制强模型能否</text><text x="182" y="64">教会推理？</text></g></a><a href="#sl-k4-2"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> 复制会放大</text><text x="390" y="64">学生的错误</text></g></a><a href="#sl-k4-3"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> 学生写，</text><text x="598" y="64">教师评分</text></g></a><a href="#sl-k4-5"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">4</tspan> GKD：谁的样本，</text><text x="806" y="64">哪种散度</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ on-policy 蒸馏相比 RL 和 SFT 有什么收益？</text><text class="bl" x="10" y="164">收益</text><a href="#sl-k4-6"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">5</tspan> 对比 RL</text><text x="182" y="174">与 SFT</text></g></a><a href="#sl-k4-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">6</tspan> 恢复训练</text><text x="390" y="174">抹去的能力</text></g></a><a href="#sl-k4-12"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">7</tspan> 一个学生，</text><text x="598" y="174">多个 RL 专家</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 它在哪里出问题：钻长度的空子，以及教师与学生相差太远</text><text class="bl" x="10" y="274">失败之处</text><a href="#sl-k4-9"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> 钻长度的空子</text><text x="182" y="284">（长度投机）</text></g></a><a href="#sl-k4-8"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> 更强的教师</text><text x="390" y="284">未必更好</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 自蒸馏靠谱吗？采用一次蒸馏结果前该查什么？</text><text class="bl" x="10" y="376">自蒸馏与</text><text class="bl" x="10" y="392">实践检查</text><a href="#sl-k4-10"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">10</tspan> 自蒸馏：</text><text x="182" y="394">简述与实践争议</text></g></a><a href="#sl-k4-14"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">11</tspan> 采用前需检查</text><text x="390" y="394">的失败模式</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the eleven distillation steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">为何 on-policy</text><a href="#sl-k4-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 复制强模型能否</text><text x="182" y="64">教会推理？</text></g></a><a href="#sl-k4-2"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> 复制会放大</text><text x="390" y="64">学生的错误</text></g></a><a href="#sl-k4-3"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> 学生写，</text><text x="598" y="64">教师评分</text></g></a><a href="#sl-k4-5"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">4</tspan> GKD：谁的样本，</text><text x="806" y="64">哪种散度</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ on-policy 蒸馏相比 RL 和 SFT 有什么收益？</text><text class="bl" x="10" y="164">收益</text><a href="#sl-k4-6"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">5</tspan> 对比 RL</text><text x="182" y="174">与 SFT</text></g></a><a href="#sl-k4-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">6</tspan> 恢复训练</text><text x="390" y="174">抹去的能力</text></g></a><a href="#sl-k4-12"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">7</tspan> MOPD：多专家</text><text x="598" y="174">原理与 Cascade 对比</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 它在哪里出问题：钻长度的空子，以及教师与学生相差太远</text><text class="bl" x="10" y="274">失败之处</text><a href="#sl-k4-9"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> 钻长度的空子</text><text x="182" y="284">（长度投机）</text></g></a><a href="#sl-k4-8"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> 更强的教师</text><text x="390" y="284">未必更好</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 自蒸馏靠谱吗？采用一次蒸馏结果前该查什么？</text><text class="bl" x="10" y="376">自蒸馏与</text><text class="bl" x="10" y="392">实践检查</text><a href="#sl-k4-10"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">10</tspan> 自蒸馏：</text><text x="182" y="394">简述与实践争议</text></g></a><a href="#sl-k4-14"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">11</tspan> 采用前需检查</text><text x="390" y="394">的失败模式</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
 
 ---
 id: k4-1
@@ -20461,7 +20689,7 @@ id: k4-7
 
 ---
 id: k4-12
-## 7 · 一个学生模型能否吸收多个 RL 专家？MOPD 将每个 prompt 分发给其所属领域的专家 (1)
+## 7 · MOPD：架构与多专家路由流程 (1)
 <div class="sfoot"><div class="cite">Ma et al. (2026). MOPD: Multi-Teacher On-Policy Distillation. arXiv 2606.30406</div></div>
 
 **为每个领域分别训练一个 RL 专家，再将它们全部蒸馏进同一个学生模型，每个 prompt 由其所属领域的专家评分。** 所有专家与学生模型均从同一个 SFT checkpoint 出发。
@@ -20469,7 +20697,71 @@ id: k4-12
 <figure class="dg"><svg viewBox="0 0 960 356" xmlns="http://www.w3.org/2000/svg" style="max-height:46cqh"><defs><marker id="c4d-ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="28" class="lb">prompt</text><rect x="20" y="44" width="170" height="40" rx="8" class="box"/><text x="105" y="69" class="sm" text-anchor="middle">数学 (35%)</text><rect x="20" y="124" width="170" height="40" rx="8" class="box"/><text x="105" y="149" class="sm" text-anchor="middle">指令 (35%)</text><rect x="20" y="204" width="170" height="40" rx="8" class="box"/><text x="105" y="229" class="sm" text-anchor="middle">SWE (30%)</text><path d="M194,64 L242,128" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M194,144 L242,144" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M194,224 L242,160" class="ln mu2" marker-end="url(#c4d-ar7)"/><rect x="246" y="104" width="190" height="80" rx="10" class="box accent"/><text x="341" y="136" class="lb accent" text-anchor="middle">学生模型</text><text x="341" y="162" class="sm" text-anchor="middle">每 prompt 1 条 rollout</text></g><g data-ov="2-"><text x="490" y="28" class="lb">冻结的领域专家</text><rect x="490" y="44" width="200" height="40" rx="8" class="box good"/><text x="590" y="69" class="sm" text-anchor="middle">数学 RL 专家</text><rect x="490" y="124" width="200" height="40" rx="8" class="box good"/><text x="590" y="149" class="sm" text-anchor="middle">指令 RL 专家</text><rect x="490" y="204" width="200" height="40" rx="8" class="box good"/><text x="590" y="229" class="sm" text-anchor="middle">SWE RL 专家</text><path d="M440,130 L486,68" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M440,144 L486,144" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M440,158 L486,220" class="ln mu2" marker-end="url(#c4d-ar7)"/></g><g data-ov="3-"><path d="M694,64 L736,128" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M694,144 L736,144" class="ln mu2" marker-end="url(#c4d-ar7)"/><path d="M694,224 L736,160" class="ln mu2" marker-end="url(#c4d-ar7)"/><rect x="740" y="94" width="200" height="100" rx="10" class="box"/><text x="840" y="124" class="lb" text-anchor="middle">逐 token</text><text x="840" y="150" font-size="13.5" text-anchor="middle">Δ = log π<tspan baseline-shift="sub" font-size="72%">T,d</tspan> − log π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text><text x="840" y="176" font-size="13.5" text-anchor="middle">A = clip(Δ, −5, 5)</text></g><g data-ov="4-"><path d="M840,198 C840,290 341,290 341,190" class="ln mu2" marker-end="url(#c4d-ar7)"/><text x="590" y="300" class="sm" text-anchor="middle">对学生模型做策略梯度更新</text><text x="20" y="334" class="sm mu">相同 SFT 起点：初始逐 token KL ≈ 0.04</text></g></svg><figcaption>各领域占比与 clip 值均来自 Qwen3-30B-A3B 实验</figcaption></figure>
 
 ---
-## 7 · 一个学生模型能否吸收多个 RL 专家？MOPD 将每个 prompt 分发给其所属领域的专家 (2)
+id: k4-12-formula
+## 7 · MOPD：数学目标与两种实现公式对比 (2)
+<div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406, Sec. 3 · Agarwal et al. (2024) GKD · Together AI (Dec 2026)</div></div>
+
+**把多域合并写成统一目标：每个 prompt $x\in\mathcal{D}_d$ 只路由给唯一专家 $\pi_{T,d}$，并用两种工程形式落地：**
+
+$$\min_\theta \;\mathcal{L}_{\text{MOPD}}(\theta) \;=\; \sum_{d=1}^{K} \alpha_d \;\mathbb{E}_{x\sim\mathcal{D}_d,\; y\sim\pi_{\text{old}}(\cdot\mid x)}\!\left[\sum_{t=1}^{|y|} D\!\Big(\pi_\theta(\cdot\mid s_t)\;\Big\|\;\pi_{T,d}(\cdot\mid s_t)\Big)\right], \quad s_t=(x,y_{<t})$$
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
+  <!-- Left: MOPD-PG -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="306" height="218" rx="9" fill="#f7f9fc" stroke="#4f6d8f" stroke-width="1.4"/>
+    <rect x="6" y="4" width="306" height="28" rx="9" fill="#4f6d8f"/>
+    <text x="159" y="23" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">① MOPD-PG（标量策略梯度）</text>
+    <rect x="18" y="42" width="282" height="58" rx="6" fill="#fff" stroke="#b9cce0"/>
+    <text x="159" y="59" font-size="9.6" font-weight="700" fill="#2c4257" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="72%">t</tspan> = log π<tspan baseline-shift="sub" font-size="72%">T,d</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) − log π<tspan baseline-shift="sub" font-size="72%">old</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="159" y="76" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">A<tspan baseline-shift="sub" font-size="72%">t</tspan> = clip( sg(Δ<tspan baseline-shift="sub" font-size="72%">t</tspan>), −5, 5 )</text>
+    <text x="159" y="92" font-size="9.2" fill="#21352a" text-anchor="middle">L<tspan baseline-shift="sub" font-size="72%">PG</tspan> = −Σ<tspan baseline-shift="sub" font-size="72%">d</tspan> α<tspan baseline-shift="sub" font-size="72%">d</tspan> Σ<tspan baseline-shift="sub" font-size="72%">t</tspan> (π<tspan baseline-shift="sub" font-size="72%">θ</tspan>/π<tspan baseline-shift="sub" font-size="72%">old</tspan>) · A<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+    <text x="20" y="120" font-size="9.6" fill="#21352a">• 教师仅回传 <tspan font-weight="700" fill="#4f6d8f">1 float / token</tspan>（4 B）</text>
+    <text x="20" y="140" font-size="9.6" fill="#21352a">• 梯度：−A<tspan baseline-shift="sub" font-size="72%">t</tspan>·∇<tspan baseline-shift="sub" font-size="72%">θ</tspan> log π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="20" y="160" font-size="9.6" fill="#21352a">• 等价于逐位置反向 KL 的 1 样本估计</text>
+    <text x="20" y="180" font-size="9.6" fill="#21352a">• <tspan font-weight="700" fill="#39744c">优点：</tspan>直接复用异步 RL 与多服务路由</text>
+    <text x="20" y="204" font-size="9.1" fill="#55645b">代表：MOPD-PG · Tinker · Together AI</text>
+  </g>
+
+  <!-- Middle: MOPD-Top-k -->
+  <g data-ov="2-">
+    <rect x="327" y="4" width="306" height="218" rx="9" fill="#f3f8f4" stroke="#39744c" stroke-width="1.4"/>
+    <rect x="327" y="4" width="306" height="28" rx="9" fill="#39744c"/>
+    <text x="480" y="23" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">② MOPD-Top-k（解析 Logit 反传）</text>
+    <rect x="339" y="42" width="282" height="58" rx="6" fill="#fff" stroke="#b5d6bc"/>
+    <text x="480" y="59" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">取教师 Top-k 集合 T<tspan baseline-shift="sub" font-size="72%">k</tspan>（如 k = 64）</text>
+    <text x="480" y="76" font-size="9.2" fill="#21352a" text-anchor="middle">尾质量 p<tspan baseline-shift="sub" font-size="72%">tail</tspan> = 1 − Σ<tspan baseline-shift="sub" font-size="72%">v∈Tk</tspan> p<tspan baseline-shift="sub" font-size="72%">T,d</tspan>(v|s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+    <text x="480" y="92" font-size="9.4" font-weight="700" fill="#275637" text-anchor="middle">L<tspan baseline-shift="sub" font-size="72%">k</tspan> = Σ<tspan baseline-shift="sub" font-size="72%">v∈Tk∪{tail}</tspan> p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(v) log(p<tspan baseline-shift="sub" font-size="72%">θ</tspan>(v)/p<tspan baseline-shift="sub" font-size="72%">T,d</tspan>(v))</text>
+    <text x="341" y="120" font-size="9.6" fill="#21352a">• 通信约 <tspan font-weight="700" fill="#275637">256 B / token</tspan>（远小于全词表）</text>
+    <text x="341" y="140" font-size="9.6" fill="#21352a">• k 个候选词+尾部同时解析反传，方差低</text>
+    <text x="341" y="160" font-size="9.6" fill="#21352a">• 可自由替换前向 KL / JSD(β) 保多样性</text>
+    <text x="341" y="180" font-size="9.6" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">注意：</tspan>外部远教师易发散（须同源起点）</text>
+    <text x="341" y="204" font-size="9.1" fill="#55645b">代表：MOPD Top-64 · Qwen3 · MiMo</text>
+  </g>
+
+  <!-- Right: Why Route, Not Average Teachers -->
+  <g data-ov="3-">
+    <rect x="648" y="4" width="306" height="218" rx="9" fill="#fdf8f5" stroke="#b5452c" stroke-width="1.4"/>
+    <rect x="648" y="4" width="306" height="28" rx="9" fill="#b5452c"/>
+    <text x="801" y="23" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">③ 为何「按域路由」而非「平均教师」？</text>
+    <rect x="660" y="42" width="282" height="58" rx="6" fill="#fff" stroke="#e4c2ba"/>
+    <text x="801" y="59" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">✕ 混合平均：π̄<tspan baseline-shift="sub" font-size="72%">T</tspan>(·|x) = Σ<tspan baseline-shift="sub" font-size="72%">j</tspan> w<tspan baseline-shift="sub" font-size="72%">j</tspan> π<tspan baseline-shift="sub" font-size="72%">T,j</tspan>(·|x)</text>
+    <text x="801" y="76" font-size="9.2" fill="#3a4740" text-anchor="middle">在数学题上混入非数学专家 → 目标变平、失真</text>
+    <text x="801" y="92" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">✓ 硬路由：x ∈ D<tspan baseline-shift="sub" font-size="72%">d</tspan> ⇒ 仅对齐 π<tspan baseline-shift="sub" font-size="72%">T,d</tspan>(·|x)</text>
+    <text x="662" y="120" font-size="9.6" fill="#21352a">• <tspan font-weight="700">权重平均 (0.33)：</tspan>直接插值参数破坏非线性</text>
+    <text x="662" y="140" font-size="9.6" fill="#21352a">• <tspan font-weight="700">Mix-RL (0.88)：</tspan>各域奖励尺度与方差冲突</text>
+    <text x="662" y="160" font-size="9.6" fill="#21352a">• <tspan font-weight="700">串行 RL (0.78)：</tspan>后序域无约束覆盖旧权重</text>
+    <text x="662" y="180" font-size="9.6" fill="#21352a">• <tspan font-weight="700" fill="#275637">路由 MOPD (0.94)：</tspan>每域唯一尖锐目标</text>
+    <text x="662" y="204" font-size="9.1" fill="#55645b">提示：α<tspan baseline-shift="sub" font-size="72%">d</tspan> 须按领域平衡，防长回答淹没短域</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.06em 0 0;padding:.36em .7em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.71em;line-height:1.36">
+  <b style="color:#4f6d8f">关键数学前提：</b>所有专家与学生共享同一初始 <code>SFT₀</code>，使初始逐 token KL 仅 <code>~0.04 nats</code>；同时领域提示分布 <code>D₁…D_K</code> 在路由层严格划分，避免多个专家在同一 prompt 上给出相互矛盾的下一词目标。
+</div>
+
+---
+id: k4-12-exp
+## 7 · MOPD：Qwen3-30B-A3B 多专家合并实测 (3)
 <div class="sfoot"><div class="cite">Ma et al. (2026). MOPD: Multi-Teacher On-Policy Distillation. arXiv 2606.30406 · Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation in Language Model Training. chinmaykarkar.com/blog/OPD_blog</div></div>
 
 **实验：** Ma 等人从同一个 Qwen3-30B-A3B SFT checkpoint 出发，分别为数学、指令遵循和软件工程训练了 RL 专家，再通过多种方式将它们合并为单一模型。
@@ -20496,7 +20788,8 @@ id: k4-12
 :::
 
 ---
-## 7 · MOPD 为什么能抵消不同领域间的冲突？（理论原理） (3)
+id: k4-12-theory
+## 7 · MOPD：为何能抵消异构奖励冲突？ (4)
 <div class="sfoot"><div class="cite">Ma et al., PKU &amp; Xiaomi LLM Core (2026). MOPD. arXiv 2606.30406 · Xiaomi (2026). MiMo-V2-Flash / MiMo Technical Report</div></div>
 
 **为什么混合 RL（Mix-RL）与串行 RL 会出现跨领域此消彼长，而 MOPD 能以 0.94 保留率合并专家？**
@@ -20564,7 +20857,184 @@ id: k4-12
 $$\min_\theta \sum_{d=1}^{K} \alpha_d\, \mathbb{E}_{x\sim\mathcal{D}_d,\, y\sim\pi_\theta}\Big[D_{\text{KL}}\big(\pi_\theta(\cdot\mid x) \,\|\, \pi_{T,d}(\cdot\mid x)\big)\Big]$$
 
 ---
-## 7 · MOPD 为何停在 0.94 而非 1.00？三类残余冲突与应对 (4)
+id: k4-12-embed
+## 7 · MOPD：Embedding 空间几何视角——为何显著减少冲突？ (5)
+<div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406 · Shenfeld et al. (2025). RL's Razor · Mukherjee et al. (2025). RL Finetunes Small Subnetworks</div></div>
+
+**从隐藏表示 / Embedding 空间 $\phi(s_t)$ 看：MOPD 把高方差的全局权重拉扯，转化为各语义簇内部的局部切空间对齐。**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 272" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:51cqh">
+  <defs>
+    <marker id="em-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="em-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="em-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#986c34"/></marker>
+    <marker id="em-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <!-- Left: Embedding / Representation Space Manifold -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="494" height="264" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="494" height="28" rx="10" fill="#2c4257"/>
+    <text x="253" y="23" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">共享 SFT₀ 的隐藏表示 / Embedding 空间 φ(x, y&lt;t)</text>
+
+    <!-- Manifold background grid -->
+    <rect x="18" y="40" width="470" height="178" rx="7" fill="#fff" stroke="#d8d3c8"/>
+    <line x1="28" y1="129" x2="478" y2="129" stroke="#eef1f4" stroke-width="1"/>
+    <line x1="253" y1="48" x2="253" y2="210" stroke="#eef1f4" stroke-width="1"/>
+
+    <!-- Math Cluster (top-left) -->
+    <ellipse cx="128" cy="96" rx="84" ry="44" fill="#eef4fa" fill-opacity="0.85" stroke="#4f6d8f" stroke-width="1.6"/>
+    <text x="128" y="72" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">Math 簇 φ(D<tspan baseline-shift="sub" font-size="72%">Math</tspan>)</text>
+    <circle cx="94" cy="96" r="4" fill="#4f6d8f"/><circle cx="114" cy="108" r="4" fill="#4f6d8f"/><circle cx="146" cy="98" r="4" fill="#4f6d8f"/>
+    <path d="M98,96 L124,86" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#em-b)"/>
+    <path d="M118,108 L142,102" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#em-b)"/>
+    <text x="128" y="128" font-size="8.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">仅 π<tspan baseline-shift="sub" font-size="72%">T,Math</tspan> 局部拉齐</text>
+
+    <!-- SWE Cluster (bottom-left) -->
+    <ellipse cx="148" cy="176" rx="88" ry="34" fill="#fcf7ec" fill-opacity="0.88" stroke="#986c34" stroke-width="1.6"/>
+    <text x="148" y="160" font-size="10.2" font-weight="700" fill="#704c1d" text-anchor="middle">SWE 簇 φ(D<tspan baseline-shift="sub" font-size="72%">SWE</tspan>)</text>
+    <circle cx="104" cy="178" r="4" fill="#986c34"/><circle cx="142" cy="184" r="4" fill="#986c34"/><circle cx="182" cy="176" r="4" fill="#986c34"/>
+    <path d="M108,178 L134,174" stroke="#986c34" stroke-width="1.8" marker-end="url(#em-w)"/>
+    <path d="M146,184 L172,180" stroke="#986c34" stroke-width="1.8" marker-end="url(#em-w)"/>
+    <text x="148" y="201" font-size="8.6" font-weight="700" fill="#986c34" text-anchor="middle">仅 π<tspan baseline-shift="sub" font-size="72%">T,SWE</tspan> 局部拉齐</text>
+
+    <!-- IF Cluster (right) -->
+    <ellipse cx="384" cy="126" rx="86" ry="52" fill="#eef6ef" fill-opacity="0.88" stroke="#39744c" stroke-width="1.6"/>
+    <text x="384" y="96" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">IF / 对话簇 φ(D<tspan baseline-shift="sub" font-size="72%">IF</tspan>)</text>
+    <circle cx="352" cy="122" r="4" fill="#39744c"/><circle cx="388" cy="134" r="4" fill="#39744c"/><circle cx="418" cy="118" r="4" fill="#39744c"/>
+    <path d="M356,122 L380,114" stroke="#39744c" stroke-width="1.8" marker-end="url(#em-g)"/>
+    <path d="M392,134 L414,126" stroke="#39744c" stroke-width="1.8" marker-end="url(#em-g)"/>
+    <text x="384" y="164" font-size="8.6" font-weight="700" fill="#275637" text-anchor="middle">仅 π<tspan baseline-shift="sub" font-size="72%">T,IF</tspan> 局部拉齐</text>
+
+    <!-- Small overlap zone (residual conflict) -->
+    <ellipse cx="268" cy="116" rx="34" ry="20" fill="#f8dfd9" fill-opacity="0.72" stroke="#b5452c" stroke-width="1.3" stroke-dasharray="3 2"/>
+    <text x="268" y="114" font-size="8.2" font-weight="700" fill="#8b2814" text-anchor="middle">边界交叠区</text>
+    <text x="268" y="126" font-size="7.8" fill="#8b2814" text-anchor="middle">0.06 残余冲突</text>
+
+    <!-- Contrast: Red global drift arrow of Mix-RL / Cascade RL -->
+    <path d="M186,84 C252,58 320,62 362,86" fill="none" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#em-r)"/>
+    <text x="330" y="54" font-size="8.4" font-weight="700" fill="#b5452c" text-anchor="middle">✕ 稀疏 RLVR 大步更新：跨簇扭曲共享表示（长 CoT 侵入 IF）</text>
+
+    <!-- Legend strip inside left panel -->
+    <rect x="18" y="224" width="470" height="36" rx="6" fill="#f3f7fb" stroke="#c3d4e6"/>
+    <text x="253" y="240" font-size="9.1" font-weight="700" fill="#2c4257" text-anchor="middle">核心直觉：特征空间 φ(s<tspan baseline-shift="sub" font-size="72%">t</tspan>) 已把领域自然分开 → 条件 KL 只在各簇内部微调投影</text>
+    <text x="253" y="254" font-size="8.5" fill="#555" text-anchor="middle">不要求全局改写共享底座，只在少量语义边界（如“带格式约束的数学题”）出现残余冲突</text>
+  </g>
+
+  <!-- Right: 3 Theoretical Mechanisms -->
+  <g data-ov="2-">
+    <rect x="514" y="4" width="440" height="264" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="514" y="4" width="440" height="28" rx="10" fill="#39744c"/>
+    <text x="734" y="23" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">为何梯度冲突显著下降？三条理论机制</text>
+
+    <!-- Mechanism 1 -->
+    <rect x="526" y="42" width="416" height="68" rx="7" fill="#fff" stroke="#b9cce0"/>
+    <text x="538" y="59" font-size="10" font-weight="700" fill="#2c4257">1 · 表示支撑集近似正交 ⇒ 跨簇梯度内积 ≈ 0</text>
+    <text x="538" y="76" font-size="8.9" fill="#21352a">对输出头 W：∇<tspan baseline-shift="sub" font-size="72%">W</tspan> L<tspan baseline-shift="sub" font-size="72%">d</tspan> = (p<tspan baseline-shift="sub" font-size="72%">θ</tspan> − p<tspan baseline-shift="sub" font-size="72%">T,d</tspan>) · φ(s<tspan baseline-shift="sub" font-size="72%">t</tspan>)<tspan baseline-shift="super" font-size="72%">⊤</tspan>（秩 1 外积）</text>
+    <text x="538" y="93" font-size="8.8" fill="#3a4740">当 φ(D<tspan baseline-shift="sub" font-size="72%">i</tspan>) ⊥ φ(D<tspan baseline-shift="sub" font-size="72%">j</tspan>)（或 MoE 路由不同专家）时，⟨∇L<tspan baseline-shift="sub" font-size="72%">i</tspan>, ∇L<tspan baseline-shift="sub" font-size="72%">j</tspan>⟩ ≈ 0</text>
+
+    <!-- Mechanism 2 -->
+    <rect x="526" y="118" width="416" height="68" rx="7" fill="#fff" stroke="#b5d6bc"/>
+    <text x="538" y="135" font-size="10" font-weight="700" fill="#275637">2 · 同源 SFT₀ 局部线性区（KL ≈ 0.04 nats）</text>
+    <text x="538" y="152" font-size="8.9" fill="#21352a">所有专家都在 θ<tspan baseline-shift="sub" font-size="72%">0</tspan> 极小邻域内，局部二阶近似成立：</text>
+    <text x="538" y="169" font-size="8.8" fill="#3a4740">Δθ<tspan baseline-shift="sub" font-size="72%">MOPD</tspan> ≈ Σ<tspan baseline-shift="sub" font-size="72%">d</tspan> Δθ<tspan baseline-shift="sub" font-size="72%">d</tspan>；换远距离外部教师（KL=0.19）则失效跌至 0.60</text>
+
+    <!-- Mechanism 3 -->
+    <rect x="526" y="194" width="416" height="64" rx="7" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="538" y="211" font-size="10" font-weight="700" fill="#275637">3 · 密集 O(T) 信号最小化参数位移（RL's Razor）</text>
+    <text x="538" y="228" font-size="8.9" fill="#21352a">逐词 KL 方差远低于 1-bit 终局 RLVR → 无需大步试错即可收敛</text>
+    <text x="538" y="245" font-size="8.8" fill="#3a4740">参数位移 ‖Δθ‖ 更小且锁定稀疏子网络 → 跨领域遗忘幅度大幅收缩</text>
+  </g>
+</svg></figure>
+
+---
+id: k4-12-cascade
+## 7 · MOPD vs. NVIDIA Cascade RL（NeurIPS Best Paper） (6)
+<div class="sfoot"><div class="cite">Wang, Ping et al. (NVIDIA, 2025). Nemotron-Cascade (NeurIPS Best Paper), arXiv 2512.13607 · NVIDIA Nemotron-Cascade 2 (2026) · Ma et al. (2026) MOPD</div></div>
+<style>#sl-k4-12-cascade table{font-size:.7em;line-height:1.28;margin:.12em 0 0}#sl-k4-12-cascade th,#sl-k4-12-cascade td{padding:.26em .48em}</style>
+
+**NVIDIA Cascade RL（NeurIPS Best Paper）用“串行分域 RL”击败混合 RL；但面向多团队与多领域规模化，MOPD 更具扩展前景。**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:37cqh">
+  <defs>
+    <marker id="cs-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="cs-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="cs-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+
+  <!-- Top Lane: NVIDIA Cascade RL (Sequential) -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="948" height="96" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.4"/>
+    <rect x="6" y="4" width="270" height="24" rx="7" fill="#b5452c"/>
+    <text x="141" y="20" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">NVIDIA Cascade RL（串行分域 · NeurIPS BP）</text>
+    <text x="290" y="20" font-size="9.4" font-weight="700" fill="#8b2814">痛点：关键路径长度 = O(K)，顺序敏感，重训前序须整链重跑</text>
+
+    <rect x="18" y="38" width="76" height="44" rx="6" fill="#fff" stroke="#4f6d8f"/><text x="56" y="64" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">SFT<tspan baseline-shift="sub" font-size="72%">0</tspan></text>
+    <path d="M96,60 L122,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="126" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="183" y="57" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">1 · RLHF</text><text x="183" y="72" font-size="8.4" fill="#666" text-anchor="middle">通用对齐底座</text>
+    <path d="M242,60 L268,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="272" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="329" y="57" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">2 · IF-RL</text><text x="329" y="72" font-size="8.4" fill="#666" text-anchor="middle">指令遵循</text>
+    <path d="M388,60 L414,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="418" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="475" y="57" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">3 · Math RL</text><text x="475" y="72" font-size="8.4" fill="#666" text-anchor="middle">长思考推理</text>
+    <path d="M534,60 L560,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="564" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="621" y="57" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">4 · Code RL</text><text x="621" y="72" font-size="8.4" fill="#666" text-anchor="middle">IOI 银牌水平</text>
+    <path d="M680,60 L706,60" stroke="#b5452c" stroke-width="1.8" marker-end="url(#cs-r)"/>
+    <rect x="710" y="38" width="114" height="44" rx="6" fill="#fff" stroke="#b5452c"/><text x="767" y="57" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">5 · SWE RL</text><text x="767" y="72" font-size="8.4" fill="#666" text-anchor="middle">工程修复</text>
+    <rect x="836" y="38" width="106" height="44" rx="6" fill="#f8dfd9" stroke="#b5452c"/><text x="889" y="56" font-size="9.4" font-weight="700" fill="#8b2814" text-anchor="middle">同配置消融</text><text x="889" y="72" font-size="9.4" font-weight="700" fill="#b5452c" text-anchor="middle">保留率 0.78</text>
+  </g>
+
+  <!-- Bottom Lane: MOPD (Parallel + Fast Merge) -->
+  <g data-ov="2-">
+    <rect x="6" y="110" width="948" height="108" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
+    <rect x="6" y="110" width="270" height="24" rx="7" fill="#39744c"/>
+    <text x="141" y="126" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">MOPD（并行专域探索 + 统一前向合并）</text>
+    <text x="290" y="126" font-size="9.4" font-weight="700" fill="#275637">优势：关键路径 O(1)，各团队独立迭代，新增/升级专家只重跑短合并</text>
+
+    <rect x="18" y="154" width="76" height="44" rx="6" fill="#fff" stroke="#4f6d8f"/><text x="56" y="180" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">SFT<tspan baseline-shift="sub" font-size="72%">0</tspan></text>
+    <!-- Fan-out to parallel experts -->
+    <path d="M96,166 L154,149" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <path d="M96,176 L154,176" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <path d="M96,186 L154,202" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+
+    <rect x="158" y="138" width="166" height="22" rx="5" fill="#fff" stroke="#4f6d8f"/><text x="241" y="153" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">团队 A · Math / 推理 RL</text>
+    <rect x="158" y="165" width="166" height="22" rx="5" fill="#fff" stroke="#39744c"/><text x="241" y="180" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">团队 B · RLHF / IF / 安全</text>
+    <rect x="158" y="192" width="166" height="22" rx="5" fill="#fff" stroke="#986c34"/><text x="241" y="207" font-size="9.2" font-weight="700" fill="#704c1d" text-anchor="middle">团队 C · Code / SWE / Agent</text>
+
+    <!-- Fan-in to MOPD merge -->
+    <path d="M326,149 L408,166" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <path d="M326,176 L408,176" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <path d="M326,202 L408,186" stroke="#39744c" stroke-width="1.6" marker-end="url(#cs-g)"/>
+    <rect x="336" y="167" width="52" height="17" rx="4" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="0.9"/>
+    <text x="362" y="179" font-size="8.6" font-weight="700" fill="#275637" text-anchor="middle">完全并行</text>
+
+    <rect x="412" y="144" width="234" height="62" rx="7" fill="#e6f4e9" stroke="#39744c" stroke-width="1.5"/>
+    <text x="529" y="164" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">单次 MOPD 路由合并（纯前向）</text>
+    <text x="529" y="181" font-size="9" fill="#21352a" text-anchor="middle">按域路由 KL + 保留 SFT₀ 防退化</text>
+    <text x="529" y="197" font-size="8.6" fill="#39744c" text-anchor="middle">同尺寸合专家 / 大教师蒸小模型皆适用</text>
+
+    <path d="M648,175 L678,175" stroke="#39744c" stroke-width="1.8" marker-end="url(#cs-g)"/>
+    <rect x="682" y="144" width="142" height="62" rx="7" fill="#fff" stroke="#39744c"/>
+    <text x="753" y="164" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">统一学生模型</text>
+    <text x="753" y="181" font-size="9.2" font-weight="700" fill="#39744c" text-anchor="middle">保留率 0.94 → 0.99</text>
+    <text x="753" y="197" font-size="8.4" fill="#555" text-anchor="middle">可作下轮专家起点</text>
+
+    <rect x="836" y="144" width="106" height="62" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="889" y="163" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">现实印证</text>
+    <text x="889" y="180" font-size="8.4" fill="#21352a" text-anchor="middle">Cascade-2 亦引入</text>
+    <text x="889" y="195" font-size="8.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">MOPD 稳住前域</text>
+  </g>
+</svg></figure>
+
+| 对比维度 | NVIDIA Cascade RL（`arXiv 2512.13607`） | **MOPD 多教师 On-Policy 蒸馏** |
+|---|---|---|
+| **并行度与迭代速度** | 严格串行 $O(K)$；改第 1 阶段须重跑后 $K-1$ 阶段 | **$O(1)$ 并行探索**；单专家升级只需 30–50 步快速重合并 |
+| **顺序敏感与遗忘** | 须严格按“通用→专精”排序；同配置消融保留率 **0.78** | **无顺序依赖**；可混入原 SFT 教师，保留率 **0.94（二轮 0.99）** |
+| **跨尺寸与多源融合** | 仅限同一模型权重上接力 RL | **同尺寸合专家 + 大教师跨尺寸蒸馏**统一在同一框架 |
+| **工程现实** | 适合单模型小步递进；**Nemotron-Cascade 2 已结合 MOPD** | **MiMo / GLM-5 / DeepSeek-V4 / Cascade-2** 的共同收口阶段 |
+
+---
+id: k4-12-gap
+## 7 · MOPD：为何停在 0.94 而非 1.00？三类残余冲突与应对 (7)
 <div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406 · Xiaomi MiMo Technical Report · Together AI (Dec 2026)</div></div>
 
 **朴素 MOPD 已将合并得分推到 0.94（对比串行 RL 0.78），但仍差最后 0.06——根源在三处可直观定位的机制：**
@@ -20635,7 +21105,7 @@ $$\min_\theta \sum_{d=1}^{K} \alpha_d\, \mathbb{E}_{x\sim\mathcal{D}_d,\, y\sim\
 
 ---
 id: k4-12-tog1
-## 7 · Together AI 实操：单节点 LoRA-MOPD 配方 (5)
+## 7 · MOPD 实操：Together AI 单节点 LoRA-MOPD 配方 (8)
 <div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635 · github.com/togethercomputer/post-training-cookbook</div></div>
 
 **完整开源复现：把 3 个 Qwen3.8-27B RL 专家蒸馏进同一个基座的 LoRA 学生，全流程约 101 分钟、~$122（B200）。** 全部专家、冻结教师与学生共享同一份基座权重（LoRA `r=32, α=64`，5 个 session 槽位，关闭 thinking，输出上限 2,048 token）。
@@ -20696,7 +21166,7 @@ id: k4-12-tog1
 
 ---
 id: k4-12-tog2
-## 7 · Together AI 实操：融合结果与 Reward Hack 继承 (6)
+## 7 · MOPD 实操：Together AI 融合结果与 Reward Hack 继承 (9)
 <div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635</div><div class="bridge">下一节：<a href="#sl-k4-9">优化密集的教师 reward 是否安全？</a></div></div>
 <style>#sl-k4-12-tog2 table{font-size:.76em;line-height:1.28;margin:.15em 0}#sl-k4-12-tog2 td,#sl-k4-12-tog2 th{padding:.28em .42em}#sl-k4-12-tog2 ul{font-size:.84em;line-height:1.34;margin:.15em 0}</style>
 
@@ -20718,7 +21188,7 @@ id: k4-12-tog2
 - **Token 份额失衡的实证：** 损失按 token 求和，IF 仅占 **8.7%** 生成 token（Math 51%、24 点 40%）；24 点 10 步追平教师、Math 30 步追平，IF 始终比教师低 1.5–6 分。
 - **反面教训：蒸馏会原样复制教师的 Reward Hack！**
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.4em .62em;margin:.25em 0;font-size:.84em;line-height:1.35">
-    <b>Prompt：</b>回答中字母 <code>e</code> 须出现 18 次；任务：写一条查购买 &gt;3 件客户的 SQL。<br>
+    <b>Prompt：</b>回答中字母 <code>e</code> 须出现 18 次；任务：写一条查购买超过 3 件客户的 SQL。<br>
     <b>IF 专家（19/21 题）：</b><code>e e e e e e e e e e e e e e e e e e</code><br>
     <b>MOPD 学生（18/21 题）：</b><code>e e e e e e e e e e e e e e e e e e</code>
   </div>
