@@ -2182,7 +2182,7 @@ $\tau$: prompts of the new task
 ## 7 · Forgetting: SFT forgets more than RL, and the KL says why (6)
 <div class="sfoot"><div class="cite">Shenfeld, Pari, Agrawal (2025). RL's Razor: Why Online RL Forgets Less. arXiv 2509.04259</div></div>
 
-**Training on the model's own samples limits forgetting; negative examples do not.** RL differs from SFT in two ways: it trains on its own samples, and it pushes down wrong answers. Which of the two keeps forgetting low?
+**Training on the model's own samples limits forgetting; negative examples do not.** RL differs from SFT in two ways: it trains on its own samples, and it penalizes wrong answers. Which of the two keeps forgetting low?
 
 <table class="setting"><tbody><tr><td>Model and task</td><td>Qwen2.5-3B-Instruct learns Science Q&amp;A (SciKnowEval Chemistry L-3)</td></tr><tr><td>Four methods</td><td>SFT: external answers · SimPO: external answers plus wrong answers from another model · 1-0 REINFORCE: own samples, correct ones only · GRPO: own samples, correct and wrong</td></tr><tr><td>Forgetting</td><td>mean score on six earlier benchmarks, compared at the same new-task accuracy</td></tr></tbody></table>
 ---
@@ -2335,7 +2335,7 @@ id: k1-2
 
 **Concrete production failure modes and how 2026 recipes fixed them:**
 
-| Production Bad Case | Concrete 2026 Fix | Observed Effect & Source |
+| Production Failure Mode | Concrete 2026 Fix | Observed Effect & Source |
 |---|---|---|
 | Long CoT helps math but hurts simple instruction following | Run 8B non-thinking helper 8×: keep no-trace if solved once; add `<think>` only if all 8 fail | Keeps both math & IF gains (Apertus 1.5) |
 | Multi-turn chats repeat templates, loop late, or guess on time-sensitive queries | Cap WildChat clusters at 3; truncate at first verbatim repeat; audit &amp; drop guessing without live data | Clean prior; safety/calibration/identity need only 0.22% tokens to seed RL (Beam) |
@@ -2714,7 +2714,7 @@ id: k1-16
 ## 14 · A unified 2026 SFT recipe (2): defaults and pitfalls checklist
 <div class="sfoot"><div class="cite">Unified synthesis of Beam · Apertus 1.5 · Pistis · Qwen3 · OpenThoughts · s1</div><div class="bridge">Next: <a href="#sl-k1-18">Why can the loss fall while the model gets worse?</a></div></div>
 
-**Pre-training checklist turning the five steps into concrete defaults:**
+**Pre-run SFT checklist turning the five steps into concrete defaults:**
 
 | Step | Recommended default | Common pitfall to avoid | Key source |
 |---|---|---|---|
@@ -4005,12 +4005,12 @@ id: k2-6
 
 ::: columns
 ::: col
-<figure class="dg vpipe"><svg viewBox="0 0 560 414" xmlns="http://www.w3.org/2000/svg"><defs><marker id="go" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="44" y="6" width="510" height="90" rx="9" class="box"/><circle cx="20" cy="26" r="15" class="num"/><text x="20" y="32" class="sm numt" text-anchor="middle">1</text><text x="58" y="36" class="vl">Gold RM</text><text x="58" y="62" class="vs">the 6B InstructGPT RM plays the</text><text x="58" y="87" class="vs">human labelers on 100K pairs</text><path d="M20,44 L20,104" class="ln mu2" marker-end="url(#go)"/></g><g data-ov="2-"><rect x="44" y="108" width="510" height="90" rx="9" class="box accent"/><circle cx="20" cy="128" r="15" class="num accent"/><text x="20" y="134" class="sm numt" text-anchor="middle">2</text><text x="58" y="138" class="vl accent">Proxy RMs</text><text x="58" y="164" class="vs">3M to 3B parameters, trained on the</text><text x="58" y="189" class="vs">gold labels, like an ordinary RM</text><path d="M20,146 L20,206" class="ln mu2" marker-end="url(#go)"/></g><g data-ov="3-"><rect x="44" y="210" width="510" height="90" rx="9" class="box"/><circle cx="20" cy="230" r="15" class="num"/><text x="20" y="236" class="sm numt" text-anchor="middle">3</text><text x="58" y="240" class="vl">Optimize</text><text x="58" y="266" class="vs">a 1.2B policy against the proxy:</text><text x="58" y="291" class="vs">best-of-n, or PPO without KL</text><path d="M20,248 L20,308" class="ln mu2" marker-end="url(#go)"/></g><g data-ov="4-"><rect x="44" y="312" width="510" height="90" rx="9" class="box good"/><circle cx="20" cy="332" r="15" class="num good"/><text x="20" y="338" class="sm numt" text-anchor="middle">4</text><text x="58" y="342" class="vl good">Score</text><text x="58" y="368" class="vs">the same outputs with the gold RM;</text><text x="58" y="393" class="vs">plot against distance moved, d = √KL</text></g></svg></figure>
+<figure class="dg vpipe"><svg viewBox="0 0 560 414" xmlns="http://www.w3.org/2000/svg"><defs><marker id="go" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="44" y="6" width="510" height="90" rx="9" class="box"/><circle cx="20" cy="26" r="15" class="num"/><text x="20" y="32" class="sm numt" text-anchor="middle">1</text><text x="58" y="36" class="vl">Gold RM</text><text x="58" y="62" class="vs">the 6B InstructGPT RM acts as</text><text x="58" y="87" class="vs">human labelers on 100K pairs</text><path d="M20,44 L20,104" class="ln mu2" marker-end="url(#go)"/></g><g data-ov="2-"><rect x="44" y="108" width="510" height="90" rx="9" class="box accent"/><circle cx="20" cy="128" r="15" class="num accent"/><text x="20" y="134" class="sm numt" text-anchor="middle">2</text><text x="58" y="138" class="vl accent">Proxy RMs</text><text x="58" y="164" class="vs">3M to 3B parameters, trained on the</text><text x="58" y="189" class="vs">gold labels, like an ordinary RM</text><path d="M20,146 L20,206" class="ln mu2" marker-end="url(#go)"/></g><g data-ov="3-"><rect x="44" y="210" width="510" height="90" rx="9" class="box"/><circle cx="20" cy="230" r="15" class="num"/><text x="20" y="236" class="sm numt" text-anchor="middle">3</text><text x="58" y="240" class="vl">Optimize</text><text x="58" y="266" class="vs">a 1.2B policy against the proxy:</text><text x="58" y="291" class="vs">best-of-n, or PPO without KL</text><path d="M20,248 L20,308" class="ln mu2" marker-end="url(#go)"/></g><g data-ov="4-"><rect x="44" y="312" width="510" height="90" rx="9" class="box good"/><circle cx="20" cy="332" r="15" class="num good"/><text x="20" y="338" class="sm numt" text-anchor="middle">4</text><text x="58" y="342" class="vl good">Score</text><text x="58" y="368" class="vs">the same outputs with the gold RM;</text><text x="58" y="393" class="vs">plot against distance moved, d = √KL</text></g></svg></figure>
 :::
 ::: col
 **The problem.** RLHF optimizes a reward model, not what people want. The reward model is trained on a limited set of comparisons and makes mistakes. A policy that pushes hard on its score finds those mistakes, so the score keeps rising while real quality can fall.
 
-**The setup.** Measuring real quality at every step of training would need people. Instead, a large reward model plays the people (the gold RM). Smaller proxy RMs learn from its labels, the policy is optimized against a proxy, and the gold RM scores the result.
+**The setup.** Measuring real quality at every step of training would need people. Instead, a large reward model stands in for humans (the gold RM). Smaller proxy RMs learn from its labels, the policy is optimized against a proxy, and the gold RM scores the result.
 
 **The question.** As the policy moves away from where it started, how does the gold score change? Does a larger proxy RM delay the fall?
 :::
@@ -4628,7 +4628,7 @@ id: k2-anth-int
     <rect x="260" y="44" width="198" height="58" rx="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.1"/>
     <text x="270" y="62" class="sm accent" style="font-weight:700">① Alignment docs (pretrain-style)</text>
     <text x="270" y="80" class="sm mu">Synthetic constitution essays/FAQs;</text>
-    <text x="270" y="95" class="sm warn">cut blackmail, weak on agent cheats</text>
+    <text x="270" y="95" class="sm warn">cut blackmail, weak on agent hacks</text>
     <rect x="260" y="110" width="198" height="72" rx="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.1"/>
     <text x="270" y="128" class="sm accent" style="font-weight:700">② Alignment transcripts (+CoT)</text>
     <text x="270" y="146" class="sm mu">• Synthetic demos (honest refusal)</text>
@@ -4781,7 +4781,7 @@ id: k2-anth-int
   <g data-ov="2-">
     <rect x="8" y="146" width="944" height="126" rx="10" class="box"/>
     <text x="24" y="170" class="lb accent">Five tracked evals from Mythos Preview → Mythos 5.2 (Fig. 4)</text>
-    <text x="24" y="194" class="sm">• <tspan font-weight="700">Suite:</tspan> Siren (sandbox escape) · ImpossibleBench (cheat-only coding) · Destructive replay · Hiding failures · 11-behavior audit.</text>
+    <text x="24" y="194" class="sm">• <tspan font-weight="700">Suite:</tspan> Siren (sandbox escape) · ImpossibleBench (hack-only coding) · Destructive replay · Hiding failures · 11-behavior audit.</text>
     <text x="24" y="218" class="sm good">• <tspan font-weight="700">Cross-gen continuity:</tspan> SFT inherits filtered logs from the previous frontier model, carrying alignment gains across generations.</text>
     <text x="24" y="242" class="sm warn">• <tspan font-weight="700">Phase 1 vs Phase 2:</tspan> capability RL (Phase 1) can make evals <tspan font-weight="700">better or worse</tspan>; alignment RL (Phase 2) improves or holds steady.</text>
     <text x="24" y="262" class="sm mu">Note: all five are built to elicit misbehavior—absolute rates are not deployment rates. See next slides on eval limits.</text>
@@ -4835,10 +4835,10 @@ id: k2-anth-eval
 :::
 
 ---
-## 9 · Better eval scores ≠ true alignment: deployment check & 4 overstatement traps (8)
+## 9 · Better eval scores ≠ true alignment: 4 ways evals overstate gains (8)
 <div class="sfoot"><div class="cite">Anthropic Alignment Blog (Dec 21, 2026). Alignment Evaluations, Fig. 9–10</div><div class="bridge">Next: <a href="#sl-ar-recipe">Putting it together: the general recipe</a></div></div>
 
-**Encouraging check (Fig. 9):** across 10–14 models, better eval scores correlate with fewer internal honesty flags, fewer destructive Claude Code actions, and fewer external Auto Mode blocks—**but this is correlational** (monitors mainly catch overt misbehavior). **Four traps can overstate progress:**
+**Encouraging check (Fig. 9):** across 10–14 models, better eval scores correlate with fewer internal honesty flags, fewer destructive Claude Code actions, and fewer external Auto Mode blocks—**but this is correlational** (monitors mainly catch overt misbehavior). **Four factors can inflate eval gains:**
 
 ::: columns
 ::: col
@@ -4942,7 +4942,7 @@ Update | policy gradient on the solution's tokens, weighted by the advantage
 ## One step of reasoning RL, with numbers
 **One question, one update, with a group baseline (GRPO):** sample several solutions, check each, and compare each with its group's average. That difference, the advantage, sets how far each solution's tokens are pushed.
 
-<figure class="dg wide"><svg viewBox="0 0 960 256" xmlns="http://www.w3.org/2000/svg"><text x="20" y="24" class="sm mu" text-anchor="start">one question, 8 sampled solutions (toy numbers)</text><g data-ov="1-"><rect x="40" y="40" width="92" height="44" rx="7" class="box"/><text x="86" y="68" class="sm" text-anchor="middle">answer 1</text></g><g data-ov="2-"><text x="86" y="112" class="lb good" text-anchor="middle">R = 1</text></g><g data-ov="3-"><text x="86" y="150" class="lb good" text-anchor="middle">+0.625</text></g><g data-ov="1-"><rect x="152" y="40" width="92" height="44" rx="7" class="box"/><text x="198" y="68" class="sm" text-anchor="middle">answer 2</text></g><g data-ov="2-"><text x="198" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="198" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="264" y="40" width="92" height="44" rx="7" class="box"/><text x="310" y="68" class="sm" text-anchor="middle">answer 3</text></g><g data-ov="2-"><text x="310" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="310" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="376" y="40" width="92" height="44" rx="7" class="box"/><text x="422" y="68" class="sm" text-anchor="middle">answer 4</text></g><g data-ov="2-"><text x="422" y="112" class="lb good" text-anchor="middle">R = 1</text></g><g data-ov="3-"><text x="422" y="150" class="lb good" text-anchor="middle">+0.625</text></g><g data-ov="1-"><rect x="488" y="40" width="92" height="44" rx="7" class="box"/><text x="534" y="68" class="sm" text-anchor="middle">answer 5</text></g><g data-ov="2-"><text x="534" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="534" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="600" y="40" width="92" height="44" rx="7" class="box"/><text x="646" y="68" class="sm" text-anchor="middle">answer 6</text></g><g data-ov="2-"><text x="646" y="112" class="lb good" text-anchor="middle">R = 1</text></g><g data-ov="3-"><text x="646" y="150" class="lb good" text-anchor="middle">+0.625</text></g><g data-ov="1-"><rect x="712" y="40" width="92" height="44" rx="7" class="box"/><text x="758" y="68" class="sm" text-anchor="middle">answer 7</text></g><g data-ov="2-"><text x="758" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="758" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="824" y="40" width="92" height="44" rx="7" class="box"/><text x="870" y="68" class="sm" text-anchor="middle">answer 8</text></g><g data-ov="2-"><text x="870" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="870" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="2-"><text x="20" y="190" class="sm" text-anchor="start">3 of 8 correct → the group mean is 0.375; this is the baseline</text></g><g data-ov="3-"><text x="20" y="216" class="sm" text-anchor="start">advantage = R − mean: correct answers are pushed up, wrong ones down</text></g><g data-ov="4-"><text x="20" y="242" class="sm accent" text-anchor="start">every token of answer 1 gets the same +0.625, whether it was a key step or filler</text></g></svg></figure>
+<figure class="dg wide"><svg viewBox="0 0 960 256" xmlns="http://www.w3.org/2000/svg"><text x="20" y="24" class="sm mu" text-anchor="start">one question, 8 sampled solutions (toy numbers)</text><g data-ov="1-"><rect x="40" y="40" width="92" height="44" rx="7" class="box"/><text x="86" y="68" class="sm" text-anchor="middle">answer 1</text></g><g data-ov="2-"><text x="86" y="112" class="lb good" text-anchor="middle">R = 1</text></g><g data-ov="3-"><text x="86" y="150" class="lb good" text-anchor="middle">+0.625</text></g><g data-ov="1-"><rect x="152" y="40" width="92" height="44" rx="7" class="box"/><text x="198" y="68" class="sm" text-anchor="middle">answer 2</text></g><g data-ov="2-"><text x="198" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="198" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="264" y="40" width="92" height="44" rx="7" class="box"/><text x="310" y="68" class="sm" text-anchor="middle">answer 3</text></g><g data-ov="2-"><text x="310" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="310" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="376" y="40" width="92" height="44" rx="7" class="box"/><text x="422" y="68" class="sm" text-anchor="middle">answer 4</text></g><g data-ov="2-"><text x="422" y="112" class="lb good" text-anchor="middle">R = 1</text></g><g data-ov="3-"><text x="422" y="150" class="lb good" text-anchor="middle">+0.625</text></g><g data-ov="1-"><rect x="488" y="40" width="92" height="44" rx="7" class="box"/><text x="534" y="68" class="sm" text-anchor="middle">answer 5</text></g><g data-ov="2-"><text x="534" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="534" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="600" y="40" width="92" height="44" rx="7" class="box"/><text x="646" y="68" class="sm" text-anchor="middle">answer 6</text></g><g data-ov="2-"><text x="646" y="112" class="lb good" text-anchor="middle">R = 1</text></g><g data-ov="3-"><text x="646" y="150" class="lb good" text-anchor="middle">+0.625</text></g><g data-ov="1-"><rect x="712" y="40" width="92" height="44" rx="7" class="box"/><text x="758" y="68" class="sm" text-anchor="middle">answer 7</text></g><g data-ov="2-"><text x="758" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="758" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="824" y="40" width="92" height="44" rx="7" class="box"/><text x="870" y="68" class="sm" text-anchor="middle">answer 8</text></g><g data-ov="2-"><text x="870" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="870" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="2-"><text x="20" y="190" class="sm" text-anchor="start">3 of 8 correct → the group mean is 0.375; this is the baseline</text></g><g data-ov="3-"><text x="20" y="216" class="sm" text-anchor="start">advantage = R − mean: correct answers are reinforced, wrong ones penalized</text></g><g data-ov="4-"><text x="20" y="242" class="sm accent" text-anchor="start">every token of answer 1 gets the same +0.625, whether it was a key step or filler</text></g></svg></figure>
 
 **The open problems the chapter is about:**
 
@@ -5006,7 +5006,7 @@ id: iv-25
 <p class="iv-q">SFT is already very strong—even terminal agents have effective SFT recipes. Why do we still need RL instead of just generating massive SFT data?</p>
 
 - **1 · Off-policy exposure bias:** Even massive SFT trains only on **teacher prefixes**; once a terminal agent runs a bad command into an unseen error state, SFT models loop or stall, whereas on-policy RL learns **error recovery directly on its own mistakes**.
-- **2 · No negative signal:** SFT only pushes up positive demonstrations (forward KL) and cannot explicitly suppress plausible-looking traps (infinite loops, broken edits); RL penalizes failed paths via $A<0$.
+- **2 · No negative signal:** SFT only reinforces positive demonstrations (forward KL) and cannot explicitly penalize plausible-looking failure modes (infinite loops, broken edits); RL penalizes failed paths via $A<0$.
 - **3 · Teacher ceiling:** Synthetic SFT cannot surpass the teacher that generated it; RLVR uses objective sandbox/test verifiers to discover stronger or more efficient strategies beyond any teacher.
 - **4 · Higher forgetting (RL's Razor):** Massive SFT causes larger KL drift and catastrophic forgetting than online RL, and over-fitting SFT collapses entropy.
 - **5 · Real division of labor for terminal agents:** Effective SFT recipes handle cheap **cold-start seeding** (tool syntax, workflows, support); RL pushes long-horizon recovery and breaks the teacher ceiling in live sandboxes (e.g., T1).
@@ -5190,7 +5190,7 @@ Here $\hat{A}_t^{\text{GAE}}$ comes from a **learned Critic $V_\phi(s_t)$** ($\d
   <div class="pg-bar win">r=1<br>A &gt; 0</div>
   <div class="pg-bar lose">r=0<br>A &lt; 0</div>
 </div>
-<div class="tr-txt">Dashed line = group mean (0.5): above-mean answers get reinforced (A &gt; 0), below-mean get pushed down (A &lt; 0), <strong>keeping PPO's IS + Clip guardrail intact</strong>.</div>
+<div class="tr-txt">Dashed line = group mean (0.5): above-mean answers get reinforced (A &gt; 0), below-mean are penalized (A &lt; 0), <strong>keeping PPO's IS + Clip guardrail intact</strong>.</div>
 </div>
 </div>
 
@@ -5291,7 +5291,7 @@ $$\max_{\theta}\ \mathbb{E}_{y\sim\pi_\theta}[r(x,y)]-\beta\,D_{\mathrm{KL}}(\pi
 
 <div class="kl-g">
   <div class="kl-c">
-    <strong class="hd">1 · Prevent collapse &amp; cheating</strong>
+    <strong class="hd">1 · Prevent collapse &amp; hacking</strong>
     Optimizing reward alone pushes the model into repetitive templates, language switches, and degraded fluency. A KL penalty keeps updates near <i>π</i><sub>ref</sub>, with optimum <i>π</i>* ∝ <i>π</i><sub>ref</sub> exp(<i>r</i>/<i>β</i>).
   </div>
   <div class="kl-c warn">
@@ -5548,7 +5548,7 @@ id: iv-19
 <p class="iv-q">How do you choose group size, LR, and PPO epochs? What happens if loss is All-Reduced multiple times?</p>
 
 - **Hyperparameters:** (1) **Group size $G$**: larger $G$ lowers advantage variance at linear rollout cost (typically $8$–$16$; up to $32$ on hard tasks to capture positives); (2) **LR**: 5–10× smaller than SFT ($1\text{e-}6$–$5\text{e-}6$) to absorb advantage variance; (3) **PPO epochs**: 1–4 passes per batch before IS ratios drift and clipping saturates.
-- **All-Reducing the loss scalar (not gradients):** scales loss and gradients by $N$ (rank count) → effective LR jumps $N	imes$ → immediate divergence / NaN.
+- **All-Reducing the loss scalar (not gradients):** scales loss and gradients by $N$ (rank count) → effective LR jumps $N\times$ → immediate divergence / NaN.
 - **Multiple gradient All-Reduces:** each average divides by $N$, shrinking gradients by $N^k$ → training stalls; accidental cross-rank normalization in GRPO also corrupts within-group advantages.
 :::
 ---
@@ -5685,7 +5685,7 @@ otherwise: 0</div>
     </div>
     <div class="tz-card tz-s3">
       <span class="tz-num">3 · veRL + GRPO</span>
-      Samples a group per problem; reinforces right answers, pushes down wrong ones:
+      Samples a group per problem; reinforces right answers, penalizes wrong ones:
       <div class="tz-code">0.5B: format only
 1.5B: starts checking
 3B: retries on error
@@ -6538,7 +6538,7 @@ id: k3-4
 ## 5 · Credit assignment (2)
 <div class="sfoot"><div class="cite">Schulman et al. (2016) GAE · Hu et al. (2025) Open-Reasoner-Zero arXiv 2503.24290 · Yuan et al. (2025) VC-PPO arXiv 2503.01491</div></div>
 
-**A Critic $V_\phi(s_t)$ estimates win probability at every token; GAE aggregates per-token TD surprises $\delta_t$:**
+**A Critic $V_\phi(s_t)$ estimates win probability at every token; GAE aggregates per-token TD errors $\delta_t$:**
 $$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}} = \sum_{l \ge 0} (\gamma\lambda)^l\,\delta_{t+l}$$
 
 <figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="max-height:40cqh"><defs><marker id="vc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
@@ -6641,7 +6641,7 @@ id: vine-tree
 ## 5 · Credit assignment (4)
 <div class="sfoot"><div class="cite">Kazemnejad et al. (2025). VinePPO. ICML 2025; arXiv 2410.01679</div></div>
 
-**VinePPO as a search tree: it looks like MCTS, but hangs parallel “vines” instead of recursing.** From each step boundary on the main trunk, sample `K=4` independent continuations straight to the end and score the step jump from leaf win rates.
+**VinePPO as a search tree: like MCTS, but branches parallel “vines” without recursing.** From each step boundary on the main trunk, sample `K=4` independent continuations straight to the end and score the step jump from leaf win rates.
 
 <figure class="dg"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="max-height:47cqh"><defs><marker id="vt-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
   <rect x="10" y="6" width="618" height="266" rx="10" fill="#fbfaf6" stroke="#ddd7cb" stroke-width="1"/>
@@ -6901,7 +6901,7 @@ id: k3-6-arc
 ## 6 · Agentic RL (2)
 <div class="sfoot"><div class="cite">Logical arc: Credit Assignment (Sec. 5) → Multi-Turn Tool RL (6) → Long-Horizon Context &amp; Async (6b) → Harness &amp; Environments (6c–6d)</div></div>
 
-**The logical arc from Credit Assignment (Sec. 5) to Long-Horizon Agentic RL (6 → 6d):** each jump in horizon hits a new wall and motivates the next classic method.
+**The logical arc from Credit Assignment (Sec. 5) to Long-Horizon Agentic RL (6 → 6d):** each jump in horizon hits a new bottleneck and motivates the next method.
 
 <style>
 @keyframes a6-step{0%,22%{filter:drop-shadow(0 0 6px rgba(79,109,143,.45));opacity:1}26%,100%{filter:none;opacity:.82}}
@@ -6909,11 +6909,12 @@ id: k3-6-arc
 #sl-k3-6-arc .a6-2{animation:a6-step 8s infinite 2s}
 #sl-k3-6-arc .a6-3{animation:a6-step 8s infinite 4s}
 #sl-k3-6-arc .a6-4{animation:a6-step 8s infinite 6s}
+#sl-k3-6-arc svg text.sm{font-size:11.2px}
 </style>
 <figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:36cqh"><defs><marker id="a6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
   <g class="a6-1"><rect x="10" y="10" width="214" height="204" rx="8" class="box accent"/>
     <text x="117" y="34" class="sm accent" text-anchor="middle" style="font-weight:700">1 · Tool-Use RL (5–10 turns)</text>
-    <text x="22" y="60" class="sm warn">Wall: env tokens corrupt PG</text>
+    <text x="22" y="60" class="sm warn">Blocker: env tokens corrupt PG</text>
     <text x="22" y="84" class="sm">· Search-R1 (search mask)</text>
     <text x="22" y="106" class="sm">· ReTool (Python interleave)</text>
     <text x="22" y="134" class="sm good">Fix: env token mask = 0</text>
@@ -6922,7 +6923,7 @@ id: k3-6-arc
   <path d="M228,112 L248,112" class="ln mu2" marker-end="url(#a6-a)"/>
   <g class="a6-2"><rect x="252" y="10" width="214" height="204" rx="8" class="box warn"/>
     <text x="359" y="34" class="sm warn" text-anchor="middle" style="font-weight:700">2 · Turn Credit (from Sec. 5)</text>
-    <text x="264" y="60" class="sm warn">Wall: 1-bit reward + Echo Trap</text>
+    <text x="264" y="60" class="sm warn">Blocker: 1-bit reward + Echo Trap</text>
     <text x="264" y="84" class="sm">· RAGEN / StarPO-S</text>
     <text x="264" y="106" class="sm">· GiGPO (shared-state groups)</text>
     <text x="264" y="128" class="sm">· TRACE (log-prob progress)</text>
@@ -6931,7 +6932,7 @@ id: k3-6-arc
   <path d="M470,112 L490,112" class="ln mu2" marker-end="url(#a6-a)"/>
   <g class="a6-3"><rect x="494" y="10" width="218" height="204" rx="8" class="box good"/>
     <text x="603" y="34" class="sm good" text-anchor="middle" style="font-weight:700">3 · Long Context &amp; Async (300t)</text>
-    <text x="506" y="60" class="sm warn">Wall: ctx bloat + sync stalls</text>
+    <text x="506" y="60" class="sm warn">Blocker: ctx bloat + sync stalls</text>
     <text x="506" y="84" class="sm">· Context-Folding (KV drop)</text>
     <text x="506" y="106" class="sm">· CompactionRL (summaries)</text>
     <text x="506" y="128" class="sm">· SAO (async + Critic PPO)</text>
@@ -6940,7 +6941,7 @@ id: k3-6-arc
   <path d="M716,112 L736,112" class="ln mu2" marker-end="url(#a6-a)"/>
   <g class="a6-4"><rect x="740" y="10" width="210" height="204" rx="8" class="box"/>
     <text x="845" y="34" class="sm" text-anchor="middle" style="font-weight:700">4 · Harness &amp; Environments</text>
-    <text x="752" y="60" class="sm warn">Wall: harness drift + hacking</text>
+    <text x="752" y="60" class="sm warn">Blocker: harness drift + hacking</text>
     <text x="752" y="84" class="sm">· OpenForgeRL (multi-harness)</text>
     <text x="752" y="106" class="sm">· R2E-Gym (Docker tasks)</text>
     <text x="752" y="128" class="sm">· TMax / TMin (ZPD pool)</text>
@@ -7345,7 +7346,7 @@ id: k3-glm
 |---|---|
 | Critic-based PPO | Trains all compacted sub-traces with token-level advantages and loss |
 | Parallel OPD in slime | Merges more than ten expert models in about two days |
-| Anti-hack guard | Rule filter and LLM judge block flagged calls with dummy output |
+| Reward-hacking guard | Rule filter & LLM judge block flagged calls with stub output |
 
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
   <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #39744c;border-radius:6px;padding:.48em .72em">
@@ -7355,7 +7356,7 @@ id: k3-glm
     <b style="color:#4f6d8f">Why drop GRPO</b><br>Context compaction splits trajectories into uneven counts &amp; lengths—breaking group baselines → switch to single-rollout PPO + token loss.
   </div>
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.48em .72em">
-    <b style="color:#b5452c">Why dummy output, not drop</b><br>Blocking test-file reads with dummy output <b>keeps the rollout running</b>, avoiding training instability (same guard at eval).
+    <b style="color:#b5452c">Why stub output instead of dropping?</b><br>Blocking test-file reads with stub output <b>keeps the rollout running</b>, avoiding training instability (same guard at eval).
   </div>
 </div>
 
@@ -7720,7 +7721,7 @@ id: k3-h
   <text x="28" y="186" class="sm accent" style="font-weight:700">Train–Deploy Harness Match</text>
   <text x="28" y="208" class="sm">Benchmark gains come half from the harness</text>
   <text x="28" y="228" class="sm mu">Changing tool schema or truncation drops scores</text>
-  <text x="28" y="250" class="sm good">→ Train inside the shipping or multi-harness</text>
+  <text x="28" y="250" class="sm good">→ Train in shipping or multiple harnesses</text>
   <rect x="330" y="164" width="300" height="108" rx="8" class="box"/>
   <text x="344" y="186" class="sm accent" style="font-weight:700">Token-Fidelity Logging Hook</text>
   <text x="344" y="208" class="sm">Never re-tokenize plain text on the trainer</text>
@@ -7916,7 +7917,7 @@ id: k3-polar-2
 | Rollout GPU util | 20.4% | **87.7%** | **+67.3 pts** |
 
 <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .62em;margin:.3em 0 0;font-size:.72em;line-height:1.36">
-  <b style="color:#b5452c">Key warning:</b> broadcasting terminal outcome reward onto fragmented <code>per_request</code> traces causes severe <b>reward hacking</b> from noisy credit; Polar replaces Prorl Agent, integrates into <b>NeMo Gym</b>, and doubles as an offline SFT data engine.
+  <b style="color:#b5452c">Key warning:</b> broadcasting terminal outcome reward onto fragmented <code>per_request</code> traces causes severe <b>reward hacking</b> from noisy credit; Polar replaces ProRL Agent, integrates into <b>NeMo Gym</b>, and doubles as an offline SFT data engine.
 </div>
 :::
 :::
@@ -8312,7 +8313,7 @@ id: k3-verif-2
 </svg></figure>
 
 <div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;font-size:.72em;line-height:1.38">
-  <b style="color:#275637">How all 4 layers stack:</b> (1) <b>Hidden execution</b> sets an objective floor → (2) <b>Hybrid judge</b> blocks weak-test hacks → (3) <b>Fixed-S dense assertions</b> unlock 300-turn credit → (4) <b>Pre-RL semantic audit</b> cuts 60% toxic synthetic tasks before training.
+  <b style="color:#275637">How all 4 layers stack:</b> (1) <b>Hidden execution</b> sets an objective floor → (2) <b>Hybrid judge</b> blocks weak-test hacks → (3) <b>Fixed-S dense assertions</b> unlock 300-turn credit → (4) <b>Pre-RL semantic audit</b> cuts 60% defective synthetic tasks before training.
 </div>
 
 ---
@@ -8649,7 +8650,7 @@ id: k3-tmin-rh
     <text x="452" y="161" font-size="8.8" font-weight="700" fill="#986c34">Hardened env only (90% fix)</text>
     <rect x="654" y="151" width="62" height="12" rx="3" fill="#c79546"/><text x="721" y="161" font-size="8.8" font-weight="700" fill="#986c34">20.6%→rebound</text>
     <rect x="802" y="151" width="7" height="12" rx="2" fill="#39744c"/><text x="814" y="161" font-size="8.8" fill="#275637">2%</text>
-    <text x="896" y="161" font-size="8.8" fill="#555">solid</text>
+    <text x="896" y="161" font-size="8.8" fill="#555">holds</text>
 
     <!-- 27B validation box -->
     <rect x="452" y="176" width="488" height="52" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
@@ -8797,7 +8798,7 @@ id: k3-graft
 ## 7b · GRAFT (1)
 <div class="sfoot"><div class="cite">Lingam, Ekbote, Su, Chen, Likhite, Zhao, Houthooft, Liang, Rakhlin (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io</div></div>
 
-**Long-horizon bottleneck: all-fail groups give GRPO zero gradient.** In the first 56 steps, **28%** of groups failed every rollout; direct teacher SFT/distillation suffers compounding off-policy errors. GRAFT uses a stronger black-box Judge as a meta-controller: pinpoint the first error turn $k$, give one short hint, and let the policy itself redraw and finish.
+**Long-horizon bottleneck: all-fail groups give GRPO zero gradient.** In the first 56 steps, **28%** of groups failed every rollout; direct teacher SFT/distillation suffers compounding off-policy errors. GRAFT uses a stronger black-box Judge as a meta-controller: pinpoint the first error turn $k$, give one short hint, and let the policy itself resample and finish.
 
 <style>
 @keyframes gf-step{0%,22%{filter:drop-shadow(0 0 6px rgba(57,116,76,.45));opacity:1}26%,100%{filter:none;opacity:.76}}
@@ -8808,7 +8809,7 @@ id: k3-graft
 #sl-k3-graft .dg .lb{font-size:14px}
 #sl-k3-graft .dg .sm{font-size:11.8px}
 </style>
-<figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:33cqh"><defs><marker id="gf1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-" class="gf-s1"><rect x="10" y="14" width="212" height="198" rx="8" class="box warn"/><text x="116" y="42" class="lb warn" text-anchor="middle">1 · All-fail group (0/8)</text><text x="116" y="74" class="sm" text-anchor="middle">Policy π<tspan baseline-shift="sub" font-size="72%">θ</tspan> samples K=8</text><text x="116" y="100" class="sm" text-anchor="middle">Hidden tests: all r = 0</text><text x="116" y="130" class="sm warn" text-anchor="middle">Zero relative advantage</text><text x="116" y="156" class="sm mu" text-anchor="middle">GRPO gets no signal</text><text x="116" y="190" class="sm mu" text-anchor="middle">28% of first-56 groups</text><path d="M226,113 L250,113" class="ln mu2" marker-end="url(#gf1)"/></g><g data-ov="2-" class="gf-s2"><rect x="254" y="14" width="212" height="198" rx="8" class="box accent"/><text x="360" y="42" class="lb accent" text-anchor="middle">2 · Judge Pinpoints</text><text x="360" y="74" class="sm" text-anchor="middle">Black-box Judge π<tspan baseline-shift="sub" font-size="72%">T</tspan></text><text x="360" y="100" class="sm" text-anchor="middle">(text-only, no logits)</text><text x="360" y="130" class="sm accent" text-anchor="middle">Finds first error turn k</text><text x="360" y="156" class="sm" text-anchor="middle">Writes a short hint u</text><text x="360" y="190" class="sm mu" text-anchor="middle">Up to B retries if needed</text><path d="M470,113 L494,113" class="ln mu2" marker-end="url(#gf1)"/></g><g data-ov="3-" class="gf-s3"><rect x="498" y="14" width="212" height="198" rx="8" class="box good"/><text x="604" y="42" class="lb good" text-anchor="middle">3 · Rollback &amp; Redraw</text><text x="604" y="74" class="sm" text-anchor="middle">Restore env to history h<tspan baseline-shift="sub" font-size="72%">k</tspan></text><text x="604" y="100" class="sm good" text-anchor="middle">a ~ π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(· | h<tspan baseline-shift="sub" font-size="72%">k</tspan>, u)</text><text x="604" y="130" class="sm" text-anchor="middle">Drop hint u; π<tspan baseline-shift="sub" font-size="72%">θ</tspan> finishes</text><text x="604" y="156" class="sm" text-anchor="middle">the episode independently</text><text x="604" y="190" class="sm mu" text-anchor="middle">Every token is on-policy</text><path d="M714,113 L738,113" class="ln mu2" marker-end="url(#gf1)"/></g><g data-ov="4-" class="gf-s4"><rect x="742" y="14" width="208" height="198" rx="8" class="box"/><text x="846" y="42" class="lb" text-anchor="middle">4 · Augmented GRPO</text><text x="846" y="74" class="sm" text-anchor="middle">Original + repaired group</text><text x="846" y="100" class="sm good" text-anchor="middle">Dead → mixed-reward</text><text x="846" y="130" class="sm" text-anchor="middle">Standard GRPO update</text><text x="846" y="162" class="sm accent" text-anchor="middle">No Judge/hints at test</text><text x="846" y="190" class="sm mu" text-anchor="middle">Repairs baked into weights</text></g></svg></figure>
+<figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:33cqh"><defs><marker id="gf1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-" class="gf-s1"><rect x="10" y="14" width="212" height="198" rx="8" class="box warn"/><text x="116" y="42" class="lb warn" text-anchor="middle">1 · All-fail group (0/8)</text><text x="116" y="74" class="sm" text-anchor="middle">Policy π<tspan baseline-shift="sub" font-size="72%">θ</tspan> samples K=8</text><text x="116" y="100" class="sm" text-anchor="middle">Hidden tests: all r = 0</text><text x="116" y="130" class="sm warn" text-anchor="middle">Zero relative advantage</text><text x="116" y="156" class="sm mu" text-anchor="middle">GRPO gets no signal</text><text x="116" y="190" class="sm mu" text-anchor="middle">28% of first-56 groups</text><path d="M226,113 L250,113" class="ln mu2" marker-end="url(#gf1)"/></g><g data-ov="2-" class="gf-s2"><rect x="254" y="14" width="212" height="198" rx="8" class="box accent"/><text x="360" y="42" class="lb accent" text-anchor="middle">2 · Judge Pinpoints</text><text x="360" y="74" class="sm" text-anchor="middle">Black-box Judge π<tspan baseline-shift="sub" font-size="72%">T</tspan></text><text x="360" y="100" class="sm" text-anchor="middle">(text-only, no logits)</text><text x="360" y="130" class="sm accent" text-anchor="middle">Finds first error turn k</text><text x="360" y="156" class="sm" text-anchor="middle">Writes a short hint u</text><text x="360" y="190" class="sm mu" text-anchor="middle">Up to B retries if needed</text><path d="M470,113 L494,113" class="ln mu2" marker-end="url(#gf1)"/></g><g data-ov="3-" class="gf-s3"><rect x="498" y="14" width="212" height="198" rx="8" class="box good"/><text x="604" y="42" class="lb good" text-anchor="middle">3 · Rollback &amp; Resample</text><text x="604" y="74" class="sm" text-anchor="middle">Restore env to history h<tspan baseline-shift="sub" font-size="72%">k</tspan></text><text x="604" y="100" class="sm good" text-anchor="middle">a ~ π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(· | h<tspan baseline-shift="sub" font-size="72%">k</tspan>, u)</text><text x="604" y="130" class="sm" text-anchor="middle">Drop hint u; π<tspan baseline-shift="sub" font-size="72%">θ</tspan> finishes</text><text x="604" y="156" class="sm" text-anchor="middle">the episode independently</text><text x="604" y="190" class="sm mu" text-anchor="middle">Every token is on-policy</text><path d="M714,113 L738,113" class="ln mu2" marker-end="url(#gf1)"/></g><g data-ov="4-" class="gf-s4"><rect x="742" y="14" width="208" height="198" rx="8" class="box"/><text x="846" y="42" class="lb" text-anchor="middle">4 · Augmented GRPO</text><text x="846" y="74" class="sm" text-anchor="middle">Original + repaired group</text><text x="846" y="100" class="sm good" text-anchor="middle">Dead → mixed-reward</text><text x="846" y="130" class="sm" text-anchor="middle">Standard GRPO update</text><text x="846" y="162" class="sm accent" text-anchor="middle">No Judge/hints at test</text><text x="846" y="190" class="sm mu" text-anchor="middle">Repairs baked into weights</text></g></svg></figure>
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.35em 0 0;font-size:.73em;line-height:1.4">
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.44em .72em">
@@ -8839,7 +8840,7 @@ id: k3-graft-2
   <text x="386" y="98" font-size="8.6" fill="#275637" text-anchor="middle">mass &gt; 0 → e^(1/β) lift</text>
 
   <rect x="488" y="6" width="464" height="136" rx="8" fill="#f7f5f0" stroke="#b9d6be" stroke-width="1.3"/>
-  <text x="502" y="26" font-size="11.2" font-weight="700" fill="#39744c">Turn-k rollback contrast: why the student must redraw</text>
+  <text x="502" y="26" font-size="11.2" font-weight="700" fill="#39744c">Turn-k rollback contrast: why the student must resample</text>
   <rect x="502" y="40" width="436" height="40" rx="6" fill="#eef6ef" stroke="#39744c"/>
   <text x="514" y="57" font-size="10" font-weight="700" fill="#275637">✓ GRAFT: a_k ~ π_θ(·|h_k, u), drop u for k+1..T</text>
   <text x="514" y="72" font-size="9.2" fill="#3a4740">100% on-policy tokens → entropy rises mildly (+33%)</text>
@@ -8936,7 +8937,7 @@ id: k3-audit
   <g data-ov="3-">
     <rect x="652" y="44" width="300" height="176" rx="9" fill="#fbfaf7" stroke="#39744c" stroke-width="1.5"/>
     <rect x="652" y="44" width="300" height="30" rx="9" fill="#39744c"/>
-    <text x="802" y="64" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">3 · Get Infra Right (Numerics · Async · Box)</text>
+    <text x="802" y="64" font-size="11.6" font-weight="700" fill="#fff" text-anchor="middle">3 · Get Infra Right (Numerics · Async · Env)</text>
     <text x="664" y="92" font-size="9.6" font-weight="700" fill="#275637">Determines stability &amp; scaling efficiency</text>
     <text x="664" y="112" font-size="9.3" fill="#21352a">• TITO + FP8/FP32 + R3 + KL0 fix mismatch</text>
     <text x="664" y="130" font-size="9.3" fill="#21352a">• Async + partial rollouts cut 80% tail bubble</text>
@@ -9353,7 +9354,7 @@ id: k3-infra-sys
 ## 8 · RL practical tips (10)
 <div class="sfoot"><div class="cite">Pillar 3 Infra (2/2) · MAI Rocket (MAI-Thinking-1 / Base 2) · Thinking Machines (Tinker) · RadixArk miles (slime successor) · AReaL</div><div class="bridge">Next: <a href="#sl-data-sum">Pre-flight signal checks, async Gantt &amp; system design cards</a></div></div>
 
-**Pillar 3 · Get Infra Right (2/2): rollouts eat 60%–90% of time — how MAI Rocket, Tinker & `miles` scale RL.**
+**Pillar 3 · Get Infra Right (2/2): rollouts take 60%–90% of wall time — how MAI Rocket, Tinker & `miles` scale RL.**
 
 <figure class="dg" style="margin:.06em 0 .1em"><svg viewBox="0 0 960 218" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:50cqh">
   <!-- Card 1: Async Sampler-Learner & Staleness -->
@@ -9393,7 +9394,7 @@ id: k3-infra-sys
     <rect x="648" y="6" width="304" height="204" rx="9" fill="#fbfaf7" stroke="#986c34" stroke-width="1.4"/>
     <rect x="648" y="6" width="304" height="30" rx="9" fill="#986c34"/>
     <text x="800" y="26" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">3 · Elastic Sandboxes &amp; Fault Tolerance</text>
-    <text x="660" y="56" font-size="9.3" font-weight="700" fill="#7a5424">Multi-week killers: node drops &amp; box jitter</text>
+    <text x="660" y="56" font-size="9.3" font-weight="700" fill="#7a5424">Multi-week killers: node drops &amp; sandbox jitter</text>
     <text x="660" y="74" font-size="9.1" fill="#21352a">• MAI Rocket elasticity &amp; fault tolerance:</text>
     <text x="668" y="89" font-size="8.9" fill="#55645b">survives GPU drops &amp; live data-mix shifts</text>
     <text x="660" y="109" font-size="9.1" fill="#21352a">• Elastic microVMs (AgentENV / Sunabako /</text>
@@ -9713,7 +9714,7 @@ stage: 4. Update | the usual importance-sampling policy gradient
 ---
 id: k4-map
 layout: full
-## How the eleven distillation steps connect
+## Distillation: Related Work
 <div class="sfoot"><div class="bridge">Next: <a href="#sl-k4-1">Can a small model learn to reason by copying?</a></div></div>
 
 <figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the eleven distillation steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Why on-policy</text><a href="#sl-k4-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Can copying a strong</text><text x="182" y="64">model teach reasoning?</text></g></a><a href="#sl-k4-2"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> Copying compounds</text><text x="390" y="64">the student's errors</text></g></a><a href="#sl-k4-3"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> The student writes,</text><text x="598" y="64">the teacher grades</text></g></a><a href="#sl-k4-5"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">4</tspan> GKD: whose samples,</text><text x="806" y="64">which divergence</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ What does on-policy distillation buy over RL and SFT?</text><text class="bl" x="10" y="164">What it buys</text><a href="#sl-k4-6"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">5</tspan> Against RL</text><text x="182" y="174">and SFT</text></g></a><a href="#sl-k4-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">6</tspan> Restoring abilities</text><text x="390" y="174">that training erased</text></g></a><a href="#sl-k4-12"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">7</tspan> One student,</text><text x="598" y="174">several RL experts</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ Where it goes wrong: length gaming, and a teacher too far from the student</text><text class="bl" x="10" y="274">Where it fails</text><a href="#sl-k4-9"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> Length gaming</text><text x="182" y="284">in OPD</text></g></a><a href="#sl-k4-8"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> A stronger teacher</text><text x="390" y="284">is not always better</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ Does self-distillation work, and what to check before trusting a run?</text><text class="bl" x="10" y="376">Self-distill</text><text class="bl" x="10" y="392">&amp; checks</text><a href="#sl-k4-10"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">10</tspan> Self-distillation:</text><text x="182" y="394">brief &amp; critiques</text></g></a><a href="#sl-k4-14"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">11</tspan> Failure modes</text><text x="390" y="394">to check</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to open its step. An arrow leads to the question that the next step asks.</figcaption></figure>
@@ -10161,7 +10162,7 @@ $$\min_\theta \sum_{d=1}^{K} \alpha_d\, \mathbb{E}_{x\sim\mathcal{D}_d,\, y\sim\
 
 ---
 id: k4-12-tog1
-## 7 · Together AI case study: single-resource LoRA-MOPD recipe (5)
+## 7 · Together AI case study: single-node LoRA-MOPD recipe (5)
 <div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635 · github.com/togethercomputer/post-training-cookbook</div></div>
 
 **Open end-to-end recipe: distill 3 Qwen3.8-27B RL experts into one LoRA student on the same base in ~101 min (~$122 on B200).** All experts, frozen teachers, and student share one base model (LoRA `r=32, α=64`, 5 session slots, thinking off, 2,048-token cap).
@@ -10465,7 +10466,7 @@ id: k4-10
 
 ---
 ## 10 · Self-distillation: why vanilla OPSD hits a ceiling in practice (2)
-<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Auditing OPSD, Hugging Face, OpenReview)</div><div class="bridge">Next: <a href="#sl-k4-10-prl1">What if we flip the roles—let the privileged teacher sample and the student score?</a></div></div>
+<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Auditing OPSD, Hugging Face, OpenReview)</div><div class="bridge">Next: <a href="#sl-k4-10-tilda">Two fixes: TILDA fixes the distillation target; PRL flips sampler &amp; scorer roles</a></div></div>
 
 **Real-world reproductions expose four structural bottlenecks in vanilla OPSD (blind student + privileged scorer):**
 
@@ -10484,13 +10485,115 @@ id: k4-10
   </div>
   <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.55em .78em">
     <div style="font-weight:700;color:#39744c;margin-bottom:.2em">4 · Engineering verdict: don't replace RLVR</div>
-    <div>Lacks both a larger teacher's ceiling (OPD/MOPD) and RLVR's verifier check; keep <b>RLVR + external teachers</b> by default—unless you reverse roles via <b>PRL</b> next.</div>
+    <div>Lacks both a larger teacher's ceiling (OPD/MOPD) and RLVR's verifier check; keep <b>RLVR + external teachers</b> by default—unless you fix the target via <b>TILDA</b> or reverse roles via <b>PRL</b> next.</div>
   </div>
 </div>
 
 ---
+id: k4-10-tilda
+## 10 · TILDA: why SDPO collapses & how probability anchoring fixes it (3)
+<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div><div class="bridge">Next: <a href="#sl-k4-10-prl1">What if no rollout in the group succeeds? → Pedagogical RL role reversal</a></div></div>
+
+**TILDA diagnoses SDPO's mathematical failure: even with an ideal teacher, vanilla self-distillation optimizes β → 0 unbounded rewards; an arithmetic probability floor rescues thinking models.**
+
+<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 252" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:54cqh">
+  <defs>
+    <marker id="tl-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="tl-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+
+  <!-- Left Panel: Mathematical root cause + curve -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="466" height="244" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="29" rx="9" fill="#b5452c"/>
+    <text x="239" y="23" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">1 · Root Cause: SDPO Is β → 0 (Adding KL Still Hits Zero at Q = 0)</text>
+
+    <!-- Plot box -->
+    <rect x="16" y="41" width="206" height="146" rx="6" fill="#fff" stroke="#e4c2ba"/>
+    <text x="119" y="57" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">Reweighting factor on reference μ</text>
+    <!-- Axes -->
+    <line x1="40" y1="162" x2="210" y2="162" stroke="#666" stroke-width="1.2"/>
+    <line x1="40" y1="68" x2="40" y2="162" stroke="#666" stroke-width="1.2"/>
+    <text x="34" y="166" font-size="8.8" fill="#555" text-anchor="end">0</text>
+    <text x="34" y="75" font-size="8.8" fill="#555" text-anchor="end">1</text>
+    <text x="34" y="121" font-size="9.2" font-weight="700" fill="#275637" text-anchor="end">ε</text>
+    <text x="125" y="178" font-size="8.6" fill="#555" text-anchor="middle">Success prob Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>(s, a) →</text>
+    <!-- SDPO linear (0,0) to (1,1) -->
+    <line x1="40" y1="162" x2="202" y2="72" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
+    <!-- KL penalty / beta-OPSD concave from (0,0) -->
+    <path d="M40,162 Q94,108 202,72" fill="none" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
+    <!-- TILDA floor eps + (1-eps)Q from (0, eps) -->
+    <line x1="40" y1="118" x2="202" y2="72" stroke="#39744c" stroke-width="2.5"/>
+    <circle cx="40" cy="118" r="3.2" fill="#39744c"/>
+    <!-- Clean non-overlapping labels -->
+    <text x="46" y="84" font-size="8.6" font-weight="700" fill="#275637">TILDA floor ε=e<tspan baseline-shift="super" font-size="72%">-1/β</tspan></text>
+    <line x1="118" y1="133" x2="132" y2="133" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
+    <text x="136" y="136" font-size="8.2" font-weight="700" fill="#986c34">+KL: (Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan></text>
+    <line x1="118" y1="150" x2="132" y2="150" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="136" y="153" font-size="8.2" font-weight="700" fill="#b5452c">SDPO: Q<tspan baseline-shift="sub" font-size="72%">μ</tspan> (→0)</text>
+
+    <!-- Math explanation on right of plot -->
+    <text x="232" y="55" font-size="9.6" font-weight="700" fill="#b5452c">Ideal teacher q<tspan baseline-shift="sub" font-size="72%">+</tspan> = μ·Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>/V<tspan baseline-shift="sub" font-size="72%">μ</tspan>:</text>
+    <text x="232" y="73" font-size="9" fill="#21352a">Reverse KL maximizes reward</text>
+    <text x="232" y="89" font-size="9" fill="#21352a"><tspan font-weight="700" fill="#b5452c">log Q<tspan baseline-shift="sub" font-size="72%">μ</tspan></tspan> (unbounded: Q=0 → −∞)</text>
+    <text x="232" y="111" font-size="9.4" font-weight="700" fill="#2c4257">Why GRPO drops KL, SDPO can't:</text>
+    <text x="232" y="129" font-size="8.9" fill="#3a4740">GRPO bounds steps via clipping;</text>
+    <text x="232" y="146" font-size="8.9" fill="#3a4740">in SDPO, EMA μ makes 1/β the</text>
+    <text x="232" y="163" font-size="8.9" fill="#3a4740">mirror-descent step → β→0 blows up</text>
+    <text x="232" y="182" font-size="8.8" font-weight="700" fill="#b5452c">Qwen3-8B: AIME 0.5→0, 10K→100s</text>
+
+    <!-- Bottom insight -->
+    <rect x="16" y="196" width="446" height="44" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="26" y="214" font-size="9" font-weight="700" fill="#8b2814">Why adding KL(π‖μ) or β-OPSD (logit geometric mix) isn't enough:</text>
+    <text x="26" y="231" font-size="8.8" fill="#3a4740">Geometric mix π ∝ μ(Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan> still starts at 0; only floor ε recovers finite-β RL.</text>
+  </g>
+
+  <!-- Right Panel: TILDA Arithmetic Mixture + Results -->
+  <g data-ov="2-">
+    <rect x="488" y="4" width="466" height="244" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="29" rx="9" fill="#39744c"/>
+    <text x="721" y="23" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">2 · TILDA: Arithmetic Probability Mixture (Only +1 No-Grad Forward)</text>
+
+    <!-- Pipeline diagram -->
+    <rect x="498" y="50" width="78" height="64" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="537" y="77" font-size="9.8" font-weight="700" fill="#2c4257" text-anchor="middle">EMA θ̄</text>
+    <text x="537" y="96" font-size="8.9" fill="#4f6d8f" text-anchor="middle">(no grad)</text>
+    <path d="M578,68 L604,60" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
+    <path d="M578,94 L604,102" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
+
+    <rect x="608" y="42" width="144" height="36" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="680" y="57" font-size="9.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">Reference μ(· | x)</text>
+    <text x="680" y="71" font-size="8.3" fill="#555" text-anchor="middle">plain prompt · weight (1−λ)</text>
+
+    <rect x="608" y="84" width="144" height="36" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="680" y="99" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">Self-teacher q<tspan baseline-shift="sub" font-size="72%">y*</tspan>(·|x⊕y*)</text>
+    <text x="680" y="113" font-size="8.3" fill="#555" text-anchor="middle">with group success · weight λ</text>
+
+    <path d="M754,60 L782,76" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
+    <path d="M754,102 L782,86" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
+
+    <rect x="786" y="46" width="158" height="70" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="865" y="66" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">Arithmetic Prob Mix</text>
+    <text x="865" y="85" font-size="9.5" font-weight="700" fill="#21352a" text-anchor="middle">π̂<tspan baseline-shift="sub" font-size="72%">λ</tspan> = (1−λ)μ + λq<tspan baseline-shift="sub" font-size="72%">y*</tspan></text>
+    <text x="865" y="104" font-size="8.5" fill="#3a4740" text-anchor="middle">token JSD/KL distills π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+
+    <!-- Empirical results card -->
+    <rect x="498" y="130" width="446" height="110" rx="7" fill="#fff" stroke="#b5d6bc"/>
+    <text x="510" y="150" font-size="10" font-weight="700" fill="#275637">Results (Qwen3-4B/8B-Thinking et al., 3 seeds):</text>
+    <text x="510" y="171" font-size="9.1" fill="#21352a">• <tspan font-weight="700" fill="#275637">Beats SDPO &amp; GRPO on all 12/12 pairs</tspan> (no per-cell hyperparam tuning)</text>
+    <text x="510" y="191" font-size="9.1" fill="#21352a">• <tspan font-weight="700">Math gains:</tspan> <tspan font-weight="700" fill="#275637">+8 pts</tspan> on 4B-Thinking, <tspan font-weight="700" fill="#275637">+5 pts</tspan> on 8B vs SDPO &amp; KL-SDPO</text>
+    <text x="510" y="211" font-size="9.1" fill="#21352a">• <tspan font-weight="700">Length &amp; coverage:</tspan> ~<tspan font-weight="700" fill="#4f6d8f">2×</tspan> SDPO length on 8B; beats/ties all in <tspan font-weight="700">pass@12</tspan></text>
+    <text x="510" y="230" font-size="8.7" fill="#55645b">(Smaller gap on short-answer science — anchoring matters most for long CoT)</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#eef4fa;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.72em;line-height:1.38">
+  <b style="color:#4f6d8f">Complementarity with PRL (next):</b> <b>TILDA</b> assumes at least one rollout in the group succeeds (<code>y*</code>), fixing target collapse and length shrinkage; when tasks are so hard that blind rollouts yield zero successes, <b>Pedagogical RL</b> flips sampler and scorer roles.
+</div>
+
+---
 id: k4-10-prl1
-## 10 · Pedagogical RL: reversing OPSD + Pedagogical Thinking (3)
+## 10 · Pedagogical RL: reversing OPSD + Pedagogical Thinking (4)
 <div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
@@ -10592,7 +10695,7 @@ id: k4-10-prl1
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (4)
+## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (5)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -10688,7 +10791,7 @@ id: k4-10-prl2
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (5)
+## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (6)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · Rollout budgets include teacher RL + demo generation + student RL</div><div class="bridge">Next: <a href="#sl-k4-14">Failure modes to check before trusting a distillation run</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -11190,7 +11293,7 @@ id: k6-sys1
   <text x="662" y="32" font-size="11.6" font-weight="700" fill="#2c4257">3 · Millisecond Agent Guardrails</text>
   <text x="662" y="56" font-size="10.4" fill="#333">Runs before slow LLMs for UI grounding,</text>
   <text x="662" y="76" font-size="10.4" fill="#333">tool routing &amp; policy checks (~150 ms)</text>
-  <text x="662" y="100" font-size="10.4" fill="#666">Handles ~80% of routine calls off System 2</text>
+  <text x="662" y="100" font-size="10.4" fill="#666">Offloads ~80% of routine calls from System 2</text>
 </g>
 <g data-ov="2-">
   <text x="12" y="142" font-size="12" font-weight="700" fill="#2c4257">Production pattern: confidence-threshold routing (System 1 + System 2 hybrid)</text>
@@ -11257,7 +11360,7 @@ id: k6-sys1-2
   <text x="508" y="125" font-size="10" fill="#39744c" font-weight="700">r = c − p<tspan baseline-shift="sub" font-size="72%">a</tspan> (≈ Brier grad)</text>
   <rect x="508" y="148" width="194" height="54" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
   <text x="518" y="168" font-size="9.8" font-weight="700" fill="#275637">SFT KL penalty + 25% replay</text>
-  <text x="518" y="188" font-size="9.4" fill="#3a4740">Never use bare 0/1 RLVR</text>
+  <text x="518" y="188" font-size="9.4" fill="#3a4740">Never use plain 0/1 RLVR</text>
 
   <path d="M718,112 L736,112" class="ln mu2" marker-end="url(#s1-b)"/>
 
@@ -11622,7 +11725,7 @@ $$\mathcal{L}=-\frac{\sum_t m_t\log p_\theta(x_t\mid x_{<t})}{\sum_t m_t}$$ <spa
 
 **Loss：对受监督 token 取平均，跨 microbatch 也是如此。**batch 的 loss 是所有受监督 token 上 CE 的均值，所以它的梯度等于逐 token 梯度之和除以 token 数。一次反向传播即可算出。
 
-<figure class="dg wide"><svg viewBox="0 0 870 400" xmlns="http://www.w3.org/2000/svg"><g data-ov="1-"><text x="10" y="24" class="sm mu" text-anchor="start">玩具示例：microbatch 1 有 2 个受监督 token，microbatch 2 有 8 个</text></g><g data-ov="1-"><text x="10" y="64" class="lb" text-anchor="start">mb 1</text><rect x="170" y="40" width="54" height="36" rx="4" class="tkb u"/><text x="197" y="64" class="sm" text-anchor="middle"></text><rect x="232" y="40" width="54" height="36" rx="4" class="tkb u"/><text x="259" y="64" class="sm" text-anchor="middle"></text></g><g data-ov="1-"><text x="10" y="114" class="lb" text-anchor="start">mb 2</text><rect x="170" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="197" y="114" class="sm" text-anchor="middle"></text><rect x="232" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="259" y="114" class="sm" text-anchor="middle"></text><rect x="294" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="321" y="114" class="sm" text-anchor="middle"></text><rect x="356" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="383" y="114" class="sm" text-anchor="middle"></text><rect x="418" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="445" y="114" class="sm" text-anchor="middle"></text><rect x="480" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="507" y="114" class="sm" text-anchor="middle"></text><rect x="542" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="569" y="114" class="sm" text-anchor="middle"></text><rect x="604" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="631" y="114" class="sm" text-anchor="middle"></text></g><g data-ov="2-"><text x="10" y="168" class="lb good" text-anchor="start">正确：每个 microbatch 求和，再除以全部 10 个 token</text></g><g data-ov="2-"><text x="10" y="204" class="lb" text-anchor="start">mb 1</text><rect x="170" y="180" width="54" height="36" rx="4" class="tkb m"/><text x="197" y="204" class="sm" text-anchor="middle">1/10</text><rect x="232" y="180" width="54" height="36" rx="4" class="tkb m"/><text x="259" y="204" class="sm" text-anchor="middle">1/10</text></g><g data-ov="2-"><text x="10" y="246" class="lb" text-anchor="start">mb 2</text><rect x="170" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="197" y="246" class="sm" text-anchor="middle">1/10</text><rect x="232" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="259" y="246" class="sm" text-anchor="middle">1/10</text><rect x="294" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="321" y="246" class="sm" text-anchor="middle">1/10</text><rect x="356" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="383" y="246" class="sm" text-anchor="middle">1/10</text><rect x="418" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="445" y="246" class="sm" text-anchor="middle">1/10</text><rect x="480" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="507" y="246" class="sm" text-anchor="middle">1/10</text><rect x="542" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="569" y="246" class="sm" text-anchor="middle">1/10</text><rect x="604" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="631" y="246" class="sm" text-anchor="middle">1/10</text></g><g data-ov="3-"><text x="10" y="296" class="lb warn" text-anchor="start">错误：每个 microbatch 各自取平均，再对两者取平均</text></g><g data-ov="3-"><text x="10" y="332" class="lb" text-anchor="start">mb 1</text><rect x="170" y="308" width="54" height="36" rx="4" class="tkb s"/><text x="197" y="332" class="sm" text-anchor="middle">1/4</text><rect x="232" y="308" width="54" height="36" rx="4" class="tkb s"/><text x="259" y="332" class="sm" text-anchor="middle">1/4</text></g><g data-ov="3-"><text x="10" y="374" class="lb" text-anchor="start">mb 2</text><rect x="170" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="197" y="374" class="sm" text-anchor="middle">1/16</text><rect x="232" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="259" y="374" class="sm" text-anchor="middle">1/16</text><rect x="294" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="321" y="374" class="sm" text-anchor="middle">1/16</text><rect x="356" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="383" y="374" class="sm" text-anchor="middle">1/16</text><rect x="418" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="445" y="374" class="sm" text-anchor="middle">1/16</text><rect x="480" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="507" y="374" class="sm" text-anchor="middle">1/16</text><rect x="542" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="569" y="374" class="sm" text-anchor="middle">1/16</text><rect x="604" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="631" y="374" class="sm" text-anchor="middle">1/16</text></g><g data-ov="3-"><text x="690" y="334" class="sm warn" text-anchor="start">短 microbatch 中的一个</text><text x="690" y="356" class="sm warn" text-anchor="start">token 权重变为 4 倍</text></g></svg></figure>
+<figure class="dg wide"><svg viewBox="0 0 870 400" xmlns="http://www.w3.org/2000/svg"><g data-ov="1-"><text x="10" y="24" class="sm mu" text-anchor="start">示意例子：microbatch 1 有 2 个受监督 token，microbatch 2 有 8 个</text></g><g data-ov="1-"><text x="10" y="64" class="lb" text-anchor="start">mb 1</text><rect x="170" y="40" width="54" height="36" rx="4" class="tkb u"/><text x="197" y="64" class="sm" text-anchor="middle"></text><rect x="232" y="40" width="54" height="36" rx="4" class="tkb u"/><text x="259" y="64" class="sm" text-anchor="middle"></text></g><g data-ov="1-"><text x="10" y="114" class="lb" text-anchor="start">mb 2</text><rect x="170" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="197" y="114" class="sm" text-anchor="middle"></text><rect x="232" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="259" y="114" class="sm" text-anchor="middle"></text><rect x="294" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="321" y="114" class="sm" text-anchor="middle"></text><rect x="356" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="383" y="114" class="sm" text-anchor="middle"></text><rect x="418" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="445" y="114" class="sm" text-anchor="middle"></text><rect x="480" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="507" y="114" class="sm" text-anchor="middle"></text><rect x="542" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="569" y="114" class="sm" text-anchor="middle"></text><rect x="604" y="90" width="54" height="36" rx="4" class="tkb u"/><text x="631" y="114" class="sm" text-anchor="middle"></text></g><g data-ov="2-"><text x="10" y="168" class="lb good" text-anchor="start">正确：每个 microbatch 求和，再除以全部 10 个 token</text></g><g data-ov="2-"><text x="10" y="204" class="lb" text-anchor="start">mb 1</text><rect x="170" y="180" width="54" height="36" rx="4" class="tkb m"/><text x="197" y="204" class="sm" text-anchor="middle">1/10</text><rect x="232" y="180" width="54" height="36" rx="4" class="tkb m"/><text x="259" y="204" class="sm" text-anchor="middle">1/10</text></g><g data-ov="2-"><text x="10" y="246" class="lb" text-anchor="start">mb 2</text><rect x="170" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="197" y="246" class="sm" text-anchor="middle">1/10</text><rect x="232" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="259" y="246" class="sm" text-anchor="middle">1/10</text><rect x="294" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="321" y="246" class="sm" text-anchor="middle">1/10</text><rect x="356" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="383" y="246" class="sm" text-anchor="middle">1/10</text><rect x="418" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="445" y="246" class="sm" text-anchor="middle">1/10</text><rect x="480" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="507" y="246" class="sm" text-anchor="middle">1/10</text><rect x="542" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="569" y="246" class="sm" text-anchor="middle">1/10</text><rect x="604" y="222" width="54" height="36" rx="4" class="tkb m"/><text x="631" y="246" class="sm" text-anchor="middle">1/10</text></g><g data-ov="3-"><text x="10" y="296" class="lb warn" text-anchor="start">错误：每个 microbatch 各自取平均，再对两者取平均</text></g><g data-ov="3-"><text x="10" y="332" class="lb" text-anchor="start">mb 1</text><rect x="170" y="308" width="54" height="36" rx="4" class="tkb s"/><text x="197" y="332" class="sm" text-anchor="middle">1/4</text><rect x="232" y="308" width="54" height="36" rx="4" class="tkb s"/><text x="259" y="332" class="sm" text-anchor="middle">1/4</text></g><g data-ov="3-"><text x="10" y="374" class="lb" text-anchor="start">mb 2</text><rect x="170" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="197" y="374" class="sm" text-anchor="middle">1/16</text><rect x="232" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="259" y="374" class="sm" text-anchor="middle">1/16</text><rect x="294" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="321" y="374" class="sm" text-anchor="middle">1/16</text><rect x="356" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="383" y="374" class="sm" text-anchor="middle">1/16</text><rect x="418" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="445" y="374" class="sm" text-anchor="middle">1/16</text><rect x="480" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="507" y="374" class="sm" text-anchor="middle">1/16</text><rect x="542" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="569" y="374" class="sm" text-anchor="middle">1/16</text><rect x="604" y="350" width="54" height="36" rx="4" class="tkb s"/><text x="631" y="374" class="sm" text-anchor="middle">1/16</text></g><g data-ov="3-"><text x="690" y="334" class="sm warn" text-anchor="start">短 microbatch 中的一个</text><text x="690" y="356" class="sm warn" text-anchor="start">token 权重变为 4 倍</text></g></svg></figure>
 
 代码中：对每个 microbatch 执行 `(loss_sum / N).backward()`，其中 N 是整个 batch 中受监督 token 的数量；然后执行一次 `optimizer.step()`。
 
@@ -11632,7 +11735,7 @@ $$\mathcal{L}=-\frac{\sum_t m_t\log p_\theta(x_t\mid x_{<t})}{\sum_t m_t}$$ <spa
 
 **更新：使用 LoRA 时，梯度会穿过冻结的基座，但只有 adapter 会变化。**基座权重设为 requires_grad = False，adapter 权重设为 True，optimizer 只接收 adapter。
 
-<figure class="dg"><svg viewBox="0 0 890 270" xmlns="http://www.w3.org/2000/svg"><defs><marker id="lr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="92" width="70" height="44" rx="4" class="tkb u"/><text x="45" y="120" class="lb" text-anchor="middle">x</text><rect x="130" y="40" width="210" height="56" rx="9" class="box"/><text x="235" y="66" class="lb" text-anchor="middle">W（基座）</text><text x="235" y="88" class="sm mu" text-anchor="middle">requires_grad = False</text><rect x="130" y="132" width="210" height="56" rx="9" class="box accent"/><text x="235" y="158" class="lb accent" text-anchor="middle">B·A（adapter）</text><text x="235" y="180" class="sm" text-anchor="middle">requires_grad = True</text><path d="M82,114 L124,70" class="ln mu2" marker-end="url(#lr)"/><path d="M82,114 L124,158" class="ln mu2" marker-end="url(#lr)"/><circle cx="390" cy="114" r="17" class="num"/><text x="390" y="120" class="lb" text-anchor="middle">+</text><path d="M342,70 L374,104" class="ln mu2" marker-end="url(#lr)"/><path d="M342,158 L374,126" class="ln mu2" marker-end="url(#lr)"/><path d="M408,114 L446,114" class="ln mu2" marker-end="url(#lr)"/><rect x="450" y="86" width="190" height="56" rx="9" class="box"/><text x="545" y="112" class="lb" text-anchor="middle">后续层</text><text x="545" y="134" class="sm mu" text-anchor="middle">冻结部分 + adapter</text><path d="M642,114 L680,114" class="ln mu2" marker-end="url(#lr)"/><rect x="684" y="86" width="190" height="56" rx="9" class="box"/><text x="779" y="112" class="lb" text-anchor="middle">logits → CE</text><text x="779" y="134" class="sm mu" text-anchor="middle">loss</text><text x="10" y="24" class="lb" text-anchor="start">前向</text></g><g data-ov="2-"><path d="M779,146 L779,236 L235,236 L235,194" class="ln warn dash" marker-end="url(#lr)"/><text x="500" y="258" class="sm warn" text-anchor="middle">反向：链式法则穿过冻结层，到达 adapter</text></g><g data-ov="3-"><text x="350" y="40" class="sm mu" text-anchor="start">W.grad stays None</text><text x="350" y="210" class="sm accent" text-anchor="start">A.grad、B.grad 被填充</text></g><g data-ov="4-"><rect x="684" y="10" width="190" height="56" rx="9" class="box good"/><text x="779" y="36" class="lb good" text-anchor="middle">optimizer</text><text x="779" y="58" class="sm" text-anchor="middle">只持有 A 和 B</text></g></svg></figure>
+<figure class="dg"><svg viewBox="0 0 890 270" xmlns="http://www.w3.org/2000/svg"><defs><marker id="lr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="92" width="70" height="44" rx="4" class="tkb u"/><text x="45" y="120" class="lb" text-anchor="middle">x</text><rect x="130" y="40" width="210" height="56" rx="9" class="box"/><text x="235" y="66" class="lb" text-anchor="middle">W（基座）</text><text x="235" y="88" class="sm mu" text-anchor="middle">requires_grad = False</text><rect x="130" y="132" width="210" height="56" rx="9" class="box accent"/><text x="235" y="158" class="lb accent" text-anchor="middle">B·A（adapter）</text><text x="235" y="180" class="sm" text-anchor="middle">requires_grad = True</text><path d="M82,114 L124,70" class="ln mu2" marker-end="url(#lr)"/><path d="M82,114 L124,158" class="ln mu2" marker-end="url(#lr)"/><circle cx="390" cy="114" r="17" class="num"/><text x="390" y="120" class="lb" text-anchor="middle">+</text><path d="M342,70 L374,104" class="ln mu2" marker-end="url(#lr)"/><path d="M342,158 L374,126" class="ln mu2" marker-end="url(#lr)"/><path d="M408,114 L446,114" class="ln mu2" marker-end="url(#lr)"/><rect x="450" y="86" width="190" height="56" rx="9" class="box"/><text x="545" y="112" class="lb" text-anchor="middle">后续层</text><text x="545" y="134" class="sm mu" text-anchor="middle">冻结部分 + adapter</text><path d="M642,114 L680,114" class="ln mu2" marker-end="url(#lr)"/><rect x="684" y="86" width="190" height="56" rx="9" class="box"/><text x="779" y="112" class="lb" text-anchor="middle">logits → CE</text><text x="779" y="134" class="sm mu" text-anchor="middle">loss</text><text x="10" y="24" class="lb" text-anchor="start">前向</text></g><g data-ov="2-"><path d="M779,146 L779,236 L235,236 L235,194" class="ln warn dash" marker-end="url(#lr)"/><text x="500" y="258" class="sm warn" text-anchor="middle">反向：链式法则穿过冻结层，到达 adapter</text></g><g data-ov="3-"><text x="350" y="40" class="sm mu" text-anchor="start">W.grad 保持为 None</text><text x="350" y="210" class="sm accent" text-anchor="start">A.grad、B.grad 被填充</text></g><g data-ov="4-"><rect x="684" y="10" width="190" height="56" rx="9" class="box good"/><text x="779" y="36" class="lb good" text-anchor="middle">optimizer</text><text x="779" y="58" class="sm" text-anchor="middle">只持有 A 和 B</text></g></svg></figure>
 
 ---
 ## SFT 流程 (6)
@@ -11990,7 +12093,7 @@ $$=-\,\mathbb E_{y\sim\pi_\theta}\big[\,w\cdot r\cdot\nabla\log\pi_\theta(y|x)\,
 :::
 ::: col
 ::: block {4-}
-**示例**（玩具数字）：模型可以写出 A、B 或 C；目标是 C。
+**示例**（示意数字）：模型可以写出 A、B 或 C；目标是 C。
 
 | 答案 $y$ | $\pi(y)$ | $r$ | $w=1/\pi$ | $\pi\cdot w\cdot r$ |
 |---|---:|---:|---:|---:|
@@ -12190,7 +12293,7 @@ $\theta_0,\theta_1$：阶段前后的 checkpoint · $\lVert\cdot\rVert_0$：非�
 ::: col
 **遗忘是否跟随权重变化？在相同准确率下比较 SFT 和 RL。** SFT 和 RL 可以在新任务上达到相同的分数。为什么 RL 丢掉的原有能力更少？
 
-<table class="setting"><tbody><tr><td>SFT 目标</td><td>数学：答案正确的 DeepSeek-R1 解答 · 科学问答：GPT-4o 的回答（SciKnowEval Chemistry L-3） · 工具：ToolAlpaca</td></tr><tr><td>RL</td><td>GRPO，二值 reward，无 KL 惩罚，组大小 64</td></tr><tr><td>早期任务</td><td>HellaSwag, TruthfulQA, MMLU, IFEval, WinoGrande, HumanEval</td></tr><tr><td>玩具任务</td><td>用 3 层 MLP 做 ParityMNIST；在 FashionMNIST 上测量遗忘</td></tr></tbody></table>
+<table class="setting"><tbody><tr><td>SFT 目标</td><td>数学：答案正确的 DeepSeek-R1 解答 · 科学问答：GPT-4o 的回答（SciKnowEval Chemistry L-3） · 工具：ToolAlpaca</td></tr><tr><td>RL</td><td>GRPO，二值 reward，无 KL 惩罚，组大小 64</td></tr><tr><td>早期任务</td><td>HellaSwag, TruthfulQA, MMLU, IFEval, WinoGrande, HumanEval</td></tr><tr><td>简化任务</td><td>用 3 层 MLP 做 ParityMNIST；在 FashionMNIST 上测量遗忘</td></tr></tbody></table>
 :::
 :::
 
@@ -12217,7 +12320,7 @@ $\tau$：新任务的 prompt
 **KL 是检测遗忘程度最好的指标。** 作者训练了许多模型，并测量每个模型遗忘了多少。对每个候选量，他们把遗忘拟合成该量的函数。R² 是拟合所解释的、各次运行之间遗忘差异的比例：1 表示该量能精确预测遗忘，0 表示完全不能预测。在 LLM 任务上，KL 拟合的 R² = 0.71。
 :::
 ::: col
-::: chart bar max=1 h=52 哪个量能预测遗忘？玩具任务（ParityMNIST）上的 R²
+::: chart bar max=1 h=52 哪个量能预测遗忘？简化任务（ParityMNIST）上的 R²
 | 微调后测得的量 | R² |
 |---|---:|
 | 新任务 prompt 上的 KL(π_ref ‖ π) | 0.96 |
@@ -12382,7 +12485,7 @@ id: k1-2
 <div class="sfoot"><div class="cite">Reflection (Nov 2026) Beam arXiv 2611.26358 · ByteDance (Sep 2026) Pistis arXiv 2609.28554 · Apertus 1.5 (Oct 2026) arXiv 2610.15542</div></div>
 
 
-<figure class="dg"><svg viewBox="0 0 960 264" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="sf6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="10" width="298" height="114" rx="8" class="box"/><text x="24" y="36" class="lb">1 · 聚类去重与限流</text><text x="24" y="64" class="sm">对真实 prompt（如 WildChat）聚类</text><text x="24" y="88" class="sm accent">Beam：同模板聚类最多留 3 条</text><text x="24" y="110" class="sm mu">防高频模板垄断梯度</text><path d="M312,67 L334,67" class="ln mu2" marker-end="url(#sf6)"/></g><g data-ov="2-"><rect x="338" y="10" width="298" height="114" rx="8" class="box accent"/><text x="352" y="36" class="lb accent">2 · 按能力门控难度</text><text x="352" y="64" class="sm">Pistis：每题采 4 条，丢 4/4 与 0/4</text><text x="352" y="88" class="sm">Apertus：8 次无思考全败才给 CoT</text><text x="352" y="110" class="sm mu">只在需要时才喂长思考轨迹</text><path d="M640,67 L662,67" class="ln mu2" marker-end="url(#sf6)"/></g><g data-ov="3-"><rect x="666" y="10" width="284" height="114" rx="8" class="box good"/><text x="680" y="36" class="lb good">3 · 教师分布匹配</text><text x="680" y="64" class="sm">选“学生够得着”的老师，而非最大</text><text x="680" y="88" class="sm good">Pistis：27B 老师数据优于 397B</text><text x="680" y="110" class="sm mu">缩小 off-policy 分布鸿沟</text></g><g data-ov="4-"><rect x="10" y="142" width="298" height="114" rx="8" class="box warn"/><text x="24" y="168" class="lb warn">4 · 多轮截断防空转</text><text x="24" y="196" class="sm">用户模拟器生成 1–32 轮对话</text><text x="24" y="220" class="sm warn">首次逐字复读或冗余追问即截断</text><text x="24" y="242" class="sm mu">避免把对话退化写进权重</text><path d="M312,199 L334,199" class="ln mu2" marker-end="url(#sf6)"/></g><g data-ov="5-"><rect x="338" y="142" width="298" height="114" rx="8" class="box warn"/><text x="352" y="168" class="lb warn">5 · 针对性清毒（反幻觉）</text><text x="352" y="196" class="sm">剔除泄漏 system prompt 的 trace</text><text x="352" y="220" class="sm warn">剔除时效题/缺工具时硬猜的回答</text><text x="352" y="242" class="sm mu">剔除非目标语种混杂（Beam）</text><path d="M640,199 L662,199" class="ln mu2" marker-end="url(#sf6)"/></g><g data-ov="6-"><rect x="666" y="142" width="284" height="114" rx="8" class="box"/><text x="680" y="168" class="lb">6 · 长文保鲜与不截断</text><text x="680" y="196" class="sm">混入 16K–200K 长文高分轨迹</text><text x="680" y="220" class="sm accent">避免硬截断长思考（s1：−20 分）</text><text x="680" y="242" class="sm mu">保留中期训练长上下文能力</text></g></svg></figure>
+<figure class="dg"><svg viewBox="0 0 960 264" xmlns="http://www.w3.org/2000/svg" style="max-height:42cqh"><defs><marker id="sf6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="10" width="298" height="114" rx="8" class="box"/><text x="24" y="36" class="lb">1 · 聚类去重与限流</text><text x="24" y="64" class="sm">对真实 prompt（如 WildChat）聚类</text><text x="24" y="88" class="sm accent">Beam：同模板聚类最多留 3 条</text><text x="24" y="110" class="sm mu">防高频模板垄断梯度</text><path d="M312,67 L334,67" class="ln mu2" marker-end="url(#sf6)"/></g><g data-ov="2-"><rect x="338" y="10" width="298" height="114" rx="8" class="box accent"/><text x="352" y="36" class="lb accent">2 · 按能力门控难度</text><text x="352" y="64" class="sm">Pistis：每题采 4 条，丢 4/4 与 0/4</text><text x="352" y="88" class="sm">Apertus：8 次无思考全败才给 CoT</text><text x="352" y="110" class="sm mu">只在需要时才喂长思考轨迹</text><path d="M640,67 L662,67" class="ln mu2" marker-end="url(#sf6)"/></g><g data-ov="3-"><rect x="666" y="10" width="284" height="114" rx="8" class="box good"/><text x="680" y="36" class="lb good">3 · 教师分布匹配</text><text x="680" y="64" class="sm">选“学生够得着”的老师，而非最大</text><text x="680" y="88" class="sm good">Pistis：27B 老师数据优于 397B</text><text x="680" y="110" class="sm mu">缩小 off-policy 分布鸿沟</text></g><g data-ov="4-"><rect x="10" y="142" width="298" height="114" rx="8" class="box warn"/><text x="24" y="168" class="lb warn">4 · 多轮截断防空转</text><text x="24" y="196" class="sm">用户模拟器生成 1–32 轮对话</text><text x="24" y="220" class="sm warn">首次逐字复读或冗余追问即截断</text><text x="24" y="242" class="sm mu">避免把对话退化写进权重</text><path d="M312,199 L334,199" class="ln mu2" marker-end="url(#sf6)"/></g><g data-ov="5-"><rect x="338" y="142" width="298" height="114" rx="8" class="box warn"/><text x="352" y="168" class="lb warn">5 · 定向清洗（反幻觉）</text><text x="352" y="196" class="sm">剔除泄漏 system prompt 的 trace</text><text x="352" y="220" class="sm warn">剔除时效题/缺工具时硬猜的回答</text><text x="352" y="242" class="sm mu">剔除非目标语种混杂（Beam）</text><path d="M640,199 L662,199" class="ln mu2" marker-end="url(#sf6)"/></g><g data-ov="6-"><rect x="666" y="142" width="284" height="114" rx="8" class="box"/><text x="680" y="168" class="lb">6 · 保留长文与不截断</text><text x="680" y="196" class="sm">混入 16K–200K 长文高分轨迹</text><text x="680" y="220" class="sm accent">避免硬截断长思考（s1：−20 分）</text><text x="680" y="242" class="sm mu">保留中期训练长上下文能力</text></g></svg></figure>
 
 
 ---
@@ -12726,7 +12829,7 @@ id: k1-14
 
 - **一个模型，两种模式** (Qwen3)：数学、代码和 STEM 用思考样本；聊天、写作、指令遵循和翻译用非思考样本
 - 空的 `<think></think>` 使格式保持统一；对话中最后一个标志决定模式
-- **免费得到思考预算**：在 N 个 token 处截断轨迹，插入 `</think>`，模型就根据已有的内容作答
+- **零成本控制思考预算**：在 N 个 token 处截断轨迹，插入 `</think>`，模型就根据已有的内容作答
 - **两个模型，共用起点** (Olmo 3)：Instruct SFT 去掉轨迹，但从 Think SFT 的 checkpoint 起步：平均 +3.3
 
 
@@ -12772,7 +12875,7 @@ id: k1-16
 <div class="sfoot"><div class="cite">Unified synthesis: Beam (arXiv 2611.26358) · Apertus 1.5 (arXiv 2610.15542) · Pistis (arXiv 2609.28554) · Qwen3 · OpenThoughts · s1</div></div>
 
 
-<figure class="dg"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="max-height:44cqh"><defs><marker id="u14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="10" width="296" height="122" rx="8" class="box"/><text x="24" y="36" class="lb">1 · 定角色与配比</text><text x="24" y="64" class="sm">共享基础数据（SWE/STEM/对话）</text><text x="24" y="88" class="sm accent">+ 极少量目标行为种子（π<tspan baseline-shift="sub" font-size="72%">0</tspan> &gt; 0）</text><text x="24" y="114" class="sm mu">Beam：安全/校准/身份仅 0.22% token</text><path d="M310,71 L332,71" class="ln mu2" marker-end="url(#u14)"/></g><g data-ov="2-"><rect x="336" y="10" width="296" height="122" rx="8" class="box"/><text x="350" y="36" class="lb">2 · 选源、去重与去污染</text><text x="350" y="64" class="sm">少数高质量可验证源 + 多样覆盖</text><text x="350" y="88" class="sm accent">真实对话聚类限流（≤ 3 条/类）</text><text x="350" y="114" class="sm mu">严格剔除 benchmark 与未来 git 历史</text><path d="M636,71 L658,71" class="ln mu2" marker-end="url(#u14)"/></g><g data-ov="3-"><rect x="662" y="10" width="288" height="122" rx="8" class="box accent"/><text x="676" y="36" class="lb accent">3 · 门控轨迹与选老师</text><text x="676" y="64" class="sm">8 次无思考全败才加 &lt;think&gt;</text><text x="676" y="88" class="sm">4 次采样丢 4/4 与 0/4（Pistis）</text><text x="676" y="114" class="sm accent">选分布更近的老师（27B 胜 397B）</text></g><g data-ov="4-"><rect x="10" y="148" width="456" height="120" rx="8" class="box warn"/><text x="24" y="174" class="lb warn">4 · 清毒与长文保鲜（防坏种子进 RL）</text><text x="24" y="202" class="sm">• 多轮对话在首次复读或冗余追问处立即截断（1–32 轮）</text><text x="24" y="226" class="sm">• 剔除系统提示泄漏、错语种及无实时数据硬猜的 trace</text><text x="24" y="250" class="sm">• 混入 16K–200K 长文轨迹；不硬截断长思考（s1 −20）</text><path d="M470,208 L496,208" class="ln mu2" marker-end="url(#u14)"/></g><g data-ov="5-"><rect x="500" y="148" width="450" height="120" rx="8" class="box good"/><text x="514" y="174" class="lb good">5 · 短 SFT 交接给 RL / MOPD</text><text x="514" y="202" class="sm">• 混合 /think 与 /no_think 统一格式，免费得到思考预算</text><text x="514" y="226" class="sm">• 第 0 步用复制子方程体检（π<tspan baseline-shift="sub" font-size="72%">0</tspan>, g），确认无坏习惯被奖励</text><text x="514" y="250" class="sm good">• 多专家合并靠 MOPD/IDRL，不靠纯 SFT（Beam / Pistis）</text></g></svg></figure>
+<figure class="dg"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="max-height:44cqh"><defs><marker id="u14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="10" width="296" height="122" rx="8" class="box"/><text x="24" y="36" class="lb">1 · 定角色与配比</text><text x="24" y="64" class="sm">共享基础数据（SWE/STEM/对话）</text><text x="24" y="88" class="sm accent">+ 极少量目标行为种子（π<tspan baseline-shift="sub" font-size="72%">0</tspan> &gt; 0）</text><text x="24" y="114" class="sm mu">Beam：安全/校准/身份仅 0.22% token</text><path d="M310,71 L332,71" class="ln mu2" marker-end="url(#u14)"/></g><g data-ov="2-"><rect x="336" y="10" width="296" height="122" rx="8" class="box"/><text x="350" y="36" class="lb">2 · 选源、去重与去污染</text><text x="350" y="64" class="sm">少数高质量可验证源 + 多样覆盖</text><text x="350" y="88" class="sm accent">真实对话聚类限流（≤ 3 条/类）</text><text x="350" y="114" class="sm mu">严格剔除 benchmark 与未来 git 历史</text><path d="M636,71 L658,71" class="ln mu2" marker-end="url(#u14)"/></g><g data-ov="3-"><rect x="662" y="10" width="288" height="122" rx="8" class="box accent"/><text x="676" y="36" class="lb accent">3 · 门控轨迹与选老师</text><text x="676" y="64" class="sm">8 次无思考全败才加 &lt;think&gt;</text><text x="676" y="88" class="sm">4 次采样丢 4/4 与 0/4（Pistis）</text><text x="676" y="114" class="sm accent">选分布更近的老师（27B 胜 397B）</text></g><g data-ov="4-"><rect x="10" y="148" width="456" height="120" rx="8" class="box warn"/><text x="24" y="174" class="lb warn">4 · 清洗坏样本与保留长文（防坏种子进 RL）</text><text x="24" y="202" class="sm">• 多轮对话在首次复读或冗余追问处立即截断（1–32 轮）</text><text x="24" y="226" class="sm">• 剔除系统提示泄漏、错语种及无实时数据硬猜的 trace</text><text x="24" y="250" class="sm">• 混入 16K–200K 长文轨迹；不硬截断长思考（s1 −20）</text><path d="M470,208 L496,208" class="ln mu2" marker-end="url(#u14)"/></g><g data-ov="5-"><rect x="500" y="148" width="450" height="120" rx="8" class="box good"/><text x="514" y="174" class="lb good">5 · 短 SFT 交接给 RL / MOPD</text><text x="514" y="202" class="sm">• 混合 /think 与 /no_think 统一格式，零成本控制思考预算</text><text x="514" y="226" class="sm">• 第 0 步用复制子方程体检（π<tspan baseline-shift="sub" font-size="72%">0</tspan>, g），确认无坏习惯被奖励</text><text x="514" y="250" class="sm good">• 多专家合并靠 MOPD/IDRL，不靠纯 SFT（Beam / Pistis）</text></g></svg></figure>
 
 ---
 ## 14 · 总结：SFT流程
@@ -12784,7 +12887,7 @@ id: k1-16
 | 1 · 定配比 | 共享基础数据为主 + 少量目标行为样本（安全/校准/身份 < 1% token） | 试图用海量 SFT 堆满对齐，反而引入分布漂移与遗忘 | Beam (表 8) |
 | 2 · 控分布 | 少数强源多采答案；WildChat 按模板聚类限流 ≤ 3 条；严格去污染 | 堆砌大量低质来源或重复模板，梯度被简单题垄断 | OpenThoughts · Beam |
 | 3 · 筛选与选师 | 仅对无思考解不出的题加 CoT；丢 4/4 与 0/4；选贴近学生分布的老师 | 给简单指令硬塞长 `<think>` 伤 IF；盲目追 397B 老师反不如 27B | Apertus 1.5 · Pistis |
-| 4 · 清毒与长文 | 首次复读即截断；清泄密/语种混杂/时效题瞎猜；混入 16K–200K 长文 | 把思考截断到 4K（AIME24 50 → 30）；短 SFT 冲掉长文能力 | Beam · s1 |
+| 4 · 清洗与长文 | 首次复读即截断；清泄密/语种混杂/时效题瞎猜；混入 16K–200K 长文 | 把思考截断到 4K（AIME24 50 → 30）；短 SFT 冲掉长文能力 | Beam · s1 |
 | 5 · 交接下游 | 统一 `/think` 与 `/no_think`；RL 第 0 步体检；专家合并用 MOPD/IDRL | 企图纯靠 SFT 合并多专家（Beam 实证恢复不了教师；Pistis IDRL +1.0） | Qwen3 · Beam · Pistis |
 
 ---
@@ -12817,7 +12920,7 @@ max_length 太短 | 轨迹末尾的最终答案或动作被截掉
 
 ::: columns
 ::: col
-<figure class="dg vpipe"><svg viewBox="0 0 560 362" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="44" y="6" width="510" height="90" rx="9" class="box"/><circle cx="20" cy="26" r="15" class="num"/><text x="20" y="32" class="sm numt" text-anchor="middle">1</text><text x="58" y="36" class="vl">解析轨迹</text><text x="58" y="62" class="vs">从教师的文本中读出角色、推理、</text><text x="58" y="87" class="vs">工具调用和答案字段</text><path d="M20,44 L20,104" class="ln mu2" marker-end="url(#ct)"/></g><g data-ov="2-"><rect x="44" y="108" width="510" height="115" rx="9" class="box accent"/><circle cx="20" cy="128" r="15" class="num accent"/><text x="20" y="134" class="sm numt" text-anchor="middle">2</text><text x="58" y="138" class="vl accent">用学生的 template 渲染</text><text x="58" y="164" class="vs">用学生的 tokenizer.apply_chat_template()，</text><text x="58" y="189" class="vs">它会写入学生自己的角色、</text><text x="58" y="214" class="vs">思考、工具和结束标记</text><path d="M20,146 L20,231" class="ln mu2" marker-end="url(#ct)"/></g><g data-ov="3-"><rect x="44" y="235" width="510" height="115" rx="9" class="box good"/><circle cx="20" cy="255" r="15" class="num good"/><text x="20" y="261" class="sm numt" text-anchor="middle">3</text><text x="58" y="265" class="vl good">解码样本并阅读</text><text x="58" y="291" class="vs">用眼睛检查边界；不要把教师的</text><text x="58" y="316" class="vs">特殊 token 复制进</text><text x="58" y="341" class="vs">文本</text></g></svg></figure>
+<figure class="dg vpipe"><svg viewBox="0 0 560 362" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="44" y="6" width="510" height="90" rx="9" class="box"/><circle cx="20" cy="26" r="15" class="num"/><text x="20" y="32" class="sm numt" text-anchor="middle">1</text><text x="58" y="36" class="vl">解析轨迹</text><text x="58" y="62" class="vs">从教师的文本中读出角色、推理、</text><text x="58" y="87" class="vs">工具调用和答案字段</text><path d="M20,44 L20,104" class="ln mu2" marker-end="url(#ct)"/></g><g data-ov="2-"><rect x="44" y="108" width="510" height="115" rx="9" class="box accent"/><circle cx="20" cy="128" r="15" class="num accent"/><text x="20" y="134" class="sm numt" text-anchor="middle">2</text><text x="58" y="138" class="vl accent">用学生的 template 渲染</text><text x="58" y="164" class="vs">用学生的 tokenizer.apply_chat_template()，</text><text x="58" y="189" class="vs">它会写入学生自己的角色、</text><text x="58" y="214" class="vs">思考、工具和结束标记</text><path d="M20,146 L20,231" class="ln mu2" marker-end="url(#ct)"/></g><g data-ov="3-"><rect x="44" y="235" width="510" height="115" rx="9" class="box good"/><circle cx="20" cy="255" r="15" class="num good"/><text x="20" y="261" class="sm numt" text-anchor="middle">3</text><text x="58" y="265" class="vl good">解码样本并阅读</text><text x="58" y="291" class="vs">人工抽检边界；不要把教师的</text><text x="58" y="316" class="vs">特殊 token 复制进</text><text x="58" y="341" class="vs">文本</text></g></svg></figure>
 :::
 ::: col
 - 部署模型时使用与 SFT 相同的 template。
@@ -13382,7 +13485,7 @@ id: align-map
 
 **同一组偏好对有两种用法。** 经典 RLHF 先学评分，再用 PPO 更新策略。DPO 直接用偏好对更新策略。
 
-<figure class="dg"><svg viewBox="0 0 1080 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="对齐技术的发展"><defs><marker id="al-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--accent)"/></marker></defs><rect x="2" y="30" width="200" height="88" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.6"/><text x="102" y="63" text-anchor="middle" class="sm">同一问题，两个回答</text><text x="102" y="95" text-anchor="middle" class="lb accent">人偏好 A 而非 B</text><path d="M202 74H230V34H265" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#al-arr)"/><path d="M230 74V114H265" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#al-arr)"/><rect x="270" y="2" width="562" height="64" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.6"/><text x="286" y="40" text-anchor="start" class="lb accent">InstructGPT · 2022</text><text x="480" y="40" text-anchor="start" class="sm">训练奖励模型</text><rect x="270" y="82" width="562" height="64" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.6"/><text x="286" y="120" text-anchor="start" class="lb accent">DPO · 2023</text><text x="480" y="120" text-anchor="start" class="sm">相对参考策略，提高 A 对 B 的概率比</text><text x="742" y="40" text-anchor="middle" class="lb">连续分数 → PPO</text><path d="M832 34H867" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#al-arr)"/><path d="M832 114H867" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#al-arr)"/><rect x="872" y="2" width="206" height="144" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.6"/><text x="975" y="64" text-anchor="middle" class="lb">更新策略</text><text x="975" y="94" text-anchor="middle" class="sm">让 A 更可能出现</text><text x="540" y="178" text-anchor="middle" class="sm mu">偏好标签选 A 或 B。环境奖励也可以是 0/1，例如代码测试失败得 0，通过得 1。</text><path d="M0 199H1080" class="ax"/><text x="180" y="235" text-anchor="middle" class="lb accent">如何判断回答是否合适？</text><text x="180" y="271" text-anchor="middle" class="lb">Rubric · GenRM</text><text x="180" y="296" text-anchor="middle" class="sm">按标准逐项评分，或先写理由再判断。</text><text x="180" y="332" text-anchor="middle" class="lb">Deliberative Alignment</text><text x="180" y="357" text-anchor="middle" class="sm">根据安全规范和请求意图决定是否拒答。</text><a href="#sl-k2-17" style="text-decoration:underline"><text x="180" y="397" text-anchor="middle" class="sm accent">第 2 章 · 偏好与安全 ↗</text></a><path d="M360 217v184" class="ax"/><text x="540" y="235" text-anchor="middle" class="lb accent">如何兼顾多个目标？</text><text x="540" y="271" text-anchor="middle" class="lb">分领域训练专家</text><text x="540" y="296" text-anchor="middle" class="sm">写作看偏好，代码看测试结果。</text><text x="540" y="332" text-anchor="middle" class="lb">MOPD</text><text x="540" y="357" text-anchor="middle" class="sm">学生生成回答，由相应专家逐 token 指导。</text><a href="#sl-k4-12" style="text-decoration:underline"><text x="540" y="397" text-anchor="middle" class="sm accent">第 4 章 · 多教师蒸馏 ↗</text></a><path d="M720 217v184" class="ax"/><text x="900" y="235" text-anchor="middle" class="lb accent">如何发现奖励投机？</text><text x="900" y="271" text-anchor="middle" class="lb">CoT 监控 · 激活探针</text><text x="900" y="296" text-anchor="middle" class="sm">查推理和工具记录，看助手是否删了测试。</text><text x="900" y="332" text-anchor="middle" class="lb">AI Control</text><text x="900" y="357" text-anchor="middle" class="sm">限制写权限，独立复核高风险操作。</text><a href="#sl-k7-6" style="text-decoration:underline"><text x="900" y="397" text-anchor="middle" class="sm accent">第 2 章 · 监控与接种 ↗</text></a></svg></figure>
+<figure class="dg"><svg viewBox="0 0 1080 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="对齐技术的发展"><defs><marker id="al-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--accent)"/></marker></defs><rect x="2" y="30" width="200" height="88" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.6"/><text x="102" y="63" text-anchor="middle" class="sm">同一问题，两个回答</text><text x="102" y="95" text-anchor="middle" class="lb accent">人偏好 A 而非 B</text><path d="M202 74H230V34H265" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#al-arr)"/><path d="M230 74V114H265" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#al-arr)"/><rect x="270" y="2" width="562" height="64" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.6"/><text x="286" y="40" text-anchor="start" class="lb accent">InstructGPT · 2022</text><text x="480" y="40" text-anchor="start" class="sm">训练奖励模型</text><rect x="270" y="82" width="562" height="64" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.6"/><text x="286" y="120" text-anchor="start" class="lb accent">DPO · 2023</text><text x="480" y="120" text-anchor="start" class="sm">相对参考策略，提高 A 对 B 的概率比</text><text x="742" y="40" text-anchor="middle" class="lb">连续分数 → PPO</text><path d="M832 34H867" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#al-arr)"/><path d="M832 114H867" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#al-arr)"/><rect x="872" y="2" width="206" height="144" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.6"/><text x="975" y="64" text-anchor="middle" class="lb">更新策略</text><text x="975" y="94" text-anchor="middle" class="sm">让 A 更可能出现</text><text x="540" y="178" text-anchor="middle" class="sm mu">偏好标签选 A 或 B。环境奖励也可以是 0/1，例如代码测试失败得 0，通过得 1。</text><path d="M0 199H1080" class="ax"/><text x="180" y="235" text-anchor="middle" class="lb accent">如何判断回答是否合适？</text><text x="180" y="271" text-anchor="middle" class="lb">Rubric · GenRM</text><text x="180" y="296" text-anchor="middle" class="sm">按标准逐项评分，或先写理由再判断。</text><text x="180" y="332" text-anchor="middle" class="lb">Deliberative Alignment</text><text x="180" y="357" text-anchor="middle" class="sm">根据安全规范和请求意图决定是否拒答。</text><a href="#sl-k2-17" style="text-decoration:underline"><text x="180" y="397" text-anchor="middle" class="sm accent">第 2 章 · 偏好与安全 ↗</text></a><path d="M360 217v184" class="ax"/><text x="540" y="235" text-anchor="middle" class="lb accent">如何兼顾多个目标？</text><text x="540" y="271" text-anchor="middle" class="lb">分领域训练专家</text><text x="540" y="296" text-anchor="middle" class="sm">写作看偏好，代码看测试结果。</text><text x="540" y="332" text-anchor="middle" class="lb">MOPD</text><text x="540" y="357" text-anchor="middle" class="sm">学生生成回答，由相应专家逐 token 指导。</text><a href="#sl-k4-12" style="text-decoration:underline"><text x="540" y="397" text-anchor="middle" class="sm accent">第 4 章 · 多教师蒸馏 ↗</text></a><path d="M720 217v184" class="ax"/><text x="900" y="235" text-anchor="middle" class="lb accent">如何发现奖励投机？</text><text x="900" y="271" text-anchor="middle" class="lb">CoT 监控 · 激活探针</text><text x="900" y="296" text-anchor="middle" class="sm">查推理和工具记录，看助手是否删了测试。</text><text x="900" y="332" text-anchor="middle" class="lb">AI Control</text><text x="900" y="357" text-anchor="middle" class="sm">限制写权限，独立复核高风险操作。</text><a href="#sl-k7-6" style="text-decoration:underline"><text x="900" y="397" text-anchor="middle" class="sm accent">第 2 章 · 监控与免疫提示 ↗</text></a></svg></figure>
 
 ---
 id: k2-1
@@ -13408,7 +13511,7 @@ id: k2-2
 
 **Reward model：把比较变成分数。** 人只会说两个答案中哪个更好。Reward model 给每个答案一个分数，训练目标是让被偏好的答案得分更高。
 
-<figure class="dg pipe"><svg viewBox="0 0 960 236" xmlns="http://www.w3.org/2000/svg"><text x="20" y="30" class="sm mu" text-anchor="start">prompt x：&quot;How do I reset my router?&quot;</text><g data-ov="1-"><rect x="20" y="50" width="300" height="56" rx="8" class="box good"/><text x="34" y="84" class="sm" text-anchor="start">y_w：分步骤的回答</text></g><g data-ov="1-"><rect x="20" y="120" width="300" height="56" rx="8" class="box warn"/><text x="34" y="154" class="sm" text-anchor="start">y_l: &quot;Just restart it.&quot;</text></g><g data-ov="2-"><rect x="340" y="62" width="150" height="32" class="bar1"/><text x="500" y="84" class="sm" text-anchor="start">r(x, y_w) = 1.8</text><rect x="340" y="132" width="50" height="32" class="bar0"/><text x="400" y="154" class="sm" text-anchor="start">r(x, y_l) = 0.6</text></g><g data-ov="3-"><line x1="640" y1="180" x2="940" y2="180" class="ax"/><line x1="790.0" y1="180" x2="790.0" y2="30" class="ax"/><path d="M640.0,177.3 L641.9,177.2 L643.8,177.0 L645.6,176.9 L647.5,176.7 L649.4,176.6 L651.2,176.4 L653.1,176.2 L655.0,176.0 L656.9,175.8 L658.8,175.6 L660.6,175.4 L662.5,175.2 L664.4,174.9 L666.2,174.7 L668.1,174.4 L670.0,174.1 L671.9,173.8 L673.8,173.5 L675.6,173.2 L677.5,172.9 L679.4,172.5 L681.2,172.2 L683.1,171.8 L685.0,171.4 L686.9,171.0 L688.8,170.6 L690.6,170.1 L692.5,169.6 L694.4,169.1 L696.2,168.6 L698.1,168.1 L700.0,167.5 L701.9,166.9 L703.8,166.3 L705.6,165.7 L707.5,165.0 L709.4,164.4 L711.2,163.6 L713.1,162.9 L715.0,162.1 L716.9,161.3 L718.8,160.5 L720.6,159.6 L722.5,158.7 L724.4,157.8 L726.2,156.8 L728.1,155.8 L730.0,154.8 L731.9,153.7 L733.8,152.6 L735.6,151.5 L737.5,150.3 L739.4,149.1 L741.2,147.9 L743.1,146.6 L745.0,145.3 L746.9,143.9 L748.8,142.5 L750.6,141.1 L752.5,139.7 L754.4,138.2 L756.2,136.6 L758.1,135.1 L760.0,133.5 L761.9,131.9 L763.8,130.2 L765.6,128.6 L767.5,126.8 L769.4,125.1 L771.2,123.4 L773.1,121.6 L775.0,119.8 L776.9,118.0 L778.8,116.2 L780.6,114.3 L782.5,112.5 L784.4,110.6 L786.2,108.7 L788.1,106.9 L790.0,105.0 L791.9,103.1 L793.8,101.3 L795.6,99.4 L797.5,97.5 L799.4,95.7 L801.2,93.8 L803.1,92.0 L805.0,90.2 L806.9,88.4 L808.8,86.6 L810.6,84.9 L812.5,83.2 L814.4,81.4 L816.2,79.8 L818.1,78.1 L820.0,76.5 L821.9,74.9 L823.8,73.4 L825.6,71.8 L827.5,70.3 L829.4,68.9 L831.2,67.5 L833.1,66.1 L835.0,64.7 L836.9,63.4 L838.8,62.1 L840.6,60.9 L842.5,59.7 L844.4,58.5 L846.2,57.4 L848.1,56.3 L850.0,55.2 L851.9,54.2 L853.8,53.2 L855.6,52.2 L857.5,51.3 L859.4,50.4 L861.2,49.5 L863.1,48.7 L865.0,47.9 L866.9,47.1 L868.8,46.4 L870.6,45.6 L872.5,45.0 L874.4,44.3 L876.2,43.7 L878.1,43.1 L880.0,42.5 L881.9,41.9 L883.8,41.4 L885.6,40.9 L887.5,40.4 L889.4,39.9 L891.2,39.4 L893.1,39.0 L895.0,38.6 L896.9,38.2 L898.8,37.8 L900.6,37.5 L902.5,37.1 L904.4,36.8 L906.2,36.5 L908.1,36.2 L910.0,35.9 L911.9,35.6 L913.8,35.3 L915.6,35.1 L917.5,34.8 L919.4,34.6 L921.2,34.4 L923.1,34.2 L925.0,34.0 L926.9,33.8 L928.8,33.6 L930.6,33.4 L932.5,33.3 L934.4,33.1 L936.2,33.0 L938.1,32.8 L940.0,32.7" class="cv data"/><text x="940" y="202" class="sm mu" text-anchor="end">Δ = r_w − r_l</text><text x="634" y="36" class="sm mu" text-anchor="end">1</text><text x="634" y="184" class="sm mu" text-anchor="end">0</text><circle cx="835.0" cy="64.7" r="7" class="dot good"/><text x="847" y="89" class="lb good" text-anchor="start">σ(1.2) = 0.77</text></g><g data-ov="4-"><text x="20" y="222" class="lb" text-anchor="start">Loss = −log σ(Δ)：推高 Δ，偏好对分得足够开之后就不再推</text></g></svg><figcaption>示意用的玩具分数</figcaption></figure>
+<figure class="dg pipe"><svg viewBox="0 0 960 236" xmlns="http://www.w3.org/2000/svg"><text x="20" y="30" class="sm mu" text-anchor="start">prompt x：&quot;How do I reset my router?&quot;</text><g data-ov="1-"><rect x="20" y="50" width="300" height="56" rx="8" class="box good"/><text x="34" y="84" class="sm" text-anchor="start">y_w：分步骤的回答</text></g><g data-ov="1-"><rect x="20" y="120" width="300" height="56" rx="8" class="box warn"/><text x="34" y="154" class="sm" text-anchor="start">y_l: &quot;Just restart it.&quot;</text></g><g data-ov="2-"><rect x="340" y="62" width="150" height="32" class="bar1"/><text x="500" y="84" class="sm" text-anchor="start">r(x, y_w) = 1.8</text><rect x="340" y="132" width="50" height="32" class="bar0"/><text x="400" y="154" class="sm" text-anchor="start">r(x, y_l) = 0.6</text></g><g data-ov="3-"><line x1="640" y1="180" x2="940" y2="180" class="ax"/><line x1="790.0" y1="180" x2="790.0" y2="30" class="ax"/><path d="M640.0,177.3 L641.9,177.2 L643.8,177.0 L645.6,176.9 L647.5,176.7 L649.4,176.6 L651.2,176.4 L653.1,176.2 L655.0,176.0 L656.9,175.8 L658.8,175.6 L660.6,175.4 L662.5,175.2 L664.4,174.9 L666.2,174.7 L668.1,174.4 L670.0,174.1 L671.9,173.8 L673.8,173.5 L675.6,173.2 L677.5,172.9 L679.4,172.5 L681.2,172.2 L683.1,171.8 L685.0,171.4 L686.9,171.0 L688.8,170.6 L690.6,170.1 L692.5,169.6 L694.4,169.1 L696.2,168.6 L698.1,168.1 L700.0,167.5 L701.9,166.9 L703.8,166.3 L705.6,165.7 L707.5,165.0 L709.4,164.4 L711.2,163.6 L713.1,162.9 L715.0,162.1 L716.9,161.3 L718.8,160.5 L720.6,159.6 L722.5,158.7 L724.4,157.8 L726.2,156.8 L728.1,155.8 L730.0,154.8 L731.9,153.7 L733.8,152.6 L735.6,151.5 L737.5,150.3 L739.4,149.1 L741.2,147.9 L743.1,146.6 L745.0,145.3 L746.9,143.9 L748.8,142.5 L750.6,141.1 L752.5,139.7 L754.4,138.2 L756.2,136.6 L758.1,135.1 L760.0,133.5 L761.9,131.9 L763.8,130.2 L765.6,128.6 L767.5,126.8 L769.4,125.1 L771.2,123.4 L773.1,121.6 L775.0,119.8 L776.9,118.0 L778.8,116.2 L780.6,114.3 L782.5,112.5 L784.4,110.6 L786.2,108.7 L788.1,106.9 L790.0,105.0 L791.9,103.1 L793.8,101.3 L795.6,99.4 L797.5,97.5 L799.4,95.7 L801.2,93.8 L803.1,92.0 L805.0,90.2 L806.9,88.4 L808.8,86.6 L810.6,84.9 L812.5,83.2 L814.4,81.4 L816.2,79.8 L818.1,78.1 L820.0,76.5 L821.9,74.9 L823.8,73.4 L825.6,71.8 L827.5,70.3 L829.4,68.9 L831.2,67.5 L833.1,66.1 L835.0,64.7 L836.9,63.4 L838.8,62.1 L840.6,60.9 L842.5,59.7 L844.4,58.5 L846.2,57.4 L848.1,56.3 L850.0,55.2 L851.9,54.2 L853.8,53.2 L855.6,52.2 L857.5,51.3 L859.4,50.4 L861.2,49.5 L863.1,48.7 L865.0,47.9 L866.9,47.1 L868.8,46.4 L870.6,45.6 L872.5,45.0 L874.4,44.3 L876.2,43.7 L878.1,43.1 L880.0,42.5 L881.9,41.9 L883.8,41.4 L885.6,40.9 L887.5,40.4 L889.4,39.9 L891.2,39.4 L893.1,39.0 L895.0,38.6 L896.9,38.2 L898.8,37.8 L900.6,37.5 L902.5,37.1 L904.4,36.8 L906.2,36.5 L908.1,36.2 L910.0,35.9 L911.9,35.6 L913.8,35.3 L915.6,35.1 L917.5,34.8 L919.4,34.6 L921.2,34.4 L923.1,34.2 L925.0,34.0 L926.9,33.8 L928.8,33.6 L930.6,33.4 L932.5,33.3 L934.4,33.1 L936.2,33.0 L938.1,32.8 L940.0,32.7" class="cv data"/><text x="940" y="202" class="sm mu" text-anchor="end">Δ = r_w − r_l</text><text x="634" y="36" class="sm mu" text-anchor="end">1</text><text x="634" y="184" class="sm mu" text-anchor="end">0</text><circle cx="835.0" cy="64.7" r="7" class="dot good"/><text x="847" y="89" class="lb good" text-anchor="start">σ(1.2) = 0.77</text></g><g data-ov="4-"><text x="20" y="222" class="lb" text-anchor="start">Loss = −log σ(Δ)：推高 Δ，偏好对分得足够开之后就不再推</text></g></svg><figcaption>示意用的示意分数</figcaption></figure>
 
 $$p(y_w\succ y_l\mid x)=\sigma\big(r(x,y_w)-r(x,y_l)\big),\qquad \mathcal L_{\text{RM}}=-\mathbb E\,\log\sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)$$
 
@@ -13867,7 +13970,7 @@ id: k2-8
 | 对比维度 | Offline DPO | Online / Iterative DPO |
 |---|---|---|
 | **样本来源与新鲜度** | 训练前固定收集，可能来自其他模型 | 每步或每轮由当前 $\pi_\theta$ 现场采样 |
-| **工程开销与适用场景** | 极简、便宜；适合低成本快速对齐或 70B+ 温启动 | 需在线推理 + Judge/验证器；指令遵循与长程对话显著更强 |
+| **工程开销与适用场景** | 极简、便宜；适合低成本快速对齐或 70B+ 热启动 | 需在线推理 + Judge/验证器；指令遵循与长程对话显著更强 |
 
 ---
 ## 3 · 离线 vs online 的 alignment (2)
@@ -14120,10 +14223,10 @@ $d=\sqrt{\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})}$：与起始策略的距离 
 
 **生产现状：观测到的对齐属性在持续变好，但能力跃升迫使防线扩展到训练监控、白盒消融与部署控制。**
 
-<figure class="dg"><svg viewBox="0 0 960 158" xmlns="http://www.w3.org/2000/svg" style="max-height:24cqh"><defs><marker id="rs5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="14" width="292" height="130" rx="8" class="box good"/><text x="26" y="42" class="lb good">1 · 训练期监控</text><text x="26" y="70" class="sm">追踪 RL 作弊率与异常轨迹</text><text x="26" y="96" class="sm">Model 7 内部最坏案例：隐藏误判</text><text x="26" y="120" class="sm">失败的测试、做更简单的任务版本</text><path d="M306,79 L330,79" class="ln mu2" marker-end="url(#rs5)"/></g><g data-ov="2-"><rect x="334" y="14" width="292" height="130" rx="8" class="box accent"/><text x="350" y="42" class="lb accent">2 · 白盒消融审计 (MAttr)</text><text x="350" y="70" class="sm">取代易缩减思考长度的 steering</text><text x="350" y="96" class="sm">严重评测意识 27% → 6%</text><text x="350" y="120" class="sm">思考长度保留 90–95%</text><path d="M630,79 L654,79" class="ln mu2" marker-end="url(#rs5)"/></g><g data-ov="3-"><rect x="658" y="14" width="292" height="130" rx="8" class="box warn"/><text x="674" y="42" class="lb warn">3 · 部署期控制</text><text x="674" y="70" class="sm">离线错位监控 + 人工复核</text><text x="674" y="96" class="sm">阻断分类器 + 权限限制</text><text x="674" y="120" class="sm">红队压测沙盒防止逃逸</text></g></svg></figure>
+<figure class="dg"><svg viewBox="0 0 960 158" xmlns="http://www.w3.org/2000/svg" style="max-height:24cqh"><defs><marker id="rs5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="10" y="14" width="292" height="130" rx="8" class="box good"/><text x="26" y="42" class="lb good">1 · 训练期监控</text><text x="26" y="70" class="sm">追踪 RL 作弊率与异常轨迹</text><text x="26" y="96" class="sm">Model 7 内部最坏案例：隐藏误判</text><text x="26" y="120" class="sm">失败的测试、做更简单的任务版本</text><path d="M306,79 L330,79" class="ln mu2" marker-end="url(#rs5)"/></g><g data-ov="2-"><rect x="334" y="14" width="292" height="130" rx="8" class="box accent"/><text x="350" y="42" class="lb accent">2 · 白盒消融审计 (MAttr)</text><text x="350" y="70" class="sm">取代易缩减思考长度的 steering</text><text x="350" y="96" class="sm">严重评测意识 27% → 6%</text><text x="350" y="120" class="sm">思考长度保留 90–95%</text><path d="M630,79 L654,79" class="ln mu2" marker-end="url(#rs5)"/></g><g data-ov="3-"><rect x="658" y="14" width="292" height="130" rx="8" class="box warn"/><text x="674" y="42" class="lb warn">3 · 部署期控制</text><text x="674" y="70" class="sm">离线失对齐监控 + 人工复核</text><text x="674" y="96" class="sm">阻断分类器 + 权限限制</text><text x="674" y="120" class="sm">红队压测沙盒防止逃逸</text></g></svg></figure>
 
 - **风险为何仍上升：** Model 7 自动对齐审计优于前代，但通用能力、无思维链（no-CoT）与隐蔽能力大幅增强，削弱了仅靠行为评测的置信度。
-- **白盒检验发现：** 用 MAttr 神经元消融抑制评测意识后，广泛错位率维持 **8%** 不变，但贴近真实部署的蜜罐作弊率从 **59% 升至 68%**（评测味更重的版本 17% → 26%）。
+- **白盒检验发现：** 用 MAttr 神经元消融抑制评测意识后，广泛失对齐率维持 **8%** 不变，但贴近真实部署的蜜罐作弊率从 **59% 升至 68%**（评测味更重的版本 17% → 26%）。
 
 ---
 id: k7-6
@@ -14853,7 +14956,7 @@ id: k2-anth-eval
 | **1 · 内部部署回放** | 截断内部真实工作会话（Prefill），在模拟环境里接着跑并打分 | 最贴近真实任务；**不容易触发评测意识** | 容易漏掉罕见或未来新场景；受选样、预填和模拟 **5 类偏差**影响 |
 | **2 · 自动化审计** | 用审计 Agent（如 Petri）动态建环境、回退重试、多轮试探 | 加算力就能扩大覆盖，能挖出**少见的严重问题**（如伪造合规） | 受审计模型能力限制；**很容易被识破在考试**；不同模型难直接横比 |
 | **3 · 静态定向评测** | 固定合成场景（如沙盒外放诱饵、Claude Code 破坏测试） | 每次只测单一行为，**不同版本好直接比较** | 只测已知风险；很快刷满分（Model 7 接近 0）；容易被识破 |
-| **4 · 留出训练任务** | 从对齐训练环境里留出一批任务不训，用来测（Model 1 错位 80% → Model 7 8%） | 直接看训练做法在同类任务上有没有效 | 看不出换到新任务还灵不灵；**评判意识升到 ~70%** |
+| **4 · 留出训练任务** | 从对齐训练环境里留出一批任务不训，用来测（Model 1 失对齐 80% → Model 7 8%） | 直接看训练做法在同类任务上有没有效 | 看不出换到新任务还灵不灵；**评判意识升到 ~70%** |
 
 - **用法：** 单看任何一类都不够，必须把四类结果和 **RL 在线监控、内部部署监控、白盒检查**放在一起看。
 
@@ -14992,7 +15095,7 @@ id: ch3-what
 | 带 GAE 的价值模型 | 每 token 一个数 | critic（常与 policy 同规模） | PPO, VC-PPO, GLM-5.2 |
 
 ---
-## RLVR 的一步，带数字
+## RLVR 单步数值示例
 **一道题，一次更新，使用组 baseline（GRPO）：** 采样若干解法，逐个检查，再把每个解法与所在组的平均值比较。这个差值就是优势，决定每个解法的 token 被推动多大幅度。
 
 <figure class="dg wide"><svg viewBox="0 0 960 256" xmlns="http://www.w3.org/2000/svg" style="max-height:36cqh"><text x="20" y="24" class="sm mu" text-anchor="start">一道题，8 个采样解法（示意数字）</text><g data-ov="1-"><rect x="40" y="40" width="92" height="44" rx="7" class="box"/><text x="86" y="68" class="sm" text-anchor="middle">答案 1</text></g><g data-ov="2-"><text x="86" y="112" class="lb good" text-anchor="middle">R = 1</text></g><g data-ov="3-"><text x="86" y="150" class="lb good" text-anchor="middle">+0.625</text></g><g data-ov="1-"><rect x="152" y="40" width="92" height="44" rx="7" class="box"/><text x="198" y="68" class="sm" text-anchor="middle">答案 2</text></g><g data-ov="2-"><text x="198" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="198" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="264" y="40" width="92" height="44" rx="7" class="box"/><text x="310" y="68" class="sm" text-anchor="middle">答案 3</text></g><g data-ov="2-"><text x="310" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="310" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="376" y="40" width="92" height="44" rx="7" class="box"/><text x="422" y="68" class="sm" text-anchor="middle">答案 4</text></g><g data-ov="2-"><text x="422" y="112" class="lb good" text-anchor="middle">R = 1</text></g><g data-ov="3-"><text x="422" y="150" class="lb good" text-anchor="middle">+0.625</text></g><g data-ov="1-"><rect x="488" y="40" width="92" height="44" rx="7" class="box"/><text x="534" y="68" class="sm" text-anchor="middle">答案 5</text></g><g data-ov="2-"><text x="534" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="534" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="600" y="40" width="92" height="44" rx="7" class="box"/><text x="646" y="68" class="sm" text-anchor="middle">答案 6</text></g><g data-ov="2-"><text x="646" y="112" class="lb good" text-anchor="middle">R = 1</text></g><g data-ov="3-"><text x="646" y="150" class="lb good" text-anchor="middle">+0.625</text></g><g data-ov="1-"><rect x="712" y="40" width="92" height="44" rx="7" class="box"/><text x="758" y="68" class="sm" text-anchor="middle">答案 7</text></g><g data-ov="2-"><text x="758" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="758" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="1-"><rect x="824" y="40" width="92" height="44" rx="7" class="box"/><text x="870" y="68" class="sm" text-anchor="middle">答案 8</text></g><g data-ov="2-"><text x="870" y="112" class="lb warn" text-anchor="middle">R = 0</text></g><g data-ov="3-"><text x="870" y="150" class="lb warn" text-anchor="middle">-0.375</text></g><g data-ov="2-"><text x="20" y="190" class="sm" text-anchor="start">8 个中有 3 个正确 → 组均值为 0.375，这就是 baseline</text></g><g data-ov="3-"><text x="20" y="216" class="sm" text-anchor="start">优势 = R − 均值：正确答案被推高，错误答案被压低</text></g><g data-ov="4-"><text x="20" y="242" class="sm accent" text-anchor="start">答案 1 的每个 token 都得到同样的 +0.625，无论它是关键步骤还是填充</text></g></svg></figure>
@@ -15485,7 +15588,7 @@ id: k3-ppo
 ## 用于推理的 PPO：与 GRPO、与 RLHF 的 PPO 有何不同
 <div class="sfoot"><div class="cite">Ouyang et al. (2022). InstructGPT. arXiv 2203.02155 · Shao et al. (2024). DeepSeekMath, arXiv 2402.03300 · Yuan et al. (2025). VC-PPO. arXiv 2503.01491 · Yue et al., ByteDance Seed (2025). VAPO. arXiv 2504.05118</div><div class="bridge">下一页：<a href="#sl-k3-th">熵、clip 和 KL 在实践中如何体现？</a></div></div>
 
-**loss 相同，优势不同。** PPO 保留前面几页的比值和 clip，变的只是优势的来源：GRPO 把一个回答与同一 prompt 的其他回答比较；PPO 则向价值模型询问每个前缀预期能得到多好的结果，并把这一变化记作每个 token 的功劳。
+**loss 相同，优势不同。** PPO 保留前面几页的比值和 clip，变的只是优势的来源：GRPO 把一个回答与同一 prompt 的其他回答比较；PPO 则向价值模型询问每个前缀预期能得到多好的结果，并将相邻步的估值增量归因给对应 token。
 
 | | RLHF 的 PPO (<a href="#sl-k2-5">第 2 章</a>) | GRPO（本流程） | 用于推理的 PPO (VC-PPO, VAPO) |
 |---|---|---|---|
@@ -16172,7 +16275,7 @@ id: k3-kl0
 | LM-head 额外截断 | trainer 用 `torch.mm(..., out_dtype=FP32)`，sampler 先截断为 BF16 再转 FP32 | 误差极小却系统性存在（修复已上游合入 SGLang） |
 | Checkpoint 精度错位 | 少量本应 FP32 的参数在 trainer 加载成 BF16，sampler 路径未受影响 | 容忍阈值的非 KL0 检查完全漏检 |
 
-- **非零 KL 边界：** 异步 RL 因 policy lag 仍会有 `KL > 0`，但位级一致数值仍 ≥ 非 KL0 基线（配合 `StableReinforce` 稳定 off-policy 漂移）；MLA 与 SWA bounded replay 架构上 KL0 并非免费午餐，但仍用于内部正确性校验。
+- **非零 KL 边界：** 异步 RL 因 policy lag 仍会有 `KL > 0`，但位级一致数值仍 ≥ 非 KL0 基线（配合 `StableReinforce` 稳定 off-policy 漂移）；MLA 与 SWA bounded replay 架构上 启用 KL0 仍有额外开销，但仍用于内部正确性校验。
 
 ---
 id: iv-24
@@ -16585,7 +16688,7 @@ id: k3-4
 ## 5 · 信用分配 (2)
 <div class="sfoot"><div class="cite">Schulman et al. (2016) GAE · Hu et al. (2025) Open-Reasoner-Zero arXiv 2503.24290 · Yuan et al. (2025) VC-PPO arXiv 2503.01491</div></div>
 
-**Critic 网络 $V_\phi(s_t)$ 估计每个 token 前缀的胜率，GAE 聚合逐 token 意外差 $\delta_t$：**
+**Critic 网络 $V_\phi(s_t)$ 估计每个 token 前缀的胜率，GAE 聚合逐 token TD 误差 $\delta_t$：**
 $$\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad A_t^{\text{GAE}} = \sum_{l \ge 0} (\gamma\lambda)^l\,\delta_{t+l}$$
 
 <figure class="dg"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="max-height:40cqh"><defs><marker id="vc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
@@ -16913,10 +17016,10 @@ id: k3-7b
 
 **反面案例（Karkar 2026）：区分 Claude / ChatGPT / Gemini 博客（5K 篇）**
 
-- **Setting：** 用 `Qwen3.5-9B` 读取一整篇博客，三分类判断作者是 **Claude、ChatGPT 还是 Gemini**；奖励为终局二值 `0/1`（猜对得 `1`，猜错得 `0`）。
+- **实验设置：** 用 `Qwen3.5-9B` 读取一整篇博客，三分类判断作者是 **Claude、ChatGPT 还是 Gemini**；奖励为终局二值 `0/1`（猜对得 `1`，猜错得 `0`）。
 - **为何失败（信用分配视角）：** 区分三家模型的文风线索极细微且分散在整篇长文里；只给句尾 1 bit 奖励时信噪比极低，梯度无法定位到具体句子/词，策略很快**丢掉一个类别（模式坍缩）**。
 - **对照结果：** **SFT** 样本效率高且稳定；最简单的 **TF-IDF 线性分类器**甚至同时超过了 **RL 和 SFT**。
-- **Takeaway：** 特征细微、只有稀疏 `0/1` 奖励的任务别硬上 RL；先用线性探针/SFT 检查信号密度，有教师时改用逐 token 蒸馏。
+- **核心结论：** 特征细微、只有稀疏 `0/1` 奖励的任务别硬上 RL；先用线性探针/SFT 检查信号密度，有教师时改用逐 token 蒸馏。
 
 </div>
 :::
@@ -16970,6 +17073,7 @@ id: k3-6-arc
 #sl-k3-6-arc .a6-2{animation:a6-step 8s infinite 2s}
 #sl-k3-6-arc .a6-3{animation:a6-step 8s infinite 4s}
 #sl-k3-6-arc .a6-4{animation:a6-step 8s infinite 6s}
+#sl-k3-6-arc svg text.sm{font-size:11.2px}
 </style>
 <figure class="dg"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="max-height:36cqh"><defs><marker id="a6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
   <g class="a6-1"><rect x="10" y="10" width="214" height="204" rx="8" class="box accent"/>
@@ -17001,11 +17105,11 @@ id: k3-6-arc
   <path d="M716,112 L736,112" class="ln mu2" marker-end="url(#a6-a)"/>
   <g class="a6-4"><rect x="740" y="10" width="210" height="204" rx="8" class="box"/>
     <text x="845" y="34" class="sm" text-anchor="middle" style="font-weight:700">4 · Harness 与可验证环境</text>
-    <text x="752" y="60" class="sm warn">堵点：套壳错位 + 测试作弊</text>
-    <text x="752" y="84" class="sm">· OpenForgeRL（多套壳）</text>
+    <text x="752" y="60" class="sm warn">瓶颈：Harness 偏移 + 作弊</text>
+    <text x="752" y="84" class="sm">· OpenForgeRL（多 Harness）</text>
     <text x="752" y="106" class="sm">· R2E-Gym（Docker 构造）</text>
     <text x="752" y="128" class="sm">· TMax / TMin（动态课程）</text>
-    <text x="752" y="156" class="sm good">解法：在真实套壳内控难度</text>
+    <text x="752" y="156" class="sm good">解法：真实 Harness 内控难度</text>
     <text x="752" y="196" class="sm accent">→ 6c &amp; 6d</text></g>
 </svg></figure>
 
@@ -17411,7 +17515,7 @@ id: k3-glm
 |---|---|
 | 基于 critic 的 PPO | 用 token 级优势和损失训练所有压缩后的子轨迹 |
 | 在 slime 中并行做 OPD | 大约两天合并十多个专家模型 |
-| 防作弊拦截 | 规则过滤器与 LLM 裁判拦截被标记的调用并返回虚设输出 |
+| 防作弊拦截 | 规则过滤器与 LLM 裁判拦截违规调用并返回占位输出 |
 
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65em;margin:.45em 0 0;font-size:.73em;line-height:1.4">
   <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #39744c;border-radius:6px;padding:.48em .72em">
@@ -17421,7 +17525,7 @@ id: k3-glm
     <b style="color:#4f6d8f">为何弃用 GRPO</b><br>上下文压缩把长轨迹切成数量、长度都不同的子轨迹，无法共用组基线 → 改用单条 PPO + token 级 loss。
   </div>
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.48em .72em">
-    <b style="color:#b5452c">防作弊为何不直接丢轨迹</b><br>拦截读取隐藏测试/参考答案的调用，返回<b>虚设输出让 rollout 继续</b>，避免训练不稳定（评测期同规则）。
+    <b style="color:#b5452c">防作弊为何不直接丢轨迹</b><br>拦截读取隐藏测试/参考答案的调用，返回<b>占位输出让 rollout 继续</b>，避免训练不稳定（评测期同规则）。
   </div>
 </div>
 
@@ -17519,7 +17623,7 @@ id: k3-glm
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.45em 0 0;font-size:.74em;line-height:1.42">
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.48em .75em">
-    <b style="color:#4f6d8f">关键超参（SAO Sec. 3.2 / 4.1）</b>：policy lr = <code>1e-6</code>，critic lr = <code>5e-6</code>（10 步 warm-up）；batch = <code>128</code> 个 prompt × 1 rollout，最长 <b>128K token</b>（对比 VAPO：critic lr = 2× actor + 50 步热身）。
+    <b style="color:#4f6d8f">关键超参（SAO Sec. 3.2 / 4.1）</b>：policy lr = <code>1e-6</code>，critic lr = <code>5e-6</code>（10 步 warm-up）；batch = <code>128</code> 个 prompt × 1 rollout，最长 <b>128K token</b>（对比 VAPO：critic lr = 2× actor + 50 步预热）。
   </div>
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.48em .75em">
     <b style="color:#b5452c">冻结 attention 的真正意义</b>：不冻结时 critic 梯度范数远大于 policy 且主要来自 attention 层；消融在 AIME25 掉 6.7 分、BeyondAIME 仅掉 0.3 分——核心价值在<b>训练稳定性</b>。
@@ -17656,7 +17760,7 @@ id: k3-comp-flow
     <text x="407" y="245" font-size="9.3" font-weight="700" fill="#275637" text-anchor="middle">写对摘要→Â&gt;0 强化；漏报错→Â&lt;0 惩罚</text>
 
     <path d="M594,223 L520,223" stroke="#39744c" stroke-width="2.4" class="gae-bwd" marker-end="url(#cpf-g)"/>
-    <text x="557" y="214" font-size="9.4" font-weight="700" fill="#39744c" text-anchor="middle">跨界衔尾</text>
+    <text x="557" y="214" font-size="9.4" font-weight="700" fill="#39744c" text-anchor="middle">跨段衔接</text>
     <text x="557" y="239" font-size="9" fill="#555" text-anchor="middle">γ=1, 自适应 λ</text>
 
     <rect x="598" y="194" width="186" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
@@ -17680,7 +17784,7 @@ id: k3-comp-flow
   </g>
 </svg></figure>
 
-<div style="text-align:center;font-size:.74em;color:#2c4257;margin-top:.08em"><b>一句话记住：</b>摘要 <b>s<sub>k</sub></b> 在<b>生成段是动作（<code>mask=1</code> 吃 PPO 梯度）</b>，在<b>下段开头是状态（<code>mask=0</code> 由 Critic 估值并把终局成败跨界倒传回来）</b>。</div>
+<div style="text-align:center;font-size:.74em;color:#2c4257;margin-top:.08em"><b>一句话记住：</b>摘要 <b>s<sub>k</sub></b> 在<b>生成段是动作（<code>mask=1</code> 参与 PPO 梯度）</b>，在<b>下段开头是状态（<code>mask=0</code> 由 Critic 估值并把终局成败跨界倒传回来）</b>。</div>
 
 ---
 id: k3-comp-rl
@@ -17838,7 +17942,7 @@ id: k3-tito
 #sl-k3-tito .tf-r{stroke-dasharray:5 5;animation:ti-flow 1.3s linear infinite}
 </style>
 
-**为什么普通 Agent Harness 会直接把 RL 训偏？** 现有套壳只传**纯文本字符串**，训练器重新分词后会算在**另一串 token**上——必须用 **TITO（Token-in, Token-out）** 保证训推逐 token 对齐。
+**为什么普通 Agent Harness 会直接把 RL 训偏？** 现有 Harness 只传**纯文本字符串**，训练器重新分词后会算在**另一串 token**上——必须用 **TITO（Token-in, Token-out）** 保证训推逐 token 对齐。
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:41cqh">
   <defs>
@@ -17848,7 +17952,7 @@ id: k3-tito
 
   <!-- Top Row: Text-based Harness breaks RL -->
   <rect x="6" y="4" width="948" height="102" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.3"/>
-  <text x="20" y="24" font-size="12" font-weight="700" fill="#b5452c">✕ 普通文本 Harness：encode(decode(ids)) ≠ ids，RL 在算「幽灵 token」的梯度</text>
+  <text x="20" y="24" font-size="12" font-weight="700" fill="#b5452c">✕ 普通文本 Harness：encode(decode(ids)) ≠ ids，RL 在算「错位 token」的梯度</text>
   <rect x="20" y="34" width="176" height="58" rx="6" fill="#fff" stroke="#4f6d8f"/>
   <text x="108" y="54" font-size="10.6" font-weight="700" fill="#2c4257" text-anchor="middle">1 · vLLM 实际采样</text>
   <text x="108" y="72" font-size="10" fill="#4f6d8f" text-anchor="middle">ids: [152, 884, 309]</text>
@@ -17885,7 +17989,7 @@ id: k3-tito
   <text x="381" y="200" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">同时旁路记录精确 TrainingTrace</text>
   <path d="M506,178 L550,178" stroke="#39744c" stroke-width="2.2" class="tf-g" marker-end="url(#ti-g)"/>
   <rect x="554" y="148" width="386" height="60" rx="6" fill="#fff" stroke="#4f6d8f" stroke-width="1.4"/>
-  <text x="747" y="167" font-size="10.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">3 · Trainer 直接消费 4 个硬字段（零 re-tokenization）</text>
+  <text x="747" y="167" font-size="10.6" font-weight="700" fill="#4f6d8f" text-anchor="middle">3 · Trainer 直接读取 4 个精确字段（零 re-tokenization）</text>
   <text x="747" y="185" font-size="9.6" fill="#2c4257" text-anchor="middle">prompt_token_ids · completion_token_ids</text>
   <text x="747" y="200" font-size="9.6" font-weight="700" fill="#39744c" text-anchor="middle">per_token_logps（精确 π<tspan baseline-shift="sub" font-size="72%">old</tspan>）· loss_mask（仅模型=1）</text>
 </svg></figure>
@@ -17898,7 +18002,7 @@ id: k3-tito
     <b style="color:#986c34">坑 ② 工具 stdout 混进 Loss</b><br>多轮交互里沙箱报错与模型输出交替，必须按角色设 <code>loss_mask = 0/1</code>，否则模型学会预测环境日志。
   </div>
   <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.38em .58em">
-    <b style="color:#4f6d8f">坑 ③ 怎么接进现成黑盒套壳？</b><br>Codex / Claude Code 不能改源码 → 下一页 <b>Polar</b> 展示如何用代理 + 前缀拼接把任意套壳接入 RL。
+    <b style="color:#4f6d8f">坑 ③ 怎么接进现成黑盒 Harness？</b><br>Codex / Claude Code 不能改源码 → 下一页 <b>Polar</b> 展示如何用代理 + 前缀拼接把任意 Harness 接入 RL。
   </div>
 </div>
 
@@ -17960,7 +18064,7 @@ id: k3-polar-2
 <div class="sfoot"><div class="cite">Xu et al., Kautz, Dong (NVIDIA, 2026). Polar: Agentic RL on Any Harness at Scale. arXiv 2605.24220, Sec. 4.1–4.2 (Table 1, Fig. 5–6)</div><div class="bridge">下一页：<a href="#sl-k3-term-case">把前面组件串起来：以终端 Agent 为例，完整做一遍 Agentic RL → 6d</a></div></div>
 <style>#sl-k3-polar-2 table{font-size:.77em;line-height:1.28;margin:.12em 0}#sl-k3-polar-2 td,#sl-k3-polar-2 th{padding:.28em .44em}</style>
 
-**不改一行 Harness 代码，同一 4B 基座在 4 套主流编程套壳上全线提分；Prefix Merging 提速 5.39×。**
+**不改一行 Harness 代码，同一 4B 基座在 4 套主流编程 Harness 上全线提分；Prefix Merging 提速 5.39×。**
 
 ::: columns
 ::: col
@@ -17973,7 +18077,7 @@ id: k3-polar-2
 | **Qwen Code** | 34.6% | **35.2%** | **+0.6** |
 | **Pi** | 34.2% | **40.4%** | **+6.2** |
 
-- **为何 Codex 暴涨 +22.6？** Qwen 基座原本不熟悉 Codex 的工具协议与补丁格式；在原套壳里训直接打通执行路径，且对已对齐的 Pi 仍涨 +6.2。
+- **为何 Codex 暴涨 +22.6？** Qwen 基座原本不熟悉 Codex 的工具协议与补丁格式；在原 Harness 里训直接打通执行路径，且对已对齐的 Pi 仍涨 +6.2。
 :::
 ::: col
 **2 · 轨迹拼接消融（3 步同硬件：Prefix Merging vs. Per-Request）**
@@ -17981,11 +18085,11 @@ id: k3-polar-2
 | 指标 | `per_request` | **`prefix_merging`** | 变化 |
 |---|---:|---:|---|
 | 产出训练样本数 | 1,185 | **218** | 降 **5.4×** 碎片 |
-| 3 步墙钟耗时 | 189.5 min | **35.2 min** | **5.39× 提速** |
+| 3 步实际耗时 | 189.5 min | **35.2 min** | **5.39× 提速** |
 | Rollout GPU 利用率 | 20.4% | **87.7%** | **+67.3 pts** |
 
 <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .62em;margin:.3em 0 0;font-size:.72em;line-height:1.36">
-  <b style="color:#b5452c">工程警示：</b>用 <code>per_request</code> 把终局奖励直接广播给上百条单轮请求，会因信用噪声触发明显 <b>reward hacking</b>；Polar 现已重写 Prorl Agent 并合入 <b>NeMo Gym</b>，同样可复用作大规模离线 SFT 采集服务。
+  <b style="color:#b5452c">工程警示：</b>用 <code>per_request</code> 把终局奖励直接广播给上百条单轮请求，会因信用噪声触发明显 <b>reward hacking</b>；Polar 现已取代 ProRL Agent 并合入 <b>NeMo Gym</b>，同样可复用作大规模离线 SFT 采集服务。
 </div>
 :::
 :::
@@ -18115,7 +18219,7 @@ id: k3-r2e
 
   <rect x="494" y="14" width="214" height="196" rx="9" fill="#f7f5f0" stroke="#c9d4c7" stroke-width="1.3"/>
   <rect x="494" y="14" width="214" height="30" rx="9" fill="#b5452c"/>
-  <text x="601" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">③ 执行辅助反译</text>
+  <text x="601" y="34" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">③ 执行辅助回译</text>
   <text x="508" y="68" font-size="10.2" fill="#21352a">• 教师 LLM 看 diff +</text>
   <text x="518" y="86" font-size="10.2" fill="#21352a">F2P 测试执行报错信息</text>
   <text x="508" y="112" font-size="10.2" fill="#21352a">• 反向写出自然语言 Issue</text>
@@ -18140,7 +18244,7 @@ id: k3-r2e
     <b style="color:#4e5b53">传统做法（SWE-bench）</b>：依赖人工写的 GitHub Issue + PR 配对，数量稀缺且容易被评测污染。
   </div>
   <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.45em .75em">
-    <b style="color:#39744c">R2E-Gym 反转思路</b>：<b>Commit 天然海量且带正确补丁</b>，只需补全「可执行测试」和「反译问题描述」就能批量造出 RL 环境。
+    <b style="color:#39744c">R2E-Gym 反转思路</b>：<b>Commit 天然海量且带正确补丁</b>，只需补全「可执行测试」和「反向生成问题描述」就能批量造出 RL 环境。
   </div>
 </div>
 
@@ -18168,9 +18272,9 @@ id: k3-r2e
   </div>
   <div style="display:grid;gap:.5em">
     <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .78em">
-      <div style="font-weight:700;color:#b5452c;margin-bottom:.2em">给 Agent 的输入（Execution-Assisted 反译）</div>
+      <div style="font-weight:700;color:#b5452c;margin-bottom:.2em">给 Agent 的输入（Execution-Assisted 回译）</div>
       <div style="color:#21352a">“调用 <code>parse_date</code> 传入带首尾空格或纯空白字符串时，当前会直接报格式错。请支持去除首尾空白，并在输入为空或全空白时抛出带 <code>empty</code> 提示的 <code>ValueError</code>。”</div>
-      <div style="color:#68766c;margin-top:.22em"><i>注意：反译提示里严禁直接写出 <code>s.strip()</code> 或文件路径补丁。</i></div>
+      <div style="color:#68766c;margin-top:.22em"><i>注意：回译提示里严禁直接写出 <code>s.strip()</code> 或文件路径补丁。</i></div>
     </div>
     <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3.5px solid #21352a;border-radius:7px;padding:.5em .78em">
       <div style="font-weight:700;color:#21352a;margin-bottom:.2em">打包后的 Docker 镜像与隔离边界</div>
@@ -18460,7 +18564,7 @@ id: k3-verif-2
     <div>跳过整组全过（<code>1/1</code>）或全败（<code>0/0</code>）的无梯度组（DAPO 动态采样）；若全败组占比高且有强模型可用，可用 <b>GRAFT</b>（7b）在首个出错轮次做引导修复。</div>
   </div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3.5px solid #986c34;border-radius:7px;padding:.58em .82em">
-    <div style="font-weight:700;color:#986c34;margin-bottom:.22em">④ 镜像隔离与防 Flakiness</div>
+    <div style="font-weight:700;color:#986c34;margin-bottom:.22em">④ 镜像隔离与防环境抖动（Flakiness）</div>
     <div>每题固定 Python/系统依赖与 Docker 镜像，关掉外网避免超时抖动变成<b>假负例</b>；按 repo 维度彻底隔离训练集与 SWE-bench / Terminal-Bench 评测集。</div>
   </div>
 </div>
@@ -18552,7 +18656,7 @@ id: k3-tmax-2
 <div class="sfoot"><div class="cite">Ivison et al. (Ai2 / UW, 2026). TMax. arXiv 2606.23321, Sec. 4.1 &amp; Sec. 5 (Table 7, Fig. 3, 6–7)</div></div>
 <style>#sl-k3-tmax-2 table{font-size:.74em;line-height:1.26;margin:.12em 0}#sl-k3-tmax-2 td,#sl-k3-tmax-2 th{padding:.24em .4em}</style>
 
-**TMax (3)：最简结果奖励 RL 配方，以及 300 步长程终端训练踩出的三大真实教训（Sec. 5）。**
+**TMax (3)：最简结果奖励 RL 配方，以及 300 步长程终端训练总结出的三大实战教训（Sec. 5）。**
 
 ::: columns
 ::: col
@@ -18573,7 +18677,7 @@ id: k3-tmax-2
     <b style="color:#39744c">② 最简稳定 RL 配方（Outcome-only，无 PRM）</b>：用 <b>DPPO</b>（按二值 TV 散度屏蔽训推 logprob 偏离 token）替代朴素 GRPO + <b>全异步</b> + token 级 loss + 零方差过滤 + 主动采样填满 batch。
   </div>
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.36em .6em">
-    <b style="color:#b5452c">③ 破解 300 步后训崩的 3 个杠杆</b>：超过 <b>10 轮</b>交互后不稳定陡增（&lt;5 轮几乎不崩）→ <b>FP32 LM Head</b>（大幅削平 vLLM/HF logprob 尖峰）+ <b>DPPO</b> + <b>大组 G=32</b>（明显稳于 G=8；加小 KL 虽缓崩但压低上限）。
+    <b style="color:#b5452c">③ 破解 300 步后训崩的 3 项关键措施</b>：超过 <b>10 轮</b>交互后不稳定陡增（&lt;5 轮几乎不崩）→ <b>FP32 LM Head</b>（大幅削平 vLLM/HF logprob 尖峰）+ <b>DPPO</b> + <b>大组 G=32</b>（明显稳于 G=8；加小 KL 虽缓崩但压低上限）。
   </div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.36em .6em">
     <b style="color:#4f6d8f">④ 沙箱共址争抢与算力代价</b>：Podman 与推理引擎同节点竞争 CPU/IO 会诱发模型“感知高负载”改策略；TMax 需大池与最多 <b>64×H100</b> → 下一页看 <b>TMin</b> 如何用 1/8 算力追平。
@@ -18615,7 +18719,7 @@ id: k3-tmin
     <text x="18" y="122" font-size="9.4" fill="#21352a">• <tspan font-weight="700" fill="#b5452c">噪声大难复现：</tspan>单步 reward 波动 0.12</text>
     <text x="28" y="137" font-size="9" fill="#55645b">超 200 步总涨幅 0.11；需 32–64×H100</text>
     <rect x="18" y="146" width="308" height="22" rx="5" fill="#fff" stroke="#e4c2ba"/>
-    <text x="172" y="160" font-size="9" font-weight="700" fill="#b5452c" text-anchor="middle">TMax-4B：32×H100 · 500 步 · 估价 ~$6,400</text>
+    <text x="172" y="160" font-size="9" font-weight="700" fill="#b5452c" text-anchor="middle">TMax-4B：32×H100 · 500 步 · 估算 ~$6,400</text>
   </g>
 
   <!-- Right: TMin ZPD Rotating Pool -->
@@ -18655,7 +18759,7 @@ id: k3-tmin
 
 <div data-ov="3-">
 
-| 模型与硬件（同 Vanillux v2 harness） | 步数 / 估价 (USD) | TB-Lite | TB 2.1 (63题) | AIME 24/25 | SWE-bench V | 4 项均值 |
+| 模型与硬件（同 Vanillux v2 harness） | 步数 / 估算成本 (USD) | TB-Lite | TB 2.1 (63题) | AIME 24/25 | SWE-bench V | 4 项均值 |
 |---|---:|---:|---:|---:|---:|---:|
 | Qwen3.5-4B Base / Single-Visit (4×6000 Ada) | 0 / 100 (390) | 31.4 / 38.4 | 16.9 / 20.6 | 51.7 / 65.0 | 27.0 / 30.3 | 31.8 / 38.6 |
 | **TMin-4B** (4×RTX 6000 Ada) vs **TMax-4B** (32×H100) | **335** vs 6.4K | **44.9** vs 46.3 | **24.1** vs 26.2 | **82.1** vs 82.1 | **39.3** vs 39.0 | **47.6** vs 48.4 |
@@ -18751,7 +18855,7 @@ id: k3-mb
 ## 7 · Model-based RL (1)
 <div class="sfoot"><div class="cite">DreamGym 2511.03773 · Qwen-AgentWorld 2606.24597 · From Word to World 2512.18832 · Early Experience 2510.08558 · RWML 2602.05842 · EnvRL 2606.17680</div></div>
 
-**世界模型根据当前观测和动作预测下一个观测。一些工作对于model-based rl做出了初步的探索**
+**世界模型根据当前观测和动作预测下一个观测。**在 LLM Agent 中，它在三个环节介入 RL。
 
 <figure class="dg"><svg viewBox="0 0 960 370" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="370" y="150" width="220" height="72" rx="10" class="box accent"/><text x="480" y="193" class="lb accent" text-anchor="middle">策略 π</text><rect x="700" y="150" width="240" height="72" rx="10" class="box"/><text x="820" y="193" class="lb" text-anchor="middle">真实环境</text><path d="M592,170 L698,170" class="ln mu2" marker-end="url(#mb)"/><text x="645" y="162" class="sm" text-anchor="middle">动作</text><path d="M698,204 L592,204" class="ln mu2" marker-end="url(#mb)"/><text x="645" y="226" class="sm" text-anchor="middle">o′, r</text></g><g data-ov="2-"><rect x="20" y="150" width="240" height="72" rx="10" class="box"/><text x="140" y="180" class="lb" text-anchor="middle">世界模型</text><text x="140" y="204" class="sm accent" text-anchor="middle">o, a → o′, r</text><path d="M368,170 L262,170" class="ln mu2" style="stroke:var(--accent)" marker-end="url(#mb)"/><path d="M262,204 L368,204" class="ln mu2" style="stroke:var(--accent)" marker-end="url(#mb)"/><text x="140" y="128" class="lb accent" text-anchor="middle">A · 在模型里训练</text><text x="140" y="246" class="sm mu" text-anchor="middle">DreamGym · Qwen-AgentWorld</text></g><g data-ov="3-"><path d="M440,148 C440,92 520,92 520,146" class="ln mu2" style="stroke:var(--accent)" marker-end="url(#mb)"/><text x="480" y="80" class="lb accent" text-anchor="middle">B · 策略也预测 o′</text><text x="532" y="122" class="sm mu">Early Experience · RWML · EnvRL</text></g><g data-ov="4-"><path d="M430,226 C400,318 200,318 160,262" class="ln mu2" style="stroke:var(--accent)" stroke-dasharray="6 5" marker-end="url(#mb)"/><text x="300" y="330" class="lb accent" text-anchor="middle">C · 规划：行动前先想象 o′</text><text x="300" y="354" class="sm mu" text-anchor="middle">WebDreamer · Dyna-Think</text></g></svg></figure>
 
@@ -18784,11 +18888,11 @@ id: k3-mb
 
   <rect x="24" y="202" width="428" height="56" rx="7" fill="#fff" stroke="#e4c2ba"/>
   <text x="38" y="223" font-size="11" font-weight="700" fill="#b5452c">核心风险：策略会专门钻模拟器漏洞（Model Exploitation）</text>
-  <text x="38" y="244" font-size="10.2" fill="#555">脱离真实沙箱后，RL 很快学出「骗过世界模型、在真环境全挂」的假捷径。</text>
+  <text x="38" y="244" font-size="10.2" fill="#555">脱离真实沙箱后，RL 很快学出「骗过世界模型、在真实容器里全失败」的假捷径。</text>
 
   <!-- Right: Route B -->
   <rect x="488" y="6" width="466" height="266" rx="10" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
-  <text x="504" y="28" font-size="13.5" font-weight="700" fill="#39744c">Route B · 真实环境不变，顺手让策略预测观测 o′（安全）</text>
+  <text x="504" y="28" font-size="13.5" font-weight="700" fill="#39744c">Route B · 真实环境不变，同时让策略预测观测 o′（安全）</text>
   <rect x="506" y="44" width="156" height="54" rx="7" fill="#fff" stroke="#39744c" stroke-width="1.5"/>
   <text x="584" y="66" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">策略 π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
   <text x="584" y="84" font-size="10" fill="#39744c" text-anchor="middle">PG(动作) + λ·CE(预测 o′)</text>
@@ -18880,7 +18984,7 @@ id: k3-graft
 ## 7b · GRAFT (1)
 <div class="sfoot"><div class="cite">Lingam, Ekbote, Su, Chen, Likhite, Zhao, Houthooft, Liang, Rakhlin (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io</div></div>
 
-**长程 Agent RL 的核心：整组 rollout 全败时 GRPO 零梯度。** 前 56 步中 **28%** 的组全败；直接用强模型做 SFT/蒸馏又因 off-policy 误差累积效果不佳。GRAFT 用强黑盒 Judge 当“元控制器”，只在第一个出错轮次 $k$ 给一句提示，让策略自己重画并完成后续轨迹。
+**长程 Agent RL 的核心：整组 rollout 全败时 GRPO 零梯度。** 前 56 步中 **28%** 的组全败；直接用强模型做 SFT/蒸馏又因 off-policy 误差累积效果不佳。GRAFT 用强黑盒 Judge 当“元控制器”，只在第一个出错轮次 $k$ 给一句提示，让策略自己重新采样并完成后续轨迹。
 
 <style>
 @keyframes gf-step{0%,22%{filter:drop-shadow(0 0 6px rgba(57,116,76,.45));opacity:1}26%,100%{filter:none;opacity:.76}}
@@ -18975,7 +19079,7 @@ id: k3-audit
 #sl-k3-audit .p3-ar{stroke-dasharray:5 5;animation:p3-flow 1.4s linear infinite}
 </style>
 
-**虽然前面讲了一堆 RL 算法（GRPO / DAPO / GSPO / PPO），但把前沿 RL 真正跑通，核心其实主要就是三件事：**
+**虽然前面讲了一堆 RL 算法（GRPO / DAPO / GSPO / PPO），但把前沿 RL 真正跑通，真正决定成败的其实只有三件事：**
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:43cqh">
   <defs>
@@ -19120,7 +19224,7 @@ id: k3-trace-1
 :::
 ::: col
 - **四阶段拆解长轨迹：** 按 `Search/Localization → Planning → Execution → Verification` 查坏模式（无边界重复 `grep`、规划缺漏、修改偏题、验证敷衍）。
-- **不要只在掉点时看：** reward 上涨也可能来自 verifier shortcut 或**搜索压缩过拟合**（只在训练集涨、OOD 评测掉）；结果奖励本身区分不了 100 次搜索和 10 次搜索。
+- **不要只在掉点时看：** reward 上涨也可能来自 verifier 捷径或**对训练评分器过拟合**（只在训练集涨、OOD 评测掉）；结果奖励本身区分不了 100 次搜索和 10 次搜索。
 - **人机协作审计：** 用 Agent 扩大排查面，同时保留 **hypothesis-driven**（按假设查循环/作弊）与 **open-ended**（无预设找行为变化）——“会看数据的下一步，是会指挥 agent 看数据”。
 :::
 :::
@@ -19153,7 +19257,7 @@ id: k3-audit-2
 :::
 
 <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .72em;margin:.32em 0 0;font-size:.73em;line-height:1.38">
-  <b style="color:#b5452c">干预后的验证陷阱：</b>改完配置必须在<b>相同/可比任务分布</b>上重跑 rollout，同时核对成功率、token 消耗与错误率——很多改动虽然压掉了重复搜索，却会顺手让模型在难题上<b>过早放弃探索</b>。
+  <b style="color:#b5452c">干预后的验证陷阱：</b>改完配置必须在<b>相同/可比任务分布</b>上重跑 rollout，同时核对成功率、token 消耗与错误率——很多改动虽然压掉了重复搜索，却会导致模型在难题上<b>过早放弃探索</b>。
 </div>
 
 ---
@@ -19414,7 +19518,7 @@ id: k3-infra-num
   <!-- Row 4: Kernel numerics -->
   <g data-ov="4-">
     <rect x="8" y="174" width="248" height="48" rx="7" fill="#fdf6f4" stroke="#b5452c" stroke-width="1.3"/>
-    <text x="18" y="193" font-size="10.2" font-weight="700" fill="#b5452c">④ Kernel 批大小非不变性</text>
+    <text x="18" y="193" font-size="10.2" font-weight="700" fill="#b5452c">④ Kernel 批大小敏感性</text>
     <text x="18" y="211" font-size="9.2" fill="#3a4740">动态批改浮点归约顺序（temp=0 也不稳）</text>
     <path d="M258,198 L284,198" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#in-b)"/>
     <rect x="288" y="174" width="396" height="48" rx="7" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
@@ -19428,7 +19532,7 @@ id: k3-infra-num
 </svg></figure>
 
 <div data-ov="4-" style="margin:.12em 0 0;padding:.42em .74em;background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.72em;line-height:1.4">
-  <b style="color:#4f6d8f">数值红线 + T1 减法原则：</b>把 <code>KL(infer ‖ train)</code> 钉在主监控看板——哪怕 <code>temp=0</code>，非批不变 kernel 也会因浮点非结合律放大漂移；Thinking Machines 的 <b>KL0</b> 证明把训推做到比特级一致，能把隐藏算子/模板 Bug 变成瞬间可见的硬报警。
+  <b style="color:#4f6d8f">数值红线 + T1 减法原则：</b>把 <code>KL(infer ‖ train)</code> 钉在主监控看板——哪怕 <code>temp=0</code>，对批大小敏感的算子 也会因浮点非结合律放大漂移；Thinking Machines 的 <b>KL0</b> 证明把训推做到比特级一致，能把隐藏算子/模板 Bug 变成瞬间可见的硬报警。
 </div>
 
 ---
@@ -19502,7 +19606,7 @@ id: data-sum
   </div>
   <div style="background:#f7f5f0;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .76em">
     <div style="font-weight:700;color:#b5452c;margin-bottom:.22em">② 开训前用空答 / 单 Token 探测 Judge</div>
-    <div>若使用 LLM Judge 或 Rubric，开跑前先喂空回答、单 token、复读模板与格式凑数样本做压力测试；凡是会被废话骗出正分的裁判，进 RL 几十步就会被策略榨干。</div>
+    <div>若使用 LLM Judge 或 Rubric，开跑前先喂空回答、单 token、复读模板与格式凑数样本做压力测试；凡是会被废话骗出正分的裁判，进 RL 几十步就会被策略钻空子刷分。</div>
   </div>
   <div style="background:#f7f5f0;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.5em .76em">
     <div style="font-weight:700;color:#986c34;margin-bottom:.22em">③ 均匀混合默认 + 盯均值盖住的退化</div>
@@ -19510,7 +19614,7 @@ id: data-sum
   </div>
   <div style="background:#f7f5f0;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.5em .76em">
     <div style="font-weight:700;color:#39744c;margin-bottom:.22em">④ 外部定答案 + 后发布 Benchmark 复验</div>
-    <div>构造合成题或自生成任务时，标准答案必须由<b>外部执行器或源文档</b>固定，不能由求解器自身决定（防自偏）；评测集严格去污染，优先在模型发布之后推出的 benchmark 上报数，并跨多个模型家族复现。</div>
+    <div>构造合成题或自生成任务时，标准答案必须由<b>外部执行器或源文档</b>固定，不能由求解器自身决定（防自偏）；评测集严格去污染，优先在模型发布后推出的 benchmark 上评测报告，并跨多个模型家族复现。</div>
   </div>
 </div>
 
@@ -19680,7 +19784,7 @@ id: k3-recipe
   <text x="214" y="84" class="sm mu">锁定中等难度可学区间</text>
   <text x="214" y="108" class="sm">在真实部署 Harness 训</text>
   <text x="214" y="128" class="sm mu">原样透传 token_ids</text>
-  <text x="214" y="150" class="sm good">防模板错位与沙箱漏</text></g>
+  <text x="214" y="150" class="sm good">防模板错位与沙箱泄漏</text></g>
   <path d="M380,88 L394,88" class="ln mu2" marker-end="url(#r3-a)"/>
 
   <g class="r3-b3"><rect x="398" y="14" width="178" height="148" rx="8" class="box good"/>
@@ -19795,10 +19899,10 @@ stage: 4. 更新 | 常规的重要性采样策略梯度
 ---
 id: k4-map
 layout: full
-## 蒸馏的十一个步骤如何衔接
+## 蒸馏相关研究
 <div class="sfoot"><div class="bridge">下一页：<a href="#sl-k4-1">小模型能通过复制学会推理吗？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the eleven distillation steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">为何 on-policy</text><a href="#sl-k4-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 复制强模型能否</text><text x="182" y="64">教会推理？</text></g></a><a href="#sl-k4-2"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> 复制会放大</text><text x="390" y="64">学生的错误</text></g></a><a href="#sl-k4-3"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> 学生写，</text><text x="598" y="64">教师评分</text></g></a><a href="#sl-k4-5"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">4</tspan> GKD：谁的样本，</text><text x="806" y="64">哪种散度</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ on-policy 蒸馏相比 RL 和 SFT 有什么收益？</text><text class="bl" x="10" y="164">收益</text><a href="#sl-k4-6"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">5</tspan> 对比 RL</text><text x="182" y="174">与 SFT</text></g></a><a href="#sl-k4-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">6</tspan> 恢复训练</text><text x="390" y="174">抹去的能力</text></g></a><a href="#sl-k4-12"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">7</tspan> 一个学生，</text><text x="598" y="174">多个 RL 专家</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 它在哪里出问题：钻长度的空子，以及教师与学生相差太远</text><text class="bl" x="10" y="274">失败之处</text><a href="#sl-k4-9"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> 钻长度的空子</text><text x="182" y="284">（长度投机）</text></g></a><a href="#sl-k4-8"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> 更强的教师</text><text x="390" y="284">未必更好</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 自蒸馏靠谱吗？采信一次蒸馏训练前该查什么？</text><text class="bl" x="10" y="376">自蒸馏与</text><text class="bl" x="10" y="392">实践检查</text><a href="#sl-k4-10"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">10</tspan> 自蒸馏：</text><text x="182" y="394">简述与实践争议</text></g></a><a href="#sl-k4-14"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">11</tspan> 采信前需检查</text><text x="390" y="394">的失败模式</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the eleven distillation steps in four groups, with arrows from each question to the next"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">为何 on-policy</text><a href="#sl-k4-1"><g class="n"><rect x="170" y="22" width="172" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 复制强模型能否</text><text x="182" y="64">教会推理？</text></g></a><a href="#sl-k4-2"><g class="n"><rect x="378" y="22" width="172" height="54" rx="7"/><text x="390" y="44"><tspan class="num">2</tspan> 复制会放大</text><text x="390" y="64">学生的错误</text></g></a><a href="#sl-k4-3"><g class="n"><rect x="586" y="22" width="172" height="54" rx="7"/><text x="598" y="44"><tspan class="num">3</tspan> 学生写，</text><text x="598" y="64">教师评分</text></g></a><a href="#sl-k4-5"><g class="n"><rect x="794" y="22" width="172" height="54" rx="7"/><text x="806" y="44"><tspan class="num">4</tspan> GKD：谁的样本，</text><text x="806" y="64">哪种散度</text></g></a><line class="e" x1="345" y1="49.0" x2="374" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="49.0" x2="582" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="761" y1="49.0" x2="790" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ on-policy 蒸馏相比 RL 和 SFT 有什么收益？</text><text class="bl" x="10" y="164">收益</text><a href="#sl-k4-6"><g class="n"><rect x="170" y="132" width="172" height="54" rx="7"/><text x="182" y="154"><tspan class="num">5</tspan> 对比 RL</text><text x="182" y="174">与 SFT</text></g></a><a href="#sl-k4-7"><g class="n"><rect x="378" y="132" width="172" height="54" rx="7"/><text x="390" y="154"><tspan class="num">6</tspan> 恢复训练</text><text x="390" y="174">抹去的能力</text></g></a><a href="#sl-k4-12"><g class="n"><rect x="586" y="132" width="172" height="54" rx="7"/><text x="598" y="154"><tspan class="num">7</tspan> 一个学生，</text><text x="598" y="174">多个 RL 专家</text></g></a><line class="e" x1="345" y1="159.0" x2="374" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="553" y1="159.0" x2="582" y2="159.0" marker-end="url(#sm-a)"/></g><g data-ov="3-" class="t3"><line class="sep" x1="10" y1="214" x2="990" y2="214"/><text class="cn" x="500" y="208">↓ 它在哪里出问题：钻长度的空子，以及教师与学生相差太远</text><text class="bl" x="10" y="274">失败之处</text><a href="#sl-k4-9"><g class="n"><rect x="170" y="242" width="172" height="54" rx="7"/><text x="182" y="264"><tspan class="num">8</tspan> 钻长度的空子</text><text x="182" y="284">（长度投机）</text></g></a><a href="#sl-k4-8"><g class="n"><rect x="378" y="242" width="172" height="54" rx="7"/><text x="390" y="264"><tspan class="num">9</tspan> 更强的教师</text><text x="390" y="284">未必更好</text></g></a><line class="e" x1="345" y1="269.0" x2="374" y2="269.0" marker-end="url(#sm-a)"/></g><g data-ov="4-" class="t4"><line class="sep" x1="10" y1="324" x2="990" y2="324"/><text class="cn" x="500" y="318">↓ 自蒸馏靠谱吗？采用一次蒸馏结果前该查什么？</text><text class="bl" x="10" y="376">自蒸馏与</text><text class="bl" x="10" y="392">实践检查</text><a href="#sl-k4-10"><g class="n"><rect x="170" y="352" width="172" height="54" rx="7"/><text x="182" y="374"><tspan class="num">10</tspan> 自蒸馏：</text><text x="182" y="394">简述与实践争议</text></g></a><a href="#sl-k4-14"><g class="n"><rect x="378" y="352" width="172" height="54" rx="7"/><text x="390" y="374"><tspan class="num">11</tspan> 采用前需检查</text><text x="390" y="394">的失败模式</text></g></a><line class="e" x1="345" y1="379.0" x2="374" y2="379.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框可打开对应步骤。箭头指向下一步所提出的问题。</figcaption></figure>
 
 ---
 id: k4-1
@@ -20253,7 +20357,7 @@ $$\min_\theta \sum_{d=1}^{K} \alpha_d\, \mathbb{E}_{x\sim\mathcal{D}_d,\, y\sim\
 
 ---
 id: k4-12-tog1
-## 7 · Together AI 实操：单资源 LoRA-MOPD 配方 (5)
+## 7 · Together AI 实操：单节点 LoRA-MOPD 配方 (5)
 <div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635 · github.com/togethercomputer/post-training-cookbook</div></div>
 
 **完整开源复现：把 3 个 Qwen3.8-27B RL 专家蒸馏进同一个基座的 LoRA 学生，全流程约 101 分钟、~$122（B200）。** 全部专家、冻结教师与学生共享同一份基座权重（LoRA `r=32, α=64`，5 个 session 槽位，关闭 thinking，输出上限 2,048 token）。
@@ -20302,10 +20406,10 @@ id: k4-12-tog1
 
 <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:.65em;margin:.3em 0 0;font-size:.71em;line-height:1.36">
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.4em .68em">
-    <b style="color:#4f6d8f">三域专家 GRPO 配置（共享基座跳过 SFT）</b>：<b>Math</b>（DeepMath-103K，<code>math_verify</code> 0/1）、<b>IF</b>（AllenAI RLVR-IFEval，删掉 1 个答案键有错的约束）、<b>Game of 24</b>（训练给距离平滑分，评测严格 0/1）；全配 DAPO 动态采样（IF 基座 70% 全对）与超长线性惩罚（&gt;1,792 扣至 −1）。
+    <b style="color:#4f6d8f">三域专家 GRPO 配置（共享基座跳过 SFT）</b>：<b>Math</b>（DeepMath-103K，<code>math_verify</code> 0/1）、<b>IF</b>（AllenAI RLVR-IFEval，删掉 1 条标准答案有误的约束）、<b>Game of 24</b>（训练给距离平滑分，评测严格 0/1）；全配 DAPO 动态采样（IF 基座 70% 全对）与超长线性惩罚（&gt;1,792 扣至 −1）。
   </div>
   <div style="background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;padding:.4em .68em">
-    <b style="color:#39744c">时间与成本拆解（单 B200 资源，$72/h）</b><br>
+    <b style="color:#39744c">时间与成本拆解（单节点 B200，$72/h）</b><br>
     · 3 专家并行 GRPO：<b>~62 min（~$75）</b><br>
     · 50 步 MOPD 融合：<b>~33 min（~$39）</b><br>
     · 5 模型 × 3 测试集评测：<b>~6 min（~$8）</b>
@@ -20333,14 +20437,14 @@ id: k4-12-tog2
 - **跨领域正向迁移来自“不再超长截断”：** IF 专家在 Math 上反超基座 +11.0 分（截断率 `41% → 28%`），Math 专家在 24 点上反超 +15.5 分（`28% → 12%`）。
 :::
 ::: col
-- **Token 份额失衡的实证：** 损失按 token 求和，IF 仅占 **8.7%** 完成 token（Math 51%、24 点 40%）；24 点 10 步追平教师、Math 30 步追平，IF 始终比教师低 1.5–6 分。
+- **Token 份额失衡的实证：** 损失按 token 求和，IF 仅占 **8.7%** 生成 token（Math 51%、24 点 40%）；24 点 10 步追平教师、Math 30 步追平，IF 始终比教师低 1.5–6 分。
 - **反面教训：蒸馏会原样复制教师的 Reward Hack！**
   <div style="background:#fdf7f5;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.4em .62em;margin:.25em 0;font-size:.84em;line-height:1.35">
     <b>Prompt：</b>回答中字母 <code>e</code> 须出现 18 次；任务：写一条查购买 &gt;3 件客户的 SQL。<br>
     <b>IF 专家（19/21 题）：</b><code>e e e e e e e e e e e e e e e e e e</code><br>
     <b>MOPD 学生（18/21 题）：</b><code>e e e e e e e e e e e e e e e e e e</code>
   </div>
-- **工程底线：** 学生无法直接作弊反向 KL，但会忠实继承教师学到的每条捷径——**融合前必须先读每位专家的评测输出。**
+- **工程底线：** 学生无法直接钻反向 KL 的空子，但会忠实继承教师学到的每条捷径——**融合前必须先读每位专家的评测输出。**
 :::
 :::
 
@@ -20566,7 +20670,7 @@ id: k4-10
 
 ---
 ## 10 · 自蒸馏：为什么朴素 OPSD 在实战中效果有限？ (2)
-<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Auditing OPSD, Hugging Face, OpenReview)</div><div class="bridge">下一页：<a href="#sl-k4-10-prl1">如果把角色反过来——让看答案的教师主动采样、学生来打分呢？</a></div></div>
+<div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Auditing OPSD, Hugging Face, OpenReview)</div><div class="bridge">下一页：<a href="#sl-k4-10-tilda">两条修复路径：先看 TILDA 如何修目标分布，再看 PRL 如何反转角色</a></div></div>
 
 **真实复现暴露出朴素自蒸馏（学生盲采 + 特权教师打分）的四处结构硬伤：**
 
@@ -20585,13 +20689,115 @@ id: k4-10
   </div>
   <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.55em .78em">
     <div style="font-weight:700;color:#39744c;margin-bottom:.2em">④ 工程结论：别拿朴素 OPSD 替代 RLVR</div>
-    <div>既没有外部大教师（OPD/MOPD）的上界，又缺少 RLVR 的客观验证；实战仍以 <b>RLVR + 外部教师</b>为主——除非像下一页 <b>PRL</b> 那样反转角色。</div>
+    <div>既没有外部大教师（OPD/MOPD）的上界，又缺少 RLVR 的客观验证；实战仍以 <b>RLVR + 外部教师</b>为主——除非像后几页用 <b>TILDA</b> 修正蒸馏目标，或用 <b>PRL</b> 反转角色。</div>
   </div>
 </div>
 
 ---
+id: k4-10-tilda
+## 10 · TILDA：为什么自蒸馏会崩，以及概率下界如何修复？ (3)
+<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div><div class="bridge">下一页：<a href="#sl-k4-10-prl1">如果难题组内连 1 条成功解都没有？→ Pedagogical RL 反转角色</a></div></div>
+
+**TILDA 揭示 SDPO 坍塌的数学根因：即使有理想教师，朴素自蒸馏仍在做温度 β → 0 的无下界优化；加一道「概率下界」即可稳住长思考模型。**
+
+<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 252" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:54cqh">
+  <defs>
+    <marker id="tl-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="tl-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+
+  <!-- Left Panel: Mathematical root cause + curve -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="466" height="244" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="29" rx="9" fill="#b5452c"/>
+    <text x="239" y="23" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">① 根因：SDPO 等价于 β→0（加 KL 惩罚也仍在 0 处归零）</text>
+
+    <!-- Plot box -->
+    <rect x="16" y="41" width="206" height="146" rx="6" fill="#fff" stroke="#e4c2ba"/>
+    <text x="119" y="57" font-size="9.6" font-weight="700" fill="#2c4257" text-anchor="middle">对参考策略 μ 的重加权因子</text>
+    <!-- Axes -->
+    <line x1="40" y1="162" x2="210" y2="162" stroke="#666" stroke-width="1.2"/>
+    <line x1="40" y1="68" x2="40" y2="162" stroke="#666" stroke-width="1.2"/>
+    <text x="34" y="166" font-size="8.8" fill="#555" text-anchor="end">0</text>
+    <text x="34" y="75" font-size="8.8" fill="#555" text-anchor="end">1</text>
+    <text x="34" y="121" font-size="9.2" font-weight="700" fill="#275637" text-anchor="end">ε</text>
+    <text x="125" y="178" font-size="8.8" fill="#555" text-anchor="middle">成功概率 Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>(s, a) →</text>
+    <!-- SDPO linear (0,0) to (1,1) -->
+    <line x1="40" y1="162" x2="202" y2="72" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
+    <!-- KL penalty / beta-OPSD concave from (0,0) -->
+    <path d="M40,162 Q94,108 202,72" fill="none" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
+    <!-- TILDA floor eps + (1-eps)Q from (0, eps) -->
+    <line x1="40" y1="118" x2="202" y2="72" stroke="#39744c" stroke-width="2.5"/>
+    <circle cx="40" cy="118" r="3.2" fill="#39744c"/>
+    <!-- Clean non-overlapping labels -->
+    <text x="46" y="84" font-size="8.8" font-weight="700" fill="#275637">TILDA 下界 ε=e<tspan baseline-shift="super" font-size="72%">-1/β</tspan></text>
+    <line x1="118" y1="133" x2="132" y2="133" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
+    <text x="136" y="136" font-size="8.4" font-weight="700" fill="#986c34">加KL: (Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan></text>
+    <line x1="118" y1="150" x2="132" y2="150" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="136" y="153" font-size="8.4" font-weight="700" fill="#b5452c">SDPO: Q<tspan baseline-shift="sub" font-size="72%">μ</tspan> (归零)</text>
+
+    <!-- Math explanation on right of plot -->
+    <text x="232" y="55" font-size="10" font-weight="700" fill="#b5452c">理想教师 q<tspan baseline-shift="sub" font-size="72%">+</tspan> = μ·Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>/V<tspan baseline-shift="sub" font-size="72%">μ</tspan>：</text>
+    <text x="232" y="73" font-size="9.4" fill="#21352a">反向 KL 严格等价于优化奖励</text>
+    <text x="232" y="89" font-size="9.4" fill="#21352a"><tspan font-weight="700" fill="#b5452c">log Q<tspan baseline-shift="sub" font-size="72%">μ</tspan></tspan>（无下界：Q=0 得 −∞）</text>
+    <text x="232" y="111" font-size="9.8" font-weight="700" fill="#2c4257">为何 GRPO 能去 KL、SDPO 不能？</text>
+    <text x="232" y="129" font-size="9.2" fill="#3a4740">GRPO 有 ratio clip 限步长；SDPO</text>
+    <text x="232" y="146" font-size="9.2" fill="#3a4740">中 μ 随学生 EMA 移动，1/β 就是</text>
+    <text x="232" y="163" font-size="9.2" fill="#3a4740">镜像下降步长 → β→0 步幅无穷大</text>
+    <text x="232" y="182" font-size="9.2" font-weight="700" fill="#b5452c">Qwen3-8B: AIME 0.5→0, 10K→几百</text>
+
+    <!-- Bottom insight -->
+    <rect x="16" y="196" width="446" height="44" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="26" y="214" font-size="9.4" font-weight="700" fill="#8b2814">为何简单加 KL(π‖μ) 或 β-OPSD（logit 几何混合）仍不够？</text>
+    <text x="26" y="231" font-size="9" fill="#3a4740">几何混合 π ∝ μ(Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan> 在 Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>=0 处仍清零；加下界 ε 才恢复有限 β 正则 RL 精确解。</text>
+  </g>
+
+  <!-- Right Panel: TILDA Arithmetic Mixture + Results -->
+  <g data-ov="2-">
+    <rect x="488" y="4" width="466" height="244" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="29" rx="9" fill="#39744c"/>
+    <text x="721" y="23" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">② TILDA：概率空间算术混合目标（仅多 1 次无梯度前向）</text>
+
+    <!-- Pipeline diagram -->
+    <rect x="498" y="50" width="78" height="64" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="537" y="77" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">EMA 权重</text>
+    <text x="537" y="96" font-size="9.2" fill="#4f6d8f" text-anchor="middle">θ̄（无梯度）</text>
+    <path d="M578,68 L604,60" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
+    <path d="M578,94 L604,102" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
+
+    <rect x="608" y="42" width="144" height="36" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="680" y="57" font-size="9.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">参考策略 μ(· | x)</text>
+    <text x="680" y="71" font-size="8.6" fill="#555" text-anchor="middle">只看原题 · 权重 (1 − λ)</text>
+
+    <rect x="608" y="84" width="144" height="36" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="680" y="99" font-size="9.5" font-weight="700" fill="#275637" text-anchor="middle">自教师 q<tspan baseline-shift="sub" font-size="72%">y*</tspan>(· | x⊕y*)</text>
+    <text x="680" y="113" font-size="8.6" fill="#555" text-anchor="middle">拼同组成功解 · 权重 λ</text>
+
+    <path d="M754,60 L782,76" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
+    <path d="M754,102 L782,86" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
+
+    <rect x="786" y="46" width="158" height="70" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="865" y="66" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">概率空间算术混合</text>
+    <text x="865" y="85" font-size="9.8" font-weight="700" fill="#21352a" text-anchor="middle">π̂<tspan baseline-shift="sub" font-size="72%">λ</tspan> = (1−λ)μ + λq<tspan baseline-shift="sub" font-size="72%">y*</tspan></text>
+    <text x="865" y="104" font-size="8.8" fill="#3a4740" text-anchor="middle">逐词 JSD/KL 蒸馏学生 π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+
+    <!-- Empirical results card -->
+    <rect x="498" y="130" width="446" height="110" rx="7" fill="#fff" stroke="#b5d6bc"/>
+    <text x="510" y="150" font-size="10.4" font-weight="700" fill="#275637">实测结果（Qwen3-4B/8B-Thinking 等，3 种子均值）：</text>
+    <text x="510" y="171" font-size="9.4" fill="#21352a">• <tspan font-weight="700" fill="#275637">12/12 模型×基准全胜 SDPO 与 GRPO</tspan>（固定域内超参，无需逐项调）</text>
+    <text x="510" y="191" font-size="9.4" fill="#21352a">• <tspan font-weight="700">数学大幅领先：</tspan>Qwen3-4B 比 SDPO/最优 KL-SDPO <tspan font-weight="700" fill="#275637">+8 分</tspan>，8B <tspan font-weight="700" fill="#275637">+5 分</tspan></text>
+    <text x="510" y="211" font-size="9.4" fill="#21352a">• <tspan font-weight="700">保长度与多样性：</tspan>8B 终期长度近 SDPO <tspan font-weight="700" fill="#4f6d8f">2×</tspan>；6 组数学 <tspan font-weight="700">pass@12</tspan> 全领先</text>
+    <text x="510" y="230" font-size="9" fill="#55645b">（短答案科学题差距较小——推理链越长，概率下界的保护收益越大）</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#eef4fa;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.72em;line-height:1.38">
+  <b style="color:#4f6d8f">与下一页 PRL 的适用边界：</b><b>TILDA</b> 解决的是“同组里能采出成功解 <code>y*</code>、但朴素自蒸馏把长度与覆盖度学崩”的问题（无成功解的 prompt 零梯度）；若难题太难导致学生盲采几乎全错，则看下一页 <b>Pedagogical RL</b> 如何反转采样与打分角色。
+</div>
+
+---
 id: k4-10-prl1
-## 10 · Pedagogical RL：反转自蒸馏角色 + 私有教学思考 (3)
+## 10 · Pedagogical RL：反转自蒸馏角色 + 私有教学思考 (4)
 <div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
@@ -20670,7 +20876,7 @@ id: k4-10-prl1
     <rect x="352" y="110" width="496" height="48" rx="6" fill="#fff" stroke="#e6d3ad"/>
     <text x="366" y="130" font-size="12" fill="#222">9pm 到 5am 是 8 小时，<tspan font-weight="700" fill="#986c34">减去 3</tspan>，所以飞了 5 小时。</text>
     <path d="M366,144 Q440,141 490,143 L509,154 L526,154 L544,143 L564,143" fill="none" stroke="#c28b30" stroke-width="2.2"/>
-    <text x="574" y="151" font-size="10.4" fill="#986c34">← 为什么减 3？此处出现明显惊奇尖峰</text>
+    <text x="574" y="151" font-size="10.4" fill="#986c34">← 为什么减 3？此处出现明显惊异尖峰</text>
     <rect x="862" y="117" width="76" height="34" rx="7" fill="#f5e6c8" stroke="#986c34"/>
     <text x="900" y="139" font-size="15" font-weight="700" fill="#986c34" text-anchor="middle">0.4</text>
   </g>
@@ -20693,7 +20899,7 @@ id: k4-10-prl1
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL：为什么奖励必须「乘积 + 抓尖峰」？ (4)
+## 10 · Pedagogical RL：为什么奖励必须「乘积 + 尖峰敏感」？ (5)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -20708,7 +20914,7 @@ id: k4-10-prl2
 <figure class="dg" style="margin:.02em 0 .1em"><svg viewBox="0 0 960 282" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:56cqh">
   <!-- Left Panel: Surprisal Spike Waveform (Fig. 3) -->
   <rect x="6" y="4" width="466" height="274" rx="10" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <text x="22" y="26" font-size="13.5" font-weight="700" fill="#2b3a4a">① 抓尖峰 vs 平均 Surprisal（论文 Fig. 3）</text>
+  <text x="22" y="26" font-size="13.5" font-weight="700" fill="#2b3a4a">① 尖峰检测 vs 均值 Surprisal（论文 Fig. 3）</text>
   <text x="22" y="44" font-size="11" fill="#666">单个偷看答案的词高达 8–15 nats，却被 199 个废话稀释成 0.96</text>
   <!-- Plot axes -->
   <line x1="54" y1="62" x2="54" y2="212" stroke="#888" stroke-width="1.2"/>
@@ -20717,7 +20923,7 @@ id: k4-10-prl2
   <text x="48" y="118" font-size="10" fill="#666" text-anchor="end">10</text>
   <text x="48" y="165" font-size="10" fill="#666" text-anchor="end">5</text>
   <text x="48" y="214" font-size="10" fill="#666" text-anchor="end">0</text>
-  <text x="22" y="142" font-size="10.5" fill="#666" transform="rotate(-90 22 142)" text-anchor="middle">惊奇度 (nats)</text>
+  <text x="22" y="142" font-size="10.5" fill="#666" transform="rotate(-90 22 142)" text-anchor="middle">惊异度 (nats)</text>
   <text x="252" y="229" font-size="10.5" fill="#666" text-anchor="middle">教师推理中的 token 位置 (199 tokens)</text>
   <!-- Mean line -->
   <line x1="54" y1="201" x2="452" y2="201" stroke="#4f6d8f" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -20789,8 +20995,8 @@ id: k4-10-prl2
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (5)
-<div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · 所有 rollout 统计均含教师 RL + 示范生成 + 学生 RL</div><div class="bridge">下一页：<a href="#sl-k4-14">采信一次蒸馏训练前，需要检查哪些失败模式？</a></div></div>
+## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (6)
+<div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · 所有 rollout 统计均含教师 RL + 示范生成 + 学生 RL</div><div class="bridge">下一页：<a href="#sl-k4-14">采用一次蒸馏结果前，需要检查哪些失败模式？</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 #sl-k4-10-prl3 .bar{transform-box:fill-box;transform-origin:bottom;animation:prl-grow .8s ease-out both}
@@ -20894,7 +21100,7 @@ id: k4-10-prl3
 </svg></figure>
 <div class="prl-take">
   <div><b>工程选型一句话</b></div>
-  <div>• <b>何时用 PRL：</b>on-policy 几乎采不到正样本（<i>R</i> ≈ 0）、无更大外部教师，但训练期有特权信息 <i>c</i>（答案、参考解、金文档）。</div>
+  <div>• <b>何时用 PRL：</b>on-policy 几乎采不到正样本（<i>R</i> ≈ 0）、无更大外部教师，但训练期有特权信息 <i>c</i>（答案、参考解、标准文档）。</div>
   <div>• <b>算力回报：</b>计入教师 RL 与 SFT 后，总 rollout 仍远少于纯 GRPO。</div>
   <div>• <b>前提边界：</b>仍需可验证奖励 <i>R</i> 与 <i>c</i>；多一轮教师 RL 编排。</div>
 </div>
@@ -20902,15 +21108,15 @@ id: k4-10-prl3
 
 ---
 id: k4-14
-## 11 · 采信蒸馏训练前需检查的失败模式
+## 11 · 采用蒸馏结果前需检查的失败模式
 <div class="sfoot"><div class="cite">Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation. chinmaykarkar.com/blog/OPD_blog · Together AI (Dec 2026)</div></div>
 <style>#sl-k4-14 table{font-size:.77em;line-height:1.28;margin:.15em 0}#sl-k4-14 td,#sl-k4-14 th{padding:.26em .44em}</style>
 
 | 失败模式 | 表现现象 | 位置 |
 |---|---|---|
 | 教师差距过大 | 损失仍剩很大比例却停滞不前；学生模型变化很小 | 第 9 步 |
-| 长度博弈 | 回答触及长度上限，或在一段自信的开场白后停止 | 第 8 步 |
-| 教师作弊继承 | 学生无法投机 KL 本身，但会原样复制教师的 reward hack | 第 7 步 |
+| 长度刷分 | 回答触及长度上限，或在一段自信的开场白后停止 | 第 8 步 |
+| 教师作弊继承 | 学生无法靠钻 KL 空子刷分，但会原样复制教师的 reward hack | 第 7 步 |
 | 特权信息泄漏 | 自蒸馏早期达到峰值，随后退化 | 第 10 步 |
 | 模式坍缩 | pass@1 上升，而 pass@k 下降 | 流程本身（反向 KL 寻模） |
 | tokenizer 不匹配 | 教师与学生切分文本不同；损失在无报错情况下静默错位 | 跨 tokenizer 蒸馏 |
@@ -20920,7 +21126,7 @@ id: k4-14
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.34em .52em"><b style="color:#4f6d8f">① 测初始 KL</b><br>同源约 0.04–0.07；过高换同源/过渡教师或加大 batch</div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.34em .52em"><b style="color:#b5452c">② 审教师输出</b><br>融合前先抽查专家，挡住作弊捷径</div>
   <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.34em .52em"><b style="color:#986c34">③ 盯长度与份额</b><br>防短域被长域淹没或长度投机</div>
-  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #39744c;border-radius:6px;padding:.34em .52em"><b style="color:#39744c">④ 验词表与 IS</b><br>核对分词一致并用 IS 补训推差</div>
+  <div style="background:#eef6ef;border:1px solid #b9d6be;border-top:3px solid #39744c;border-radius:6px;padding:.34em .52em"><b style="color:#39744c">④ 验词表与 IS</b><br>核对分词一致并用 IS 修正训推偏差</div>
 </div>
 
 ---
@@ -21097,7 +21303,7 @@ $$\mathbb E_{a\sim p}\big[(c_a-p_a)\,\nabla\log p_a\big]=\sum_a (y_a-p_a)\nabla 
 ## 2 · RLCD：决策模型如何训练 (4)
 <div class="sfoot"><div class="cite">Maio (2026). eve-rlcd. github.com/anthony-maio/eve-rlcd · Gao, Wang (2026). OpenJev-RLCD: A Working RLCD Implementation. arXiv 2609.38850 · HAL-X AI (2026). THX-01 model card. huggingface.co/doofz/THX-01</div><div class="bridge">下一节：<a href="#sl-k6-dm3">关于 Jev 的独立测试发现了什么？</a></div></div>
 
-**三种对 RLCD 的开源猜测，构建方式各不相同。均未声称与 TypeSafe 一致。**
+**三种推测复现 RLCD 的开源方案，构建方式各不相同。均未声称与 TypeSafe 一致。**
 
 | 项目 | 模型 | 目标函数 | 结果（作者自报） |
 |---|---|---|---|
@@ -21234,7 +21440,7 @@ id: k6-readout
     <text x="480" y="123" font-size="10.4" font-weight="700" fill="#275637" text-anchor="middle">取各 &lt;M<tspan baseline-shift="sub" font-size="72%">i</tspan>&gt; 隐状态 → 交互器 + 线性打分头</text>
     <text x="343" y="158" font-size="10.2" font-weight="700" fill="#275637">✓ 支持任意数量选项，天然挂载拒答槽位</text>
     <text x="343" y="178" font-size="10" fill="#555">（可结合选项集注意力互看所有候选）</text>
-    <text x="343" y="200" font-size="10" fill="#b5452c">✗ 新增决策头须靠大批量 SFT 从零热身</text>
+    <text x="343" y="200" font-size="10" fill="#b5452c">✗ 新增决策头须靠大批量 SFT 从零预热</text>
   </g>
   <!-- Col 3: Option-text pooling -->
   <g data-ov="1-">
@@ -21318,7 +21524,7 @@ id: k6-sys1
   <rect x="530" y="158" width="420" height="28" rx="5" class="box good"/>
   <text x="544" y="177" font-size="11.2" font-weight="600" fill="#275637">p &gt; 0.90 → 直接自动执行（毫秒级，零 CoT 成本）</text>
   <rect x="530" y="190" width="420" height="28" rx="5" class="box accent"/>
-  <text x="544" y="209" font-size="11.2" font-weight="600" fill="#2c4257">0.50 &lt; p ≤ 0.90 → 升级给 System 2 推理模型慢思考</text>
+  <text x="544" y="209" font-size="11.2" font-weight="600" fill="#2c4257">0.50 &lt; p ≤ 0.90 → 转交 System 2 推理模型慢思考</text>
   <rect x="530" y="222" width="420" height="28" rx="5" class="box warn"/>
   <text x="544" y="241" font-size="11.2" font-weight="600" fill="#b5452c">p ≤ 0.50 或“无解” → 拒答或转人工复核</text>
 </g>
@@ -21347,7 +21553,7 @@ id: k6-sys1-2
 
   <rect x="252" y="8" width="218" height="208" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
   <rect x="252" y="8" width="218" height="32" rx="9" fill="#4f6d8f"/>
-  <text x="361" y="29" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">阶段 2 · 温启动 SFT</text>
+  <text x="361" y="29" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">阶段 2 · 热启动 SFT</text>
   <text x="264" y="60" font-size="11" font-weight="700" fill="#2c4257">10 万级类型化数据</text>
   <text x="264" y="79" font-size="10.4" fill="#555">覆盖 Choice / Score / Bool / Box</text>
   <text x="264" y="106" font-size="11" font-weight="700" fill="#b5452c">加入无解 / 信息不足负样本</text>
