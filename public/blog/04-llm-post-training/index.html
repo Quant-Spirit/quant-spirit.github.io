@@ -10985,109 +10985,130 @@ id: k4-10
 
 ---
 id: k4-10-tilda
-## 10 · TILDA: why SDPO collapses & how probability anchoring fixes it (3)
+## 10 · TILDA: why self-distillation collapses — formula comparison (3)
+<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div></div>
+<style>#sl-k4-10-tilda .katex-display{margin:.16em 0 .16em;font-size:.88em;overflow:visible}#sl-k4-10-tilda p{font-size:.81em;line-height:1.36;margin:.12em 0}#sl-k4-10-tilda table{font-size:.73em;line-height:1.32;margin:.2em 0 .22em}#sl-k4-10-tilda th,#sl-k4-10-tilda td{padding:.24em .42em;vertical-align:top}</style>
+
+Let $\mu$ be the student's EMA reference policy, $Q^\mu(s,a)$ the probability $\mu$ finishes correctly after token $a$, and $V^\mu(s)$ the success rate before $a$. By Bayes' rule, the ideal success posterior $q_+$ satisfies ($V^\mu$ drops out of $\max_\pi$):
+
+$$q_+(a\mid s)=\mu(a\mid s)\frac{Q^\mu(s,a)}{V^\mu(s)} \;\Longrightarrow\; \min_\pi\,\mathrm{KL}(\pi\|q_+)\;\Longleftrightarrow\;\max_\pi\,\mathbb{E}_{a\sim\pi}\!\big[\log Q^\mu(s,a)\big]-\mathrm{KL}(\pi\|\mu)$$
+
+| Method | Equivalent maximization objective | Optimal target $\pi^\star(a\mid s)$ | What happens at $Q^\mu(s,a)=0$? |
+|---|---|---|---|
+| **① Vanilla SDPO** ($\varepsilon=0$) | $\mathbb{E}_\pi[\log Q^\mu]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot Q^\mu$ (pure $q_+$) | Reward $=-\infty$ → probability **zeroed out**, CoT collapses |
+| **② +KL / $\beta$-OPSD** (logit geometric mix) | $\mathbb{E}_\pi[\log Q^\mu]-\tfrac{1}{\lambda}\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot (Q^\mu)^\lambda$ (geometric mix) | $\log 0=-\infty$, $0^\lambda=0$ → **still zeroed out** |
+| **③ TILDA** (floor $\varepsilon=e^{-1/\beta}$ inside $\log$) | $\mathbb{E}_\pi[\log(\varepsilon+(1-\varepsilon)Q^\mu)]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot(\varepsilon+(1-\varepsilon)Q^\mu)=(1-\lambda_\beta)\mu+\lambda_\beta q_+$ | Reward floored at $\log\varepsilon=-1/\beta$ → **keeps $\varepsilon\,\mu$, down-weights safely** |
+
+**Why is the floor specifically $\varepsilon=e^{-1/\beta}$?** Solve finite-temperature behavior-regularized RL $\max_\pi\,\mathbb{E}_{y\sim\pi}[R]-\beta\,\mathrm{KL}(\pi\|\mu)$ for binary reward $R\in\{0,1\}$:
+
+$$\pi^\star(a\mid s)\propto \mu(a\mid s)\,\mathbb{E}_\mu\!\big[e^{R/\beta}\mid s,a\big]=\mu(a\mid s)\big((1-Q^\mu)+Q^\mu e^{1/\beta}\big)\propto \mu(a\mid s)\big(\varepsilon+(1-\varepsilon)Q^\mu\big)$$
+
+Substituting $Q^\mu=V^\mu q_+/\mu$ and normalizing gives the exact **probability-space arithmetic mixture** $(1-\lambda_\beta(s))\mu+\lambda_\beta(s)q_+$ with $\lambda_\beta(s)=\frac{(e^{1/\beta}-1)V^\mu(s)}{1+(e^{1/\beta}-1)V^\mu(s)}$ (SDPO is only the $\beta\to 0$ limit where $\varepsilon\to 0,\lambda_\beta\to 1$).
+
+---
+id: k4-10-tilda-2
+## 10 · TILDA: reweighting curves, mixture pipeline & results (4)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div><div class="bridge">Next: <a href="#sl-k4-10-prl1">What if no rollout in the group succeeds? → Pedagogical RL role reversal</a></div></div>
+<style>#sl-k4-10-tilda-2 .katex-display{margin:.06em 0 .1em;font-size:.86em;overflow:visible}</style>
 
-**TILDA diagnoses SDPO's mathematical failure: even with an ideal teacher, vanilla self-distillation optimizes β → 0 unbounded rewards; an arithmetic probability floor rescues thinking models.**
+$$\hat\pi_\lambda(a\mid s_t)=(1-\lambda)\,\mu(a\mid s_t)+\lambda\,q_{y^\star}(a\mid s_t),\qquad \mathcal{L}_{\mathrm{TILDA}}(\theta)=\mathbb{E}_{x,\;y\sim\pi_\theta,\;y^\star}\!\Big[\sum_t D\big(\pi_\theta(\cdot\mid s_t)\,\big\|\,\operatorname{sg}\,\hat\pi_\lambda(\cdot\mid s_t)\big)\Big]$$
 
-<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 252" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:54cqh">
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:50cqh">
   <defs>
     <marker id="tl-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
     <marker id="tl-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
   </defs>
 
-  <!-- Left Panel: Mathematical root cause + curve -->
+  <!-- Left Panel: Curve contrast + GRPO vs SDPO -->
   <g data-ov="1-">
-    <rect x="6" y="4" width="466" height="244" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-    <rect x="6" y="4" width="466" height="29" rx="9" fill="#b5452c"/>
-    <text x="239" y="23" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">1 · Root Cause: SDPO Is β → 0 (Adding KL Still Hits Zero at Q = 0)</text>
+    <rect x="6" y="4" width="466" height="220" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="27" rx="9" fill="#b5452c"/>
+    <text x="239" y="21.5" font-size="10.8" font-weight="700" fill="#fff" text-anchor="middle">1 · Reweighting Curves &amp; Why GRPO Can Drop KL but SDPO Can't</text>
 
     <!-- Plot box -->
-    <rect x="16" y="41" width="206" height="146" rx="6" fill="#fff" stroke="#e4c2ba"/>
-    <text x="119" y="57" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">Reweighting factor on reference μ</text>
+    <rect x="16" y="38" width="446" height="110" rx="6" fill="#fff" stroke="#e4c2ba"/>
+    <text x="122" y="52" font-size="8.9" font-weight="700" fill="#2c4257" text-anchor="middle">Reweighting factor on reference μ</text>
     <!-- Axes -->
-    <line x1="40" y1="162" x2="210" y2="162" stroke="#666" stroke-width="1.2"/>
-    <line x1="40" y1="68" x2="40" y2="162" stroke="#666" stroke-width="1.2"/>
-    <text x="34" y="166" font-size="8.8" fill="#555" text-anchor="end">0</text>
-    <text x="34" y="75" font-size="8.8" fill="#555" text-anchor="end">1</text>
-    <text x="34" y="121" font-size="9.2" font-weight="700" fill="#275637" text-anchor="end">ε</text>
-    <text x="125" y="178" font-size="8.6" fill="#555" text-anchor="middle">Success prob Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>(s, a) →</text>
+    <line x1="46" y1="130" x2="208" y2="130" stroke="#666" stroke-width="1.2"/>
+    <line x1="46" y1="58" x2="46" y2="130" stroke="#666" stroke-width="1.2"/>
+    <text x="40" y="133" font-size="8.6" fill="#555" text-anchor="end">0</text>
+    <text x="40" y="64" font-size="8.6" fill="#555" text-anchor="end">1</text>
+    <text x="40" y="99" font-size="9" font-weight="700" fill="#275637" text-anchor="end">ε</text>
+    <text x="128" y="143" font-size="8.4" fill="#555" text-anchor="middle">Success prob Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>(s, a) →</text>
     <!-- SDPO linear (0,0) to (1,1) -->
-    <line x1="40" y1="162" x2="202" y2="72" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
-    <!-- KL penalty / beta-OPSD concave from (0,0) -->
-    <path d="M40,162 Q94,108 202,72" fill="none" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
-    <!-- TILDA floor eps + (1-eps)Q from (0, eps) -->
-    <line x1="40" y1="118" x2="202" y2="72" stroke="#39744c" stroke-width="2.5"/>
-    <circle cx="40" cy="118" r="3.2" fill="#39744c"/>
-    <!-- Clean non-overlapping labels -->
-    <text x="46" y="84" font-size="8.6" font-weight="700" fill="#275637">TILDA floor ε=e<tspan baseline-shift="super" font-size="72%">-1/β</tspan></text>
-    <line x1="118" y1="133" x2="132" y2="133" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
-    <text x="136" y="136" font-size="8.2" font-weight="700" fill="#986c34">+KL: (Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan></text>
-    <line x1="118" y1="150" x2="132" y2="150" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
-    <text x="136" y="153" font-size="8.2" font-weight="700" fill="#b5452c">SDPO: Q<tspan baseline-shift="sub" font-size="72%">μ</tspan> (→0)</text>
+    <line x1="46" y1="130" x2="200" y2="62" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
+    <!-- KL / beta-OPSD concave from (0,0) -->
+    <path d="M46,130 Q98,86 200,62" fill="none" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
+    <!-- TILDA floor from (0, eps) -->
+    <line x1="46" y1="96" x2="200" y2="62" stroke="#39744c" stroke-width="2.5"/>
+    <circle cx="46" cy="96" r="3.4" fill="#39744c"/>
+    <circle cx="46" cy="130" r="3.4" fill="#fff" stroke="#b5452c" stroke-width="1.8"/>
 
-    <!-- Math explanation on right of plot -->
-    <text x="232" y="55" font-size="9.6" font-weight="700" fill="#b5452c">Ideal teacher q<tspan baseline-shift="sub" font-size="72%">+</tspan> = μ·Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>/V<tspan baseline-shift="sub" font-size="72%">μ</tspan>:</text>
-    <text x="232" y="73" font-size="9" fill="#21352a">Reverse KL maximizes reward</text>
-    <text x="232" y="89" font-size="9" fill="#21352a"><tspan font-weight="700" fill="#b5452c">log Q<tspan baseline-shift="sub" font-size="72%">μ</tspan></tspan> (unbounded: Q=0 → −∞)</text>
-    <text x="232" y="111" font-size="9.4" font-weight="700" fill="#2c4257">Why GRPO drops KL, SDPO can't:</text>
-    <text x="232" y="129" font-size="8.9" fill="#3a4740">GRPO bounds steps via clipping;</text>
-    <text x="232" y="146" font-size="8.9" fill="#3a4740">in SDPO, EMA μ makes 1/β the</text>
-    <text x="232" y="163" font-size="8.9" fill="#3a4740">mirror-descent step → β→0 blows up</text>
-    <text x="232" y="182" font-size="8.8" font-weight="700" fill="#b5452c">Qwen3-8B: AIME 0.5→0, 10K→100s</text>
+    <!-- Legend & clear contrast on right of plot -->
+    <line x1="220" y1="62" x2="240" y2="62" stroke="#39744c" stroke-width="2.5"/>
+    <text x="246" y="65" font-size="8.8" font-weight="700" fill="#275637">TILDA: ε + (1−ε)Q<tspan baseline-shift="sub" font-size="72%">μ</tspan></text>
+    <text x="246" y="79" font-size="8.2" fill="#3a4740">Keeps ε·μ at Q=0, preserving coverage</text>
 
-    <!-- Bottom insight -->
-    <rect x="16" y="196" width="446" height="44" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
-    <text x="26" y="214" font-size="9" font-weight="700" fill="#8b2814">Why adding KL(π‖μ) or β-OPSD (logit geometric mix) isn't enough:</text>
-    <text x="26" y="231" font-size="8.8" fill="#3a4740">Geometric mix π ∝ μ(Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan> still starts at 0; only floor ε recovers finite-β RL.</text>
+    <line x1="220" y1="96" x2="240" y2="96" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
+    <text x="246" y="99" font-size="8.8" font-weight="700" fill="#986c34">+KL / β-OPSD: (Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan></text>
+    <text x="246" y="113" font-size="8.2" fill="#3a4740">Bends curve, yet still hits 0 at Q=0</text>
+
+    <line x1="220" y1="129" x2="240" y2="129" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="246" y="132" font-size="8.8" font-weight="700" fill="#b5452c">SDPO: Q<tspan baseline-shift="sub" font-size="72%">μ</tspan> (zeroes out at Q=0)</text>
+
+    <!-- Bottom insight: GRPO vs SDPO -->
+    <rect x="16" y="154" width="446" height="62" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="26" y="170" font-size="9" font-weight="700" fill="#8b2814">Why can GRPO drop KL safely, while SDPO collapses?</text>
+    <text x="26" y="186" font-size="8.3" fill="#21352a">• <tspan font-weight="700">GRPO:</tspan> μ is fixed at base; PPO ratio clipping still bounds every update step.</text>
+    <text x="26" y="203" font-size="8.3" fill="#21352a">• <tspan font-weight="700">SDPO:</tspan> EMA μ<tspan baseline-shift="sub" font-size="72%">k</tspan> moves with π without clipping; 1/β is the step size → β→0 blows up.</text>
   </g>
 
   <!-- Right Panel: TILDA Arithmetic Mixture + Results -->
   <g data-ov="2-">
-    <rect x="488" y="4" width="466" height="244" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-    <rect x="488" y="4" width="466" height="29" rx="9" fill="#39744c"/>
-    <text x="721" y="23" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">2 · TILDA: Arithmetic Probability Mixture (Only +1 No-Grad Forward)</text>
+    <rect x="488" y="4" width="466" height="220" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="27" rx="9" fill="#39744c"/>
+    <text x="721" y="21.5" font-size="10.8" font-weight="700" fill="#fff" text-anchor="middle">2 · TILDA Pipeline (Only +1 No-Grad Forward) &amp; Results</text>
 
     <!-- Pipeline diagram -->
-    <rect x="498" y="50" width="78" height="64" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
-    <text x="537" y="77" font-size="9.8" font-weight="700" fill="#2c4257" text-anchor="middle">EMA θ̄</text>
-    <text x="537" y="96" font-size="8.9" fill="#4f6d8f" text-anchor="middle">(no grad)</text>
-    <path d="M578,68 L604,60" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
-    <path d="M578,94 L604,102" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
+    <rect x="498" y="42" width="76" height="64" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="536" y="68" font-size="9.6" font-weight="700" fill="#2c4257" text-anchor="middle">EMA θ̄</text>
+    <text x="536" y="86" font-size="8.6" fill="#4f6d8f" text-anchor="middle">(no grad)</text>
+    <path d="M576,60 L602,54" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
+    <path d="M576,86 L602,92" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
 
-    <rect x="608" y="42" width="144" height="36" rx="5" fill="#fff" stroke="#4f6d8f"/>
-    <text x="680" y="57" font-size="9.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">Reference μ(· | x)</text>
-    <text x="680" y="71" font-size="8.3" fill="#555" text-anchor="middle">plain prompt · weight (1−λ)</text>
+    <rect x="606" y="36" width="144" height="35" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="678" y="51" font-size="9" font-weight="700" fill="#4f6d8f" text-anchor="middle">Reference μ(· | x)</text>
+    <text x="678" y="65" font-size="8.1" fill="#555" text-anchor="middle">plain prompt · weight (1−λ)</text>
 
-    <rect x="608" y="84" width="144" height="36" rx="5" fill="#fff" stroke="#39744c"/>
-    <text x="680" y="99" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">Self-teacher q<tspan baseline-shift="sub" font-size="72%">y*</tspan>(·|x⊕y*)</text>
-    <text x="680" y="113" font-size="8.3" fill="#555" text-anchor="middle">with group success · weight λ</text>
+    <rect x="606" y="76" width="144" height="35" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="678" y="91" font-size="9" font-weight="700" fill="#275637" text-anchor="middle">Self-teacher q<tspan baseline-shift="sub" font-size="72%">y*</tspan>(·|x⊕y*)</text>
+    <text x="678" y="105" font-size="8.1" fill="#555" text-anchor="middle">with group success · weight λ</text>
 
-    <path d="M754,60 L782,76" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
-    <path d="M754,102 L782,86" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
+    <path d="M752,54 L780,68" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
+    <path d="M752,92 L780,78" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
 
-    <rect x="786" y="46" width="158" height="70" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
-    <text x="865" y="66" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">Arithmetic Prob Mix</text>
-    <text x="865" y="85" font-size="9.5" font-weight="700" fill="#21352a" text-anchor="middle">π̂<tspan baseline-shift="sub" font-size="72%">λ</tspan> = (1−λ)μ + λq<tspan baseline-shift="sub" font-size="72%">y*</tspan></text>
-    <text x="865" y="104" font-size="8.5" fill="#3a4740" text-anchor="middle">token JSD/KL distills π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+    <rect x="784" y="40" width="160" height="68" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="864" y="58" font-size="9.4" font-weight="700" fill="#275637" text-anchor="middle">Arithmetic Prob Mix</text>
+    <text x="864" y="76" font-size="9.3" font-weight="700" fill="#21352a" text-anchor="middle">π̂<tspan baseline-shift="sub" font-size="72%">λ</tspan> = (1−λ)μ + λq<tspan baseline-shift="sub" font-size="72%">y*</tspan></text>
+    <text x="864" y="95" font-size="8.2" fill="#3a4740" text-anchor="middle">token JSD/KL (λ=1 recovers SDPO)</text>
 
     <!-- Empirical results card -->
-    <rect x="498" y="130" width="446" height="110" rx="7" fill="#fff" stroke="#b5d6bc"/>
-    <text x="510" y="150" font-size="10" font-weight="700" fill="#275637">Results (Qwen3-4B/8B-Thinking et al., 3 seeds):</text>
-    <text x="510" y="171" font-size="9.1" fill="#21352a">• <tspan font-weight="700" fill="#275637">Beats SDPO &amp; GRPO on all 12/12 pairs</tspan> (no per-cell hyperparam tuning)</text>
-    <text x="510" y="191" font-size="9.1" fill="#21352a">• <tspan font-weight="700">Math gains:</tspan> <tspan font-weight="700" fill="#275637">+8 pts</tspan> on 4B-Thinking, <tspan font-weight="700" fill="#275637">+5 pts</tspan> on 8B vs SDPO &amp; KL-SDPO</text>
-    <text x="510" y="211" font-size="9.1" fill="#21352a">• <tspan font-weight="700">Length &amp; coverage:</tspan> ~<tspan font-weight="700" fill="#4f6d8f">2×</tspan> SDPO length on 8B; beats/ties all in <tspan font-weight="700">pass@12</tspan></text>
-    <text x="510" y="230" font-size="8.7" fill="#55645b">(Smaller gap on short-answer science — anchoring matters most for long CoT)</text>
+    <rect x="498" y="118" width="446" height="98" rx="7" fill="#fff" stroke="#b5d6bc"/>
+    <text x="510" y="136" font-size="9.6" font-weight="700" fill="#275637">Results (Qwen3-4B/8B-Thinking et al., 3 seeds):</text>
+    <text x="510" y="155" font-size="8.8" fill="#21352a">• <tspan font-weight="700" fill="#275637">Beats SDPO &amp; GRPO on all 12/12 pairs</tspan> (no per-cell hyperparam tuning)</text>
+    <text x="510" y="173" font-size="8.8" fill="#21352a">• <tspan font-weight="700">Math gains:</tspan> <tspan font-weight="700" fill="#275637">+8 pts</tspan> on 4B-Thinking, <tspan font-weight="700" fill="#275637">+5 pts</tspan> on 8B vs SDPO &amp; KL-SDPO</text>
+    <text x="510" y="191" font-size="8.8" fill="#21352a">• <tspan font-weight="700">Length &amp; coverage:</tspan> ~<tspan font-weight="700" fill="#4f6d8f">2×</tspan> SDPO length on 8B; beats/ties all in <tspan font-weight="700">pass@12</tspan></text>
+    <text x="510" y="208" font-size="8.3" fill="#55645b">(Smaller gap on short-answer science — anchoring matters most for long CoT)</text>
   </g>
 </svg></figure>
 
-<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#eef4fa;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.72em;line-height:1.38">
+<div data-ov="3-" style="margin:.06em 0 0;padding:.38em .72em;background:#eef4fa;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.71em;line-height:1.36">
   <b style="color:#4f6d8f">Complementarity with PRL (next):</b> <b>TILDA</b> assumes at least one rollout in the group succeeds (<code>y*</code>), fixing target collapse and length shrinkage; when tasks are so hard that blind rollouts yield zero successes, <b>Pedagogical RL</b> flips sampler and scorer roles.
 </div>
 
 ---
 id: k4-10-prl1
-## 10 · Pedagogical RL: reversing OPSD + Pedagogical Thinking (4)
+## 10 · Pedagogical RL: reversing OPSD + Pedagogical Thinking (5)
 <div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
@@ -11189,7 +11210,7 @@ id: k4-10-prl1
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (5)
+## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (6)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -11285,7 +11306,7 @@ id: k4-10-prl2
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (6)
+## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (7)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · Rollout budgets include teacher RL + demo generation + student RL</div><div class="bridge">Next: <a href="#sl-k4-14">Failure modes to check before trusting a distillation run</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -21365,7 +21386,7 @@ id: k4-12-tog3
 ## 7 · MOPD practice：Together AI (10)
 <div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). post-training-cookbook/post_training_cookbook/mopd (teachers.py · distill.py · math_ifeval_game24.py)</div><div class="bridge">下一节：<a href="#sl-k4-9">优化密集的教师 reward 是否安全？</a></div></div>
 
-**源码里的 5 条关键工程细节：先用「同推理引擎打分」把数值误差从优势里剥离出来。**
+**先用「同推理引擎打分」把数值误差从优势里剥离出来。**
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 154" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:30cqh">
   <defs>
@@ -21536,7 +21557,7 @@ id: k4-8-mech
 ## 9 · 更强的教师并不总是更好：支撑集失配与梯度坍缩机制 (3)
 <div class="sfoot"><div class="cite">Zhao et al. (2026), Sec. 4 &amp; App. H (arXiv 2610.11247) · Wang et al. (2026), Sec. 4.1 (arXiv 2607.13399) · Ma et al. (2026), Sec. 4.4.2</div></div>
 
-**为什么差距越大的教师反而越难教动学生？两篇论文拆出两条可验证的底层机制：**
+**为什么差距越大的教师反而越难教动学生？**
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:46cqh">
   <!-- Left Panel: Support overlap & reward inversion -->
@@ -21696,109 +21717,130 @@ id: k4-10
 
 ---
 id: k4-10-tilda
-## 10 · TILDA：为什么自蒸馏会崩，以及概率下界如何修复？ (3)
+## 10 · TILDA：为什么自蒸馏会崩？三方法公式对照 (3)
+<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div></div>
+<style>#sl-k4-10-tilda .katex-display{margin:.16em 0 .16em;font-size:.88em;overflow:visible}#sl-k4-10-tilda p{font-size:.81em;line-height:1.36;margin:.12em 0}#sl-k4-10-tilda table{font-size:.73em;line-height:1.32;margin:.2em 0 .22em}#sl-k4-10-tilda th,#sl-k4-10-tilda td{padding:.24em .42em;vertical-align:top}</style>
+
+设 $\mu$ 为学生的 EMA 参考策略，$Q^\mu(s,a)$ 为选完 token $a$ 后 $\mu$ 最终答对的概率，$V^\mu(s)$ 为选前成功率。由贝叶斯定理，只保留成功轨迹的理想自教师 $q_+$ 满足（$V^\mu$ 不依赖 $\pi$，求 $\max$ 时消去）：
+
+$$q_+(a\mid s)=\mu(a\mid s)\frac{Q^\mu(s,a)}{V^\mu(s)} \;\Longrightarrow\; \min_\pi\,\mathrm{KL}(\pi\|q_+)\;\Longleftrightarrow\;\max_\pi\,\mathbb{E}_{a\sim\pi}\!\big[\log Q^\mu(s,a)\big]-\mathrm{KL}(\pi\|\mu)$$
+
+| 方法 | 等价最大化目标 | 最优目标分布 $\pi^\star(a\mid s)$ | $Q^\mu(s,a)=0$ 时会发生什么？ |
+|---|---|---|---|
+| **① 朴素 SDPO**（$\varepsilon=0$） | $\mathbb{E}_\pi[\log Q^\mu]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot Q^\mu$（纯 $q_+$） | 奖励 $-\infty$ → 概率直接**清零**，长思维链坍塌 |
+| **② 加 KL / $\beta$-OPSD**（logit 几何混合） | $\mathbb{E}_\pi[\log Q^\mu]-\tfrac{1}{\lambda}\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot (Q^\mu)^\lambda$（几何混合） | $\log 0$ 仍是 $-\infty$，$0^\lambda=0$ → **照样清零** |
+| **③ TILDA**（$\log$ 内加下界 $\varepsilon=e^{-1/\beta}$） | $\mathbb{E}_\pi[\log(\varepsilon+(1-\varepsilon)Q^\mu)]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot(\varepsilon+(1-\varepsilon)Q^\mu)=(1-\lambda_\beta)\mu+\lambda_\beta q_+$ | 封底 $\log\varepsilon=-1/\beta$ → **保留 $\varepsilon\,\mu$，降权不抹杀** |
+
+**为什么下界恰好取 $\varepsilon=e^{-1/\beta}$？** 求解有限温度行为正则化 RL $\max_\pi\,\mathbb{E}_{y\sim\pi}[R]-\beta\,\mathrm{KL}(\pi\|\mu)$（二值奖励 $R\in\{0,1\}$）：
+
+$$\pi^\star(a\mid s)\propto \mu(a\mid s)\,\mathbb{E}_\mu\!\big[e^{R/\beta}\mid s,a\big]=\mu(a\mid s)\big((1-Q^\mu)+Q^\mu e^{1/\beta}\big)\propto \mu(a\mid s)\big(\varepsilon+(1-\varepsilon)Q^\mu\big)$$
+
+把 $Q^\mu=V^\mu q_+/\mu$ 代入并归一化，精确解正是**概率空间算术混合** $(1-\lambda_\beta(s))\mu+\lambda_\beta(s)q_+$，其中 $\lambda_\beta(s)=\frac{(e^{1/\beta}-1)V^\mu(s)}{1+(e^{1/\beta}-1)V^\mu(s)}$（仅当 $\beta\to 0$ 时 $\varepsilon\to 0,\lambda_\beta\to 1$ 退回 SDPO）。
+
+---
+id: k4-10-tilda-2
+## 10 · TILDA：曲线对照、算术混合流程与实验效果 (4)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div><div class="bridge">下一页：<a href="#sl-k4-10-prl1">如果难题组内连 1 条成功解都没有？→ Pedagogical RL 反转角色</a></div></div>
+<style>#sl-k4-10-tilda-2 .katex-display{margin:.06em 0 .1em;font-size:.86em;overflow:visible}</style>
 
-**TILDA 揭示 SDPO 坍塌的数学根因：即使有理想教师，朴素自蒸馏仍在做温度 β → 0 的无下界优化；加一道「概率下界」即可稳住长思考模型。**
+$$\hat\pi_\lambda(a\mid s_t)=(1-\lambda)\,\mu(a\mid s_t)+\lambda\,q_{y^\star}(a\mid s_t),\qquad \mathcal{L}_{\mathrm{TILDA}}(\theta)=\mathbb{E}_{x,\;y\sim\pi_\theta,\;y^\star}\!\Big[\sum_t D\big(\pi_\theta(\cdot\mid s_t)\,\big\|\,\operatorname{sg}\,\hat\pi_\lambda(\cdot\mid s_t)\big)\Big]$$
 
-<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 252" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:54cqh">
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:50cqh">
   <defs>
     <marker id="tl-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
     <marker id="tl-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
   </defs>
 
-  <!-- Left Panel: Mathematical root cause + curve -->
+  <!-- Left Panel: Curve contrast + GRPO vs SDPO -->
   <g data-ov="1-">
-    <rect x="6" y="4" width="466" height="244" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-    <rect x="6" y="4" width="466" height="29" rx="9" fill="#b5452c"/>
-    <text x="239" y="23" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">① 根因：SDPO 等价于 β→0（加 KL 惩罚也仍在 0 处归零）</text>
+    <rect x="6" y="4" width="466" height="220" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="6" y="4" width="466" height="27" rx="9" fill="#b5452c"/>
+    <text x="239" y="21.5" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">① 重加权曲线对照 &amp; 为何 GRPO 能去 KL 而 SDPO 不能</text>
 
     <!-- Plot box -->
-    <rect x="16" y="41" width="206" height="146" rx="6" fill="#fff" stroke="#e4c2ba"/>
-    <text x="119" y="57" font-size="9.6" font-weight="700" fill="#2c4257" text-anchor="middle">对参考策略 μ 的重加权因子</text>
+    <rect x="16" y="38" width="446" height="110" rx="6" fill="#fff" stroke="#e4c2ba"/>
+    <text x="122" y="52" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">对参考策略 μ 的重加权倍数</text>
     <!-- Axes -->
-    <line x1="40" y1="162" x2="210" y2="162" stroke="#666" stroke-width="1.2"/>
-    <line x1="40" y1="68" x2="40" y2="162" stroke="#666" stroke-width="1.2"/>
-    <text x="34" y="166" font-size="8.8" fill="#555" text-anchor="end">0</text>
-    <text x="34" y="75" font-size="8.8" fill="#555" text-anchor="end">1</text>
-    <text x="34" y="121" font-size="9.2" font-weight="700" fill="#275637" text-anchor="end">ε</text>
-    <text x="125" y="178" font-size="8.8" fill="#555" text-anchor="middle">成功概率 Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>(s, a) →</text>
+    <line x1="46" y1="130" x2="208" y2="130" stroke="#666" stroke-width="1.2"/>
+    <line x1="46" y1="58" x2="46" y2="130" stroke="#666" stroke-width="1.2"/>
+    <text x="40" y="133" font-size="8.6" fill="#555" text-anchor="end">0</text>
+    <text x="40" y="64" font-size="8.6" fill="#555" text-anchor="end">1</text>
+    <text x="40" y="99" font-size="9" font-weight="700" fill="#275637" text-anchor="end">ε</text>
+    <text x="128" y="143" font-size="8.5" fill="#555" text-anchor="middle">成功概率 Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>(s, a) →</text>
     <!-- SDPO linear (0,0) to (1,1) -->
-    <line x1="40" y1="162" x2="202" y2="72" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
-    <!-- KL penalty / beta-OPSD concave from (0,0) -->
-    <path d="M40,162 Q94,108 202,72" fill="none" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
-    <!-- TILDA floor eps + (1-eps)Q from (0, eps) -->
-    <line x1="40" y1="118" x2="202" y2="72" stroke="#39744c" stroke-width="2.5"/>
-    <circle cx="40" cy="118" r="3.2" fill="#39744c"/>
-    <!-- Clean non-overlapping labels -->
-    <text x="46" y="84" font-size="8.8" font-weight="700" fill="#275637">TILDA 下界 ε=e<tspan baseline-shift="super" font-size="72%">-1/β</tspan></text>
-    <line x1="118" y1="133" x2="132" y2="133" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
-    <text x="136" y="136" font-size="8.4" font-weight="700" fill="#986c34">加KL: (Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan></text>
-    <line x1="118" y1="150" x2="132" y2="150" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
-    <text x="136" y="153" font-size="8.4" font-weight="700" fill="#b5452c">SDPO: Q<tspan baseline-shift="sub" font-size="72%">μ</tspan> (归零)</text>
+    <line x1="46" y1="130" x2="200" y2="62" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
+    <!-- KL / beta-OPSD concave from (0,0) -->
+    <path d="M46,130 Q98,86 200,62" fill="none" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
+    <!-- TILDA floor from (0, eps) -->
+    <line x1="46" y1="96" x2="200" y2="62" stroke="#39744c" stroke-width="2.5"/>
+    <circle cx="46" cy="96" r="3.4" fill="#39744c"/>
+    <circle cx="46" cy="130" r="3.4" fill="#fff" stroke="#b5452c" stroke-width="1.8"/>
 
-    <!-- Math explanation on right of plot -->
-    <text x="232" y="55" font-size="10" font-weight="700" fill="#b5452c">理想教师 q<tspan baseline-shift="sub" font-size="72%">+</tspan> = μ·Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>/V<tspan baseline-shift="sub" font-size="72%">μ</tspan>：</text>
-    <text x="232" y="73" font-size="9.4" fill="#21352a">反向 KL 严格等价于优化奖励</text>
-    <text x="232" y="89" font-size="9.4" fill="#21352a"><tspan font-weight="700" fill="#b5452c">log Q<tspan baseline-shift="sub" font-size="72%">μ</tspan></tspan>（无下界：Q=0 得 −∞）</text>
-    <text x="232" y="111" font-size="9.8" font-weight="700" fill="#2c4257">为何 GRPO 能去 KL、SDPO 不能？</text>
-    <text x="232" y="129" font-size="9.2" fill="#3a4740">GRPO 有 ratio clip 限步长；SDPO</text>
-    <text x="232" y="146" font-size="9.2" fill="#3a4740">中 μ 随学生 EMA 移动，1/β 就是</text>
-    <text x="232" y="163" font-size="9.2" fill="#3a4740">镜像下降步长 → β→0 步幅无穷大</text>
-    <text x="232" y="182" font-size="9.2" font-weight="700" fill="#b5452c">Qwen3-8B: AIME 0.5→0, 10K→几百</text>
+    <!-- Legend & clear contrast on right of plot -->
+    <line x1="224" y1="62" x2="244" y2="62" stroke="#39744c" stroke-width="2.5"/>
+    <text x="250" y="65" font-size="9" font-weight="700" fill="#275637">TILDA：ε + (1−ε)Q<tspan baseline-shift="sub" font-size="72%">μ</tspan></text>
+    <text x="250" y="79" font-size="8.4" fill="#3a4740">Q=0 处保底 ε·μ，保住探索分支</text>
 
-    <!-- Bottom insight -->
-    <rect x="16" y="196" width="446" height="44" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
-    <text x="26" y="214" font-size="9.4" font-weight="700" fill="#8b2814">为何简单加 KL(π‖μ) 或 β-OPSD（logit 几何混合）仍不够？</text>
-    <text x="26" y="231" font-size="9" fill="#3a4740">几何混合 π ∝ μ(Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan> 在 Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>=0 处仍清零；加下界 ε 才恢复有限 β 正则 RL 精确解。</text>
+    <line x1="224" y1="96" x2="244" y2="96" stroke="#986c34" stroke-width="2" stroke-dasharray="2.5 2"/>
+    <text x="250" y="99" font-size="9" font-weight="700" fill="#986c34">加 KL / β-OPSD：(Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>)<tspan baseline-shift="super" font-size="72%">λ</tspan></text>
+    <text x="250" y="113" font-size="8.4" fill="#3a4740">曲线变弯，但左端仍落回 0</text>
+
+    <line x1="224" y1="129" x2="244" y2="129" stroke="#b5452c" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="250" y="132" font-size="9" font-weight="700" fill="#b5452c">SDPO：Q<tspan baseline-shift="sub" font-size="72%">μ</tspan>（Q=0 直接清零）</text>
+
+    <!-- Bottom insight: GRPO vs SDPO -->
+    <rect x="16" y="154" width="446" height="62" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+    <text x="26" y="170" font-size="9.2" font-weight="700" fill="#8b2814">为何 GRPO 能安全去掉 KL，SDPO 却不能？</text>
+    <text x="26" y="186" font-size="8.6" fill="#21352a">• <tspan font-weight="700">GRPO：</tspan>参考策略固定在底座，每步靠 PPO ratio clip 限步长，去 KL 不失控。</text>
+    <text x="26" y="203" font-size="8.6" fill="#21352a">• <tspan font-weight="700">SDPO：</tspan>μ<tspan baseline-shift="sub" font-size="72%">k</tspan> 随学生 EMA 移动且无 clip，1/β 即步长 → β→0 步幅无穷大（8B AIME 0.5→0）。</text>
   </g>
 
   <!-- Right Panel: TILDA Arithmetic Mixture + Results -->
   <g data-ov="2-">
-    <rect x="488" y="4" width="466" height="244" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-    <rect x="488" y="4" width="466" height="29" rx="9" fill="#39744c"/>
-    <text x="721" y="23" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">② TILDA：概率空间算术混合目标（仅多 1 次无梯度前向）</text>
+    <rect x="488" y="4" width="466" height="220" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <rect x="488" y="4" width="466" height="27" rx="9" fill="#39744c"/>
+    <text x="721" y="21.5" font-size="11.2" font-weight="700" fill="#fff" text-anchor="middle">② TILDA 实现（仅多 1 次无梯度前向）与实验结果</text>
 
     <!-- Pipeline diagram -->
-    <rect x="498" y="50" width="78" height="64" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
-    <text x="537" y="77" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">EMA 权重</text>
-    <text x="537" y="96" font-size="9.2" fill="#4f6d8f" text-anchor="middle">θ̄（无梯度）</text>
-    <path d="M578,68 L604,60" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
-    <path d="M578,94 L604,102" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
+    <rect x="498" y="42" width="76" height="64" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="536" y="68" font-size="9.8" font-weight="700" fill="#2c4257" text-anchor="middle">EMA 权重</text>
+    <text x="536" y="86" font-size="8.8" fill="#4f6d8f" text-anchor="middle">θ̄（无梯度）</text>
+    <path d="M576,60 L602,54" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
+    <path d="M576,86 L602,92" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
 
-    <rect x="608" y="42" width="144" height="36" rx="5" fill="#fff" stroke="#4f6d8f"/>
-    <text x="680" y="57" font-size="9.5" font-weight="700" fill="#4f6d8f" text-anchor="middle">参考策略 μ(· | x)</text>
-    <text x="680" y="71" font-size="8.6" fill="#555" text-anchor="middle">只看原题 · 权重 (1 − λ)</text>
+    <rect x="606" y="36" width="144" height="35" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="678" y="51" font-size="9.2" font-weight="700" fill="#4f6d8f" text-anchor="middle">参考策略 μ(· | x)</text>
+    <text x="678" y="65" font-size="8.3" fill="#555" text-anchor="middle">只看原题 · 权重 (1 − λ)</text>
 
-    <rect x="608" y="84" width="144" height="36" rx="5" fill="#fff" stroke="#39744c"/>
-    <text x="680" y="99" font-size="9.5" font-weight="700" fill="#275637" text-anchor="middle">自教师 q<tspan baseline-shift="sub" font-size="72%">y*</tspan>(· | x⊕y*)</text>
-    <text x="680" y="113" font-size="8.6" fill="#555" text-anchor="middle">拼同组成功解 · 权重 λ</text>
+    <rect x="606" y="76" width="144" height="35" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="678" y="91" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">自教师 q<tspan baseline-shift="sub" font-size="72%">y*</tspan>(· | x⊕y*)</text>
+    <text x="678" y="105" font-size="8.3" fill="#555" text-anchor="middle">拼同组成功解 · 权重 λ</text>
 
-    <path d="M754,60 L782,76" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
-    <path d="M754,102 L782,86" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
+    <path d="M752,54 L780,68" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#tl-b)"/>
+    <path d="M752,92 L780,78" stroke="#39744c" stroke-width="1.7" marker-end="url(#tl-g)"/>
 
-    <rect x="786" y="46" width="158" height="70" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
-    <text x="865" y="66" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">概率空间算术混合</text>
-    <text x="865" y="85" font-size="9.8" font-weight="700" fill="#21352a" text-anchor="middle">π̂<tspan baseline-shift="sub" font-size="72%">λ</tspan> = (1−λ)μ + λq<tspan baseline-shift="sub" font-size="72%">y*</tspan></text>
-    <text x="865" y="104" font-size="8.8" fill="#3a4740" text-anchor="middle">逐词 JSD/KL 蒸馏学生 π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text>
+    <rect x="784" y="40" width="160" height="68" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="864" y="58" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">概率空间算术混合</text>
+    <text x="864" y="76" font-size="9.5" font-weight="700" fill="#21352a" text-anchor="middle">π̂<tspan baseline-shift="sub" font-size="72%">λ</tspan> = (1−λ)μ + λq<tspan baseline-shift="sub" font-size="72%">y*</tspan></text>
+    <text x="864" y="95" font-size="8.4" fill="#3a4740" text-anchor="middle">逐词 JSD/KL 蒸馏（λ=1 即 SDPO）</text>
 
     <!-- Empirical results card -->
-    <rect x="498" y="130" width="446" height="110" rx="7" fill="#fff" stroke="#b5d6bc"/>
-    <text x="510" y="150" font-size="10.4" font-weight="700" fill="#275637">实测结果（Qwen3-4B/8B-Thinking 等，3 种子均值）：</text>
-    <text x="510" y="171" font-size="9.4" fill="#21352a">• <tspan font-weight="700" fill="#275637">12/12 模型×基准全胜 SDPO 与 GRPO</tspan>（固定域内超参，无需逐项调）</text>
-    <text x="510" y="191" font-size="9.4" fill="#21352a">• <tspan font-weight="700">数学大幅领先：</tspan>Qwen3-4B 比 SDPO/最优 KL-SDPO <tspan font-weight="700" fill="#275637">+8 分</tspan>，8B <tspan font-weight="700" fill="#275637">+5 分</tspan></text>
-    <text x="510" y="211" font-size="9.4" fill="#21352a">• <tspan font-weight="700">保长度与多样性：</tspan>8B 终期长度近 SDPO <tspan font-weight="700" fill="#4f6d8f">2×</tspan>；6 组数学 <tspan font-weight="700">pass@12</tspan> 全领先</text>
-    <text x="510" y="230" font-size="9" fill="#55645b">（短答案科学题差距较小——推理链越长，概率下界的保护收益越大）</text>
+    <rect x="498" y="118" width="446" height="98" rx="7" fill="#fff" stroke="#b5d6bc"/>
+    <text x="510" y="136" font-size="9.8" font-weight="700" fill="#275637">实测结果（Qwen3-4B/8B-Thinking 等，3 种子均值）：</text>
+    <text x="510" y="155" font-size="9" fill="#21352a">• <tspan font-weight="700" fill="#275637">12/12 模型×基准全胜 SDPO 与 GRPO</tspan>（固定域内超参，无需逐项调）</text>
+    <text x="510" y="173" font-size="9" fill="#21352a">• <tspan font-weight="700">数学大幅领先：</tspan>Qwen3-4B 比 SDPO/最优 KL-SDPO <tspan font-weight="700" fill="#275637">+8 分</tspan>，8B <tspan font-weight="700" fill="#275637">+5 分</tspan></text>
+    <text x="510" y="191" font-size="9" fill="#21352a">• <tspan font-weight="700">保长度与多样性：</tspan>8B 终期长度近 SDPO <tspan font-weight="700" fill="#4f6d8f">2×</tspan>；6 组数学 <tspan font-weight="700">pass@12</tspan> 全领先</text>
+    <text x="510" y="208" font-size="8.5" fill="#55645b">（短答案科学题差距较小——推理链越长，概率下界的保护收益越大）</text>
   </g>
 </svg></figure>
 
-<div data-ov="3-" style="margin:.08em 0 0;padding:.4em .74em;background:#eef4fa;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.72em;line-height:1.38">
+<div data-ov="3-" style="margin:.06em 0 0;padding:.38em .72em;background:#eef4fa;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;font-size:.71em;line-height:1.36">
   <b style="color:#4f6d8f">与下一页 PRL 的适用边界：</b><b>TILDA</b> 解决的是“同组里能采出成功解 <code>y*</code>、但朴素自蒸馏把长度与覆盖度学崩”的问题（无成功解的 prompt 零梯度）；若难题太难导致学生盲采几乎全错，则看下一页 <b>Pedagogical RL</b> 如何反转采样与打分角色。
 </div>
 
 ---
 id: k4-10-prl1
-## 10 · Pedagogical RL：反转自蒸馏角色 + 私有教学思考 (4)
+## 10 · Pedagogical RL：反转自蒸馏角色 + 私有教学思考 (5)
 <div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
@@ -21900,7 +21942,7 @@ id: k4-10-prl1
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL：为什么奖励必须「乘积 + 尖峰敏感」？ (5)
+## 10 · Pedagogical RL：为什么奖励必须「乘积 + 尖峰敏感」？ (6)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -21996,7 +22038,7 @@ id: k4-10-prl2
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (6)
+## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (7)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · 所有 rollout 统计均含教师 RL + 示范生成 + 学生 RL</div><div class="bridge">下一页：<a href="#sl-k4-14">采用一次蒸馏结果前，需要检查哪些失败模式？</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
