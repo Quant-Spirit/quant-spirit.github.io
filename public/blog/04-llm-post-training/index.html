@@ -11069,29 +11069,68 @@ $$q_c(a\mid s_t)=\mu\big(a\mid x\oplus c,\,y_{<t}\big),\qquad \mathcal{L}_{\math
 
 ---
 id: k4-10-tilda
-## 10 · TILDA: why self-distillation collapses — formula comparison (4)
-<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div></div>
-<style>#sl-k4-10-tilda .katex-display{margin:.16em 0 .16em;font-size:.88em;overflow:visible}#sl-k4-10-tilda p{font-size:.81em;line-height:1.36;margin:.12em 0}#sl-k4-10-tilda table{font-size:.73em;line-height:1.32;margin:.2em 0 .22em}#sl-k4-10-tilda th,#sl-k4-10-tilda td{padding:.24em .42em;vertical-align:top}</style>
+## 10 · TILDA: Bayes' rule & reverse-KL decomposition of SDPO (4)
+<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda, Sec. 2 &amp; fn. 1</div></div>
+<style>#sl-k4-10-tilda .katex-display{margin:.14em 0 .14em;font-size:.87em;overflow:visible}#sl-k4-10-tilda p{font-size:.79em;line-height:1.38;margin:.1em 0}</style>
 
-Let $\mu$ be the student's EMA reference policy, $Q^\mu(s,a)$ the probability $\mu$ finishes correctly after token $a$, and $V^\mu(s)$ the success rate before $a$. By Bayes' rule, the ideal success posterior $q_+$ satisfies ($V^\mu$ drops out of $\max_\pi$):
+**1 · Setup & Bayes' rule (why $q_+=\mu\cdot Q^\mu/V^\mu$):** Fix prefix $s=(x,y_{<t})$ and EMA reference policy $\mu=\pi_{\bar\theta}$. Let $R\in\{0,1\}$ be the eventual outcome when $\mu$ finishes from $s$, with post-token success probability $Q^\mu(s,a)\triangleq P_\mu(R=1\mid s,a)$ and pre-token rate $V^\mu(s)\triangleq P_\mu(R=1\mid s)=\sum_{a'}\mu(a'\mid s)Q^\mu(s,a')$. The ideal self-teacher $q_+$ is the **success posterior** (keeping only winning continuations), expanded by Bayes' rule:
 
-$$q_+(a\mid s)=\mu(a\mid s)\frac{Q^\mu(s,a)}{V^\mu(s)} \;\Longrightarrow\; \min_\pi\,\mathrm{KL}(\pi\|q_+)\;\Longleftrightarrow\;\max_\pi\,\mathbb{E}_{a\sim\pi}\!\big[\log Q^\mu(s,a)\big]-\mathrm{KL}(\pi\|\mu)$$
+$$q_+(a\mid s)\;\triangleq\;P_\mu(a\mid s,\,R=1)\;=\;\frac{P_\mu(a\mid s)\,P_\mu(R=1\mid s,a)}{P_\mu(R=1\mid s)}\;=\;\mu(a\mid s)\,\frac{Q^\mu(s,a)}{V^\mu(s)}$$
 
-| Method | Equivalent maximization objective | Optimal target $\pi^\star(a\mid s)$ | What happens at $Q^\mu(s,a)=0$? |
+*Empirical check (TILDA fn. 1):* On 256 DAPO math prompts, the prompted teacher $q_{y^\star}$ is 99.8% accurate (vs. 78.0% for $\mu$) with total variation distance just `0.002` from exact rejection samples of $q_+$ (vs. `0.220` for $\mu$), validating $q_{y^\star}\approx q_+$.
+
+**2 · Term-by-term reverse-KL expansion (turning distillation into RL):** Plug $q_+=\mu\cdot Q^\mu/V^\mu$ into SDPO's per-token reverse KL:
+
+$$\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,q_+(\cdot\mid s)\big)=\sum_a \pi(a\mid s)\log\frac{\pi(a\mid s)}{\mu(a\mid s)\,\frac{Q^\mu(s,a)}{V^\mu(s)}}=\underbrace{\sum_a \pi(a\mid s)\log\frac{\pi(a\mid s)}{\mu(a\mid s)}}_{\mathrm{KL}(\pi\Vert\mu)}-\mathbb{E}_{a\sim\pi}\!\big[\log Q^\mu(s,a)\big]+\underbrace{\log V^\mu(s)}_{\text{const in }\pi}$$
+
+Since $V^\mu(s)$ depends only on $s$ and $\mu$ (zero gradient w.r.t. $\pi$), negating $\min$ to $\max$ and dropping the constant yields the exact identity:
+
+$$\min_\pi\,\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,q_+(\cdot\mid s)\big)\;\Longleftrightarrow\;\max_\pi\;\mathbb{E}_{a\sim\pi(\cdot\mid s)}\!\big[\log Q^\mu(s,a)\big]-\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,\mu(\cdot\mid s)\big)$$
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.22em 0 0;font-size:.70em;line-height:1.36">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .58em">
+    <b style="color:#b5452c">1 · Unbounded reward (−∞)</b><br>
+    SDPO optimizes <b>log <i>Q</i><sup>μ</sup> ∈ (−∞, 0]</b>, not linear <i>Q</i><sup>μ</sup> ∈ [0,1]. Any exploratory token with <i>Q</i><sup>μ</sup>=0 under current μ receives −∞ reward and is forced to zero probability.
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;padding:.38em .58em">
+    <b style="color:#704c1d">2 · Concrete numbers (why CoT shrinks)</b><br>
+    Two tokens with equal μ: shortcut token has <i>Q</i><sup>μ</sup>=0.5, backtracking token has <i>Q</i><sup>μ</sup>=0.01. Linear gap is 0.49, yet <b>log 0.01 − log 0.5 = −3.91</b>, crushing its weight to 1/50.
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .58em">
+    <b style="color:#4f6d8f">3 · KL weight 1 ≠ temperature β=1</b><br>
+    Multiplying the objective by any β&gt;0 leaves the optimum unchanged, and reweighting KL only scales log <i>Q</i><sup>μ</sup>—still −∞ at <i>Q</i><sup>μ</sup>=0. Temperature comes from the floor (next).
+  </div>
+</div>
+
+---
+id: k4-10-tilda-cmp
+## 10 · TILDA: 3-way formula comparison & floor ε = e^(−1/β) derivation (5)
+<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda, Sec. 3–5</div></div>
+<style>#sl-k4-10-tilda-cmp .katex-display{margin:.14em 0 .14em;font-size:.87em;overflow:visible}#sl-k4-10-tilda-cmp p{font-size:.79em;line-height:1.38;margin:.1em 0}#sl-k4-10-tilda-cmp table{font-size:.72em;line-height:1.3;margin:.12em 0 .22em}#sl-k4-10-tilda-cmp th,#sl-k4-10-tilda-cmp td{padding:.22em .4em;vertical-align:top}</style>
+
+| Method | Distillation loss / equivalent RL objective | Optimal target $\pi^\star(a\mid s)$ | What happens at $Q^\mu(s,a)=0$? |
 |---|---|---|---|
-| **① Vanilla SDPO** ($\varepsilon=0$) | $\mathbb{E}_\pi[\log Q^\mu]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot Q^\mu$ (pure $q_+$) | Reward $=-\infty$ → probability **zeroed out**, CoT collapses |
-| **② +KL / $\beta$-OPSD** (logit geometric mix) | $\mathbb{E}_\pi[\log Q^\mu]-\tfrac{1}{\lambda}\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot (Q^\mu)^\lambda$ (geometric mix) | $\log 0=-\infty$, $0^\lambda=0$ → **still zeroed out** |
-| **③ TILDA** (floor $\varepsilon=e^{-1/\beta}$ inside $\log$) | $\mathbb{E}_\pi[\log(\varepsilon+(1-\varepsilon)Q^\mu)]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot(\varepsilon+(1-\varepsilon)Q^\mu)=(1-\lambda_\beta)\mu+\lambda_\beta q_+$ | Reward floored at $\log\varepsilon=-1/\beta$ → **keeps $\varepsilon\,\mu$, down-weights safely** |
+| **① Vanilla SDPO** ($\varepsilon=0$) | $\min_\pi \mathrm{KL}(\pi\Vert q_+) \Leftrightarrow \max_\pi \mathbb{E}_\pi[\log Q^\mu]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot Q^\mu$ (pure $q_+$) | Reward $=-\infty$ → **zeroed out**, CoT collapses |
+| **② +KL / $\beta$-OPSD** (logit geometric mix) | $\min_\pi (1-\lambda)\mathrm{KL}(\pi\Vert\mu)+\lambda\mathrm{KL}(\pi\Vert q_+) \Leftrightarrow \max_\pi \mathbb{E}_\pi[\log Q^\mu]-\tfrac{1}{\lambda}\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot (Q^\mu)^\lambda$ (geometric mix) | $\log 0=-\infty$, $0^\lambda=0$ → **still zeroed out** |
+| **③ TILDA** (floor $\varepsilon=e^{-1/\beta}$ inside $\log$) | $\max_\pi \mathbb{E}_\pi\big[\log(\varepsilon+(1-\varepsilon)Q^\mu)\big]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot(\varepsilon+(1-\varepsilon)Q^\mu)=(1-\lambda_\beta)\mu+\lambda_\beta q_+$ | Reward floored at $\log\varepsilon=-1/\beta$ → **keeps $\varepsilon\,\mu$, down-weights safely** |
 
-**Why is the floor specifically $\varepsilon=e^{-1/\beta}$?** Solve finite-temperature behavior-regularized RL $\max_\pi\,\mathbb{E}_{y\sim\pi}[R]-\beta\,\mathrm{KL}(\pi\|\mu)$ for binary reward $R\in\{0,1\}$:
+**Why is the floor specifically $\varepsilon=e^{-1/\beta}$? (3-step derivation from finite-$\beta$ regularized RL):** Solve $\max_\pi\,\mathbb{E}_{y\sim\pi(\cdot\mid x)}[R(x,y)]-\beta\,\mathrm{KL}(\pi\Vert\mu)$:
 
-$$\pi^\star(a\mid s)\propto \mu(a\mid s)\,\mathbb{E}_\mu\!\big[e^{R/\beta}\mid s,a\big]=\mu(a\mid s)\big((1-Q^\mu)+Q^\mu e^{1/\beta}\big)\propto \mu(a\mid s)\big(\varepsilon+(1-\varepsilon)Q^\mu\big)$$
+**① Sequence optimum & next-token marginal**: $\pi^\star(y\mid x)\propto \mu(y\mid x)\,e^{R(x,y)/\beta}$, so the next-token marginal at prefix $s$ is $\pi^\star(a\mid s)\propto \mu(a\mid s)\,\mathbb{E}_\mu\!\big[e^{R/\beta}\mid s,a\big]$.
 
-Substituting $Q^\mu=V^\mu q_+/\mu$ and normalizing gives the exact **probability-space arithmetic mixture** $(1-\lambda_\beta(s))\mu+\lambda_\beta(s)q_+$ with $\lambda_\beta(s)=\frac{(e^{1/\beta}-1)V^\mu(s)}{1+(e^{1/\beta}-1)V^\mu(s)}$ (SDPO is only the $\beta\to 0$ limit where $\varepsilon\to 0,\lambda_\beta\to 1$).
+**② Binary reward $R\in\{0,1\}$** ($1$ w.p. $Q^\mu$, $0$ w.p. $1-Q^\mu$); divide by the token-independent constant $e^{1/\beta}$:
+
+$$\pi^\star(a\mid s)\;\propto\;\mu(a\mid s)\Big((1-Q^\mu)\cdot 1 + Q^\mu\cdot e^{1/\beta}\Big)\;\propto\;\mu(a\mid s)\Big(\underbrace{e^{-1/\beta}}_{\varepsilon}+(1-e^{-1/\beta})\,Q^\mu(s,a)\Big)$$
+
+**③ Exact arithmetic mixture in probability space**: substitute $Q^\mu = V^\mu q_+/\mu$ into $\mu(\varepsilon+(1-\varepsilon)Q^\mu)=\varepsilon\,\mu+(1-\varepsilon)V^\mu q_+$ and normalize:
+
+$$\pi^\star(a\mid s)=\big(1-\lambda_\beta(s)\big)\,\mu(a\mid s)+\lambda_\beta(s)\,q_+(a\mid s),\qquad \lambda_\beta(s)=\frac{(e^{1/\beta}-1)\,V^\mu(s)}{1+(e^{1/\beta}-1)\,V^\mu(s)}$$
+
+**Takeaway:** Finite $\beta$ scores each token by its bounded soft value $\beta\log(1+(e^{1/\beta}-1)Q^\mu)\in[0,1]$; SDPO is only the unanchored $\beta\to 0$ limit ($\varepsilon\to 0,\lambda_\beta\to 1$).
 
 ---
 id: k4-10-tilda-2
-## 10 · TILDA: reweighting curves, mixture pipeline & results (5)
+## 10 · TILDA: reweighting curves, mixture pipeline & results (6)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div><div class="bridge">Next: <a href="#sl-k4-10-prl1">What if no rollout in the group succeeds? → Pedagogical RL role reversal</a></div></div>
 <style>#sl-k4-10-tilda-2 .katex-display{margin:.06em 0 .1em;font-size:.86em;overflow:visible}</style>
 
@@ -11192,7 +11231,7 @@ $$\hat\pi_\lambda(a\mid s_t)=(1-\lambda)\,\mu(a\mid s_t)+\lambda\,q_{y^\star}(a\
 
 ---
 id: k4-10-prl1
-## 10 · Pedagogical RL: reversing OPSD + Pedagogical Thinking (6)
+## 10 · Pedagogical RL: reversing OPSD + Pedagogical Thinking (7)
 <div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
@@ -11294,7 +11333,7 @@ id: k4-10-prl1
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (7)
+## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (8)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -11390,7 +11429,7 @@ id: k4-10-prl2
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (8)
+## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (9)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · Rollout budgets include teacher RL + demo generation + student RL</div><div class="bridge">Next: <a href="#sl-k4-14">Failure modes to check before trusting a distillation run</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -21885,29 +21924,68 @@ $$q_c(a\mid s_t)=\mu\big(a\mid x\oplus c,\,y_{<t}\big),\qquad \mathcal{L}_{\math
 
 ---
 id: k4-10-tilda
-## 10 · TILDA：为什么自蒸馏会崩？三方法公式对照 (4)
-<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div></div>
-<style>#sl-k4-10-tilda .katex-display{margin:.16em 0 .16em;font-size:.88em;overflow:visible}#sl-k4-10-tilda p{font-size:.81em;line-height:1.36;margin:.12em 0}#sl-k4-10-tilda table{font-size:.73em;line-height:1.32;margin:.2em 0 .22em}#sl-k4-10-tilda th,#sl-k4-10-tilda td{padding:.24em .42em;vertical-align:top}</style>
+## 10 · TILDA：理想自教师的贝叶斯推导与反向 KL 拆解 (4)
+<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda, Sec. 2 &amp; fn. 1</div></div>
+<style>#sl-k4-10-tilda .katex-display{margin:.14em 0 .14em;font-size:.87em;overflow:visible}#sl-k4-10-tilda p{font-size:.79em;line-height:1.38;margin:.1em 0}</style>
 
-设 $\mu$ 为学生的 EMA 参考策略，$Q^\mu(s,a)$ 为选完 token $a$ 后 $\mu$ 最终答对的概率，$V^\mu(s)$ 为选前成功率。由贝叶斯定理，只保留成功轨迹的理想自教师 $q_+$ 满足（$V^\mu$ 不依赖 $\pi$，求 $\max$ 时消去）：
+**① 定义与贝叶斯定理（为什么理想自教师 $q_+=\mu\cdot Q^\mu/V^\mu$）：** 固定当前前缀 $s=(x,y_{<t})$ 与参考策略 $\mu=\pi_{\bar\theta}$。设从 $s$ 按 $\mu$ 续写到底的二值结果为 $R\in\{0,1\}$，定义选词 $a$ 后的成功率 $Q^\mu(s,a)\triangleq P_\mu(R=1\mid s,a)$，以及选词前的成功率 $V^\mu(s)\triangleq P_\mu(R=1\mid s)=\sum_{a'}\mu(a'\mid s)Q^\mu(s,a')$。所谓「理想自教师」$q_+$ 就是**只保留最终答对轨迹时的下一词条件分布**（拒绝采样后验），直接用贝叶斯公式展开：
 
-$$q_+(a\mid s)=\mu(a\mid s)\frac{Q^\mu(s,a)}{V^\mu(s)} \;\Longrightarrow\; \min_\pi\,\mathrm{KL}(\pi\|q_+)\;\Longleftrightarrow\;\max_\pi\,\mathbb{E}_{a\sim\pi}\!\big[\log Q^\mu(s,a)\big]-\mathrm{KL}(\pi\|\mu)$$
+$$q_+(a\mid s)\;\triangleq\;P_\mu(a\mid s,\,R=1)\;=\;\frac{P_\mu(a\mid s)\,P_\mu(R=1\mid s,a)}{P_\mu(R=1\mid s)}\;=\;\mu(a\mid s)\,\frac{Q^\mu(s,a)}{V^\mu(s)}$$
 
-| 方法 | 等价最大化目标 | 最优目标分布 $\pi^\star(a\mid s)$ | $Q^\mu(s,a)=0$ 时会发生什么？ |
+*实证检验（TILDA fn. 1）：* 在 256 道 DAPO 数学题上，拼入成功解的提示词教师 $q_{y^\star}$ 终答正确率达 99.8%（$\mu$ 为 78.0%），与精确拒绝采样 $q_+$ 的答案分布总变差 TV 仅 `0.002`（$\mu$ 为 `0.220`），故分析中可将 $q_{y^\star}$ 视为 $q_+$。
+
+**② 逐项展开反向 KL（把蒸馏目标还原成 KL 正则 RL）：** 将 $q_+=\mu\cdot Q^\mu/V^\mu$ 代入 SDPO 的逐 token 反向 KL：
+
+$$\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,q_+(\cdot\mid s)\big)=\sum_a \pi(a\mid s)\log\frac{\pi(a\mid s)}{\mu(a\mid s)\,\frac{Q^\mu(s,a)}{V^\mu(s)}}=\underbrace{\sum_a \pi(a\mid s)\log\frac{\pi(a\mid s)}{\mu(a\mid s)}}_{\mathrm{KL}(\pi\Vert\mu)}-\mathbb{E}_{a\sim\pi}\!\big[\log Q^\mu(s,a)\big]+\underbrace{\log V^\mu(s)}_{\text{const in }\pi}$$
+
+因为 $V^\mu(s)$ 只依赖前缀 $s$ 与参考策略 $\mu$、与待优化的 $\pi$ 无关（对 $\pi$ 求导为 0），取负号化 $\min$ 为 $\max$ 即得严格等价式：
+
+$$\min_\pi\,\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,q_+(\cdot\mid s)\big)\;\Longleftrightarrow\;\max_\pi\;\mathbb{E}_{a\sim\pi(\cdot\mid s)}\!\big[\log Q^\mu(s,a)\big]-\mathrm{KL}\big(\pi(\cdot\mid s)\,\Vert\,\mu(\cdot\mid s)\big)$$
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.22em 0 0;font-size:.71em;line-height:1.36">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .58em">
+    <b style="color:#b5452c">① 隐式奖励无下界（−∞）</b><br>
+    SDPO 优化的不是线性成功率 <i>Q</i><sup>μ</sup> ∈ [0,1]，而是 <b>log <i>Q</i><sup>μ</sup> ∈ (−∞, 0]</b>。任一在当前 μ 下尚未答对的分支（<i>Q</i><sup>μ</sup> = 0）得 −∞ 惩罚，概率被强制清零。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;padding:.38em .58em">
+    <b style="color:#704c1d">② 数值直觉（为何长思考骤缩）</b><br>
+    设两词初始 μ 相同：直奔结论词 <i>Q</i><sup>μ</sup>=0.5，回溯/验算词当前 <i>Q</i><sup>μ</sup>=0.01。线性差仅 0.49，但对数差 <b>log 0.01 − log 0.5 = −3.91</b>，权重瞬间被压成 1/50。
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .58em">
+    <b style="color:#4f6d8f">③ KL 系数=1 不代表温度 β=1</b><br>
+    将整条目标乘任意 β&gt;0 不改最优解，加权 KL 也只给 log <i>Q</i><sup>μ</sup> 换比例尺——<i>Q</i><sup>μ</sup>=0 处仍是 −∞；真正控制温度的是奖励下界（见下页）。
+  </div>
+</div>
+
+---
+id: k4-10-tilda-cmp
+## 10 · TILDA：三方法公式对照与概率下界 ε = e^(−1/β) 推导 (5)
+<div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda, Sec. 3–5</div></div>
+<style>#sl-k4-10-tilda-cmp .katex-display{margin:.14em 0 .14em;font-size:.87em;overflow:visible}#sl-k4-10-tilda-cmp p{font-size:.79em;line-height:1.38;margin:.1em 0}#sl-k4-10-tilda-cmp table{font-size:.73em;line-height:1.32;margin:.12em 0 .22em}#sl-k4-10-tilda-cmp th,#sl-k4-10-tilda-cmp td{padding:.24em .42em;vertical-align:top}</style>
+
+| 方法 | 蒸馏损失 / 等价最大化目标 | 最优目标分布 $\pi^\star(a\mid s)$ | $Q^\mu(s,a)=0$ 处的结果 |
 |---|---|---|---|
-| **① 朴素 SDPO**（$\varepsilon=0$） | $\mathbb{E}_\pi[\log Q^\mu]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot Q^\mu$（纯 $q_+$） | 奖励 $-\infty$ → 概率直接**清零**，长思维链坍塌 |
-| **② 加 KL / $\beta$-OPSD**（logit 几何混合） | $\mathbb{E}_\pi[\log Q^\mu]-\tfrac{1}{\lambda}\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot (Q^\mu)^\lambda$（几何混合） | $\log 0$ 仍是 $-\infty$，$0^\lambda=0$ → **照样清零** |
-| **③ TILDA**（$\log$ 内加下界 $\varepsilon=e^{-1/\beta}$） | $\mathbb{E}_\pi[\log(\varepsilon+(1-\varepsilon)Q^\mu)]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot(\varepsilon+(1-\varepsilon)Q^\mu)=(1-\lambda_\beta)\mu+\lambda_\beta q_+$ | 封底 $\log\varepsilon=-1/\beta$ → **保留 $\varepsilon\,\mu$，降权不抹杀** |
+| **① 朴素 SDPO**（$\varepsilon=0$） | $\min_\pi \mathrm{KL}(\pi\Vert q_+) \Leftrightarrow \max_\pi \mathbb{E}_\pi[\log Q^\mu]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot Q^\mu$（纯 $q_+$） | 奖励 $-\infty$ → 概率**清零**，长思维链坍塌 |
+| **② 加 KL / $\beta$-OPSD**（logit 几何混合） | $\min_\pi (1-\lambda)\mathrm{KL}(\pi\Vert\mu)+\lambda\mathrm{KL}(\pi\Vert q_+) \Leftrightarrow \max_\pi \mathbb{E}_\pi[\log Q^\mu]-\tfrac{1}{\lambda}\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot (Q^\mu)^\lambda$（几何混合） | $\log 0=-\infty$，$0^\lambda=0$ → **照样清零** |
+| **③ TILDA**（$\log$ 内加下界 $\varepsilon=e^{-1/\beta}$） | $\max_\pi \mathbb{E}_\pi\big[\log(\varepsilon+(1-\varepsilon)Q^\mu)\big]-\mathrm{KL}(\pi\Vert\mu)$ | $\propto \mu\cdot(\varepsilon+(1-\varepsilon)Q^\mu)=(1-\lambda_\beta)\mu+\lambda_\beta q_+$ | 奖励封底 $\log\varepsilon=-1/\beta$ → **保留 $\varepsilon\,\mu$，降权不抹杀** |
 
-**为什么下界恰好取 $\varepsilon=e^{-1/\beta}$？** 求解有限温度行为正则化 RL $\max_\pi\,\mathbb{E}_{y\sim\pi}[R]-\beta\,\mathrm{KL}(\pi\|\mu)$（二值奖励 $R\in\{0,1\}$）：
+**为什么下界恰好取 $\varepsilon=e^{-1/\beta}$？（3 步精确还原有限温度行为正则化 RL）：** 考虑目标 $\max_\pi\,\mathbb{E}_{y\sim\pi(\cdot\mid x)}[R(x,y)]-\beta\,\mathrm{KL}(\pi\Vert\mu)$：
 
-$$\pi^\star(a\mid s)\propto \mu(a\mid s)\,\mathbb{E}_\mu\!\big[e^{R/\beta}\mid s,a\big]=\mu(a\mid s)\big((1-Q^\mu)+Q^\mu e^{1/\beta}\big)\propto \mu(a\mid s)\big(\varepsilon+(1-\varepsilon)Q^\mu\big)$$
+**① 序列级闭式解与边缘化**：$\pi^\star(y\mid x)\propto \mu(y\mid x)\,e^{R(x,y)/\beta}$；边缘化到前缀 $s=(x,y_{<t})$ 的下一词分布，得 $\pi^\star(a\mid s)\propto \mu(a\mid s)\,\mathbb{E}_\mu\!\big[e^{R/\beta}\mid s,a\big]$。
 
-把 $Q^\mu=V^\mu q_+/\mu$ 代入并归一化，精确解正是**概率空间算术混合** $(1-\lambda_\beta(s))\mu+\lambda_\beta(s)q_+$，其中 $\lambda_\beta(s)=\frac{(e^{1/\beta}-1)V^\mu(s)}{1+(e^{1/\beta}-1)V^\mu(s)}$（仅当 $\beta\to 0$ 时 $\varepsilon\to 0,\lambda_\beta\to 1$ 退回 SDPO）。
+**② 代入二值奖励 $R\in\{0,1\}$**（概率 $Q^\mu$ 得 $1$、概率 $1-Q^\mu$ 得 $0$），同除以与 $a$ 无关的常数 $e^{1/\beta}$：
+
+$$\pi^\star(a\mid s)\;\propto\;\mu(a\mid s)\Big((1-Q^\mu)\cdot 1 + Q^\mu\cdot e^{1/\beta}\Big)\;\propto\;\mu(a\mid s)\Big(\underbrace{e^{-1/\beta}}_{\varepsilon}+(1-e^{-1/\beta})\,Q^\mu(s,a)\Big)$$
+
+**③ 化为概率空间算术混合**：由上页 $Q^\mu = V^\mu q_+/\mu$，乘进 $\mu$ 得 $\mu\big(\varepsilon+(1-\varepsilon)Q^\mu\big)=\varepsilon\,\mu+(1-\varepsilon)V^\mu q_+$，归一化后即精确解：
+
+$$\pi^\star(a\mid s)=\big(1-\lambda_\beta(s)\big)\,\mu(a\mid s)+\lambda_\beta(s)\,q_+(a\mid s),\qquad \lambda_\beta(s)=\frac{(e^{1/\beta}-1)\,V^\mu(s)}{1+(e^{1/\beta}-1)\,V^\mu(s)}$$
+
+**结论：** 有限温度 $\beta$ 给每个 token 的软价值为 $\beta\log(1+(e^{1/\beta}-1)Q^\mu)\in[0,1]$（有界）；SDPO 只是 $\beta\to 0$（$\varepsilon\to 0,\lambda_\beta\to 1$）的无锚定极限。
 
 ---
 id: k4-10-tilda-2
-## 10 · TILDA：曲线对照、算术混合流程与实验效果 (5)
+## 10 · TILDA：曲线对照、算术混合流程与实验效果 (6)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div><div class="bridge">下一页：<a href="#sl-k4-10-prl1">如果难题组内连 1 条成功解都没有？→ Pedagogical RL 反转角色</a></div></div>
 <style>#sl-k4-10-tilda-2 .katex-display{margin:.06em 0 .1em;font-size:.86em;overflow:visible}</style>
 
@@ -22008,7 +22086,7 @@ $$\hat\pi_\lambda(a\mid s_t)=(1-\lambda)\,\mu(a\mid s_t)+\lambda\,q_{y^\star}(a\
 
 ---
 id: k4-10-prl1
-## 10 · Pedagogical RL：反转自蒸馏角色 + 私有教学思考 (6)
+## 10 · Pedagogical RL：反转自蒸馏角色 + 私有教学思考 (7)
 <div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
@@ -22110,7 +22188,7 @@ id: k4-10-prl1
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL：为什么奖励必须「乘积 + 尖峰敏感」？ (7)
+## 10 · Pedagogical RL：为什么奖励必须「乘积 + 尖峰敏感」？ (8)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -22206,7 +22284,7 @@ id: k4-10-prl2
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (8)
+## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (9)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · 所有 rollout 统计均含教师 RL + 示范生成 + 学生 RL</div><div class="bridge">下一页：<a href="#sl-k4-14">采用一次蒸馏结果前，需要检查哪些失败模式？</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
