@@ -9351,11 +9351,11 @@ id: k3-infra-num
 ---
 id: k3-infra-sys
 ## 8 · RL practical tips (10)
-<div class="sfoot"><div class="cite">Pillar 3 Infra (2/2) · MAI Rocket (MAI-Thinking-1 / Base 2) · Thinking Machines (Tinker) · RadixArk miles (slime successor) · AReaL</div><div class="bridge">Next: <a href="#sl-data-sum">Overview: RLVR data checklist, async Gantt &amp; system design cards</a></div></div>
+<div class="sfoot"><div class="cite">Pillar 3 Infra (2/2) · MAI Rocket (MAI-Thinking-1 / Base 2) · Thinking Machines (Tinker) · RadixArk miles (slime successor) · AReaL</div><div class="bridge">Next: <a href="#sl-data-sum">Pre-flight signal checks, async Gantt &amp; system design cards</a></div></div>
 
 **Pillar 3 · Get Infra Right (2/2): rollouts eat 60%–90% of time — how MAI Rocket, Tinker & `miles` scale RL.**
 
-<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 218" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
+<figure class="dg" style="margin:.06em 0 .1em"><svg viewBox="0 0 960 218" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:50cqh">
   <!-- Card 1: Async Sampler-Learner & Staleness -->
   <g data-ov="1-">
     <rect x="8" y="6" width="304" height="204" rx="9" fill="#fbfaf7" stroke="#4f6d8f" stroke-width="1.4"/>
@@ -9405,88 +9405,37 @@ id: k3-infra-sys
   </g>
 </svg></figure>
 
-<div data-ov="3-" style="margin:.12em 0 0;padding:.42em .74em;background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;font-size:.72em;line-height:1.4">
-  <b style="color:#275637">Three-pillar summary:</b> <b>Data</b> sets the ceiling, <b>Monitoring</b> keeps progress honest, and <b>Infra</b> (MAI Rocket's multi-week elasticity · Thinking Machines' bitwise KL0 · open-source <code>miles</code>) lets you scale stably. Section 9 follows with the async Gantt chart and 5 system-design cards.
-</div>
-
 ---
 id: data-sum
-## 9 · RLVR data & systems (1)
-<div class="sfoot"><div class="cite">Data view of reasoning RL · Ch. 3 synthesis (6d, 8)</div></div>
+## 9 · RLVR Pre-Flight Checks & Async Scheduling (1)
+<div class="sfoot"><div class="cite">RLVR pre-flight signal &amp; evaluation checks (non-redundant supplement to Sec. 8)</div></div>
 
-<style>
-@keyframes df-glow{0%,20%{border-color:#39744c;background:#eef6ef}25%,100%{border-color:#d8d3c8;background:#f7f5f0}}
-#sl-data-sum .df-c{border:1.5px solid #d8d3c8;background:#f7f5f0;border-radius:6px;padding:.38em .52em;text-align:center;font-size:.71em;line-height:1.3}
-#sl-data-sum .df-1{animation:df-glow 10s infinite 0s}
-#sl-data-sum .df-2{animation:df-glow 10s infinite 2s}
-#sl-data-sum .df-3{animation:df-glow 10s infinite 4s}
-#sl-data-sum .df-4{animation:df-glow 10s infinite 6s}
-#sl-data-sum .df-5{animation:df-glow 10s infinite 8s}
-</style>
-<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.45em;margin:.2em 0 .5em">
-  <div class="df-c df-1"><b style="color:#4f6d8f">1 · Filter band</b><br>Drop all-0 / all-1</div>
-  <div class="df-c df-2"><b style="color:#39744c">2 · Audit signal</b><br>Measure verifier recall</div>
-  <div class="df-c df-3"><b style="color:#b5452c">3 · Probe judges</b><br>Empty / 1-token tests</div>
-  <div class="df-c df-4"><b style="color:#986c34">4 · Uniform mix</b><br>Watch per-skill drops</div>
-  <div class="df-c df-5"><b style="color:#21352a">5 · Grounded synth</b><br>Executor / source text</div>
-</div>
+**Four easily missed signal & evaluation checks before launching large-scale RL** (beyond Section 8's filtering & monitoring):
 
-::: columns
-::: col
-**Choosing prompts**
-- Keep prompts the current policy sometimes solves; filter both ends, never only one.
-- Expect filtering to save compute more than to raise the ceiling.
-- A small model learns from few prompts; a strong one runs out of prompts with a gradient. Track the effective share.
-:::
-::: col
-**Checking the signal**
-- Measure verifier recall on your own policy's answers; add a fallback model where rules miss.
-- Probe LLM judges with empty and one-token answers before training.
-- Decontaminate the training set; report on benchmarks released after the model, and on more than one model family.
-:::
-:::
-
-**Mixing:** a uniform mix is a strong default; check skills that no benchmark average shows. **New data:** generated and self-made tasks need an answer source that the solver cannot bias.
-
----
-id: infra-sum
-## 9 · RLVR data & systems (2)
-<div class="sfoot"><div class="cite">RL infrastructure summary · veRL / slime / AReaL</div></div>
-
-::: columns
-::: col
-**Schedule**
-- Generation takes most of the step; most GPUs generate.
-- Run asynchronously with separate fleets, and set an explicit staleness limit $\eta$.
-- Filter all-pass / all-fail groups early (e.g., stop after an initial rollout check) so the fleet does not waste compute.
-:::
-::: col
-**Numerics and weights**
-- Keep the sampler and the trainer on the same numerics, or measure and correct the gap; log `KL(infer ‖ train)`.
-- Unified low precision (e.g., native FP8 train + infer) removes format drift and speeds sampling; mismatched precisions need Score Centering.
-- Broadcast weights with bucketed rank-aware plans (e.g., slime ~1GB/bucket) so each rank gets only its shard.
-:::
-:::
-
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.55em;margin:.55em 0 0;font-size:.72em;line-height:1.38">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.45em .65em">
-    <b style="color:#4f6d8f">1 · Rollout share</b><br>Typically 60–80% of step time; bottlenecked by long-tail KV and concurrency.
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .78em;margin:.22em 0 .28em;font-size:.73em;line-height:1.42">
+  <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.5em .76em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.22em">1 · Measure Verifier Recall on Your Own Policy</div>
+    <div>Don't test parsers only on gold solutions—sample real outputs from your current policy and measure how many valid equivalents rules miss. Add a lightweight fallback grader on edge cases so correct rollouts aren't mislabeled <code>r=0</code>.</div>
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.45em .65em">
-    <b style="color:#b5452c">2 · Staleness cap η</b><br>Always bound version lag; drop expired traces or use AReaL / M2PO.
+  <div style="background:#f7f5f0;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .76em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.22em">2 · Probe LLM Judges with Empty &amp; 1-Token Answers</div>
+    <div>Before training, stress-test every judge or rubric with empty strings, 1-token replies, repetitive padding, and formatting stubs. Any judge that hands out positive reward to degenerate text gets exploited within tens of RL steps.</div>
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.45em .65em">
-    <b style="color:#39744c">3 · KL(infer ‖ train)</b><br>Track every step; spikes usually flag kernel, precision, or routing bugs.
+  <div style="background:#f7f5f0;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.5em .76em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.22em">3 · Uniform Mix Default + Per-Skill Regression Tracking</div>
+    <div>A <b>uniform domain mix</b> is a strong default, but rising average scores often hide quiet drops on specific skills (style, instruction following, low-resource tasks). Track per-skill metrics and monitor whether effective nonzero-gradient prompts are running dry as the policy strengthens.</div>
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.45em .65em">
-    <b style="color:#986c34">4 · Weight-sync time</b><br>Use bucketed NCCL broadcast (slime ~1GB/bucket) to minimize idle gaps.
+  <div style="background:#f7f5f0;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.5em .76em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.22em">4 · External Ground Truth + Post-Release Evals</div>
+    <div>For synthetic or self-generated tasks, ground answers via an <b>external executor or source text</b> that the solver cannot bias. Decontaminate training pools, report on benchmarks released after the base model, and validate across multiple model families.</div>
   </div>
 </div>
 
-<p style="font-size:.72em;color:#4f6d8f;margin:.3em 0 0">Next: async decoupling &amp; partial rollout Gantt timeline · Deep-dive cards: <a href="#sl-iv-17">Async</a> · <a href="#sl-iv-20">Memory</a> · <a href="#sl-iv-21">Partial rollout</a> · <a href="#sl-iv-23">Frameworks</a></p>
+<p style="font-size:.72em;color:#4f6d8f;margin:.22em 0 0">Next: sync vs. async Partial Rollout Gantt timeline · 5 system-design interview cards: <a href="#sl-iv-17">Async</a> · <a href="#sl-iv-20">Memory</a> · <a href="#sl-iv-21">Partial rollout</a> · <a href="#sl-iv-22">vLLM/SGLang</a> · <a href="#sl-iv-23">Frameworks</a></p>
+
 ---
 id: infra-async
-## 9 · RLVR data & systems (3)
+## 9 · RLVR Pre-Flight Checks & Async Scheduling (2)
 <div class="sfoot"><div class="cite">AReaL (Fu et al., 2025) · slime (Megatron + SGLang) · veRL async RL systems</div><div class="bridge">Next: <a href="#sl-iv-17">Systems interview cards (async, memory, partial rollout, frameworks)</a></div></div>
 <style>
 @keyframes as-flow{to{stroke-dashoffset:-20}}
@@ -18734,7 +18683,7 @@ id: k3-tmin-rh
 ## 6d · 完整案例：终端 Agent RL (13)
 <div class="sfoot"><div class="cite">Khan et al. (Dec 2026). TMin. arXiv 2612.04874, Sec. 3 (Table 2, Fig. 5–6) &amp; Appendix C (Table 3)</div><div class="bridge">下一页：<a href="#sl-k3-mb">除了从奖励学，能不能直接从终端返回里学？→ Model-based RL &amp; ECHO</a></div></div>
 
-**TMin (2/2)：低成本「作弊模式生物」实证——只加固 Verifier 只能延后反弹，奖励塑形才能在 4B/27B 同步治本。**
+**TMin (2/2)**
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 242" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:46cqh">
   <!-- Left Panel: 3 Real Reward-Hacking Episodes (Table 2) -->
@@ -18817,7 +18766,7 @@ id: k3-mb
 ## 7 · Model-based RL (1)
 <div class="sfoot"><div class="cite">DreamGym 2511.03773 · Qwen-AgentWorld 2606.24597 · From Word to World 2512.18832 · Early Experience 2510.08558 · RWML 2602.05842 · EnvRL 2606.17680</div></div>
 
-**世界模型根据当前观测和动作预测下一个观测。** 在 LLM agent 中，它在三个地方进入 RL。
+**世界模型根据当前观测和动作预测下一个观测。一些工作对于model-based rl做出了初步的探索**
 
 <figure class="dg"><svg viewBox="0 0 960 370" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><rect x="370" y="150" width="220" height="72" rx="10" class="box accent"/><text x="480" y="193" class="lb accent" text-anchor="middle">策略 π</text><rect x="700" y="150" width="240" height="72" rx="10" class="box"/><text x="820" y="193" class="lb" text-anchor="middle">真实环境</text><path d="M592,170 L698,170" class="ln mu2" marker-end="url(#mb)"/><text x="645" y="162" class="sm" text-anchor="middle">动作</text><path d="M698,204 L592,204" class="ln mu2" marker-end="url(#mb)"/><text x="645" y="226" class="sm" text-anchor="middle">o′, r</text></g><g data-ov="2-"><rect x="20" y="150" width="240" height="72" rx="10" class="box"/><text x="140" y="180" class="lb" text-anchor="middle">世界模型</text><text x="140" y="204" class="sm accent" text-anchor="middle">o, a → o′, r</text><path d="M368,170 L262,170" class="ln mu2" style="stroke:var(--accent)" marker-end="url(#mb)"/><path d="M262,204 L368,204" class="ln mu2" style="stroke:var(--accent)" marker-end="url(#mb)"/><text x="140" y="128" class="lb accent" text-anchor="middle">A · 在模型里训练</text><text x="140" y="246" class="sm mu" text-anchor="middle">DreamGym · Qwen-AgentWorld</text></g><g data-ov="3-"><path d="M440,148 C440,92 520,92 520,146" class="ln mu2" style="stroke:var(--accent)" marker-end="url(#mb)"/><text x="480" y="80" class="lb accent" text-anchor="middle">B · 策略也预测 o′</text><text x="532" y="122" class="sm mu">Early Experience · RWML · EnvRL</text></g><g data-ov="4-"><path d="M430,226 C400,318 200,318 160,262" class="ln mu2" style="stroke:var(--accent)" stroke-dasharray="6 5" marker-end="url(#mb)"/><text x="300" y="330" class="lb accent" text-anchor="middle">C · 规划：行动前先想象 o′</text><text x="300" y="354" class="sm mu" text-anchor="middle">WebDreamer · Dyna-Think</text></g></svg></figure>
 
@@ -18825,7 +18774,6 @@ id: k3-mb
 ## 7 · Model-based RL (2)
 <div class="sfoot"><div class="cite">From Word to World (arXiv 2512.18832) · DreamGym (2511.03773) · ECHO (2605.24517)</div></div>
 
-**为什么实战中优先选 Route B（辅助预测观测），而不是 Route A（在模拟器里直接训 RL）？**
 
 <figure class="dg" style="margin:.06em 0 .1em"><svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:52cqh">
   <defs>
@@ -18947,7 +18895,7 @@ id: k3-graft
 ## 7b · GRAFT (1)
 <div class="sfoot"><div class="cite">Lingam, Ekbote, Su, Chen, Likhite, Zhao, Houthooft, Liang, Rakhlin (Dec 2026). GRAFT: Guided Repair At the First error Turn. graftrl.github.io</div></div>
 
-**长程 Agent RL 的核心堵点：整组 rollout 全败时 GRPO 零梯度。** 前 56 步中 **28%** 的组全败；直接用强模型做 SFT/蒸馏又因 off-policy 误差累积效果不佳。GRAFT 用强黑盒 Judge 当“元控制器”，只在第一个出错轮次 $k$ 给一句提示，让策略自己重画并完成后续轨迹。
+**长程 Agent RL 的核心：整组 rollout 全败时 GRPO 零梯度。** 前 56 步中 **28%** 的组全败；直接用强模型做 SFT/蒸馏又因 off-policy 误差累积效果不佳。GRAFT 用强黑盒 Judge 当“元控制器”，只在第一个出错轮次 $k$ 给一句提示，让策略自己重画并完成后续轨迹。
 
 <style>
 @keyframes gf-step{0%,22%{filter:drop-shadow(0 0 6px rgba(57,116,76,.45));opacity:1}26%,100%{filter:none;opacity:.76}}
@@ -19501,11 +19449,11 @@ id: k3-infra-num
 ---
 id: k3-infra-sys
 ## 8 · RL practical tips (10)
-<div class="sfoot"><div class="cite">Pillar ③ Infra (2/2) · MAI Rocket (MAI-Thinking-1 / Base 2) · Thinking Machines (Tinker) · RadixArk miles (slime successor) · AReaL</div><div class="bridge">下一页：<a href="#sl-data-sum">总览：RLVR 数据清单、异步甘特图与系统面试题</a></div></div>
+<div class="sfoot"><div class="cite">Pillar ③ Infra (2/2) · MAI Rocket (MAI-Thinking-1 / Base 2) · Thinking Machines (Tinker) · RadixArk miles (slime successor) · AReaL</div><div class="bridge">下一页：<a href="#sl-data-sum">上线前信号自检、异步甘特图与系统面试题</a></div></div>
 
 **支柱 ③ · 做好 Infra（2/2）：Rollout 占 60%–90% 耗时——MAI Rocket、Tinker 与 `miles` 如何扩规模？**
 
-<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 218" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
+<figure class="dg" style="margin:.06em 0 .1em"><svg viewBox="0 0 960 218" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:50cqh">
   <!-- Card 1: Async Sampler-Learner & Staleness -->
   <g data-ov="1-">
     <rect x="8" y="6" width="304" height="204" rx="9" fill="#fbfaf7" stroke="#4f6d8f" stroke-width="1.4"/>
@@ -19555,88 +19503,37 @@ id: k3-infra-sys
   </g>
 </svg></figure>
 
-<div data-ov="3-" style="margin:.12em 0 0;padding:.42em .74em;background:#eef6ef;border:1px solid #b9d6be;border-left:4px solid #39744c;border-radius:6px;font-size:.72em;line-height:1.4">
-  <b style="color:#275637">三支柱小结：</b><b>数据</b>决定“能学多高”，<b>监控</b>决定“学的是真本事还是作弊”，<b>Infra</b>（MAI Rocket 弹性长训 · Thinking Machines 比特级 KL0 · 开源 <code>miles</code> 全栈）决定“能不能稳且便宜地跑大”。第 9 节紧接看异步甘特图与 5 张系统面试卡。
-</div>
-
 ---
 id: data-sum
-## 9 · RLVR 数据与系统 (1)
-<div class="sfoot"><div class="cite">Data view of reasoning RL · Ch. 3 synthesis (6d, 8)</div></div>
+## 9 · RLVR 上线前检查与异步调度 (1)
+<div class="sfoot"><div class="cite">RLVR pre-flight signal &amp; evaluation checks (non-redundant supplement to Sec. 8)</div></div>
 
-<style>
-@keyframes df-glow{0%,20%{border-color:#39744c;background:#eef6ef}25%,100%{border-color:#d8d3c8;background:#f7f5f0}}
-#sl-data-sum .df-c{border:1.5px solid #d8d3c8;background:#f7f5f0;border-radius:6px;padding:.38em .52em;text-align:center;font-size:.71em;line-height:1.3}
-#sl-data-sum .df-1{animation:df-glow 10s infinite 0s}
-#sl-data-sum .df-2{animation:df-glow 10s infinite 2s}
-#sl-data-sum .df-3{animation:df-glow 10s infinite 4s}
-#sl-data-sum .df-4{animation:df-glow 10s infinite 6s}
-#sl-data-sum .df-5{animation:df-glow 10s infinite 8s}
-</style>
-<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.45em;margin:.2em 0 .5em">
-  <div class="df-c df-1"><b style="color:#4f6d8f">① 过滤难度</b><br>去掉全对/全错</div>
-  <div class="df-c df-2"><b style="color:#39744c">② 审计信号</b><br>测 verifier 召回</div>
-  <div class="df-c df-3"><b style="color:#b5452c">③ 探针防作弊</b><br>空答/单 token 测试</div>
-  <div class="df-c df-4"><b style="color:#986c34">④ 均匀混合</b><br>防单域掩盖退化</div>
-  <div class="df-c df-5"><b style="color:#21352a">⑤ 外部定答案</b><br>执行器/原文把关</div>
-</div>
+**开跑大规模 RL 前的四项容易漏掉的「信号与评测自检」**（承接第 8 节的数据筛选与监控，不重复基础过滤）：
 
-::: columns
-::: col
-**选择 prompt**
-- 保留当前 policy 有时能解出的 prompt；过滤两端，绝不只是过滤一端。
-- 过滤更多是节省算力，而非抬高上限。
-- 小模型能从少量 prompt 中学习；强模型会用尽带梯度的 prompt。持续跟踪有效比例。
-:::
-::: col
-**检查信号**
-- 在自身 policy 的回答上测量 verifier 召回率；在规则遗漏处添加兜底模型。
-- 训练前先用空回答和单 token 回答探测 LLM 评判模型。
-- 对训练集去污染；在模型发布之后推出的 benchmark 上汇报结果，并在多个模型家族上验证。
-:::
-:::
-
-**混合配比：** 均匀混合是一个强默认设置；检查 benchmark 平均分无法体现的能力。**新数据：** 生成任务和自生成任务需要一个求解器无法对其施加偏差的答案来源。
-
----
-id: infra-sum
-## 9 · RLVR 数据与系统 (2)
-<div class="sfoot"><div class="cite">RL infrastructure summary · veRL / slime / AReaL</div></div>
-
-::: columns
-::: col
-**调度**
-- 生成耗时占每步的大部分；多数 GPU 用于生成。
-- 使用独立集群异步运行，并设定明确的陈旧度上限 $\eta$。
-- 尽早过滤全对/全错分组（如前几条采样即全同则提前止损），减少无效 rollout。
-:::
-::: col
-**数值与权重**
-- 保持采样器与训练器的数值一致，或度量并修正差异；持续记录 `KL(infer ‖ train)`。
-- 统一低精度（如原生 FP8 训推一致）可消除格式差异并加快采样；混用高精度训练与低精度推理需加 Score Centering。
-- 分桶按 rank 规划权重广播（如 slime 约 1GB/bucket），只发送每个 rank 所需分片。
-:::
-:::
-
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.55em;margin:.55em 0 0;font-size:.72em;line-height:1.38">
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #4f6d8f;border-radius:6px;padding:.45em .65em">
-    <b style="color:#4f6d8f">① Rollout 占比</b><br>常占单步耗时的 60–80%；瓶颈在长尾 KV 与并发度。
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65em .78em;margin:.22em 0 .28em;font-size:.73em;line-height:1.42">
+  <div style="background:#f7f5f0;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.5em .76em">
+    <div style="font-weight:700;color:#4f6d8f;margin-bottom:.22em">① 在自身 Policy 上测 Verifier 召回率</div>
+    <div>不要只拿标准答案测解析器——直接抽自己当前 policy 的真实输出，统计规则 verifier 漏判多少等价写法/格式变体；规则覆盖不到的边界加轻量兜底裁判，避免把做对的轨迹误标成 <code>r=0</code>。</div>
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #b5452c;border-radius:6px;padding:.45em .65em">
-    <b style="color:#b5452c">② 陈旧度上限 η</b><br>异步必须设最大版本差，超限丢弃或切 AReaL / M2PO。
+  <div style="background:#f7f5f0;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.5em .76em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.22em">② 开训前用空答 / 单 Token 探测 Judge</div>
+    <div>若使用 LLM Judge 或 Rubric，开跑前先喂空回答、单 token、复读模板与格式凑数样本做压力测试；凡是会被废话骗出正分的裁判，进 RL 几十步就会被策略榨干。</div>
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #39744c;border-radius:6px;padding:.45em .65em">
-    <b style="color:#39744c">③ KL(infer ‖ train)</b><br>常驻监控曲线；飙升先查 kernel / 精度 / 路由 Bug。
+  <div style="background:#f7f5f0;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.5em .76em">
+    <div style="font-weight:700;color:#986c34;margin-bottom:.22em">③ 均匀混合默认 + 盯均值盖住的退化</div>
+    <div>多域联合 RL 时，<b>均匀混合</b>是稳健默认起点；但总平均分上涨常会掩盖个别技能（如代码风格、指令遵循或小语种）的静默退化，必须按能力分项跟踪，并跟踪有效非零梯度 prompt 占比是否随模型变强而枯竭。</div>
   </div>
-  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-top:3px solid #986c34;border-radius:6px;padding:.45em .65em">
-    <b style="color:#986c34">④ 权重同步耗时</b><br>分桶 NCCL 热广播（slime 约 1GB/bucket）压死时间。
+  <div style="background:#f7f5f0;border:1px solid #b9d6be;border-top:3.5px solid #39744c;border-radius:7px;padding:.5em .76em">
+    <div style="font-weight:700;color:#39744c;margin-bottom:.22em">④ 外部定答案 + 后发布 Benchmark 复验</div>
+    <div>构造合成题或自生成任务时，标准答案必须由<b>外部执行器或源文档</b>固定，不能由求解器自身决定（防自偏）；评测集严格去污染，优先在模型发布之后推出的 benchmark 上报数，并跨多个模型家族复现。</div>
   </div>
 </div>
 
-<p style="font-size:.72em;color:#4f6d8f;margin:.3em 0 0">下一页看异步解耦与 Partial Rollout 甘特图；后续面试题卡细讲：<a href="#sl-iv-17">异步与陈旧度</a> · <a href="#sl-iv-20">显存与 FP8/INT8</a> · <a href="#sl-iv-21">Partial Rollout</a> · <a href="#sl-iv-23">veRL / slime / AReaL</a></p>
+<p style="font-size:.72em;color:#4f6d8f;margin:.22em 0 0">下一页看同步 vs. 异步 Partial Rollout 甘特图；后续 5 张系统设计面试卡：<a href="#sl-iv-17">异步与陈旧度</a> · <a href="#sl-iv-20">显存与 FP8/INT8</a> · <a href="#sl-iv-21">Partial Rollout</a> · <a href="#sl-iv-22">vLLM/SGLang</a> · <a href="#sl-iv-23">框架选型</a></p>
+
 ---
 id: infra-async
-## 9 · RLVR 数据与系统 (3)
+## 9 · RLVR 上线前检查与异步调度 (2)
 <div class="sfoot"><div class="cite">AReaL (Fu et al., 2025) · slime (Megatron + SGLang) · veRL async RL systems</div><div class="bridge">下一页：<a href="#sl-iv-17">系统设计面试题卡（异步、显存、Partial Rollout、框架选型）</a></div></div>
 <style>
 @keyframes as-flow{to{stroke-dashoffset:-20}}
