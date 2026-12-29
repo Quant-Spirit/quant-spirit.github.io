@@ -10954,12 +10954,96 @@ id: k4-10
     <b style="color:#4f6d8f">Where modest gains actually come from:</b> largely matching the teacher's <b>thinking format and length</b>, rather than learning new reasoning steps.
   </div>
   <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .68em">
-    <b style="color:#b5452c">Practitioner consensus:</b> vanilla self-distillation has a <b>low ceiling and weak OOD transfer</b>—next: four failure modes, then how Pedagogical RL reverses the sampler and scorer roles.
+    <b style="color:#b5452c">Section roadmap:</b> next we spell out the <b>OPSD / SDPO pipeline and equations</b>, then diagnose four practical bottlenecks, and cover two fixes—<b>TILDA</b> (target floor) and <b>PRL</b> (role reversal).
   </div>
 </div>
 
 ---
-## 10 · Self-distillation: why vanilla OPSD hits a ceiling in practice (2)
+id: k4-10-opsd
+## 10 · Classic OPSD / SDPO: pipeline, equations & comparison (2)
+<div class="sfoot"><div class="cite">Zhao et al. (2026). Self-Distilled Reasoner (OPSD), ICML 2026, arXiv 2601.18734 · Hübotter et al. (2026). SDPO, arXiv 2601.20802</div></div>
+<style>
+@keyframes opsd-flow{to{stroke-dashoffset:-24}}
+#sl-k4-10-opsd .flow{stroke-dasharray:6 6;animation:opsd-flow 1.3s linear infinite}
+#sl-k4-10-opsd .katex-display{margin:.1em 0 .12em;font-size:.86em;overflow:visible}
+#sl-k4-10-opsd p{font-size:.79em;line-height:1.34;margin:.08em 0}
+#sl-k4-10-opsd table{font-size:.72em;line-height:1.3;margin:.14em 0 0}
+#sl-k4-10-opsd th,#sl-k4-10-opsd td{padding:.22em .42em;vertical-align:top}
+</style>
+
+Let $s_t=(x,y_{<t})$ be the student prefix and $\mu=\pi_{\bar\theta}$ the reference weights (current or EMA copy). The privileged self-teacher $q_c$ and token-level objective are:
+
+$$q_c(a\mid s_t)=\mu\big(a\mid x\oplus c,\,y_{<t}\big),\qquad \mathcal{L}_{\mathrm{OPSD/SDPO}}(\theta)=\mathbb{E}_{x,\;y\sim\pi_\theta(\cdot\mid x)}\!\left[\sum_{t=1}^{|y|} D\!\Big(\pi_\theta(\cdot\mid s_t)\,\Big\|\,\operatorname{sg}\,q_c(\cdot\mid s_t)\Big)\right]$$
+
+<figure class="dg" style="margin:.04em 0 .1em" data-ov="1-"><svg viewBox="0 0 960 166" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:33cqh">
+  <defs>
+    <marker id="op-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="op-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#986c34"/></marker>
+    <marker id="op-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="op-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <!-- Step 1: Student Rollout -->
+  <rect x="6" y="8" width="206" height="114" rx="8" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.5"/>
+  <rect x="6" y="8" width="206" height="25" rx="8" fill="#4f6d8f"/>
+  <text x="109" y="24.5" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">1 · Blind Student Rollout</text>
+  <text x="109" y="51" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">y ~ π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(· | x)</text>
+  <text x="109" y="72" font-size="8.9" fill="#21352a" text-anchor="middle">Sees plain prompt x only</text>
+  <text x="109" y="90" font-size="8.8" fill="#555" text-anchor="middle">Samples y (or group {y<tspan baseline-shift="super" font-size="72%">(i)</tspan>})</text>
+  <text x="109" y="108" font-size="8.4" fill="#4f6d8f" text-anchor="middle">Exposes real on-policy mistakes</text>
+
+  <path d="M214,64 L242,64" stroke="#4f6d8f" stroke-width="2" class="flow" marker-end="url(#op-b)"/>
+
+  <!-- Step 2: Privileged Context -->
+  <rect x="246" y="8" width="212" height="114" rx="8" fill="#fcf7ec" stroke="#986c34" stroke-width="1.5"/>
+  <rect x="246" y="8" width="212" height="25" rx="8" fill="#986c34"/>
+  <text x="352" y="24.5" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">2 · Build Privileged Context c</text>
+  <text x="256" y="51" font-size="8.8" fill="#21352a">• <tspan font-weight="700" fill="#704c1d">OPSD:</tspan> gold solution y<tspan baseline-shift="sub" font-size="72%">gold</tspan></text>
+  <text x="256" y="71" font-size="8.8" fill="#21352a">• <tspan font-weight="700" fill="#704c1d">SDPO:</tspan> verified group win y*</text>
+  <text x="266" y="88" font-size="8.5" fill="#555">or sandbox / test feedback f</text>
+  <text x="352" y="108" font-size="8.5" font-weight="700" fill="#986c34" text-anchor="middle">Re-prompt model with x ⊕ c</text>
+
+  <path d="M460,64 L488,64" stroke="#986c34" stroke-width="2" class="flow" marker-end="url(#op-w)"/>
+
+  <!-- Step 3: Privileged Teacher Prefill -->
+  <rect x="492" y="8" width="218" height="114" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+  <rect x="492" y="8" width="218" height="25" rx="8" fill="#39744c"/>
+  <text x="601" y="24.5" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">3 · Self-Teacher Prefill (No Grad)</text>
+  <text x="601" y="51" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">q<tspan baseline-shift="sub" font-size="72%">c</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) = μ(· | x⊕c, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>)</text>
+  <text x="601" y="72" font-size="8.8" fill="#21352a" text-anchor="middle">Same model (or EMA θ̄) forward</text>
+  <text x="601" y="90" font-size="8.7" fill="#555" text-anchor="middle">Scores every student prefix s<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+  <text x="601" y="108" font-size="8.4" font-weight="700" fill="#39744c" text-anchor="middle">stop-grad · zero external teacher</text>
+
+  <path d="M712,64 L740,64" stroke="#39744c" stroke-width="2" class="flow" marker-end="url(#op-g)"/>
+
+  <!-- Step 4: Token-level Divergence Update -->
+  <rect x="744" y="8" width="210" height="114" rx="8" fill="#f3f8f4" stroke="#275637" stroke-width="1.5"/>
+  <rect x="744" y="8" width="210" height="25" rx="8" fill="#275637"/>
+  <text x="849" y="24.5" font-size="10.2" font-weight="700" fill="#fff" text-anchor="middle">4 · Token-Level Divergence Step</text>
+  <text x="849" y="51" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">min D(π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ‖ sg q<tspan baseline-shift="sub" font-size="72%">c</tspan>)</text>
+  <text x="849" y="72" font-size="8.8" fill="#21352a" text-anchor="middle">Forward/reverse KL or top-k JSD</text>
+  <text x="849" y="90" font-size="8.7" fill="#555" text-anchor="middle">1-bit outcome → O(T) dense signal</text>
+  <text x="849" y="108" font-size="8.4" fill="#275637" text-anchor="middle">Update θ, then EMA-update θ̄</text>
+
+  <!-- Feedback Loop Arrow -->
+  <path d="M849,124 L849,150 L109,150 L109,126" fill="none" stroke="#b5452c" stroke-width="1.6" class="flow" marker-end="url(#op-r)"/>
+  <rect x="248" y="138" width="464" height="22" rx="11" fill="#fdf6f4" stroke="#e4c2ba"/>
+  <text x="480" y="153" font-size="8.6" font-weight="700" fill="#8b2814" text-anchor="middle">Bootstrapping loop: updated θ becomes next teacher μ = π<tspan baseline-shift="sub" font-size="72%">θ̄</tspan> (errors also compound → see TILDA)</text>
+</svg></figure>
+
+<div data-ov="2-">
+
+| Dimension | OPSD (Zhao et al., ICML 2026) | SDPO (Hübotter et al., 2026) |
+|---|---|---|
+| **Privileged context $c$** | Offline reference solution $y_{\text{gold}}$ from the dataset | Pure RLVR: verified success $y^\star$ from the same group, or tool/test error $f$ |
+| **Teacher weights $\mu$** | Same policy weights (stop-grad) or frozen reference copy | Moving EMA of student weights $\bar\theta_k \leftarrow (1-\eta)\bar\theta_{k-1}+\eta\theta_k$ |
+| **Token divergence $D$** | Full-vocab / top-$k$ KL or JSD with pointwise KL clipping | Token-level reverse KL or JSD (typically top-$k$ + tail analytic backprop) |
+| **Gain & open issue** | Higher sample efficiency than sparse RLVR; needs gold traces & overconfident teacher | Turns 1-bit verifier into dense supervision without labels; unbounded $\log Q^\mu$ collapses CoT |
+
+</div>
+
+---
+## 10 · Self-distillation: why vanilla OPSD hits a ceiling in practice (3)
 <div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Auditing OPSD, Hugging Face, OpenReview)</div><div class="bridge">Next: <a href="#sl-k4-10-tilda">Two fixes: TILDA fixes the distillation target; PRL flips sampler &amp; scorer roles</a></div></div>
 
 **Real-world reproductions expose four structural bottlenecks in vanilla OPSD (blind student + privileged scorer):**
@@ -10985,7 +11069,7 @@ id: k4-10
 
 ---
 id: k4-10-tilda
-## 10 · TILDA: why self-distillation collapses — formula comparison (3)
+## 10 · TILDA: why self-distillation collapses — formula comparison (4)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div></div>
 <style>#sl-k4-10-tilda .katex-display{margin:.16em 0 .16em;font-size:.88em;overflow:visible}#sl-k4-10-tilda p{font-size:.81em;line-height:1.36;margin:.12em 0}#sl-k4-10-tilda table{font-size:.73em;line-height:1.32;margin:.2em 0 .22em}#sl-k4-10-tilda th,#sl-k4-10-tilda td{padding:.24em .42em;vertical-align:top}</style>
 
@@ -11007,7 +11091,7 @@ Substituting $Q^\mu=V^\mu q_+/\mu$ and normalizing gives the exact **probability
 
 ---
 id: k4-10-tilda-2
-## 10 · TILDA: reweighting curves, mixture pipeline & results (4)
+## 10 · TILDA: reweighting curves, mixture pipeline & results (5)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div><div class="bridge">Next: <a href="#sl-k4-10-prl1">What if no rollout in the group succeeds? → Pedagogical RL role reversal</a></div></div>
 <style>#sl-k4-10-tilda-2 .katex-display{margin:.06em 0 .1em;font-size:.86em;overflow:visible}</style>
 
@@ -11108,7 +11192,7 @@ $$\hat\pi_\lambda(a\mid s_t)=(1-\lambda)\,\mu(a\mid s_t)+\lambda\,q_{y^\star}(a\
 
 ---
 id: k4-10-prl1
-## 10 · Pedagogical RL: reversing OPSD + Pedagogical Thinking (5)
+## 10 · Pedagogical RL: reversing OPSD + Pedagogical Thinking (6)
 <div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
@@ -11210,7 +11294,7 @@ id: k4-10-prl1
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (6)
+## 10 · Pedagogical RL: why the reward must be conjunctive & spike-aware (7)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -11306,7 +11390,7 @@ id: k4-10-prl2
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (7)
+## 10 · Pedagogical RL: 5-task benchmarks & leakage drop (8)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · Rollout budgets include teacher RL + demo generation + student RL</div><div class="bridge">Next: <a href="#sl-k4-14">Failure modes to check before trusting a distillation run</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -21686,12 +21770,96 @@ id: k4-10
     <b style="color:#4f6d8f">真实增益拆解：</b>学生拿到的有限涨点，很大一部分来自学到教师的<b>思考格式与长度分布</b>，而非学会新的解题步骤。
   </div>
   <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.42em .68em">
-    <b style="color:#b5452c">社区复现共识：</b>朴素自蒸馏在实际训练中<b>上限低、泛化差</b>——下页拆解四处硬伤，再看 Pedagogical RL 如何反转采样与打分角色。
+    <b style="color:#b5452c">本节路线：</b>下页先给出 <b>OPSD / SDPO 的完整流程与公式</b>，再拆解朴素自蒸馏的四处硬伤，最后看 <b>TILDA</b>（修目标分布）与 <b>PRL</b>（反转角色）两条修复路径。
   </div>
 </div>
 
 ---
-## 10 · 自蒸馏：为什么朴素 OPSD 在实际训练中效果有限？ (2)
+id: k4-10-opsd
+## 10 · 经典 OPSD / SDPO：完整流程、公式与对照 (2)
+<div class="sfoot"><div class="cite">Zhao et al. (2026). Self-Distilled Reasoner (OPSD), ICML 2026, arXiv 2601.18734 · Hübotter et al. (2026). SDPO, arXiv 2601.20802</div></div>
+<style>
+@keyframes opsd-flow{to{stroke-dashoffset:-24}}
+#sl-k4-10-opsd .flow{stroke-dasharray:6 6;animation:opsd-flow 1.3s linear infinite}
+#sl-k4-10-opsd .katex-display{margin:.1em 0 .12em;font-size:.86em;overflow:visible}
+#sl-k4-10-opsd p{font-size:.79em;line-height:1.34;margin:.08em 0}
+#sl-k4-10-opsd table{font-size:.72em;line-height:1.3;margin:.14em 0 0}
+#sl-k4-10-opsd th,#sl-k4-10-opsd td{padding:.22em .42em;vertical-align:top}
+</style>
+
+设前缀 $s_t=(x,y_{<t})$、参考策略 $\mu=\pi_{\bar\theta}$（当前权重或 EMA 副本），特权自教师 $q_c$ 与逐 token 蒸馏目标为：
+
+$$q_c(a\mid s_t)=\mu\big(a\mid x\oplus c,\,y_{<t}\big),\qquad \mathcal{L}_{\mathrm{OPSD/SDPO}}(\theta)=\mathbb{E}_{x,\;y\sim\pi_\theta(\cdot\mid x)}\!\left[\sum_{t=1}^{|y|} D\!\Big(\pi_\theta(\cdot\mid s_t)\,\Big\|\,\operatorname{sg}\,q_c(\cdot\mid s_t)\Big)\right]$$
+
+<figure class="dg" style="margin:.04em 0 .1em" data-ov="1-"><svg viewBox="0 0 960 166" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:33cqh">
+  <defs>
+    <marker id="op-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="op-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#986c34"/></marker>
+    <marker id="op-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="op-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+  </defs>
+
+  <!-- Step 1: Student Rollout -->
+  <rect x="6" y="8" width="206" height="114" rx="8" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.5"/>
+  <rect x="6" y="8" width="206" height="25" rx="8" fill="#4f6d8f"/>
+  <text x="109" y="24.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">① 学生盲采（On-Policy）</text>
+  <text x="109" y="51" font-size="10.4" font-weight="700" fill="#2c4257" text-anchor="middle">y ~ π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(· | x)</text>
+  <text x="109" y="72" font-size="9.2" fill="#21352a" text-anchor="middle">仅输入原题 x（不看答案）</text>
+  <text x="109" y="90" font-size="9" fill="#555" text-anchor="middle">生成单条 y 或一组 {y<tspan baseline-shift="super" font-size="72%">(i)</tspan>}</text>
+  <text x="109" y="108" font-size="8.6" fill="#4f6d8f" text-anchor="middle">暴露学生真实会犯的错</text>
+
+  <path d="M214,64 L242,64" stroke="#4f6d8f" stroke-width="2" class="flow" marker-end="url(#op-b)"/>
+
+  <!-- Step 2: Privileged Context -->
+  <rect x="246" y="8" width="212" height="114" rx="8" fill="#fcf7ec" stroke="#986c34" stroke-width="1.5"/>
+  <rect x="246" y="8" width="212" height="25" rx="8" fill="#986c34"/>
+  <text x="352" y="24.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">② 拼接特权上下文 c</text>
+  <text x="258" y="51" font-size="9.2" fill="#21352a">• <tspan font-weight="700" fill="#704c1d">OPSD：</tspan>直接取参考解答 y<tspan baseline-shift="sub" font-size="72%">gold</tspan></text>
+  <text x="258" y="71" font-size="9.2" fill="#21352a">• <tspan font-weight="700" fill="#704c1d">SDPO：</tspan>验证器筛同组成功解 y*</text>
+  <text x="268" y="88" font-size="8.8" fill="#555">或拼入沙箱 / 单元测试报错 f</text>
+  <text x="352" y="108" font-size="8.6" font-weight="700" fill="#986c34" text-anchor="middle">构造特权提示词 x ⊕ c</text>
+
+  <path d="M460,64 L488,64" stroke="#986c34" stroke-width="2" class="flow" marker-end="url(#op-w)"/>
+
+  <!-- Step 3: Privileged Teacher Prefill -->
+  <rect x="492" y="8" width="218" height="114" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+  <rect x="492" y="8" width="218" height="25" rx="8" fill="#39744c"/>
+  <text x="601" y="24.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">③ 自教师无梯度 Prefill</text>
+  <text x="601" y="51" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">q<tspan baseline-shift="sub" font-size="72%">c</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) = μ(· | x⊕c, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>)</text>
+  <text x="601" y="72" font-size="9.1" fill="#21352a" text-anchor="middle">同一模型（或 EMA 权重 θ̄）前向</text>
+  <text x="601" y="90" font-size="9" fill="#555" text-anchor="middle">在学生每个前缀 s<tspan baseline-shift="sub" font-size="72%">t</tspan> 给下一词分布</text>
+  <text x="601" y="108" font-size="8.6" font-weight="700" fill="#39744c" text-anchor="middle">全程 stop-grad · 无需外部大模型</text>
+
+  <path d="M712,64 L740,64" stroke="#39744c" stroke-width="2" class="flow" marker-end="url(#op-g)"/>
+
+  <!-- Step 4: Token-level Divergence Update -->
+  <rect x="744" y="8" width="210" height="114" rx="8" fill="#f3f8f4" stroke="#275637" stroke-width="1.5"/>
+  <rect x="744" y="8" width="210" height="25" rx="8" fill="#275637"/>
+  <text x="849" y="24.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">④ 逐 Token 散度更新学生</text>
+  <text x="849" y="51" font-size="10" font-weight="700" fill="#275637" text-anchor="middle">min D(π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|s<tspan baseline-shift="sub" font-size="72%">t</tspan>) ‖ sg q<tspan baseline-shift="sub" font-size="72%">c</tspan>)</text>
+  <text x="849" y="72" font-size="9.1" fill="#21352a" text-anchor="middle">反向/前向 KL 或 JSD（常取 top-k）</text>
+  <text x="849" y="90" font-size="9" fill="#555" text-anchor="middle">把 1-bit 对错变为 O(T) 稠密监督</text>
+  <text x="849" y="108" font-size="8.6" fill="#275637" text-anchor="middle">反传更新 θ，再 EMA 平滑更新 θ̄</text>
+
+  <!-- Feedback Loop Arrow -->
+  <path d="M849,124 L849,150 L109,150 L109,126" fill="none" stroke="#b5452c" stroke-width="1.6" class="flow" marker-end="url(#op-r)"/>
+  <rect x="278" y="138" width="404" height="22" rx="11" fill="#fdf6f4" stroke="#e4c2ba"/>
+  <text x="480" y="153" font-size="8.9" font-weight="700" fill="#8b2814" text-anchor="middle">自举回环：更新后的 θ 成为下轮自教师 μ = π<tspan baseline-shift="sub" font-size="72%">θ̄</tspan>（误差也会逐轮滚雪球 → 见后页 TILDA）</text>
+</svg></figure>
+
+<div data-ov="2-">
+
+| 维度 | OPSD（Zhao et al., ICML 2026） | SDPO（Hübotter et al., 2026） |
+|---|---|---|
+| **特权信息 $c$ 与来源** | 数据集标准参考解答 $y_{\text{gold}}$（需要离线解答） | 纯 RLVR：同组通过验证器的解 $y^\star$ 或环境报错文本 $f$（无需标准答案） |
+| **自教师权重 $\mu$** | 同一模型权重（stop-grad）或固定参考副本 | 学生权重的 EMA $\bar\theta_k \leftarrow (1-\eta)\bar\theta_{k-1}+\eta\theta_k$（随训练移动） |
+| **逐词散度 $D$** | 全词表 / top-$k$ 散度（如前向/反向 KL、JSD）配逐词截断 | 逐词反向 KL 或 JSD（通常取 top-$k$ + 尾项解析反传，降方差） |
+| **收益与衔接问题** | 样本效率高于稀疏 RLVR；但依赖真值解且教师偏笃定 | 零外部教师把稀疏验证器变稠密信号；但无下界 $\log Q^\mu$ 易致长思考链坍塌 |
+
+</div>
+
+---
+## 10 · 自蒸馏：为什么朴素 OPSD 在实际训练中效果有限？ (3)
 <div class="sfoot"><div class="cite">2026 empirical &amp; practitioner critiques of SDPO / OPSD / SDFT (Auditing OPSD, Hugging Face, OpenReview)</div><div class="bridge">下一页：<a href="#sl-k4-10-tilda">两条修复路径：先看 TILDA 如何修目标分布，再看 PRL 如何反转角色</a></div></div>
 
 **真实复现暴露出朴素自蒸馏（学生盲采 + 特权教师打分）的四处结构硬伤：**
@@ -21717,7 +21885,7 @@ id: k4-10
 
 ---
 id: k4-10-tilda
-## 10 · TILDA：为什么自蒸馏会崩？三方法公式对照 (3)
+## 10 · TILDA：为什么自蒸馏会崩？三方法公式对照 (4)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div></div>
 <style>#sl-k4-10-tilda .katex-display{margin:.16em 0 .16em;font-size:.88em;overflow:visible}#sl-k4-10-tilda p{font-size:.81em;line-height:1.36;margin:.12em 0}#sl-k4-10-tilda table{font-size:.73em;line-height:1.32;margin:.2em 0 .22em}#sl-k4-10-tilda th,#sl-k4-10-tilda td{padding:.24em .42em;vertical-align:top}</style>
 
@@ -21739,7 +21907,7 @@ $$\pi^\star(a\mid s)\propto \mu(a\mid s)\,\mathbb{E}_\mu\!\big[e^{R/\beta}\mid s
 
 ---
 id: k4-10-tilda-2
-## 10 · TILDA：曲线对照、算术混合流程与实验效果 (4)
+## 10 · TILDA：曲线对照、算术混合流程与实验效果 (5)
 <div class="sfoot"><div class="cite">Xu, Ma, Goel, Zhang (UT Austin, 2026). TILDA: Is On-Policy Self-Distillation Done Right? ryanxhr.github.io/tilda</div><div class="bridge">下一页：<a href="#sl-k4-10-prl1">如果难题组内连 1 条成功解都没有？→ Pedagogical RL 反转角色</a></div></div>
 <style>#sl-k4-10-tilda-2 .katex-display{margin:.06em 0 .1em;font-size:.86em;overflow:visible}</style>
 
@@ -21840,7 +22008,7 @@ $$\hat\pi_\lambda(a\mid s_t)=(1-\lambda)\,\mu(a\mid s_t)+\lambda\,q_{y^\star}(a\
 
 ---
 id: k4-10-prl1
-## 10 · Pedagogical RL：反转自蒸馏角色 + 私有教学思考 (5)
+## 10 · Pedagogical RL：反转自蒸馏角色 + 私有教学思考 (6)
 <div class="sfoot"><div class="cite">Chakraborty, Ziems, Huang, Jiang, Bedi, Khattab (MIT et al., 2026). Pedagogical RL. oasys-lab.org · Fig. 2</div></div>
 <style>
 @keyframes prl-dash{to{stroke-dashoffset:-28}}
@@ -21942,7 +22110,7 @@ id: k4-10-prl1
 
 ---
 id: k4-10-prl2
-## 10 · Pedagogical RL：为什么奖励必须「乘积 + 尖峰敏感」？ (6)
+## 10 · Pedagogical RL：为什么奖励必须「乘积 + 尖峰敏感」？ (7)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Sec. 2.2, Fig. 3, Fig. 7, Table 4 &amp; Appendix C.3</div></div>
 <style>
 @keyframes prl-spike{0%,100%{opacity:.82;transform:scaleY(1)}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(181,69,44,.65))}}
@@ -22038,7 +22206,7 @@ id: k4-10-prl2
 
 ---
 id: k4-10-prl3
-## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (7)
+## 10 · Pedagogical RL：五项难题实证对比与泄密率骤降 (8)
 <div class="sfoot"><div class="cite">Chakraborty et al. (2026), Tables 1–3 · 所有 rollout 统计均含教师 RL + 示范生成 + 学生 RL</div><div class="bridge">下一页：<a href="#sl-k4-14">采用一次蒸馏结果前，需要检查哪些失败模式？</a></div></div>
 <style>
 @keyframes prl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
