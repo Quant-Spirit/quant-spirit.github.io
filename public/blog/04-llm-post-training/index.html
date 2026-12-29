@@ -11583,6 +11583,64 @@ id: k4-10-prl3
 </div>
 
 ---
+id: k4-10-uses
+## 10 · Where self-distillation actually works: two proven uses (11)
+<div class="sfoot"><div class="cite">Thinking Machines Lab (2026). Inkling 2 Small · Swiss AI / Project Apertus (2026). Apertus v1.5 (arXiv 2610.15542) · On-Policy Context Distillation</div></div>
+
+**Setting aside narrow paper demos, industry adoption of on-policy self-distillation (OPSD / SDPO) centers on two proven uses:**
+
+<figure class="dg" style="margin:.04em 0 .12em"><svg viewBox="0 0 960 170" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:31cqh">
+  <defs>
+    <marker id="sd-u-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="sd-u-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="8" y="8" width="234" height="62" rx="8" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="125" y="33" font-size="11.2" font-weight="700" fill="#2c4257" text-anchor="middle">Privileged Copy (Spec / Manual)</text>
+    <text x="125" y="54" font-size="10" fill="#4f6d8f" text-anchor="middle">p<tspan baseline-shift="sub" font-size="72%">teach</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan> | Spec + x, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>)</text>
+
+    <rect x="8" y="96" width="234" height="62" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="125" y="121" font-size="11.2" font-weight="700" fill="#275637" text-anchor="middle">Served Student (No Long Prompt)</text>
+    <text x="125" y="142" font-size="10" fill="#39744c" text-anchor="middle">π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan> | x, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>) samples rollout y</text>
+
+    <path d="M244,39 L292,78" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#sd-u-a)"/>
+    <path d="M244,127 L292,90" stroke="#39744c" stroke-width="1.8" marker-end="url(#sd-u-g)"/>
+
+    <rect x="296" y="42" width="224" height="84" rx="9" fill="#fbfaf7" stroke="#986c34" stroke-width="1.4"/>
+    <text x="408" y="69" font-size="11" font-weight="700" fill="#704c1d" text-anchor="middle">Per-Token KL on Student Rollouts</text>
+    <text x="408" y="92" font-size="10.2" font-weight="700" fill="#2b3a4a" text-anchor="middle">min D<tspan baseline-shift="sub" font-size="72%">KL</tspan>(π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|x) ‖ p<tspan baseline-shift="sub" font-size="72%">teach</tspan>(·|Spec+x))</text>
+    <text x="408" y="114" font-size="9.5" fill="#666" text-anchor="middle">Moves in-context behavior into weights</text>
+
+    <path d="M522,84 L560,48" stroke="#39744c" stroke-width="1.8" marker-end="url(#sd-u-g)"/>
+    <path d="M522,84 L560,122" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#sd-u-a)"/>
+  </g>
+  <g data-ov="2-">
+    <rect x="564" y="8" width="388" height="68" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="580" y="31" font-size="11.2" font-weight="700" fill="#275637">Use 1 · Baking Safety Specs &amp; Constitutions into Weights</text>
+    <text x="580" y="51" font-size="9.8" fill="#333">Inkling 2: 10-step OPSD cuts violations to ~1% (vs. 60 RL steps)</text>
+    <text x="580" y="67" font-size="9.5" fill="#555">Apertus 1.5: Constitutional SDPO drops runtime safety-prompt cost</text>
+
+    <rect x="564" y="92" width="388" height="68" rx="8" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="580" y="115" font-size="11.2" font-weight="700" fill="#2c4257">Use 2 · Compressing Long System Prompts &amp; Tool Manuals</text>
+    <text x="580" y="135" font-size="9.8" fill="#333">On-Policy Context Distillation folds multi-k prompts into defaults</text>
+    <text x="580" y="151" font-size="9.5" fill="#555">Lower TTFT &amp; input token cost; far less forgetting than offline SFT</text>
+  </g>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 .2em;font-size:.73em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:7px;padding:.42em .65em">
+    <b style="color:#275637">1 · Why it fits safety specs &amp; charters</b><br>Safety policies are easy to state in text, yet shipping a huge constitution on every call is expensive, and pure safety RL invites reward hacking or over-refusal. Dense token gradients from the spec-conditioned copy reach ~1% violations in ~10 steps while preserving normal chat.
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:7px;padding:.42em .65em">
+    <b style="color:#2c4257">2 · Why it fits long prompt compression</b><br>Production agents often carry 2k–10k tokens of tool schemas and format rules. Unlike offline SFT, which memorizes fixed outputs and degrades general skills, on-policy self-distillation corrects only the student's live mistakes, cutting TTFT with minimal drift.
+  </div>
+</div>
+
+<div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.34em .68em;font-size:.72em;line-height:1.36">
+  <b style="color:#b5452c">Decision boundary:</b> self-distillation works when <b>the model already performs the task once shown the spec or manual</b> (moving in-context compliance into weights); it does <b>not</b> invent new reasoning on hard unsolved problems.
+</div>
+
+---
 id: k4-14
 ## 11 · Failure modes to check before trusting a distillation run
 <div class="sfoot"><div class="cite">Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation. chinmaykarkar.com/blog/OPD_blog · Together AI (Dec 2026)</div></div>
@@ -11616,7 +11674,7 @@ layout: full
 ## System 1 & decision models: how the six steps connect
 <div class="sfoot"><div class="bridge">Next: <a href="#sl-k6-dm1">How do decision models output probabilities instead of free text?</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the six System 1 and decision model steps"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Core design</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Decision models</text><text x="182" y="64">Single pass · typed probs</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD training</text><text x="452" y="64">Proper scoring &amp; bandit RL</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Independent Jev tests</text><text x="722" y="64">Reliability &amp; limits</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ How do open recipes post-train and deploy System 1 models?</text><text class="bl" x="10" y="164">Open &amp; build</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> Open decision models</text><text x="182" y="174">OpenJev · THX-01 · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> System 1 recipe &amp; apps</text><text x="452" y="174">Skydive · 4-stage training</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> Pitfalls &amp; open questions</text><text x="722" y="174">OOD limits &amp; guardrails</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to jump to its step. Focuses on System 1 fast decision models, open reproductions, and end-to-end post-training.</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the six System 1 and decision model steps"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Core design</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Decision models &amp; Jev</text><text x="182" y="64">Single pass · Jev internals</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD training</text><text x="452" y="64">Proper scoring &amp; bandit RL</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Independent Jev tests</text><text x="722" y="64">Reliability &amp; limits</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ How do 2026 models merge into one recipe and extend to live video action?</text><text class="bl" x="10" y="164">Open &amp; build</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 2026 model landscape</text><text x="182" y="174">GLiDE · KnowLine · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> Unified recipe &amp; Skydive</text><text x="452" y="174">5-stage build · live video</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> Pitfalls &amp; open questions</text><text x="722" y="174">OOD limits &amp; guardrails</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to jump to its step. Covers Jev internals inference, the 2026 decision-model landscape, a unified 5-stage pipeline, and OpenAI Skydive.</figcaption></figure>
 ---
 id: k6-dm1
 ## 1 · Decision models: the probability is the output (1)
@@ -11661,6 +11719,76 @@ id: k6-dm1
 
 - The docs advise against adding an "other" option, because it "competes with the product options for probability".
 - An open design (Narrow Decision Models) treats abstention formally; reading "none of these" from an explicit option was precise but conservative (AUROC 0.79; recall 0.25 at threshold 0.5).
+
+
+---
+id: k6-jev-infer
+## 1 · Decision models: inferring how Jev works under the hood (4)
+<div class="sfoot"><div class="cite">Almeida (Sep 2026) TypeSafe Blog · Tang &amp; Zheng (arXiv 2609.32160) · Yang et al. (arXiv 2610.24929) · SO-Arena (arXiv 2611.15777)</div></div>
+
+**Jev is closed, but combining its public pricing, latency, audit observations, and benchmarks narrows its likely serving and training design:**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 176" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:33cqh">
+  <defs>
+    <marker id="jv-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="jv-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="8" y="20" width="180" height="136" rx="8" fill="#fbfaf7" stroke="#4f6d8f" stroke-width="1.4"/>
+    <text x="98" y="44" font-size="10.8" font-weight="700" fill="#2c4257" text-anchor="middle">Shared-Prefix Prefill</text>
+    <rect x="20" y="56" width="156" height="40" rx="6" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="98" y="74" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">State (≤ 64K)</text>
+    <text x="98" y="90" font-size="9.2" fill="#555" text-anchor="middle">Text / JSON / Image</text>
+    <text x="98" y="118" font-size="9.4" fill="#4f6d8f" text-anchor="middle">One KV cache for all Qs</text>
+    <text x="98" y="138" font-size="9.2" fill="#666" text-anchor="middle">$0.042/M in · free output</text>
+
+    <path d="M190,88 L224,88" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#jv-a)"/>
+
+    <rect x="228" y="12" width="248" height="152" rx="8" fill="#fbfaf7" stroke="#39744c" stroke-width="1.4"/>
+    <text x="352" y="34" font-size="10.8" font-weight="700" fill="#275637" text-anchor="middle">Block-Diagonal Question Branches</text>
+    <rect x="242" y="46" width="220" height="28" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="352" y="64" font-size="9.6" fill="#275637" text-anchor="middle">Q1 (choice): attends State + Q1 opts</text>
+    <rect x="242" y="82" width="220" height="28" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="352" y="100" font-size="9.6" fill="#275637" text-anchor="middle">Q2 (noul): attends State + abstain</text>
+    <rect x="242" y="118" width="220" height="28" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="352" y="136" font-size="9.6" fill="#275637" text-anchor="middle">Q3 (score/box): isolated branches</text>
+  </g>
+  <g data-ov="2-">
+    <path d="M478,60 L512,60" stroke="#39744c" stroke-width="1.6" marker-end="url(#jv-g)"/>
+    <path d="M478,96 L512,96" stroke="#39744c" stroke-width="1.6" marker-end="url(#jv-g)"/>
+    <path d="M478,132 L512,132" stroke="#39744c" stroke-width="1.6" marker-end="url(#jv-g)"/>
+
+    <rect x="516" y="12" width="218" height="152" rx="8" fill="#fcf7ec" stroke="#986c34" stroke-width="1.4"/>
+    <text x="625" y="34" font-size="10.8" font-weight="700" fill="#704c1d" text-anchor="middle">Head / Parallel Sampler (inferred)</text>
+    <text x="528" y="58" font-size="9.5" font-weight="700" fill="#333">Two hypotheses matching audits:</text>
+    <text x="528" y="79" font-size="9.2" fill="#444">A. Lightweight parallel sampler</text>
+    <text x="528" y="96" font-size="9" fill="#666">→ N=100 counts yield 0.01 grid</text>
+    <text x="528" y="118" font-size="9.2" fill="#444">B. Unmasked single head + round</text>
+    <text x="528" y="135" font-size="9" fill="#666">→ Batch FP noise → 4/510 flips</text>
+    <text x="528" y="155" font-size="9" font-weight="700" fill="#704c1d">Either way: no long CoT decoding</text>
+
+    <path d="M736,88 L766,88" stroke="#39744c" stroke-width="1.8" marker-end="url(#jv-g)"/>
+
+    <rect x="770" y="20" width="182" height="136" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="861" y="44" font-size="10.8" font-weight="700" fill="#275637" text-anchor="middle">Calibrated Probs (70–500 ms)</text>
+    <text x="861" y="70" font-size="9.8" fill="#333" text-anchor="middle">p(A)=0.15, p(B)=0.70…</text>
+    <text x="861" y="92" font-size="9.8" fill="#333" text-anchor="middle">noul = 0.88</text>
+    <text x="861" y="118" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">SO-Arena #1 Reliability</text>
+    <text x="861" y="138" font-size="9.2" fill="#b5452c" text-anchor="middle">64% multi-record ceiling</text>
+  </g>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;margin:.08em 0 0;font-size:.7em;line-height:1.38">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.38em .56em">
+    <b style="color:#2c4257">Clue 1 · Pricing &amp; parallel queries</b><br><b>Fact:</b> 64K input at $0.042/M, free output, parallel Qs per state.<br><b>Inference:</b> Mid-size multimodal backbone with <b>shared-prefix KV cache</b> and block-diagonal isolated question branches.
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.38em .56em">
+    <b style="color:#704c1d">Clue 2 · 0.01 grid &amp; nondeterminism</b><br><b>Fact:</b> 4/510 label flips on identical repeats; 2-decimal probs; blog mentions a "parallel sampler".<br><b>Inference:</b> Either lightweight parallel discrete sampling (empirical frequency) or a rounded single-pass head with batch FP jitter.
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.38em .56em">
+    <b style="color:#275637">Clue 3 · #1 reliability vs. 64% cap</b><br><b>Fact:</b> SO-Arena 60.4 (6th) yet <b>#1 reliability</b>; multi-record synthesis caps at 64%.<br><b>Inference:</b> No hidden CoT; training prioritizes strictly proper scoring (Brier/Log) plus heavy unanswerable negatives.
+  </div>
+</div>
 
 
 ---
@@ -11931,8 +12059,33 @@ id: k6-readout
 
 
 ---
+id: k6-dm-landscape
+## 4 · 2026 decision model landscape: closed vs. open families (3)
+<div class="sfoot"><div class="cite">SO-Arena (arXiv 2611.15777) · Fastino GLiDE · PelaAI KnowLine-31B · Perplexity pplx-decider · JevAny-27B · OpenAI Decisions · HAL-X THX-01</div></div>
+<style>#sl-k6-dm-landscape table{font-size:.65em;line-height:1.25;margin:.08em 0 .2em}#sl-k6-dm-landscape td,#sl-k6-dm-landscape th{padding:.23em .38em}</style>
 
-## 4 · Open decision models (3)
+**By late 2026, decision models split into seven families differing in backbone unmasking, training objective, and capability vs. reliability:**
+
+| Model (Org) | Size / Access | Backbone & Readout | Key Training Recipe | Headline Result |
+|---|---|---|---|---|
+| **Jev 1.14** (TypeSafe) | Closed · 64K | Shared prefix + inferred head/sampler | Closed RLCD (proper scoring + abstain) | SO-Arena **60.4**; **#1 reliability** |
+| **OpenAI Decisions** (`gpt-6-luna`) | Closed API | Single-pass Predicate / Choice / Score | Multimodal structured decision post-train | SO-Arena **53.6**; ~10× faster than chat |
+| **GLiDE** (Fastino) | 27B · Open | 48 Gated DeltaNet + **16 bidir full-attn** | Multi-teacher (incl. reasoner) soft KD | SO-Arena **70.2** (tied #1 open) |
+| **KnowLine-31B** (PelaAI) | 31B · Open | Gemma-4-31B + merged LoRA (r=32) | Multi-LLM teacher labels + **Read-Twice + T** | SO-Arena **70.2** (tied #1 open) |
+| **pplx-decider** (Perplexity) | 27B · Open | Qwen3.8-27B **unmasked layers** + head tensor | Expanded tasksource + low-Brier training | CaseHOLD **88.1%** (1/55 cost) |
+| **JevAny-27B / OpenJev-4B** | 27B / 4B · Open | Qwen + `<0.5%` head / option interactor | **RLCR calibrated RL** / SFT+REINFORCE+replay | JevAny **top-2 reliability**; keeps chat |
+| **THX-01 / Narrow DM** | 322M · Open | mmBERT-base bidir encoder + 15M head | 8-stage exact proper loss (Log+Spherical−RPS) | Edge **~10 ms**; ticket ECE 0.003 |
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.48em;margin:.06em 0 0;font-size:.69em;line-height:1.35">
+  <div style="background:#eef4fa;border:1px solid #c3d4e6;border-left:3.5px solid #4f6d8f;border-radius:6px;padding:.34em .54em"><b style="color:#2c4257">Track A · 27B–31B Capability</b><br>GLiDE / KnowLine / pplx-decider: unmasked layers + reasoning-teacher KD push SO-Arena to <b>70.2</b>, though reliability can trail.</div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-left:3.5px solid #39744c;border-radius:6px;padding:.34em .54em"><b style="color:#275637">Track B · High Reliability / Add-on</b><br>Jev / JevAny-27B: prioritize strictly proper scoring, RLCR, and abstention for top-2 reliability while coexisting with System 2.</div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:3.5px solid #986c34;border-radius:6px;padding:.34em .54em"><b style="color:#704c1d">Track C · 300M Edge Routing</b><br>THX-01 / Narrow DM: small bidirectional encoder + exact composite proper losses hit ~10 ms for high-QPS triage.</div>
+</div>
+
+
+---
+
+## 4 · Open decision models: SO-Arena capability vs. reliability (4)
 <div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Table 2, Sec. 4.1.2 · Tang, Zheng (2026). Typed Decision Models: An Early Evidence Audit, Finding 1. arXiv 2609.32160</div><div class="bridge">Next: <a href="#sl-k6-sys1">System 1 applications &amp; end-to-end post-training recipe</a></div></div>
 
 **On an independent benchmark, open decision models beat Jev on capability; Jev is among the most reliable.**
@@ -11999,65 +12152,232 @@ id: k6-sys1
 
 ---
 id: k6-sys1-2
-## 5 · How to post-train a System 1 decision model: four-stage recipe (2)
-<div class="sfoot"><div class="cite">Synthesis of OpenJev-4B · eve-rlcd · THX-01 · Antunes et al. (arXiv 2610.25553) · SO-Arena (arXiv 2611.15777)</div><div class="bridge">Next: <a href="#sl-k6-7">Common pitfalls &amp; open questions for System 1 models</a></div></div>
+## 5 · Unified decision-model pipeline: merging 2026 open recipes (2)
+<div class="sfoot"><div class="cite">Synthesis of GLiDE · KnowLine-31B · pplx-decider · JevAny-27B · OpenJev-4B · THX-01 · SO-Arena (arXiv 2611.15777)</div></div>
 
-**Building an open System 1 decision model from a base checkpoint follows four stages:**
+**Combining the winning pieces of GLiDE, KnowLine, pplx-decider, JevAny, and THX-01 yields one unified five-stage pipeline:**
 
-<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh"><defs><marker id="s1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <rect x="8" y="8" width="218" height="208" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <rect x="8" y="8" width="218" height="32" rx="9" fill="#4f6d8f"/>
-  <text x="117" y="29" font-size="11.4" font-weight="700" fill="#fff" text-anchor="middle">Stage 1 · Interface &amp; Head</text>
-  <text x="20" y="60" font-size="10.6" font-weight="700" fill="#2c4257">A. Decoder single prefill</text>
-  <text x="20" y="79" font-size="10" fill="#555">Read option-letter logits directly</text>
-  <text x="20" y="106" font-size="10.6" font-weight="700" fill="#2c4257">B. Encoder + shared head</text>
-  <text x="20" y="125" font-size="10" fill="#555">Shared-prefix parallel scoring</text>
-  <rect x="20" y="148" width="194" height="54" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
-  <text x="30" y="168" font-size="9.8" font-weight="700" fill="#275637">Default baseline: option logits</text>
-  <text x="30" y="188" font-size="9.4" fill="#3a4740">Benchmark before adding a head</text>
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:43cqh"><defs><marker id="s1-u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <!-- Stage 1 -->
+  <rect x="6" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="6" y="6" width="176" height="30" rx="8" fill="#4f6d8f"/>
+  <text x="94" y="25" font-size="10.4" font-weight="700" fill="#fff" text-anchor="middle">1 · Backbone &amp; Bidir Mask</text>
+  <text x="15" y="54" font-size="9.7" font-weight="700" fill="#2c4257">Pick size by latency</text>
+  <text x="15" y="71" font-size="9" fill="#555">Edge 300M; general 4B–31B</text>
+  <text x="15" y="96" font-size="9.7" font-weight="700" fill="#2c4257">Lift upper causal masks</text>
+  <text x="15" y="113" font-size="9" fill="#555">GLiDE/pplx: state &amp; options</text>
+  <text x="15" y="128" font-size="9" fill="#555">attend jointly, cut order bias</text>
+  <rect x="15" y="148" width="158" height="60" rx="6" fill="#eef4fa" stroke="#c3d4e6"/>
+  <text x="23" y="166" font-size="9.1" font-weight="700" fill="#2c4257">Optional: &lt;0.5% head</text>
+  <text x="23" y="182" font-size="8.7" fill="#555">JevAny style: attach block,</text>
+  <text x="23" y="198" font-size="8.7" fill="#555">preserve System 2 chat</text>
 
-  <path d="M230,112 L248,112" class="ln mu2" marker-end="url(#s1-b)"/>
+  <path d="M184,112 L198,112" class="ln mu2" marker-end="url(#s1-u)"/>
 
-  <rect x="252" y="8" width="218" height="208" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <rect x="252" y="8" width="218" height="32" rx="9" fill="#4f6d8f"/>
-  <text x="361" y="29" font-size="11.4" font-weight="700" fill="#fff" text-anchor="middle">Stage 2 · Warm-Start SFT</text>
-  <text x="264" y="60" font-size="10.6" font-weight="700" fill="#2c4257">~100K typed queries</text>
-  <text x="264" y="79" font-size="10" fill="#555">Choice / Score / Bool / Box</text>
-  <text x="264" y="106" font-size="10.6" font-weight="700" fill="#b5452c">Include unanswerable negatives</text>
-  <text x="264" y="125" font-size="10" fill="#555">Pair with Companion Noul checks</text>
-  <rect x="264" y="148" width="194" height="54" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
-  <text x="274" y="168" font-size="9.8" font-weight="700" fill="#b5452c">Filter noisy teacher labels</text>
-  <text x="274" y="188" font-size="9.4" fill="#555">e.g. THX-01 blind double-check</text>
+  <!-- Stage 2 -->
+  <rect x="200" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="200" y="6" width="176" height="30" rx="8" fill="#4f6d8f"/>
+  <text x="288" y="25" font-size="10.4" font-weight="700" fill="#fff" text-anchor="middle">2 · Data &amp; Soft Targets</text>
+  <text x="209" y="54" font-size="9.7" font-weight="700" fill="#2c4257">Reasoner soft labels</text>
+  <text x="209" y="71" font-size="9" fill="#555">GLiDE/KnowLine: multi-LLM</text>
+  <text x="209" y="86" font-size="9" fill="#555">soft probs + blind filtering</text>
+  <text x="209" y="110" font-size="9.7" font-weight="700" fill="#b5452c">Mix unanswerable tasks</text>
+  <text x="209" y="127" font-size="9" fill="#555">Pair with Companion Noul</text>
+  <rect x="209" y="148" width="158" height="60" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+  <text x="217" y="166" font-size="9.1" font-weight="700" fill="#b5452c">Permute option order</text>
+  <text x="217" y="182" font-size="8.7" fill="#555">Cover Choice/Score/Bool/Box</text>
+  <text x="217" y="198" font-size="8.7" fill="#555">Break first/last-slot bias</text>
 
-  <path d="M474,112 L492,112" class="ln mu2" marker-end="url(#s1-b)"/>
+  <path d="M378,112 L392,112" class="ln mu2" marker-end="url(#s1-u)"/>
 
-  <rect x="496" y="8" width="218" height="208" rx="9" fill="#fbfaf7" stroke="#b5d6bc" stroke-width="1.4"/>
-  <rect x="496" y="8" width="218" height="32" rx="9" fill="#39744c"/>
-  <text x="605" y="29" font-size="11.4" font-weight="700" fill="#fff" text-anchor="middle">Stage 3 · Proper Scoring</text>
-  <text x="508" y="60" font-size="10.6" font-weight="700" fill="#275637">Full labels: exact gradient</text>
-  <text x="508" y="79" font-size="10" fill="#555">Log + Brier / Spherical − RPS</text>
-  <text x="508" y="106" font-size="10.6" font-weight="700" fill="#275637">Bandit feedback: RLCD</text>
-  <text x="508" y="125" font-size="10" fill="#39744c" font-weight="700">r = c − p<tspan baseline-shift="sub" font-size="72%">a</tspan> (≈ Brier grad)</text>
-  <rect x="508" y="148" width="194" height="54" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
-  <text x="518" y="168" font-size="9.8" font-weight="700" fill="#275637">SFT KL penalty + 25% replay</text>
-  <text x="518" y="188" font-size="9.4" fill="#3a4740">Never use plain 0/1 RLVR</text>
+  <!-- Stage 3 -->
+  <rect x="394" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#b5d6bc" stroke-width="1.4"/>
+  <rect x="394" y="6" width="176" height="30" rx="8" fill="#39744c"/>
+  <text x="482" y="25" font-size="10.4" font-weight="700" fill="#fff" text-anchor="middle">3 · Proper-Scoring Train</text>
+  <text x="403" y="54" font-size="9.7" font-weight="700" fill="#275637">Full labels → exact grad</text>
+  <text x="403" y="71" font-size="9" fill="#555">Log + Brier/Spherical − RPS</text>
+  <text x="403" y="86" font-size="9" fill="#555">+ teacher KL (zero variance)</text>
+  <text x="403" y="110" font-size="9.7" font-weight="700" fill="#275637">Bandit/CoT → RLCR/RLCD</text>
+  <text x="403" y="127" font-size="9" fill="#39744c" font-weight="700">r = c − p<tspan baseline-shift="sub" font-size="72%">a</tspan> or 2u<tspan baseline-shift="sub" font-size="72%">y</tspan> − ‖u‖²</text>
+  <rect x="403" y="148" width="158" height="60" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="411" y="166" font-size="9.1" font-weight="700" fill="#275637">Calibration guardrails</text>
+  <text x="411" y="182" font-size="8.7" fill="#3a4740">SFT KL + 25% SFT replay</text>
+  <text x="411" y="198" font-size="8.7" fill="#b5452c">Never use plain 0/1 RLVR</text>
 
-  <path d="M718,112 L736,112" class="ln mu2" marker-end="url(#s1-b)"/>
+  <path d="M572,112 L586,112" class="ln mu2" marker-end="url(#s1-u)"/>
 
-  <rect x="740" y="8" width="212" height="208" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <rect x="740" y="8" width="212" height="32" rx="9" fill="#986c34"/>
-  <text x="846" y="29" font-size="11.4" font-weight="700" fill="#fff" text-anchor="middle">Stage 4 · Recalibration</text>
-  <text x="752" y="60" font-size="10.6" font-weight="700" fill="#704c1d">Held-out domain 2-param fit</text>
-  <text x="752" y="79" font-size="10" fill="#555">Platt / temperature scaling</text>
-  <text x="752" y="106" font-size="10.6" font-weight="700" fill="#704c1d">Evaluate both axes</text>
-  <text x="752" y="125" font-size="10" fill="#555">Accuracy + ECE / Brier / abstain</text>
-  <rect x="752" y="148" width="188" height="54" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
-  <text x="762" y="168" font-size="9.8" font-weight="700" fill="#704c1d">Set routing gates on local p</text>
-  <text x="762" y="188" font-size="9.4" fill="#555">Auto-act / escalate / abstain</text>
+  <!-- Stage 4 -->
+  <rect x="588" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="588" y="6" width="176" height="30" rx="8" fill="#986c34"/>
+  <text x="676" y="25" font-size="10.4" font-weight="700" fill="#fff" text-anchor="middle">4 · Recalibrate &amp; Audit</text>
+  <text x="597" y="54" font-size="9.7" font-weight="700" fill="#704c1d">Readout calibration</text>
+  <text x="597" y="71" font-size="9" fill="#555">KnowLine Read-Twice pass</text>
+  <text x="597" y="86" font-size="9" fill="#555">+ held-out Temp / Platt fit</text>
+  <text x="597" y="110" font-size="9.7" font-weight="700" fill="#704c1d">Dual-axis acceptance</text>
+  <text x="597" y="127" font-size="9" fill="#555">Acc/AUROC + ECE/abstain</text>
+  <rect x="597" y="148" width="158" height="60" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
+  <text x="605" y="166" font-size="9.1" font-weight="700" fill="#704c1d">Stress-test OOD</text>
+  <text x="605" y="182" font-size="8.7" fill="#555">Check stale inputs &amp; missing</text>
+  <text x="605" y="198" font-size="8.7" fill="#555">evidence before gating</text>
+
+  <path d="M766,112 L780,112" class="ln mu2" marker-end="url(#s1-u)"/>
+
+  <!-- Stage 5 -->
+  <rect x="782" y="6" width="172" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="782" y="6" width="172" height="30" rx="8" fill="#2b3a4a"/>
+  <text x="868" y="25" font-size="10.4" font-weight="700" fill="#fff" text-anchor="middle">5 · Serve &amp; S1/S2 Cascade</text>
+  <text x="791" y="54" font-size="9.7" font-weight="700" fill="#2c4257">Shared-prefix serving</text>
+  <text x="791" y="71" font-size="9" fill="#555">One state prefill KV cache</text>
+  <text x="791" y="86" font-size="9" fill="#555">Block-diag parallel queries</text>
+  <text x="791" y="110" font-size="9.7" font-weight="700" fill="#2c4257">Threshold routing</text>
+  <text x="791" y="127" font-size="9" fill="#555">Auto-act / S2 / abstain</text>
+  <rect x="791" y="148" width="154" height="60" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="799" y="166" font-size="9.1" font-weight="700" fill="#275637">Online recalibration</text>
+  <text x="799" y="182" font-size="8.7" fill="#3a4740">Log misses &amp; abstentions;</text>
+  <text x="799" y="198" font-size="8.7" fill="#3a4740">periodically refit local T</text>
 </svg></figure>
 
-<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.38em .72em;font-size:.73em;line-height:1.38">
-  <b style="color:#275637">Practical takeaway:</b> with full labels and single-pass readout, exact proper-scoring loss in Stage 3 avoids sampling variance; reserve REINFORCE / RLCD for bandit feedback or rationale-first models.
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.34em .68em;font-size:.72em;line-height:1.36">
+  <b style="color:#275637">How the pieces divide labor:</b> <b>Stages 1–2</b> drive capability (bidirectional attention + reasoning-teacher soft targets), <b>Stages 3–4</b> drive reliability (strictly proper scoring + unanswerable negatives + held-out recalibration), and <b>Stage 5</b> drives latency and cost.
+</div>
+
+---
+id: k6-unified-loss
+## 5 · Unified objective & serving tricks: choosing the loss by feedback (3)
+<div class="sfoot"><div class="cite">Antunes et al. (arXiv 2610.25553) · Fastino GLiDE · PelaAI KnowLine-31B · Maio eve-rlcd · Gao &amp; Wang OpenJev-RLCD (arXiv 2609.38850)</div></div>
+<style>#sl-k6-unified-loss table{font-size:.66em;line-height:1.27;margin:.08em 0 .18em}#sl-k6-unified-loss td,#sl-k6-unified-loss th{padding:.24em .4em}</style>
+
+**Every 2026 decision model's Stage 3 objective fits inside one unified loss—only the active terms change with feedback type:**
+
+$$\mathcal{L}_{\text{uni}}(\theta)=\underbrace{\alpha\,\mathcal{L}_{\text{proper}}\!\left(p_\theta,y\right)}_{\text{Log + Brier / Spherical / RPS}}+\underbrace{\beta\,\mathrm{KL}\!\left(p_{\text{teach}}\Vert p_\theta\right)}_{\text{reasoner soft-target KD}}+\underbrace{\gamma\,\mathcal{L}_{\text{RLCD}}\!\left(\pi_\theta,r\right)}_{\text{bandit or rationale-first only}}+\lambda\,\mathrm{KL}\!\left(\pi_\theta\Vert \pi_{\text{SFT}}\right)$$
+
+| Feedback / Supervision Regime | Active Terms | Representative Models | Why This Choice |
+|---|---|---|---|
+| **Offline full labels** (single pass) | $\alpha>0,\;\gamma=0$ (Log + 0.5 Spherical − RPS) | THX-01 · pplx-decider | Exact gradient on the probability vector; zero RL sampling variance |
+| **Strong reasoner soft targets** | $\alpha>0,\;\beta>0,\;\gamma=0$ (soft KL + Brier) | GLiDE · KnowLine-31B | Compresses System 2 uncertainty into a single System 1 pass |
+| **Online single-action bandit** | $\gamma>0,\;\lambda>0$ ($r_a = c_a - p_a$) | eve-rlcd · OpenJev-4B | Unchosen actions are unobserved; subtracting $p_a$ recovers Brier gradient |
+| **Rationale-first then score** | $\gamma>0$ ($J(u,y)=2u_y-\Vert u\Vert^2$) | OpenJev-RLCD · JevAny | Rationale tokens are discrete, requiring PG to train both CoT and calibration |
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;margin:.08em 0 0;font-size:.69em;line-height:1.36">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.36em .56em">
+    <b style="color:#2c4257">Serving Trick 1 · Shared-Prefix Block-Diag</b><br>Prefill <code>State</code> once, append multiple questions plus a Companion Noul, and isolate branches with a block-diagonal mask to score all queries in one pass.
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.36em .56em">
+    <b style="color:#704c1d">Serving Trick 2 · Read-Twice &amp; Equivariance</b><br>Causal decoders cannot see later options; alongside unmasking upper layers, KnowLine's Read-Twice pass plus fitted temperature closes most of the gap.
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.36em .56em">
+    <b style="color:#275637">Serving Trick 3 · Companion Noul + Local Fit</b><br>Avoid stuffing "other" into choice slots; pair every critical choice with an independent Noul gate and fit 2-parameter Platt / temperature scaling locally.
+  </div>
+</div>
+
+---
+id: k6-skydive-1
+## 5 · Deep dive: how OpenAI Skydive runs real-time computer use (4)
+<div class="sfoot"><div class="cite">OpenAI (Dec 14, 2026). Skydive Computer Use (GPT-6.1 Terra) · OSWorld 2.1 Benchmarks</div></div>
+
+**OpenAI Skydive extends System 1 from discrete choices to continuous audiovisual action: replacing blocking screenshot loops with full-duplex live video, audio, and concurrent OS control.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
+  <defs>
+    <marker id="sk-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="sk-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="sk-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+  <!-- Row 1: Legacy blocking screenshot loop -->
+  <g data-ov="1-">
+    <rect x="6" y="6" width="948" height="82" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.3"/>
+    <text x="18" y="25" font-size="11" font-weight="700" fill="#b5452c">Legacy Computer Use: blocking "screenshot → CoT → click" loop (&gt; 4,500 ms / step)</text>
+    <rect x="18" y="36" width="142" height="40" rx="6" fill="#fff" stroke="#d8b4ac"/>
+    <text x="89" y="54" font-size="9.8" font-weight="700" fill="#333" text-anchor="middle">Static PNG Capture</text>
+    <text x="89" y="69" font-size="8.8" fill="#777" text-anchor="middle">Re-sends full screen each turn</text>
+    <path d="M162,56 L186,56" stroke="#b5452c" stroke-width="1.6" marker-end="url(#sk-r)"/>
+    <rect x="190" y="36" width="184" height="40" rx="6" fill="#fff" stroke="#d8b4ac"/>
+    <text x="282" y="54" font-size="9.8" font-weight="700" fill="#333" text-anchor="middle">Encode Image + Autoreg CoT</text>
+    <text x="282" y="69" font-size="8.8" fill="#b5452c" text-anchor="middle">Blind to UI changes while thinking</text>
+    <path d="M376,56 L400,56" stroke="#b5452c" stroke-width="1.6" marker-end="url(#sk-r)"/>
+    <rect x="404" y="36" width="148" height="40" rx="6" fill="#fff" stroke="#d8b4ac"/>
+    <text x="478" y="54" font-size="9.8" font-weight="700" fill="#333" text-anchor="middle">Emit 1 Click / Type</text>
+    <text x="478" y="69" font-size="8.8" fill="#777" text-anchor="middle">Wait for settle, then recapture</text>
+    <path d="M554,56 L578,56" stroke="#b5452c" stroke-width="1.6" marker-end="url(#sk-r)"/>
+    <rect x="582" y="36" width="358" height="40" rx="6" fill="#fbeae6" stroke="#d89e92"/>
+    <text x="761" y="53" font-size="10" font-weight="700" fill="#b5452c" text-anchor="middle">Result: OSWorld 2.1 averages ~11 min / task</text>
+    <text x="761" y="69" font-size="9" fill="#6d3224" text-anchor="middle">Users wait idly; popups &amp; animations easily desync</text>
+  </g>
+  <!-- Row 2: Skydive full-duplex -->
+  <g data-ov="2-">
+    <rect x="6" y="100" width="948" height="122" rx="9" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+    <text x="18" y="120" font-size="11.2" font-weight="700" fill="#275637">OpenAI Skydive (GPT-6.1 Terra, Dec 2026): native full-duplex video + audio + concurrent OS actions</text>
+    <!-- Two input streams -->
+    <rect x="18" y="131" width="194" height="36" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="115" y="147" font-size="9.6" font-weight="700" fill="#2c4257" text-anchor="middle">Live H.264 / WebRTC Video</text>
+    <text x="115" y="161" font-size="8.6" fill="#555" text-anchor="middle">Continuous screen stream, no resets</text>
+    <rect x="18" y="175" width="194" height="36" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="115" y="191" font-size="9.6" font-weight="700" fill="#2c4257" text-anchor="middle">Raw Streaming Audio Tokens</text>
+    <text x="115" y="205" font-size="8.6" fill="#555" text-anchor="middle">Mid-task voice steering, no ASR stall</text>
+
+    <path d="M214,149 L248,164" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#sk-b)"/>
+    <path d="M214,193 L248,178" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#sk-b)"/>
+
+    <!-- Core model -->
+    <rect x="252" y="131" width="234" height="80" rx="8" fill="#fff" stroke="#39744c" stroke-width="1.5"/>
+    <text x="369" y="153" font-size="10.8" font-weight="700" fill="#275637" text-anchor="middle">GPT-6.1 Terra Streaming Core</text>
+    <text x="369" y="172" font-size="9.4" fill="#333" text-anchor="middle">1.05M unified timeline context</text>
+    <text x="369" y="189" font-size="9.2" fill="#39744c" font-weight="700" text-anchor="middle">Default: ~276 ms (17× faster)</text>
+    <text x="369" y="204" font-size="9.2" fill="#2c4257" font-weight="700" text-anchor="middle">Fastest: ~180 ms (26× faster)</text>
+
+    <path d="M488,161 L522,149" stroke="#39744c" stroke-width="1.7" marker-end="url(#sk-g)"/>
+    <path d="M488,181 L522,193" stroke="#39744c" stroke-width="1.7" marker-end="url(#sk-g)"/>
+
+    <!-- Two output streams -->
+    <rect x="526" y="131" width="204" height="36" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="628" y="147" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">Concurrent OS Action Stream</text>
+    <text x="628" y="161" font-size="8.6" fill="#555" text-anchor="middle">Up to ~300 clicks/min while ingesting</text>
+    <rect x="526" y="175" width="204" height="36" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="628" y="191" font-size="9.6" font-weight="700" fill="#704c1d" text-anchor="middle">Screen Overlay + Voice Feedback</text>
+    <text x="628" y="205" font-size="8.6" fill="#555" text-anchor="middle">Highlights target UI before acting</text>
+
+    <path d="M732,171 L754,171" stroke="#39744c" stroke-width="1.7" marker-end="url(#sk-g)"/>
+
+    <!-- Benchmark card -->
+    <rect x="758" y="131" width="184" height="80" rx="8" fill="#dceddf" stroke="#39744c" stroke-width="1.3"/>
+    <text x="850" y="152" font-size="10.2" font-weight="700" fill="#1e492d" text-anchor="middle">OSWorld 2.1 Result</text>
+    <text x="850" y="174" font-size="13.2" font-weight="800" fill="#275637" text-anchor="middle">~11 min → ~2 min</text>
+    <text x="850" y="194" font-size="9.2" fill="#275637" text-anchor="middle">~5.5× faster at equal accuracy</text>
+  </g>
+</svg></figure>
+
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.34em .68em;font-size:.72em;line-height:1.38">
+  <b style="color:#2c4257">Why the same model (GPT-6.1 Terra) runs 17–26× faster:</b> it eliminates the per-step transaction overhead of re-encoding static PNGs, emitting hundreds of CoT tokens, and blocking on UI settles, turning desktop control into one continuous streaming prefix.
+</div>
+
+---
+id: k6-skydive-2
+## 5 · OpenAI Skydive: streaming KV, post-training & live safety (5)
+<div class="sfoot"><div class="cite">OpenAI (Dec 2026). Skydive Computer Use · Hybrid System 1 / System 2 Agent Architectures</div><div class="bridge">Next: <a href="#sl-k6-7">Common pitfalls &amp; open questions for System 1 models</a></div></div>
+
+**Running live desktop control at ~300 clicks/min requires four systems and post-training mechanisms beyond fast inference:**
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.14em 0 .24em;font-size:.73em;line-height:1.4">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .68em">
+    <div style="font-weight:700;color:#2c4257;margin-bottom:.16em">1 · Interleaved timeline &amp; delta KV control</div>
+    <div>Video frames, raw audio tokens, and OS action events interleave by timestamp in one <b>1.05M</b> context. Idle screens drop frame rate and compress unchanged regions while bursts raise sampling rate so video does not exhaust KV memory.</div>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.46em .68em">
+    <div style="font-weight:700;color:#275637;margin-bottom:.16em">2 · Pacing, speed tiers &amp; interrupt post-training</div>
+    <div>Live GUIs penalize blind clicking before pages load. Post-training adds <b>explicit wait/pacing control</b>, <b>mid-task replanning</b> when the user speaks or grabs the cursor, and two latency tiers: <b>Default (~276 ms)</b> vs. <b>Fastest (~180 ms)</b>.</div>
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.46em .68em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.16em">3 · Pre-action safety at 300 clicks/min</div>
+    <div>Post-hoc review is too slow at ~5 actions/sec. Safety gates sit inline: <b>automatic pause &amp; confirmation</b> before irreversible actions (messaging, file deletion, payments, auth), <b>screen-overlay previews</b>, and instant physical-mouse or stop-key takeover.</div>
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.46em .68em">
+    <div style="font-weight:700;color:#704c1d;margin-bottom:.16em">4 · Unified System 1 view: discrete vs. continuous</div>
+    <div><b>Jev / GLiDE</b> compress discrete states into single-pass calibrated probabilities; <b>Skydive</b> compresses live video/audio into millisecond actions. Both handle routine high-frequency loops and escalate only ambiguous or multi-step planning to System 2.</div>
+  </div>
+</div>
+
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.38em .7em;font-size:.72em;line-height:1.38">
+  <b style="color:#275637">2026 post-training overview:</b> frontier stacks pair <b>System 1</b> (typed decision models + live streaming action models) for 80%+ routine judgments and controls with <b>System 2</b> (RLVR + distilled reasoning models) for deep planning and verification.
 </div>
 
 ---
@@ -22480,6 +22800,64 @@ id: k4-10-prl3
 </div>
 
 ---
+id: k4-10-uses
+## 10 · 自蒸馏的实用边界：两类公认落地场景 (11)
+<div class="sfoot"><div class="cite">Thinking Machines Lab (2026). Inkling 2 Small · Swiss AI / Project Apertus (2026). Apertus v1.5 (arXiv 2610.15542) · On-Policy Context Distillation</div></div>
+
+**去掉跟风论文后，业界对 on-policy 自蒸馏（OPSD / SDPO）真正达成共识的落地用途集中在这两类：**
+
+<figure class="dg" style="margin:.04em 0 .12em"><svg viewBox="0 0 960 170" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:31cqh">
+  <defs>
+    <marker id="sd-u-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="sd-u-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="8" y="8" width="234" height="62" rx="8" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="125" y="33" font-size="11.5" font-weight="700" fill="#2c4257" text-anchor="middle">特权副本（带完整规范 / 手册）</text>
+    <text x="125" y="54" font-size="10.2" fill="#4f6d8f" text-anchor="middle">p<tspan baseline-shift="sub" font-size="72%">teach</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan> | Spec + x, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>)</text>
+
+    <rect x="8" y="96" width="234" height="62" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="125" y="121" font-size="11.5" font-weight="700" fill="#275637" text-anchor="middle">线上学生（无长 Prompt 负担）</text>
+    <text x="125" y="142" font-size="10.2" fill="#39744c" text-anchor="middle">π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan> | x, y<tspan baseline-shift="sub" font-size="72%">&lt;t</tspan>) 自采 rollout y</text>
+
+    <path d="M244,39 L292,78" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#sd-u-a)"/>
+    <path d="M244,127 L292,90" stroke="#39744c" stroke-width="1.8" marker-end="url(#sd-u-g)"/>
+
+    <rect x="296" y="42" width="224" height="84" rx="9" fill="#fbfaf7" stroke="#986c34" stroke-width="1.4"/>
+    <text x="408" y="69" font-size="11.5" font-weight="700" fill="#704c1d" text-anchor="middle">学生自采轨迹上的逐 token 对齐</text>
+    <text x="408" y="92" font-size="10.5" font-weight="700" fill="#2b3a4a" text-anchor="middle">min D<tspan baseline-shift="sub" font-size="72%">KL</tspan>(π<tspan baseline-shift="sub" font-size="72%">θ</tspan>(·|x) ‖ p<tspan baseline-shift="sub" font-size="72%">teach</tspan>(·|Spec+x))</text>
+    <text x="408" y="114" font-size="9.8" fill="#666" text-anchor="middle">把上下文遵循行为压进默认权重</text>
+
+    <path d="M522,84 L560,48" stroke="#39744c" stroke-width="1.8" marker-end="url(#sd-u-g)"/>
+    <path d="M522,84 L560,122" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#sd-u-a)"/>
+  </g>
+  <g data-ov="2-">
+    <rect x="564" y="8" width="388" height="68" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="580" y="31" font-size="11.6" font-weight="700" fill="#275637">用途 1 · 安全规范与宪法写入权重（去 Prompt 化）</text>
+    <text x="580" y="51" font-size="10.1" fill="#333">Inkling 2：10 步 OPSD 违规降至 ~1%（纯 RL 需 60 步）</text>
+    <text x="580" y="67" font-size="9.9" fill="#555">Apertus 1.5：Constitutional SDPO 直接消除运行期安全提示开销</text>
+
+    <rect x="564" y="92" width="388" height="68" rx="8" fill="#eef4fa" stroke="#4f6d8f" stroke-width="1.3"/>
+    <text x="580" y="115" font-size="11.6" font-weight="700" fill="#2c4257">用途 2 · 长系统提示词与工具手册压缩</text>
+    <text x="580" y="135" font-size="10.1" fill="#333">On-Policy Context Distillation：数千 token 规范压入默认行为</text>
+    <text x="580" y="151" font-size="9.9" fill="#555">推理期降 TTFT 与输入成本；比离线 SFT 遗忘更少</text>
+  </g>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 .2em;font-size:.73em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:7px;padding:.42em .65em">
+    <b style="color:#275637">① 为什么适合安全规范与行为准则？</b><br>安全规则通常容易用文档写清，但线上不能把万字宪法贴进每次请求，且纯安全 RL 容易刷分或误拒。让教师看规范给每步 token 梯度，10 步级即可稳住合规率，且保留原有对话分布。
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:7px;padding:.42em .65em">
+    <b style="color:#2c4257">② 为什么适合长系统提示词压缩？</b><br>Agent 常见 2k–10k token 的工具规范与输出格式协议。相比离线 SFT 硬背输出、容易损伤通用能力，on-policy 自蒸馏只在学生真实常犯错的分支上纠偏，省掉推理期前缀成本且漂移极小。
+  </div>
+</div>
+
+<div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.34em .68em;font-size:.72em;line-height:1.36">
+  <b style="color:#b5452c">一句话边界：</b>自蒸馏适合<b>“给了规范或手册，模型本来就能做对”</b>的任务（把上下文能力搬进权重）；它<b>不能</b>在模型本身解不出的难题上凭空生出新的推理能力。
+</div>
+
+---
 id: k4-14
 ## 11 · 采用蒸馏结果前需检查的失败模式
 <div class="sfoot"><div class="cite">Chinmay Karkar (2026). The Imitation Game: State of Policy Distillation. chinmaykarkar.com/blog/OPD_blog · Together AI (Dec 2026)</div></div>
@@ -22513,7 +22891,7 @@ layout: full
 ## System 1 与决策模型：六个步骤如何衔接
 <div class="sfoot"><div class="bridge">下一页：<a href="#sl-k6-dm1">决策模型如何直接输出概率而非自由文本？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六个 System 1 与决策模型步骤的衔接图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">原理与训练</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 决策模型：概率即输出</text><text x="182" y="64">单次前向 · 类型化原语</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD：如何训练</text><text x="452" y="64">恰当评分规则与 Bandit</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Jev 独立测试发现</text><text x="722" y="64">能力边界与可靠性实测</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 闭源之外如何从零复现与落地 System 1 决策模型？</text><text class="bl" x="10" y="164">开源与应用</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 开源决策模型复现</text><text x="182" y="174">OpenJev · THX-01 · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> System 1 配方与应用</text><text x="452" y="174">Skydive · 四阶段后训练</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> 常见陷阱与开放问题</text><text x="722" y="174">分布外失效与工程避坑</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框跳转到对应步骤。本章聚焦 System 1 快速决策模型的原理、开源复现与四阶段后训练配方。</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六个 System 1 与决策模型步骤的衔接图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">原理与训练</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 决策模型与 Jev 推断</text><text x="182" y="64">单次前向 · 内部实现线索</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> RLCD：如何训练</text><text x="452" y="64">恰当评分规则与 Bandit</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Jev 独立测试发现</text><text x="722" y="64">能力边界与可靠性实测</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 2026 各家模型如何统一训练，又如何延伸到实时视频动作流？</text><text class="bl" x="10" y="164">开源与落地</text><a href="#sl-k6-dm4"><g class="n"><rect x="170" y="132" width="230" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 2026 决策模型版图</text><text x="182" y="174">GLiDE · KnowLine · SO-Arena</text></g></a><a href="#sl-k6-sys1"><g class="n"><rect x="440" y="132" width="230" height="54" rx="7"/><text x="452" y="154"><tspan class="num">5</tspan> 统一流程与 Skydive</text><text x="452" y="174">五步配方 · 实时视频动作流</text></g></a><a href="#sl-k6-7"><g class="n"><rect x="710" y="132" width="250" height="54" rx="7"/><text x="722" y="154"><tspan class="num">6</tspan> 常见陷阱与开放问题</text><text x="722" y="174">分布外失效与工程避坑</text></g></a><line class="e" x1="404" y1="159.0" x2="436" y2="159.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="159.0" x2="706" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框跳转到对应步骤。本章涵盖 Jev 原理与内部推断、2026 决策模型版图、统一训练流程及 OpenAI Skydive 深度拆解。</figcaption></figure>
 ---
 id: k6-dm1
 ## 1 · 决策模型：概率即输出 (1)
@@ -22558,6 +22936,76 @@ id: k6-dm1
 
 - 文档不建议添加“other”选项，因为它会“与产品选项争夺概率”。
 - 一项开源设计（Narrow Decision Models）对拒答进行了形式化处理；从显式选项读取“以上皆非”的做法精确但偏保守（AUROC 0.79；阈值 0.5 时召回率 0.25）。
+
+
+---
+id: k6-jev-infer
+## 1 · 决策模型：从外部证据推断 Jev 内部实现 (4)
+<div class="sfoot"><div class="cite">Almeida (Sep 2026) TypeSafe Blog · Tang &amp; Zheng (arXiv 2609.32160) · Yang et al. (arXiv 2610.24929) · SO-Arena (arXiv 2611.15777)</div></div>
+
+**Jev 未开源权重与训练报告，但把公开报价、延迟、审计现象与独立评测拼在一起，可以推出最贴近其内部架构的工程图像：**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 176" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:33cqh">
+  <defs>
+    <marker id="jv-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="jv-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="8" y="20" width="180" height="136" rx="8" fill="#fbfaf7" stroke="#4f6d8f" stroke-width="1.4"/>
+    <text x="98" y="44" font-size="11.2" font-weight="700" fill="#2c4257" text-anchor="middle">单次共享前缀编码</text>
+    <rect x="20" y="56" width="156" height="40" rx="6" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="98" y="74" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">State（≤ 64K）</text>
+    <text x="98" y="90" font-size="9.4" fill="#555" text-anchor="middle">文本 / JSON / 图像</text>
+    <text x="98" y="118" font-size="9.8" fill="#4f6d8f" text-anchor="middle">只算 1 次 Prefill KV</text>
+    <text x="98" y="138" font-size="9.5" fill="#666" text-anchor="middle">$0.042/M 输入 · 输出免费</text>
+
+    <path d="M190,88 L224,88" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#jv-a)"/>
+
+    <rect x="228" y="12" width="248" height="152" rx="8" fill="#fbfaf7" stroke="#39744c" stroke-width="1.4"/>
+    <text x="352" y="34" font-size="11.2" font-weight="700" fill="#275637" text-anchor="middle">分块对角掩码：多题并行分支</text>
+    <rect x="242" y="46" width="220" height="28" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="352" y="64" font-size="10" fill="#275637" text-anchor="middle">Q1 (choice)：只看 State + Q1 选项</text>
+    <rect x="242" y="82" width="220" height="28" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="352" y="100" font-size="10" fill="#275637" text-anchor="middle">Q2 (noul)：只看 State + 拒答判定</text>
+    <rect x="242" y="118" width="220" height="28" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="352" y="136" font-size="10" fill="#275637" text-anchor="middle">Q3 (score/box)：分支间互不干扰</text>
+  </g>
+  <g data-ov="2-">
+    <path d="M478,60 L512,60" stroke="#39744c" stroke-width="1.6" marker-end="url(#jv-g)"/>
+    <path d="M478,96 L512,96" stroke="#39744c" stroke-width="1.6" marker-end="url(#jv-g)"/>
+    <path d="M478,132 L512,132" stroke="#39744c" stroke-width="1.6" marker-end="url(#jv-g)"/>
+
+    <rect x="516" y="12" width="218" height="152" rx="8" fill="#fcf7ec" stroke="#986c34" stroke-width="1.4"/>
+    <text x="625" y="34" font-size="11.2" font-weight="700" fill="#704c1d" text-anchor="middle">读出头 / 并行采样器（推断）</text>
+    <text x="530" y="58" font-size="10" font-weight="700" fill="#333">两种与审计数据一致的假说：</text>
+    <text x="530" y="79" font-size="9.6" fill="#444">A. 轻量并行采样（如 N=100 路）</text>
+    <text x="530" y="96" font-size="9.4" fill="#666">→ 经验频次天然落 0.01 网格</text>
+    <text x="530" y="118" font-size="9.6" fill="#444">B. 去因果掩码单次头 + 舍入</text>
+    <text x="530" y="135" font-size="9.4" fill="#666">→ 批处理浮点噪声致 4/510 翻转</text>
+    <text x="530" y="155" font-size="9.3" font-weight="700" fill="#704c1d">无论 A/B，均无长 CoT 自回归</text>
+
+    <path d="M736,88 L766,88" stroke="#39744c" stroke-width="1.8" marker-end="url(#jv-g)"/>
+
+    <rect x="770" y="20" width="182" height="136" rx="8" fill="#eef6ef" stroke="#39744c" stroke-width="1.4"/>
+    <text x="861" y="44" font-size="11.2" font-weight="700" fill="#275637" text-anchor="middle">校准输出（70–500 ms）</text>
+    <text x="861" y="70" font-size="10" fill="#333" text-anchor="middle">p(A)=0.15, p(B)=0.70…</text>
+    <text x="861" y="92" font-size="10" fill="#333" text-anchor="middle">noul = 0.88</text>
+    <text x="861" y="118" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">SO-Arena 可靠性 #1</text>
+    <text x="861" y="138" font-size="9.4" fill="#b5452c" text-anchor="middle">多记录综合上限 64%</text>
+  </g>
+</svg></figure>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;margin:.08em 0 0;font-size:.7em;line-height:1.38">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.38em .56em">
+    <b style="color:#2c4257">线索 1 · 定价与多题并行</b><br><b>观测：</b>64K 输入仅 $0.042/M，输出免费，同 State 并行答多题。<br><b>推断：</b>中型多模态骨干 + <b>共享前缀 KV 缓存</b> + 块对角独立分支，单请求仅做一次长上下文 prefill。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.38em .56em">
+    <b style="color:#704c1d">线索 2 · 0.01 网格与非确定性</b><br><b>观测：</b>相同输入重复 510 次有 4 个标签翻转；概率全在 0.01 刻度；博客称含“并行采样器”。<br><b>推断：</b>要么是轻量并行离散采样取频率，要么是单次前向头按 0.01 舍入并叠加批处理浮点抖动。
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.38em .56em">
+    <b style="color:#275637">线索 3 · 高可靠 vs 64% 上限</b><br><b>观测：</b>SO-Arena 能力 60.4（第 6）但<b>可靠性第 1</b>；多表综合仅 64%。<br><b>推断：</b>训练目标优先严格恰当评分（Brier/Log）+ 充分无解负样本，而非靠隐式 CoT 堆深度推理。
+  </div>
+</div>
 
 
 ---
@@ -22837,8 +23285,33 @@ id: k6-readout
 
 
 ---
+id: k6-dm-landscape
+## 4 · 2026 决策模型版图：闭源与开源代表横向对比 (3)
+<div class="sfoot"><div class="cite">SO-Arena (arXiv 2611.15777) · Fastino GLiDE · PelaAI KnowLine-31B · Perplexity pplx-decider · JevAny-27B · OpenAI Decisions · HAL-X THX-01</div></div>
+<style>#sl-k6-dm-landscape table{font-size:.66em;line-height:1.26;margin:.08em 0 .22em}#sl-k6-dm-landscape td,#sl-k6-dm-landscape th{padding:.24em .4em}</style>
 
-## 4 · 开源决策模型 (3)
+**2026 下半年决策模型迅速分化为七个代表家族，核心分歧落在“骨干改造方式、监督/RL 目标、以及能力与可靠性的权衡”：**
+
+| 模型（机构） | 规模 / 开源 | 骨干与读出结构 | 训练配方要点 | 代表实测表现 |
+|---|---|---|---|---|
+| **Jev 1.14** (TypeSafe) | 闭源 · 64K | 共享前缀 + 推断并行采样/决策头 | RLCD（闭源恰当评分 + 拒答） | SO-Arena **60.4**；**可靠性 #1** |
+| **OpenAI Decisions** (`gpt-6-luna`) | 闭源 API | 单次前向 Predicate / Choice / Score | 多模态结构化决策后训练 | SO-Arena **53.6**；比生成快 ~10× |
+| **GLiDE** (Fastino) | 27B · 开源 | 48 Gated DeltaNet + **16 双向全注意力层** | 多教师（含推理模型）软分布蒸馏 | SO-Arena **70.2**（开源并列 #1） |
+| **KnowLine-31B** (PelaAI) | 31B · 开源 | Gemma-4-31B + LoRA（r=32）合并 | 多模型教师清洗 + **Read-Twice + 温度拟合** | SO-Arena **70.2**（开源并列 #1） |
+| **pplx-decider** (Perplexity) | 27B · 开源 | Qwen3.8-27B **去因果掩码** + 独立决策头 | 扩展任务源 + 低 Brier 恰当评分 | CaseHOLD **88.1%**（1/55 成本） |
+| **JevAny-27B / OpenJev-4B** | 27B / 4B · 开源 | Qwen 骨干 + `<0.5%` 决策块 / 选项交互器 | **RLCR 校准 RL** / SFT + REINFORCE + 回放 | JevAny **可靠性并列前 2**；保留对话 |
+| **THX-01 / Narrow DM** | 322M · 开源 | mmBERT-base 双向编码器 + 15M 决策头 | 8 阶段精确恰当评分（Log+Spherical−RPS） | 边缘 **~10 ms**；工单 ECE 0.003 |
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.48em;margin:.06em 0 0;font-size:.69em;line-height:1.35">
+  <div style="background:#eef4fa;border:1px solid #c3d4e6;border-left:3.5px solid #4f6d8f;border-radius:6px;padding:.34em .54em"><b style="color:#2c4257">路线 A · 27B–31B 强能力路线</b><br>GLiDE / KnowLine / pplx-decider：去因果掩码 + 强教师软蒸馏，SO-Arena 冲到 <b>70.2</b>，但可靠性易落后。</div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-left:3.5px solid #39744c;border-radius:6px;padding:.34em .54em"><b style="color:#275637">路线 B · 高可靠 / 轻挂载路线</b><br>Jev / JevAny-27B：把严格恰当评分、RLCR 与无解拒答摆在首位，可靠度居前 2，且可与 System 2 共存。</div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:3.5px solid #986c34;border-radius:6px;padding:.34em .54em"><b style="color:#704c1d">路线 C · 百兆级边缘路线</b><br>THX-01 / Narrow DM：双向小编码器 + 精确复合评分，压到 ~10 ms，适合高并发工单路由。</div>
+</div>
+
+
+---
+
+## 4 · 开源决策模型：SO-Arena 能力与可靠性对比 (4)
 <div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Table 2, Sec. 4.1.2 · Tang, Zheng (2026). Typed Decision Models: An Early Evidence Audit, Finding 1. arXiv 2609.32160</div><div class="bridge">下一页：<a href="#sl-k6-sys1">System 1 常见应用与端到端后训练配方</a></div></div>
 
 **在独立 benchmark 上，开源决策模型在能力方面胜过 Jev；而 Jev 仍是可靠性最高的模型之一。**
@@ -22905,65 +23378,232 @@ id: k6-sys1
 
 ---
 id: k6-sys1-2
-## 5 · System 1 决策模型如何做后训练：四阶段完整配方 (2)
-<div class="sfoot"><div class="cite">Synthesis of OpenJev-4B · eve-rlcd · THX-01 · Antunes et al. (arXiv 2610.25553) · SO-Arena (arXiv 2611.15777)</div><div class="bridge">下一页：<a href="#sl-k6-7">System 1 与决策模型的常见陷阱与开放问题</a></div></div>
+## 5 · 统一决策模型训练流程：合并 2026 各家做法的五步配方 (2)
+<div class="sfoot"><div class="cite">Synthesis of GLiDE · KnowLine-31B · pplx-decider · JevAny-27B · OpenJev-4B · THX-01 · SO-Arena (arXiv 2611.15777)</div></div>
 
-**从开源基座训练一个可用的 System 1 决策模型，通常依次经过四个阶段：**
+**把 GLiDE、KnowLine、pplx-decider、JevAny 与 THX-01 的有效组件合并，从零构建决策模型可统一为一条五步流水线：**
 
-<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh"><defs><marker id="s1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <rect x="8" y="8" width="218" height="208" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <rect x="8" y="8" width="218" height="32" rx="9" fill="#4f6d8f"/>
-  <text x="117" y="29" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">阶段 1 · 接口与读出头</text>
-  <text x="20" y="60" font-size="11" font-weight="700" fill="#2c4257">A. 解码器单次 prefill</text>
-  <text x="20" y="79" font-size="10.4" fill="#555">直接读选项字母 logit</text>
-  <text x="20" y="106" font-size="11" font-weight="700" fill="#2c4257">B. 编码器 + 共享决策头</text>
-  <text x="20" y="125" font-size="10.4" fill="#555">共享前缀并行评估多题</text>
-  <rect x="20" y="148" width="194" height="54" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
-  <text x="30" y="168" font-size="10.2" font-weight="700" fill="#275637">默认起点：原生选项 logit</text>
-  <text x="30" y="188" font-size="9.8" fill="#3a4740">先设好基线，再评估加头收益</text>
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:43cqh"><defs><marker id="s1-u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <!-- Stage 1 -->
+  <rect x="6" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="6" y="6" width="176" height="30" rx="8" fill="#4f6d8f"/>
+  <text x="94" y="25" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1 · 骨干与双向掩码</text>
+  <text x="16" y="54" font-size="10.1" font-weight="700" fill="#2c4257">按延迟选骨干</text>
+  <text x="16" y="71" font-size="9.3" fill="#555">边缘 300M；通用 4B–31B</text>
+  <text x="16" y="96" font-size="10.1" font-weight="700" fill="#2c4257">解除高层因果掩码</text>
+  <text x="16" y="113" font-size="9.3" fill="#555">GLiDE/pplx：状态与各选项</text>
+  <text x="16" y="128" font-size="9.3" fill="#555">互相可见，消除顺序偏差</text>
+  <rect x="16" y="148" width="156" height="60" rx="6" fill="#eef4fa" stroke="#c3d4e6"/>
+  <text x="24" y="166" font-size="9.4" font-weight="700" fill="#2c4257">可选：&lt;0.5% 轻量头</text>
+  <text x="24" y="182" font-size="8.9" fill="#555">JevAny 做法：挂接决策块</text>
+  <text x="24" y="198" font-size="8.9" fill="#555">同时保留原模型对话能力</text>
 
-  <path d="M230,112 L248,112" class="ln mu2" marker-end="url(#s1-b)"/>
+  <path d="M184,112 L198,112" class="ln mu2" marker-end="url(#s1-u)"/>
 
-  <rect x="252" y="8" width="218" height="208" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <rect x="252" y="8" width="218" height="32" rx="9" fill="#4f6d8f"/>
-  <text x="361" y="29" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">阶段 2 · 热启动 SFT</text>
-  <text x="264" y="60" font-size="11" font-weight="700" fill="#2c4257">10 万级类型化数据</text>
-  <text x="264" y="79" font-size="10.4" fill="#555">覆盖 Choice / Score / Bool / Box</text>
-  <text x="264" y="106" font-size="11" font-weight="700" fill="#b5452c">加入无解 / 信息不足负样本</text>
-  <text x="264" y="125" font-size="10.4" fill="#555">同步配 Companion Noul 问题</text>
-  <rect x="264" y="148" width="194" height="54" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
-  <text x="274" y="168" font-size="10.2" font-weight="700" fill="#b5452c">多教师盲测清洗标签</text>
-  <text x="274" y="188" font-size="9.8" fill="#555">如 THX-01 仅保留二次一致样本</text>
+  <!-- Stage 2 -->
+  <rect x="200" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="200" y="6" width="176" height="30" rx="8" fill="#4f6d8f"/>
+  <text x="288" y="25" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2 · 数据与软目标</text>
+  <text x="210" y="54" font-size="10.1" font-weight="700" fill="#2c4257">强推理教师造软标签</text>
+  <text x="210" y="71" font-size="9.3" fill="#555">GLiDE/KnowLine：多教师</text>
+  <text x="210" y="86" font-size="9.3" fill="#555">软分布 + 盲测一致性清洗</text>
+  <text x="210" y="110" font-size="10.1" font-weight="700" fill="#b5452c">显式混入无解负样本</text>
+  <text x="210" y="127" font-size="9.3" fill="#555">配对 Companion Noul 题</text>
+  <rect x="210" y="148" width="156" height="60" rx="6" fill="#fdf6f4" stroke="#e4c2ba"/>
+  <text x="218" y="166" font-size="9.4" font-weight="700" fill="#b5452c">选项随机置换增强</text>
+  <text x="218" y="182" font-size="8.9" fill="#555">覆盖 Choice/Score/Bool/Box</text>
+  <text x="218" y="198" font-size="8.9" fill="#555">打破首项/末项位置偏置</text>
 
-  <path d="M474,112 L492,112" class="ln mu2" marker-end="url(#s1-b)"/>
+  <path d="M378,112 L392,112" class="ln mu2" marker-end="url(#s1-u)"/>
 
-  <rect x="496" y="8" width="218" height="208" rx="9" fill="#fbfaf7" stroke="#b5d6bc" stroke-width="1.4"/>
-  <rect x="496" y="8" width="218" height="32" rx="9" fill="#39744c"/>
-  <text x="605" y="29" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">阶段 3 · 恰当评分训练</text>
-  <text x="508" y="60" font-size="11" font-weight="700" fill="#275637">有全标签：直接精确梯度</text>
-  <text x="508" y="79" font-size="10.4" fill="#555">Log + Brier / Spherical − RPS</text>
-  <text x="508" y="106" font-size="11" font-weight="700" fill="#275637">仅单动作反馈：Bandit RLCD</text>
-  <text x="508" y="125" font-size="10.4" fill="#39744c" font-weight="700">r = c − p<tspan baseline-shift="sub" font-size="72%">a</tspan>（等价 Brier 梯度）</text>
-  <rect x="508" y="148" width="194" height="54" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
-  <text x="518" y="168" font-size="10.2" font-weight="700" fill="#275637">对 SFT 加 KL + 25% 回放</text>
-  <text x="518" y="188" font-size="9.8" fill="#3a4740">稳住校准，严禁改用裸 0/1 RLVR</text>
+  <!-- Stage 3 -->
+  <rect x="394" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#b5d6bc" stroke-width="1.4"/>
+  <rect x="394" y="6" width="176" height="30" rx="8" fill="#39744c"/>
+  <text x="482" y="25" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3 · 恰当评分训练</text>
+  <text x="404" y="54" font-size="10.1" font-weight="700" fill="#275637">有全标签 → 精确梯度</text>
+  <text x="404" y="71" font-size="9.3" fill="#555">Log + Brier/Spherical − RPS</text>
+  <text x="404" y="86" font-size="9.3" fill="#555">+ 多教师 KL（零采样方差）</text>
+  <text x="404" y="110" font-size="10.1" font-weight="700" fill="#275637">在线/含依据 → RLCR/RLCD</text>
+  <text x="404" y="127" font-size="9.3" fill="#39744c" font-weight="700">r = c − p<tspan baseline-shift="sub" font-size="72%">a</tspan> 或 2u<tspan baseline-shift="sub" font-size="72%">y</tspan> − ‖u‖²</text>
+  <rect x="404" y="148" width="156" height="60" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="412" y="166" font-size="9.4" font-weight="700" fill="#275637">防校准崩塌约束</text>
+  <text x="412" y="182" font-size="8.9" fill="#3a4740">对 SFT 加 KL + 25% 回放</text>
+  <text x="412" y="198" font-size="8.9" fill="#b5452c">严禁直接用 0/1 RLVR</text>
 
-  <path d="M718,112 L736,112" class="ln mu2" marker-end="url(#s1-b)"/>
+  <path d="M572,112 L586,112" class="ln mu2" marker-end="url(#s1-u)"/>
 
-  <rect x="740" y="8" width="212" height="208" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
-  <rect x="740" y="8" width="212" height="32" rx="9" fill="#986c34"/>
-  <text x="846" y="29" font-size="11.8" font-weight="700" fill="#fff" text-anchor="middle">阶段 4 · 后校准与验收</text>
-  <text x="752" y="60" font-size="11" font-weight="700" fill="#704c1d">目标业务留出集重校准</text>
-  <text x="752" y="79" font-size="10.4" fill="#555">Platt / Temperature Scaling</text>
-  <text x="752" y="106" font-size="11" font-weight="700" fill="#704c1d">双维度指标验收</text>
-  <text x="752" y="125" font-size="10.4" fill="#555">准确率 + ECE / Brier / 无解率</text>
-  <rect x="752" y="148" width="188" height="54" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
-  <text x="762" y="168" font-size="10.2" font-weight="700" fill="#704c1d">按校准后概率标定阈值</text>
-  <text x="762" y="188" font-size="9.8" fill="#555">分别标定自动放行 / 升级 / 拒答</text>
+  <!-- Stage 4 -->
+  <rect x="588" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="588" y="6" width="176" height="30" rx="8" fill="#986c34"/>
+  <text x="676" y="25" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">4 · 重校准与双轴验收</text>
+  <text x="598" y="54" font-size="10.1" font-weight="700" fill="#704c1d">推理读出增强</text>
+  <text x="598" y="71" font-size="9.3" fill="#555">KnowLine Read-Twice 读两遍</text>
+  <text x="598" y="86" font-size="9.3" fill="#555">+ 留出集拟合温度 / Platt</text>
+  <text x="598" y="110" font-size="10.1" font-weight="700" fill="#704c1d">能力与可靠分开验收</text>
+  <text x="598" y="127" font-size="9.3" fill="#555">Acc/AUROC + ECE/无解检出</text>
+  <rect x="598" y="148" width="156" height="60" rx="6" fill="#fcf7ec" stroke="#e6d3ad"/>
+  <text x="606" y="166" font-size="9.4" font-weight="700" fill="#704c1d">对抗压力测试</text>
+  <text x="606" y="182" font-size="8.9" fill="#555">检验过期上下文与缺据题</text>
+  <text x="606" y="198" font-size="8.9" fill="#555">防止高置信度盲猜</text>
+
+  <path d="M766,112 L780,112" class="ln mu2" marker-end="url(#s1-u)"/>
+
+  <!-- Stage 5 -->
+  <rect x="782" y="6" width="172" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+  <rect x="782" y="6" width="172" height="30" rx="8" fill="#2b3a4a"/>
+  <text x="868" y="25" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">5 · 推理部署与级联</text>
+  <text x="792" y="54" font-size="10.1" font-weight="700" fill="#2c4257">共享前缀并发服务</text>
+  <text x="792" y="71" font-size="9.3" fill="#555">同 State 一次 Prefill KV</text>
+  <text x="792" y="86" font-size="9.3" fill="#555">块对角掩码并行跑多题</text>
+  <text x="792" y="110" font-size="10.1" font-weight="700" fill="#2c4257">S1 / S2 阈值级联</text>
+  <text x="792" y="127" font-size="9.3" fill="#555">高置信放行 · 中置信升级</text>
+  <rect x="792" y="148" width="152" height="60" rx="6" fill="#eef6ef" stroke="#b5d6bc"/>
+  <text x="800" y="166" font-size="9.4" font-weight="700" fill="#275637">持续回流标定</text>
+  <text x="800" y="182" font-size="8.9" fill="#3a4740">线上误判与拒答样本回流</text>
+  <text x="800" y="198" font-size="8.9" fill="#3a4740">定期重拟合本地校准参数</text>
 </svg></figure>
 
-<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.38em .72em;font-size:.73em;line-height:1.38">
-  <b style="color:#275637">经验建议：</b>有完整标注且走单次前向时，阶段 3 用精确恰当评分损失（无采样方差）通常比采样 RL 更稳；只有在线 bandit 反馈或先生成依据文本时，才需要 REINFORCE / RLCD。
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.34em .68em;font-size:.72em;line-height:1.36">
+  <b style="color:#275637">合并核心思想：</b>能力上限靠<b>第 1–2 步</b>（双向交互 + 强推理教师软分布），可靠性上限靠<b>第 3–4 步</b>（严格恰当评分 + 无解负样本 + 留出集重校准），吞吐与成本靠<b>第 5 步</b>（共享前缀块对角并行）。
+</div>
+
+---
+id: k6-unified-loss
+## 5 · 统一训练目标与线上推理技巧：按反馈形态选损失 (3)
+<div class="sfoot"><div class="cite">Antunes et al. (arXiv 2610.25553) · Fastino GLiDE · PelaAI KnowLine-31B · Maio eve-rlcd · Gao &amp; Wang OpenJev-RLCD (arXiv 2609.38850)</div></div>
+<style>#sl-k6-unified-loss table{font-size:.67em;line-height:1.28;margin:.08em 0 .18em}#sl-k6-unified-loss td,#sl-k6-unified-loss th{padding:.24em .42em}</style>
+
+**所有 2026 决策模型的阶段 3 目标，都可以写进同一个统一损失框架——差别只在哪些开关打开：**
+
+$$\mathcal{L}_{\text{uni}}(\theta)=\underbrace{\alpha\,\mathcal{L}_{\text{proper}}\!\left(p_\theta,y\right)}_{\text{Log + Brier / Spherical / RPS}}+\underbrace{\beta\,\mathrm{KL}\!\left(p_{\text{teach}}\Vert p_\theta\right)}_{\text{Soft-target KD}}+\underbrace{\gamma\,\mathcal{L}_{\text{RLCD}}\!\left(\pi_\theta,r\right)}_{\text{Bandit / CoT RL}}+\lambda\,\mathrm{KL}\!\left(\pi_\theta\Vert \pi_{\text{SFT}}\right)$$
+
+| 训练数据 / 反馈形态 | 推荐开关组合 | 代表模型 | 为什么这样选？ |
+|---|---|---|---|
+| **离线全标签**（单次前向） | $\alpha>0,\;\gamma=0$（Log + 0.5 Spherical − RPS） | THX-01 · pplx-decider | 直接对概率向量求精确梯度，无 RL 采样方差，收敛最快 |
+| **强推理教师软概率** | $\alpha>0,\;\beta>0,\;\gamma=0$（软 KL + 低 Brier） | GLiDE · KnowLine-31B | 把 System 2 慢思考后的不确定度压缩进 System 1 单次前向 |
+| **线上单动作反馈（Bandit）** | $\gamma>0,\;\lambda>0$（$r_a = c_a - p_a$） | eve-rlcd · OpenJev-4B | 看不到未选动作的真值，只能靠减去 $p_a$ 还原 Brier 无偏梯度 |
+| **先写简短依据再打分** | $\gamma>0$（$J(u,y)=2u_y-\Vert u\Vert^2$） | OpenJev-RLCD · JevAny | 依据文本不可微，需策略梯度训练“先想什么再报准概率” |
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;margin:.08em 0 0;font-size:.69em;line-height:1.36">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.36em .56em">
+    <b style="color:#2c4257">推理技巧 1 · 共享前缀块对角并行</b><br>同一 <code>State</code> 只做一次 prefill，把多条问题与 Companion Noul 拼在后缀，用块对角掩码隔离各题注意力，一次前向出全部结果。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.36em .56em">
+    <b style="color:#704c1d">推理技巧 2 · Read-Twice 与顺序平均</b><br>单向解码器读不到后出现的选项；除高层去因果掩码外，KnowLine 在推理期把输入读两遍并配合拟合温度，显著缩小与双向结构的差距。
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.36em .56em">
+    <b style="color:#275637">推理技巧 3 · 独立拒答门 + 本地缩放</b><br>不把“其他”塞进 choice 选项抢概率；固定配独立 Noul 判是否有解，并在目标业务留出集上做 2 参数 Platt / 温度缩放。
+  </div>
+</div>
+
+---
+id: k6-skydive-1
+## 5 · 深度案例：OpenAI Skydive 如何实现实时 Computer Use (4)
+<div class="sfoot"><div class="cite">OpenAI (Dec 14, 2026). Skydive Computer Use (GPT-6.1 Terra) · OSWorld 2.1 Benchmarks</div></div>
+
+**把 System 1 从“离散选项概率”推向“连续视听流动作”的代表是 OpenAI Skydive：它把桌面操作从阻塞式“截屏→写 CoT→点击”改为全双工实时视频-语音-动作流。**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:42cqh">
+  <defs>
+    <marker id="sk-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="sk-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="sk-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+  <!-- Row 1: Legacy blocking screenshot loop -->
+  <g data-ov="1-">
+    <rect x="6" y="6" width="948" height="82" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.3"/>
+    <text x="18" y="25" font-size="11.2" font-weight="700" fill="#b5452c">传统 Computer Use：阻塞式“截图 → 慢思考 → 点击”循环（&gt; 4,500 ms / 步）</text>
+    <rect x="18" y="36" width="142" height="40" rx="6" fill="#fff" stroke="#d8b4ac"/>
+    <text x="89" y="54" font-size="10" font-weight="700" fill="#333" text-anchor="middle">静帧 PNG 截图</text>
+    <text x="89" y="69" font-size="9" fill="#777" text-anchor="middle">每步重传整屏图像</text>
+    <path d="M162,56 L186,56" stroke="#b5452c" stroke-width="1.6" marker-end="url(#sk-r)"/>
+    <rect x="190" y="36" width="184" height="40" rx="6" fill="#fff" stroke="#d8b4ac"/>
+    <text x="282" y="54" font-size="10" font-weight="700" fill="#333" text-anchor="middle">图像编码 + 逐 token 写 CoT</text>
+    <text x="282" y="69" font-size="9" fill="#b5452c" text-anchor="middle">期间界面冻结，无法感知变化</text>
+    <path d="M376,56 L400,56" stroke="#b5452c" stroke-width="1.6" marker-end="url(#sk-r)"/>
+    <rect x="404" y="36" width="148" height="40" rx="6" fill="#fff" stroke="#d8b4ac"/>
+    <text x="478" y="54" font-size="10" font-weight="700" fill="#333" text-anchor="middle">发 1 次点击 / 键入</text>
+    <text x="478" y="69" font-size="9" fill="#777" text-anchor="middle">阻塞等 UI 稳定再截下帧</text>
+    <path d="M554,56 L578,56" stroke="#b5452c" stroke-width="1.6" marker-end="url(#sk-r)"/>
+    <rect x="582" y="36" width="358" height="40" rx="6" fill="#fbeae6" stroke="#d89e92"/>
+    <text x="761" y="53" font-size="10.2" font-weight="700" fill="#b5452c" text-anchor="middle">结果：OSWorld 2.1 平均耗时 ~11 分钟</text>
+    <text x="761" y="69" font-size="9.3" fill="#6d3224" text-anchor="middle">人看屏幕干等，弹窗/加载动效极易错位</text>
+  </g>
+  <!-- Row 2: Skydive full-duplex -->
+  <g data-ov="2-">
+    <rect x="6" y="100" width="948" height="122" rx="9" fill="#eef6ef" stroke="#39744c" stroke-width="1.5"/>
+    <text x="18" y="120" font-size="11.4" font-weight="700" fill="#275637">OpenAI Skydive（GPT-6.1 Terra，2026.12）：原生全双工实时视频 + 语音 + 并发动作流</text>
+    <!-- Two input streams -->
+    <rect x="18" y="131" width="194" height="36" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="115" y="147" font-size="9.9" font-weight="700" fill="#2c4257" text-anchor="middle">连续 H.264 / WebRTC 视频流</text>
+    <text x="115" y="161" font-size="8.9" fill="#555" text-anchor="middle">桌面画面持续推流，无整帧重启</text>
+    <rect x="18" y="175" width="194" height="36" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="115" y="191" font-size="9.9" font-weight="700" fill="#2c4257" text-anchor="middle">原始流式语音 Token</text>
+    <text x="115" y="205" font-size="8.9" fill="#555" text-anchor="middle">边看边听用户口头纠偏，不转写阻塞</text>
+
+    <path d="M214,149 L248,164" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#sk-b)"/>
+    <path d="M214,193 L248,178" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#sk-b)"/>
+
+    <!-- Core model -->
+    <rect x="252" y="131" width="234" height="80" rx="8" fill="#fff" stroke="#39744c" stroke-width="1.5"/>
+    <text x="369" y="153" font-size="11" font-weight="700" fill="#275637" text-anchor="middle">GPT-6.1 Terra 流式核心</text>
+    <text x="369" y="172" font-size="9.6" fill="#333" text-anchor="middle">1.05M 统一时间轴上下文</text>
+    <text x="369" y="189" font-size="9.4" fill="#39744c" font-weight="700" text-anchor="middle">Default：~276 ms（17× 加速）</text>
+    <text x="369" y="204" font-size="9.4" fill="#2c4257" font-weight="700" text-anchor="middle">Fastest：~180 ms（26× 加速）</text>
+
+    <path d="M488,161 L522,149" stroke="#39744c" stroke-width="1.7" marker-end="url(#sk-g)"/>
+    <path d="M488,181 L522,193" stroke="#39744c" stroke-width="1.7" marker-end="url(#sk-g)"/>
+
+    <!-- Two output streams -->
+    <rect x="526" y="131" width="204" height="36" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="628" y="147" font-size="9.9" font-weight="700" fill="#275637" text-anchor="middle">并发 OS 键鼠 / 滚轮动作流</text>
+    <text x="628" y="161" font-size="8.9" fill="#555" text-anchor="middle">最高 ~300 次操作/分钟，不中断收流</text>
+    <rect x="526" y="175" width="204" height="36" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="628" y="191" font-size="9.9" font-weight="700" fill="#704c1d" text-anchor="middle">实时屏幕覆盖高亮 + 语音反馈</text>
+    <text x="628" y="205" font-size="8.9" fill="#555" text-anchor="middle">动作前先框出目标位置供用户可见</text>
+
+    <path d="M732,171 L754,171" stroke="#39744c" stroke-width="1.7" marker-end="url(#sk-g)"/>
+
+    <!-- Benchmark card -->
+    <rect x="758" y="131" width="184" height="80" rx="8" fill="#dceddf" stroke="#39744c" stroke-width="1.3"/>
+    <text x="850" y="152" font-size="10.4" font-weight="700" fill="#1e492d" text-anchor="middle">OSWorld 2.1 实测</text>
+    <text x="850" y="174" font-size="13.5" font-weight="800" fill="#275637" text-anchor="middle">~11 min → ~2 min</text>
+    <text x="850" y="194" font-size="9.4" fill="#275637" text-anchor="middle">端到端提速 ~5.5× · 准确率持平</text>
+  </g>
+</svg></figure>
+
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.34em .68em;font-size:.72em;line-height:1.38">
+  <b style="color:#2c4257">为什么同模型（GPT-6.1 Terra）能快 17–26 倍？</b>并非换了更小的底座，而是去掉了“每步重新编码整屏 PNG + 写几百字 CoT + 同步阻塞等刷新”的事务开销，把屏幕感知与鼠标控制统一成持续推进的流式前缀。
+</div>
+
+---
+id: k6-skydive-2
+## 5 · OpenAI Skydive 关键机制：流式上下文、后训练与实时安全 (5)
+<div class="sfoot"><div class="cite">OpenAI (Dec 2026). Skydive Computer Use · Hybrid System 1 / System 2 Agent Architectures</div><div class="bridge">下一页：<a href="#sl-k6-7">System 1 与决策模型的常见陷阱与开放问题</a></div></div>
+
+**要让模型以每分钟 300 次操作连续接管桌面，光靠快推理远远不够，还需要四项配套机制：**
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.14em 0 .24em;font-size:.73em;line-height:1.4">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .68em">
+    <div style="font-weight:700;color:#2c4257;margin-bottom:.16em">① 时间轴交错流与增量 KV 管理</div>
+    <div>视频帧、原始语音 token 与已执行的 OS 动作按时间戳交错排入单条 <b>1.05M</b> 序列。页面静止时降帧采样、仅增量编码变化区域，操作密集期提帧率，避免连续视频几分钟就撑爆 KV 缓存。</div>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.46em .68em">
+    <div style="font-weight:700;color:#275637;margin-bottom:.16em">② 节奏控制、双档延迟与中途打断后训练</div>
+    <div>流式操作最怕“页面还没加载完就乱点”。后训练专门加入<b>等待/节奏动作</b>、<b>中途语音或鼠标抢占重规划</b>，以及 <b>Default（~276 ms）</b>与 <b>Fastest（~180 ms）</b> 两档延迟-精度折中。</div>
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.46em .68em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.16em">③ 300 次/分钟下的前置实时安全护栏</div>
+    <div>高频操作来不及事后补救，权限校验必须前移：遇到<b>发消息、删文件、支付、改凭据</b>等不可逆动作自动暂停等用户确认；点击前用<b>屏幕覆盖层</b>标出目标；物理挪动鼠标或按停止键可毫秒级夺回控制权。</div>
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3.5px solid #986c34;border-radius:7px;padding:.46em .68em">
+    <div style="font-weight:700;color:#704c1d;margin-bottom:.16em">④ 与 Jev 的统一视角：离散 vs 连续 System 1</div>
+    <div><b>Jev / GLiDE</b> 把离散业务状态压成单次前向校准概率；<b>Skydive</b> 把连续视听流压成毫秒级动作流。两者共同承担高频低延迟反应，仅在跨步复杂规划或低置信歧义时升级到 System 2 慢思考。</div>
+  </div>
+</div>
+
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #39744c;border-radius:6px;padding:.38em .7em;font-size:.72em;line-height:1.38">
+  <b style="color:#275637">2026 后训练架构总览：</b>前沿系统不再只靠单一长 CoT 模型包打天下，而是用 <b>System 1</b>（离散决策模型 + 流式动作模型）接管 80%+ 高频即时判定与操作，用 <b>System 2</b>（RLVR + 蒸馏后的慢思考模型）专注长程规划与复杂验证。
 </div>
 
 ---
