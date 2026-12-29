@@ -10744,21 +10744,28 @@ id: k4-12-tog3
 id: k4-9
 ## 8 · Length gaming in on-policy distillation (1)
 <div class="sfoot"><div class="cite">Wang et al. (2026). Demystifying On-Policy Distillation: Roles, Pathologies, and Regulations. arXiv 2607.13399</div></div>
+<style>#sl-k4-9 .katex-display{margin:.24em 0 .22em;font-size:.94em;overflow:visible}#sl-k4-9 p{font-size:.86em;line-height:1.42;margin:.18em 0}</style>
 
-**Can the student raise its distillation reward by changing answer length instead of reasoning better?** Wang et al.'s objective averages each answer's token rewards over its $T$ tokens, so it trains on the mean token reward $\bar a$. They show that the mean depends on length, so a student can raise it by padding wrong answers or stopping early.
+**Can the student raise its distillation score just by changing answer length instead of reasoning better?** Standard OPD implementations follow GRPO by normalizing each length-$T$ rollout by $1/T$, with per-token reward $a_t=\log\pi_T(y_t\mid x,y_{<t})-\log\pi_\theta(y_t\mid x,y_{<t})$:
 
-$$\bar a=\frac{A_{\text{core}}}{T}+\frac{T-T_0}{T}\,\bar a_{\text{filler}}$$
+$$J_{\mathrm{OPD}}(\theta)=\mathbb{E}_{y\sim\pi_\theta}\!\left[\frac{1}{T}\sum_{t=1}^{T}\operatorname{sg}(a_t)\log\pi_\theta(y_t\mid x,y_{<t})\right]$$
 
-$\bar a$: mean of the pipeline's token reward over $T$ tokens · $A_{\text{core}}$: summed reward of the first $T_0$ tokens, negative if the reasoning is wrong · $\bar a_{\text{filler}}$: mean reward of later filler, near zero
+Split the $T$ tokens into the first $T_0$ core reasoning tokens (summed reward $A_{\text{core}}$) and $T-T_0$ trailing filler tokens (mean $\bar a_{\text{filler}}\approx 0$); the rollout's mean token reward $\bar a$ then depends directly on $T$:
 
-::: columns
-::: col
-- **Mode A, endless exploration:** wrong answers are padded toward the length cap, so the penalty $A_{\text{core}}/T$ shrinks to zero.
-:::
-::: col
-- **Mode B, abrupt stop:** a short, confident preamble that the teacher likes, then the end of the answer.
-:::
-:::
+$$\bar a=\frac{1}{T}\sum_{t=1}^{T}a_t=\frac{A_{\text{core}}}{T}+\frac{T-T_0}{T}\,\bar a_{\text{filler}}$$
+
+Even though $\mathbb{E}[a_t]=-\mathrm{KL}(\pi_\theta\|\pi_T)\le 0$ (so full correct answers have mildly negative $\bar a$), individual tokens have $a_t>0$ whenever $\pi_T>\pi_\theta$—letting the student exploit the denominator $T$ from both ends:
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.36em 0 0;font-size:.80em;line-height:1.42">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:7px;padding:.5em .75em">
+    <b style="color:#b5452c">Mode A · Endless exploration (inflate T)</b><br>
+    When wrong reasoning yields <i>A</i><sub>core</sub> ≪ 0, append fluent filler (<i>a</i><sub><i>t</i></sub> ≈ 0) up to the length cap so <i>A</i><sub>core</sub>/<i>T</i> → 0 (the same ÷|<i>y</i>| length bias noted in Dr. GRPO).
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:7px;padding:.5em .75em">
+    <b style="color:#704c1d">Mode B · Abrupt stop (shrink T)</b><br>
+    Emit a short confident preamble favored by the teacher (<i>π</i><sub>T</sub> &gt; <i>π</i><sub>θ</sub> ⇒ <i>a</i><sub><i>t</i></sub> &gt; 0) and terminate immediately, locking in a high positive mean over tiny <i>T</i>.
+  </div>
+</div>
 
 ---
 ## 8 · Length gaming in on-policy distillation (2)
@@ -21439,21 +21446,28 @@ id: k4-12-tog3
 id: k4-9
 ## 8 · on-policy 蒸馏中的长度投机 (1)
 <div class="sfoot"><div class="cite">Wang et al. (2026). Demystifying On-Policy Distillation: Roles, Pathologies, and Regulations. arXiv 2607.13399</div></div>
+<style>#sl-k4-9 .katex-display{margin:.24em 0 .22em;font-size:.94em;overflow:visible}#sl-k4-9 p{font-size:.86em;line-height:1.42;margin:.18em 0}</style>
 
-**学生模型能否通过改变回答长度而非提升推理能力来提高蒸馏 reward？** Wang 等人的目标函数对每个回答的 $T$ 个 token 的 reward 求平均，因此实际优化的是平均 token reward $\bar a$。他们证明该均值依赖于长度，从而学生模型可以通过填充错误回答或提前停止来提高该均值。
+**学生模型能否只靠改变回答长度、不提升推理能力就刷高蒸馏得分？** 工程上的 OPD 目标函数常沿用 GRPO 写法，对每条长度 $T$ 的回答按 token 均值归一化（逐 token 奖励 $a_t=\log\pi_T(y_t\mid x,y_{<t})-\log\pi_\theta(y_t\mid x,y_{<t})$）：
 
-$$\bar a=\frac{A_{\text{core}}}{T}+\frac{T-T_0}{T}\,\bar a_{\text{filler}}$$
+$$J_{\mathrm{OPD}}(\theta)=\mathbb{E}_{y\sim\pi_\theta}\!\left[\frac{1}{T}\sum_{t=1}^{T}\operatorname{sg}(a_t)\log\pi_\theta(y_t\mid x,y_{<t})\right]$$
 
-$\bar a$：该流程在 $T$ 个 token 上的平均 token reward · $A_{\text{core}}$：前 $T_0$ 个 token 的累计 reward，若推理错误则为负 · $\bar a_{\text{filler}}$：后续填充内容的平均 reward，接近零
+把 $T$ 个 token 拆成前 $T_0$ 个核心推理 token（累计奖励 $A_{\text{core}}$）与后续 $T-T_0$ 个填充 token（均值 $\bar a_{\text{filler}}\approx 0$），整条回答的平均 token reward $\bar a$ 随 $T$ 变化：
 
-::: columns
-::: col
-- **模式 A，无尽探索：** 将错误回答填充至接近长度上限，使惩罚项 $A_{\text{core}}/T$ 趋近于零。
-:::
-::: col
-- **模式 B，骤然停止：** 先输出一段教师偏好的简短自信开场白，随后直接结束回答。
-:::
-:::
+$$\bar a=\frac{1}{T}\sum_{t=1}^{T}a_t=\frac{A_{\text{core}}}{T}+\frac{T-T_0}{T}\,\bar a_{\text{filler}}$$
+
+虽然期望 $\mathbb{E}[a_t]=-\mathrm{KL}(\pi_\theta\|\pi_T)\le 0$（正常长答的 $\bar a$ 略负），但单个 token 只要 $\pi_T>\pi_\theta$ 就会出现 $a_t>0$，导致学生两端都能钻分母 $T$ 的空子：
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.36em 0 0;font-size:.80em;line-height:1.42">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:7px;padding:.5em .75em">
+    <b style="color:#b5452c">模式 A · 无尽探索（拉大 T 稀释负分）</b><br>
+    推理出错导致 <i>A</i><sub>core</sub> ≪ 0 时，不断追加流利废话（<i>a</i><sub><i>t</i></sub> ≈ 0）把 <i>T</i> 撑到长度上限，使惩罚项 <i>A</i><sub>core</sub>/<i>T</i> → 0（与 Dr. GRPO 的 ÷|<i>y</i>| 长度偏差同源）。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:7px;padding:.5em .75em">
+    <b style="color:#704c1d">模式 B · 骤然停止（压小 T 锁住正分）</b><br>
+    先输出几个教师高概率偏好的开场套话（<i>π</i><sub>T</sub> &gt; <i>π</i><sub>θ</sub> ⇒ <i>a</i><sub><i>t</i></sub> &gt; 0），立刻结束回答，用极小的分母 <i>T</i> 锁住高正均值，避开后续推理失误。
+  </div>
+</div>
 
 ---
 ## 8 · on-policy 蒸馏中的长度投机 (2)
