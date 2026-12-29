@@ -10146,7 +10146,7 @@ id: k4-12
 
 ---
 id: k4-12-formula
-## 7 · MOPD: Mathematical Objective & Formulation Comparison (2)
+## 7 · MOPD (2)
 <div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406, Sec. 3 · Agarwal et al. (2024) GKD · Together AI (Dec 2026)</div></div>
 
 **Unified consolidation objective: route each prompt $x\in\mathcal{D}_d$ to its single specialist $\pi_{T,d}$, implemented in two practical forms:**
@@ -10529,7 +10529,7 @@ id: k4-12-gap
 
 ---
 id: k4-12-tog1
-## 7 · MOPD in Practice: Together AI Single-Node LoRA-MOPD (8)
+## 7 · MOPD practice: Together AI (8)
 <div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635 · github.com/togethercomputer/post-training-cookbook</div></div>
 
 **Open end-to-end recipe: distill 3 Qwen3.8-27B RL experts into one LoRA student on the same base in ~101 min (~$122 on B200).** All experts, frozen teachers, and student share one base model (LoRA `r=32, α=64`, 5 session slots, thinking off, 2,048-token cap).
@@ -10590,8 +10590,8 @@ id: k4-12-tog1
 
 ---
 id: k4-12-tog2
-## 7 · MOPD in Practice: Together AI Results & Reward-Hack Copy (9)
-<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635</div><div class="bridge">Next: <a href="#sl-k4-9">Is optimizing a dense teacher reward safe?</a></div></div>
+## 7 · MOPD practice: Together AI (9)
+<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635</div></div>
 <style>#sl-k4-12-tog2 table{font-size:.76em;line-height:1.28;margin:.15em 0}#sl-k4-12-tog2 td,#sl-k4-12-tog2 th{padding:.28em .42em}#sl-k4-12-tog2 ul{font-size:.84em;line-height:1.34;margin:.15em 0}</style>
 
 **After 50 steps, the MOPD student lands within 0.8–1.5 pts of every specialist and beats all experts on mean score (+4.0 pts):**
@@ -10619,6 +10619,88 @@ id: k4-12-tog2
 - **Rule:** Students can't game reverse-KL itself, but faithfully copy teacher shortcuts—**audit every expert's outputs before fusion.**
 :::
 :::
+
+---
+id: k4-12-tog3
+## 7 · MOPD practice: Together AI (10)
+<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). post-training-cookbook/post_training_cookbook/mopd (teachers.py · distill.py · math_ifeval_game24.py)</div><div class="bridge">Next: <a href="#sl-k4-9">Is optimizing a dense teacher reward safe?</a></div></div>
+
+**Five practical details from the cookbook source: start by scoring the teacher on the same inference engine to cancel numeric drift.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 154" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:30cqh">
+  <defs>
+    <marker id="t3-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="t3-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+
+  <!-- Left: Bad -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="464" height="146" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.4"/>
+    <rect x="6" y="4" width="464" height="26" rx="9" fill="#b5452c"/>
+    <text x="238" y="21" font-size="10.4" font-weight="700" fill="#fff" text-anchor="middle">✕ Teacher on Trainer − Student on Generator (Engine Gap Leaks)</text>
+
+    <rect x="18" y="40" width="166" height="36" rx="5" fill="#fff" stroke="#b5452c"/>
+    <text x="101" y="55" font-size="9" font-weight="700" fill="#b5452c" text-anchor="middle">Teacher (Trainer fwd)</text>
+    <text x="101" y="69" font-size="8.4" fill="#555" text-anchor="middle">log π<tspan baseline-shift="sub" font-size="72%">T</tspan><tspan baseline-shift="super" font-size="72%">(trainer)</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+
+    <rect x="18" y="84" width="166" height="36" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="101" y="99" font-size="9" font-weight="700" fill="#2c4257" text-anchor="middle">Student (Sampler)</text>
+    <text x="101" y="113" font-size="8.4" fill="#555" text-anchor="middle">log π<tspan baseline-shift="sub" font-size="72%">S</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+
+    <path d="M186,58 L224,74" stroke="#b5452c" stroke-width="1.6" marker-end="url(#t3-r)"/>
+    <path d="M186,102 L224,86" stroke="#b5452c" stroke-width="1.6" marker-end="url(#t3-r)"/>
+
+    <rect x="228" y="44" width="230" height="72" rx="6" fill="#fff" stroke="#b5452c" stroke-dasharray="4 2"/>
+    <text x="343" y="63" font-size="9.2" font-weight="700" fill="#b5452c" text-anchor="middle">A<tspan baseline-shift="sub" font-size="72%">t</tspan> = Policy Gap + Engine Noise</text>
+    <text x="343" y="81" font-size="8.5" fill="#21352a" text-anchor="middle">Adds ~0.008 nats train/infer mismatch</text>
+    <text x="343" y="99" font-size="8.4" fill="#8b2814" text-anchor="middle">Even when π<tspan baseline-shift="sub" font-size="72%">θ</tspan> = π<tspan baseline-shift="sub" font-size="72%">T</tspan>, A<tspan baseline-shift="sub" font-size="72%">t</tspan> ≠ 0 drifts weights</text>
+    <text x="238" y="139" font-size="8.4" fill="#8b2814" text-anchor="middle">Result: noisy gradients keep perturbing converged policies</text>
+  </g>
+
+  <!-- Right: Good -->
+  <g data-ov="2-">
+    <rect x="490" y="4" width="464" height="146" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
+    <rect x="490" y="4" width="464" height="26" rx="9" fill="#39744c"/>
+    <text x="722" y="21" font-size="10.4" font-weight="700" fill="#fff" text-anchor="middle">✓ Together Setup: Same Generator with prompt_logprobs=True</text>
+
+    <rect x="502" y="40" width="168" height="36" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="586" y="55" font-size="9" font-weight="700" fill="#275637" text-anchor="middle">Teacher (Same Generator)</text>
+    <text x="586" y="69" font-size="8.3" fill="#555" text-anchor="middle">max_tokens=1 → log π<tspan baseline-shift="sub" font-size="72%">T</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan></text>
+
+    <rect x="502" y="84" width="168" height="36" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="586" y="99" font-size="9" font-weight="700" fill="#2c4257" text-anchor="middle">Student (Same Generator)</text>
+    <text x="586" y="113" font-size="8.3" fill="#555" text-anchor="middle">saved rollout → log π<tspan baseline-shift="sub" font-size="72%">S</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan></text>
+
+    <path d="M672,58 L708,74" stroke="#39744c" stroke-width="1.7" marker-end="url(#t3-g)"/>
+    <path d="M672,102 L708,86" stroke="#39744c" stroke-width="1.7" marker-end="url(#t3-g)"/>
+
+    <rect x="712" y="44" width="230" height="72" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="827" y="63" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">A<tspan baseline-shift="sub" font-size="72%">t</tspan> = log π<tspan baseline-shift="sub" font-size="72%">T</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan> − log π<tspan baseline-shift="sub" font-size="72%">S</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan></text>
+    <text x="827" y="81" font-size="8.5" fill="#21352a" text-anchor="middle">Same kernels → pure policy difference</text>
+    <text x="827" y="99" font-size="8.4" fill="#39744c" text-anchor="middle">IS ratio π<tspan baseline-shift="sub" font-size="72%">trainer</tspan>/π<tspan baseline-shift="sub" font-size="72%">sampler</tspan> fixes train gap</text>
+    <text x="722" y="139" font-size="8.4" font-weight="700" fill="#275637" text-anchor="middle">Result: Math / Game24 KL converges to 0.0008 / 0.0012 nats</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.69em;line-height:1.35">
+  <div style="background:#f7f9fc;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .62em">
+    <b style="color:#4f6d8f">1 · &lt;1/3 of RL Rollouts &amp; Clipping Note</b><br>
+    The 3 GRPO experts sampled <b>35,768</b> completions; 50-step fusion used only <b>9,600</b>. The reported 86.7 run actually had <code>advantage_clip=None</code> (same-base init KL was only 0.039–0.071); default <code>±5</code> clipping and <code>clipped_frac</code> logging were added afterward.
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .62em">
+    <b style="color:#b5452c">2 · Three Silent Implementation Pitfalls</b><br>
+    • Teacher sessions <b>do not inherit</b> LoRA <code>rank/alpha</code> from checkpoints: pass <code>(32, 64)</code> explicitly and set <code>load_optimizer=False</code>.<br>
+    • Lock <code>enable_thinking</code>, chat template, and split seed across RL, fusion, and eval; verify server-side IS loss to <b>6 decimal places</b> before launch.
+  </div>
+  <div style="background:#f3f8f4;border:1px solid #b5d6bc;border-left:4px solid #39744c;border-radius:6px;padding:.38em .62em">
+    <b style="color:#275637">3 · Reuse Frozen Teachers Across Student Sweeps</b><br>
+    Keep the 3 frozen teacher sessions alive once (no optimizer memory) to sweep student learning rates, clip bounds, or domain weights in 33-min runs.
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;padding:.38em .62em">
+    <b style="color:#704c1d">4 · Same-Repo Boundary: Off-Policy vs. MOPD</b><br>
+    <b>Cross-tokenizer / closed teachers</b> (Kimi-K3.1-Pro → Qwen3.8-27B Lao translation <code>5.5→44.3 chrF++</code>) require sequence-level off-policy SFT (must mix existing skills, or Thai prompts get answered in Lao); <b>same-base specialists</b> use token-level MOPD.
+  </div>
+</div>
 
 ---
 id: k4-9
@@ -20698,10 +20780,9 @@ id: k4-12
 
 ---
 id: k4-12-formula
-## 7 · MOPD：数学目标与两种实现公式对比 (2)
+## 7 · MOPD (2)
 <div class="sfoot"><div class="cite">Ma et al. (2026). MOPD, arXiv 2606.30406, Sec. 3 · Agarwal et al. (2024) GKD · Together AI (Dec 2026)</div></div>
 
-**把多域合并写成统一目标：每个 prompt $x\in\mathcal{D}_d$ 只路由给唯一专家 $\pi_{T,d}$，并用两种工程形式落地：**
 
 $$\min_\theta \;\mathcal{L}_{\text{MOPD}}(\theta) \;=\; \sum_{d=1}^{K} \alpha_d \;\mathbb{E}_{x\sim\mathcal{D}_d,\; y\sim\pi_{\text{old}}(\cdot\mid x)}\!\left[\sum_{t=1}^{|y|} D\!\Big(\pi_\theta(\cdot\mid s_t)\;\Big\|\;\pi_{T,d}(\cdot\mid s_t)\Big)\right], \quad s_t=(x,y_{<t})$$
 
@@ -21105,7 +21186,7 @@ id: k4-12-gap
 
 ---
 id: k4-12-tog1
-## 7 · MOPD 实操：Together AI 单节点 LoRA-MOPD 配方 (8)
+## 7 · MOPD practice：Together AI  (8)
 <div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635 · github.com/togethercomputer/post-training-cookbook</div></div>
 
 **完整开源复现：把 3 个 Qwen3.8-27B RL 专家蒸馏进同一个基座的 LoRA 学生，全流程约 101 分钟、~$122（B200）。** 全部专家、冻结教师与学生共享同一份基座权重（LoRA `r=32, α=64`，5 个 session 槽位，关闭 thinking，输出上限 2,048 token）。
@@ -21166,8 +21247,8 @@ id: k4-12-tog1
 
 ---
 id: k4-12-tog2
-## 7 · MOPD 实操：Together AI 融合结果与 Reward Hack 继承 (9)
-<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635</div><div class="bridge">下一节：<a href="#sl-k4-9">优化密集的教师 reward 是否安全？</a></div></div>
+## 7 · MOPD practice：Together AI (9)
+<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). Distilling Qwen3.8-27B into Qwen3.8-27B. x.com/togethercompute/status/2136182121563623635</div></div>
 <style>#sl-k4-12-tog2 table{font-size:.76em;line-height:1.28;margin:.15em 0}#sl-k4-12-tog2 td,#sl-k4-12-tog2 th{padding:.28em .42em}#sl-k4-12-tog2 ul{font-size:.84em;line-height:1.34;margin:.15em 0}</style>
 
 **仅 50 步融合后，MOPD 学生在三个独立测试集上距各单科专家仅差 0.8–1.5 分，三域均值反超全部专家 +4.0 分：**
@@ -21195,6 +21276,88 @@ id: k4-12-tog2
 - **工程底线：** 学生无法直接钻反向 KL 的空子，但会忠实继承教师学到的每条捷径——**融合前必须先读每位专家的评测输出。**
 :::
 :::
+
+---
+id: k4-12-tog3
+## 7 · MOPD practice：Together AI (10)
+<div class="sfoot"><div class="cite">Together AI (Dec 24, 2026). post-training-cookbook/post_training_cookbook/mopd (teachers.py · distill.py · math_ifeval_game24.py)</div><div class="bridge">下一节：<a href="#sl-k4-9">优化密集的教师 reward 是否安全？</a></div></div>
+
+**源码里的 5 条关键工程细节：先用「同推理引擎打分」把数值误差从优势里剥离出来。**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 154" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:30cqh">
+  <defs>
+    <marker id="t3-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="t3-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+
+  <!-- Left: Bad (Trainer vs Generator) -->
+  <g data-ov="1-">
+    <rect x="6" y="4" width="464" height="146" rx="9" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.4"/>
+    <rect x="6" y="4" width="464" height="26" rx="9" fill="#b5452c"/>
+    <text x="238" y="21" font-size="10.8" font-weight="700" fill="#fff" text-anchor="middle">✕ 教师走 Trainer 前向 − 学生走推理引擎（混入引擎误差）</text>
+
+    <rect x="18" y="40" width="166" height="36" rx="5" fill="#fff" stroke="#b5452c"/>
+    <text x="101" y="55" font-size="9.2" font-weight="700" fill="#b5452c" text-anchor="middle">教师（Trainer 前向）</text>
+    <text x="101" y="69" font-size="8.6" fill="#555" text-anchor="middle">log π<tspan baseline-shift="sub" font-size="72%">T</tspan><tspan baseline-shift="super" font-size="72%">(trainer)</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+
+    <rect x="18" y="84" width="166" height="36" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="101" y="99" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">学生（推理引擎采样）</text>
+    <text x="101" y="113" font-size="8.6" fill="#555" text-anchor="middle">log π<tspan baseline-shift="sub" font-size="72%">S</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan>(y<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text>
+
+    <path d="M186,58 L224,74" stroke="#b5452c" stroke-width="1.6" marker-end="url(#t3-r)"/>
+    <path d="M186,102 L224,86" stroke="#b5452c" stroke-width="1.6" marker-end="url(#t3-r)"/>
+
+    <rect x="228" y="44" width="230" height="72" rx="6" fill="#fff" stroke="#b5452c" stroke-dasharray="4 2"/>
+    <text x="343" y="63" font-size="9.6" font-weight="700" fill="#b5452c" text-anchor="middle">A<tspan baseline-shift="sub" font-size="72%">t</tspan> = 策略差 + 引擎数值差</text>
+    <text x="343" y="81" font-size="8.8" fill="#21352a" text-anchor="middle">混入约 0.008 nats 训推浮点偏差</text>
+    <text x="343" y="99" font-size="8.6" fill="#8b2814" text-anchor="middle">即使 π<tspan baseline-shift="sub" font-size="72%">θ</tspan> = π<tspan baseline-shift="sub" font-size="72%">T</tspan>，A<tspan baseline-shift="sub" font-size="72%">t</tspan> ≠ 0 仍推偏权重</text>
+    <text x="238" y="139" font-size="8.6" fill="#8b2814" text-anchor="middle">后果：KL 收敛到下限后被引擎噪声来回拉扯</text>
+  </g>
+
+  <!-- Right: Good (Same Generator prompt_logprobs) -->
+  <g data-ov="2-">
+    <rect x="490" y="4" width="464" height="146" rx="9" fill="#f3f8f4" stroke="#b5d6bc" stroke-width="1.5"/>
+    <rect x="490" y="4" width="464" height="26" rx="9" fill="#39744c"/>
+    <text x="722" y="21" font-size="10.8" font-weight="700" fill="#fff" text-anchor="middle">✓ Together 做法：教师同走推理引擎 prompt_logprobs=True</text>
+
+    <rect x="502" y="40" width="168" height="36" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="586" y="55" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">冻结教师（同一推理引擎）</text>
+    <text x="586" y="69" font-size="8.5" fill="#555" text-anchor="middle">max_tokens=1 → log π<tspan baseline-shift="sub" font-size="72%">T</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan></text>
+
+    <rect x="502" y="84" width="168" height="36" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="586" y="99" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">学生（同一推理引擎）</text>
+    <text x="586" y="113" font-size="8.5" fill="#555" text-anchor="middle">采样保存 → log π<tspan baseline-shift="sub" font-size="72%">S</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan></text>
+
+    <path d="M672,58 L708,74" stroke="#39744c" stroke-width="1.7" marker-end="url(#t3-g)"/>
+    <path d="M672,102 L708,86" stroke="#39744c" stroke-width="1.7" marker-end="url(#t3-g)"/>
+
+    <rect x="712" y="44" width="230" height="72" rx="6" fill="#eef6ef" stroke="#39744c" stroke-width="1.3"/>
+    <text x="827" y="63" font-size="9.6" font-weight="700" fill="#275637" text-anchor="middle">A<tspan baseline-shift="sub" font-size="72%">t</tspan> = log π<tspan baseline-shift="sub" font-size="72%">T</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan> − log π<tspan baseline-shift="sub" font-size="72%">S</tspan><tspan baseline-shift="super" font-size="72%">(gen)</tspan></text>
+    <text x="827" y="81" font-size="8.8" fill="#21352a" text-anchor="middle">同引擎算子一致 → 只测纯粹策略差</text>
+    <text x="827" y="99" font-size="8.6" fill="#39744c" text-anchor="middle">训推差单交给 IS 比率 π<tspan baseline-shift="sub" font-size="72%">trainer</tspan>/π<tspan baseline-shift="sub" font-size="72%">sampler</tspan></text>
+    <text x="722" y="139" font-size="8.6" font-weight="700" fill="#275637" text-anchor="middle">效果：Math / 24 点 KL 稳降至 0.0008 / 0.0012 nats</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.70em;line-height:1.36">
+  <div style="background:#f7f9fc;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .62em">
+    <b style="color:#4f6d8f">① 样本量不到 RL 总量的 1/3 · clip 实测</b><br>
+    3 专家 GRPO 共采 <b>35,768 条</b>回答，MOPD 融合 50 步仅用 <b>9,600 条</b>。原 86.7 分实测甚至未开截断（同基座初始 KL 仅 0.039–0.071）；合入 cookbook 后默认加 <code>±5</code> 截断并监控 <code>clipped_frac</code> 防极端 token。
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:4px solid #b5452c;border-radius:6px;padding:.38em .62em">
+    <b style="color:#b5452c">② 三个静默出错点（代码显式防御）</b><br>
+    • 教师 session <b>不自动继承</b> checkpoint 的 LoRA <code>rank/alpha</code>，须显式传 <code>(32, 64)</code> 且设 <code>load_optimizer=False</code> 省显存。<br>
+    • 专家 / 融合 / 评测三阶段锁死同一 <code>enable_thinking</code>、模板与切分种子；开跑前对服务端 IS loss 做<b>小数点后 6 位</b>数值校验。
+  </div>
+  <div style="background:#f3f8f4;border:1px solid #b5d6bc;border-left:4px solid #39744c;border-radius:6px;padding:.38em .62em">
+    <b style="color:#275637">③ 常驻冻结教师复用扫学生超参</b><br>
+    3 个冻结教师（无优化器状态）只需拉起一次，即可连续对不同学习率、截断阈值或领域权重的学生反复做 33 分钟融合对比，摊薄加载开销。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:4px solid #986c34;border-radius:6px;padding:.38em .62em">
+    <b style="color:#704c1d">④ 同仓库选型边界：Off-policy vs. MOPD</b><br>
+    <b>跨分词器 / 闭源强教师</b>（如 Kimi-K3.1-Pro 教 Qwen3.8-27B 老挝语 <code>5.5→44.3 chrF++</code>）→ 序列级 Off-policy 蒸馏（须混原能力数据，否则会把泰语也答成老挝语）；<b>同基座多专家</b> → 逐 token On-policy MOPD。
+  </div>
+</div>
 
 ---
 id: k4-9
