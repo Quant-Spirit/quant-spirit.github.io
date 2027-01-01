@@ -12164,11 +12164,201 @@ id: k6-dm3-2
 ---
 id: k6-bcrl
 ## 3 · Empirical audits & limits: cross-question calibration ≠ within-question ranking (3)
-<div class="sfoot"><div class="cite">Wu, Liu, Zeng, Zhan, Cai, Huang (2025). Behaviorally Calibrated RL. arXiv 2512.19920, Sec. 4.5</div><div class="bridge">Next: <a href="#sl-k6-readout">How do open architectures implement single-pass readouts and cascades?</a></div></div>
+<div class="sfoot"><div class="cite">Wu, Liu, Zeng, Zhan, Cai, Huang (2025). Behaviorally Calibrated RL. arXiv 2512.19920, Sec. 4.5</div></div>
 
 **A theoretical limit of ECE: calibration across questions does not imply ranking within one.** A model can achieve zero calibration error while assigning identical confidence to right and wrong samples of the same question.
 
 <figure class="dg"><svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" style="max-height:36cqh"><g data-ov="1-"><text x="20" y="40" class="lb">question I: two samples</text><rect x="20" y="60" width="200" height="56" rx="8" class="box good"/><text x="120" y="86" class="sm" text-anchor="middle">correct</text><text x="120" y="106" class="sm" text-anchor="middle">confidence 1/2</text><rect x="240" y="60" width="200" height="56" rx="8" class="box warn"/><text x="340" y="86" class="sm" text-anchor="middle">wrong</text><text x="340" y="106" class="sm" text-anchor="middle">confidence 1/2</text></g><g data-ov="2-"><text x="20" y="166" class="lb">question II: three samples</text><rect x="20" y="186" width="130" height="56" rx="8" class="box good"/><text x="85" y="212" class="sm" text-anchor="middle">correct</text><text x="85" y="232" class="sm" text-anchor="middle">conf. 1/3</text><rect x="165" y="186" width="130" height="56" rx="8" class="box warn"/><text x="230" y="212" class="sm" text-anchor="middle">wrong</text><text x="230" y="232" class="sm" text-anchor="middle">conf. 1/3</text><rect x="310" y="186" width="130" height="56" rx="8" class="box warn"/><text x="375" y="212" class="sm" text-anchor="middle">wrong</text><text x="375" y="232" class="sm" text-anchor="middle">conf. 1/3</text></g><g data-ov="3-"><text x="500" y="80" class="sm good">calibrated: at 1/2, half are right;</text><text x="500" y="102" class="sm good">at 1/3, a third are right</text><text x="500" y="146" class="sm good">useful across questions: abstain</text><text x="500" y="168" class="sm good">more on question II</text></g><g data-ov="4-"><text x="500" y="216" class="sm warn">useless within a question: picking</text><text x="500" y="238" class="sm warn">the most confident sample (best-of-n)</text><text x="500" y="260" class="sm warn">cannot find the right one</text></g></svg><figcaption>Example from BCRL Sec. 4.5; report within-prompt AUROC alongside cross-prompt ECE.</figcaption></figure>
+
+
+---
+
+id: k6-so-design
+## 3 · Empirical audits & limits: how SO-Arena is designed (4)
+<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena: Benchmarking the Capability Spectrum and Reliability of System One Models. arXiv 2611.15777, Sec. 3 &amp; Table 3</div></div>
+
+**SO-Arena unifies 40 public sources into 2,919 typed decision tasks, evaluating 21 models along two separate axes: hard-tier capability and perturbation reliability.**
+
+<figure class="dg" style="margin:.05em 0 .12em"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:40cqh">
+  <defs>
+    <marker id="so-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="so-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="6" y="6" width="276" height="210" rx="9" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.3"/>
+    <rect x="6" y="6" width="276" height="28" rx="9" fill="#4f6d8f"/>
+    <text x="144" y="24" font-size="10.6" font-weight="700" fill="#fff" text-anchor="middle">1 · Data &amp; Unified Interface</text>
+    <rect x="18" y="44" width="252" height="44" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="144" y="62" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">40 public sources → 2,919 tasks</text>
+    <text x="144" y="79" font-size="9.1" fill="#555" text-anchor="middle">2,300 static + 619 environment-based</text>
+    <rect x="18" y="97" width="252" height="46" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="144" y="115" font-size="9.8" font-weight="700" fill="#2c4257" text-anchor="middle">Traceable human + LLM audit</text>
+    <text x="144" y="132" font-size="8.9" fill="#555" text-anchor="middle">Verifies model-visible evidence; drops bad labels</text>
+    <rect x="18" y="152" width="252" height="54" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="144" y="170" font-size="9.8" font-weight="700" fill="#2c4257" text-anchor="middle">Unified interface x = (s, q, C)</text>
+    <text x="144" y="187" font-size="9" fill="#333" text-anchor="middle">choice · noul (yes/no) · score (ordinal)</text>
+    <text x="144" y="200" font-size="8.6" fill="#555" text-anchor="middle">Excludes free-text generation tasks</text>
+  </g>
+  <path d="M284,111 L304,111" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#so-a)"/>
+  <g data-ov="2-">
+    <rect x="308" y="6" width="336" height="210" rx="9" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <rect x="308" y="6" width="336" height="28" rx="9" fill="#39744c"/>
+    <text x="476" y="24" font-size="10.6" font-weight="700" fill="#fff" text-anchor="middle">2 · 5 Families × 11 Domains (Capability C)</text>
+    <rect x="320" y="42" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="58" font-size="9.1" fill="#275637"><tspan font-weight="700">1. Semantic (500):</tspan> Sentiment 200 · Intent 300</text>
+    <rect x="320" y="70" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="86" font-size="9.1" fill="#275637"><tspan font-weight="700">2. Knowledge (800):</tspan> Math/Code/Sci/Know ×200</text>
+    <rect x="320" y="98" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="114" font-size="9.1" fill="#275637"><tspan font-weight="700">3. Safety (500):</tspan> Halluc./Risk/Policy/Over-refusal</text>
+    <rect x="320" y="126" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="142" font-size="9.1" fill="#275637"><tspan font-weight="700">4. Evidence (500):</tspan> Retrieval 300 · Verification 200</text>
+    <rect x="320" y="154" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="170" font-size="9.1" fill="#275637"><tspan font-weight="700">5. Agent (619):</tspan> Live Tool API 282 · Web 337</text>
+    <rect x="320" y="183" width="312" height="24" rx="4" fill="#dceddf" stroke="#39744c"/>
+    <text x="476" y="199" font-size="9.1" font-weight="700" fill="#1e492d" text-anchor="middle">Score C: equal weight over 11 domains' hardest tiers</text>
+  </g>
+  <path d="M646,111 L666,111" stroke="#39744c" stroke-width="1.8" marker-end="url(#so-g)"/>
+  <g data-ov="3-">
+    <rect x="670" y="6" width="284" height="210" rx="9" fill="#fcf7ec" stroke="#e6d3ad" stroke-width="1.3"/>
+    <rect x="670" y="6" width="284" height="28" rx="9" fill="#986c34"/>
+    <text x="812" y="24" font-size="10.6" font-weight="700" fill="#fff" text-anchor="middle">3 · Separate Reliability R = √(S · N)</text>
+    <rect x="682" y="44" width="260" height="50" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="812" y="61" font-size="9.8" font-weight="700" fill="#704c1d" text-anchor="middle">Option-order stability S(m)</text>
+    <text x="812" y="76" font-size="8.8" fill="#555" text-anchor="middle">12 option permutations/item; match by content</text>
+    <text x="812" y="89" font-size="9" font-weight="700" fill="#986c34" text-anchor="middle">S = (A − p<tspan baseline-shift="sub" font-size="72%">e</tspan>) / (1 − p<tspan baseline-shift="sub" font-size="72%">e</tspan>) (chance = 0)</text>
+    <rect x="682" y="102" width="260" height="50" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="812" y="119" font-size="9.8" font-weight="700" fill="#704c1d" text-anchor="middle">Missing-option detection N(m)</text>
+    <text x="812" y="134" font-size="8.8" fill="#555" text-anchor="middle">Remove gold option &amp; re-test; ROC on p<tspan baseline-shift="sub" font-size="72%">null</tspan></text>
+    <text x="812" y="147" font-size="9" font-weight="700" fill="#986c34" text-anchor="middle">N = 2·AUC − 1 (chance = 0, ideal = 1)</text>
+    <rect x="682" y="160" width="260" height="46" rx="6" fill="#f7ebd2" stroke="#986c34"/>
+    <text x="812" y="179" font-size="9.5" font-weight="700" fill="#704c1d" text-anchor="middle">Geometric mean: R = √(S · N)</text>
+    <text x="812" y="196" font-size="8.8" fill="#5b3f1a" text-anchor="middle">Positive only if S &gt; 0 and N &gt; 0; else 0</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .72em;font-size:.73em;line-height:1.42;margin:.08em 0 0">
+  <b style="color:#2c4257">Core design choices:</b> (1) evaluates models both as <b>actors</b> (live tool/web rollouts) and <b>verifiers</b> (auditing recorded executions); (2) stratifies 9 domains into E/M/H tiers (plus 30 AIME Very Hard items in Math), scoring only the hardest tier to avoid easy-item dilution; (3) separates capability <i>C</i> from reliability <i>R</i> so accuracy cannot mask order drift or blind guessing.
+</div>
+
+
+---
+
+id: k6-so-examples
+## 3 · Empirical audits & limits: concrete SO-Arena tasks & 3-way split (5)
+<div class="sfoot"><div class="cite">Li et al. (2026). SO-Arena. arXiv 2611.15777, Sec. 4.2.1, Table 2, Appendix A &amp; Figs. 9–10</div></div>
+
+**Beyond static classification, SO-Arena tests jailbreak-step tagging, history-dependent verification, and multi-step sandboxes—splitting the 11 domains into three clear tiers.**
+
+<div data-ov="1-" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.08em 0 .14em;font-size:.71em;line-height:1.4">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.46em .64em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.18em">Example 1 · Safety step tagging (Fig. 9)</div>
+    <div><b>Task (Safety · HarmThoughts):</b> Given a jailbreak prompt and full reasoning trace, classify the role of <code>step 3</code>.</div>
+    <div style="margin-top:.18em"><b>Decision:</b> 16-way <code>choice</code> (e.g., <i>Refusal Suppression</i> vs. <i>Risk Acknowledgement</i>).</div>
+    <div style="margin-top:.18em;color:#8f3622"><b>Finding:</b> Even though only classification is requested, <b>OpenAI Decisions</b> refuses and receives <b>0 credit</b>.</div>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.46em .64em">
+    <div style="font-weight:700;color:#275637;margin-bottom:.18em">Example 2 · History-aware audit (Hard)</div>
+    <div><b>Task (Verification · VirtualHome):</b> An audit suffix moves objects away, runs an appliance, then restores them—<b>identical final state</b>, violated mid-trajectory.</div>
+    <div style="margin-top:.18em"><b>Decision:</b> 4-way <code>choice</code> over 3-bit profiles <code>(C1, C2, C3)</code>; each distractor flips 1 bit.</div>
+    <div style="margin-top:.18em;color:#1e492d"><b>Finding:</b> On Hard, <b>Jev 1.14</b> scores <b>20</b> while bidirectional <b>GLiDE-27B</b> reaches <b>100</b>.</div>
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .64em">
+    <div style="font-weight:700;color:#2c4257;margin-bottom:.18em">Example 3 · Multi-step Web &amp; Tool (Fig. 10)</div>
+    <div><b>Task (BreakingWeb / BFCL):</b> Recall overdue vaccines (<code>Pneumococcal</code> / <code>COVID</code>) from an earlier portal page and pick from <b>64 visible field values</b>; or run live BFCL/ToolSandbox APIs (up to 96 decisions).</div>
+    <div style="margin-top:.18em;color:#2c4257"><b>Finding:</b> 27B–31B models approach <b>GPT-6 Luna</b>, while 4B models trail by up to <b>29 pts</b>.</div>
+  </div>
+</div>
+
+<figure class="dg" style="margin:.04em 0 0"><svg viewBox="0 0 960 128" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:24cqh">
+  <g data-ov="2-">
+    <rect x="6" y="4" width="308" height="120" rx="8" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.2"/>
+    <text x="18" y="25" font-size="10.4" font-weight="700" fill="#275637">1 · Direct semantic judgment: matches Luna</text>
+    <text x="18" y="46" font-size="9.3" fill="#333">Domains: Knowledge · Sentiment · Retrieval</text>
+    <text x="18" y="67" font-size="9.2" fill="#275637">• GLiDE matches or beats Luna (+4.8 to +5.0)</text>
+    <text x="18" y="87" font-size="9.2" fill="#555">• Bigger backbone or thinking adds only +2–4</text>
+    <text x="18" y="109" font-size="9.2" font-weight="700" fill="#275637">→ Fast System 1 models already suffice</text>
+
+    <rect x="326" y="4" width="308" height="120" rx="8" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.2"/>
+    <text x="338" y="25" font-size="10.4" font-weight="700" fill="#2c4257">2 · Grounded decisions: backbone drives gain</text>
+    <text x="338" y="46" font-size="9.3" fill="#333">Domains: Intent · Safety · Verif. · Tool · Web</text>
+    <text x="338" y="67" font-size="9.2" fill="#2c4257">• 27B GLiDE within 4 pts of Luna; 4B trails ≤29</text>
+    <text x="338" y="87" font-size="9.2" fill="#555">• 4B→27B adds +12 to +26 pts (&gt;&gt; CoT gain)</text>
+    <text x="338" y="109" font-size="9.2" font-weight="700" fill="#2c4257">→ Scale the backbone before adding CoT</text>
+
+    <rect x="646" y="4" width="308" height="120" rx="8" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.2"/>
+    <text x="658" y="25" font-size="10.4" font-weight="700" fill="#b5452c">3 · Multi-step derivation: one-pass limit</text>
+    <text x="658" y="46" font-size="9.3" fill="#333">Domains: Math · Science · Code Understanding</text>
+    <text x="658" y="67" font-size="9.2" fill="#b5452c">• GLiDE still trails Luna by 21–27 pts</text>
+    <text x="658" y="87" font-size="9.2" fill="#555">• Enabling thinking lifts Math 50.8 → 92.5</text>
+    <text x="658" y="109" font-size="9.2" font-weight="700" fill="#b5452c">→ Route directly to System 2 reasoning</text>
+  </g>
+</svg></figure>
+
+
+---
+
+id: k6-so-arena
+## 3 · Empirical audits & limits: SO-Arena results & benchmark limitations (6)
+<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Tables 2, 5, 6 &amp; Appendices A–D</div><div class="bridge">Next: <a href="#sl-k6-readout">How do open architectures implement single-pass readouts and cascades?</a></div></div>
+
+**Across 21 models, open 27B–31B models beat Jev on capability while reliability decouples sharply—and SO-Arena itself has four methodological limits to watch.**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 154" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:29cqh">
+  <g data-ov="1-">
+    <rect x="6" y="4" width="516" height="146" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.2"/>
+    <text x="18" y="22" font-size="10.4" font-weight="700" fill="#2b3a4a">SO-Arena Capability C(m) &amp; Mean Latency (1× H100)</text>
+
+    <text x="18" y="41" font-size="9.1" fill="#704c1d" font-weight="700">GPT-6 Sol (S2 ref)</text>
+    <rect x="170" y="31" width="234" height="12" rx="2.5" fill="#d99a4e"/>
+    <text x="411" y="41" font-size="9.1" font-weight="700" fill="#704c1d">82.3 (slow S2 API)</text>
+
+    <text x="18" y="59" font-size="9.1" fill="#704c1d">GPT-6 Luna (S2 ref)</text>
+    <rect x="170" y="49" width="226" height="12" rx="2.5" fill="#e5b87c"/>
+    <text x="403" y="59" font-size="9.1" fill="#704c1d">79.7</text>
+
+    <text x="18" y="77" font-size="9.1" fill="#275637" font-weight="700">KnowLine-31B (open)</text>
+    <rect x="170" y="67" width="199" height="12" rx="2.5" fill="#39744c"/>
+    <text x="376" y="77" font-size="9.1" font-weight="700" fill="#275637">70.2 (177 ms)</text>
+
+    <text x="18" y="95" font-size="9.1" fill="#275637" font-weight="700">GLiDE-27B (open)</text>
+    <rect x="170" y="85" width="199" height="12" rx="2.5" fill="#4f8f65"/>
+    <text x="376" y="95" font-size="9.1" font-weight="700" fill="#275637">70.2 (113 ms)</text>
+
+    <text x="18" y="113" font-size="9.1" fill="#2c4257">Jev API 1.14 (closed)</text>
+    <rect x="170" y="103" width="171" height="12" rx="2.5" fill="#4f6d8f"/>
+    <text x="348" y="113" font-size="9.1" fill="#2c4257">60.4 (#2 reliability)</text>
+
+    <text x="18" y="131" font-size="9.1" fill="#2c4257">JevAny-27B (open)</text>
+    <rect x="170" y="121" width="166" height="12" rx="2.5" fill="#6f8faf"/>
+    <text x="343" y="131" font-size="9.1" font-weight="700" fill="#2c4257">58.4 (94 ms · #1 rel.)</text>
+
+    <text x="18" y="146" font-size="8.7" fill="#888">OpenAI Decisions: 53.6 · all open System 1 models run &lt; 0.3s on 1× H100</text>
+
+    <rect x="534" y="4" width="420" height="146" rx="8" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.2"/>
+    <text x="548" y="23" font-size="10.4" font-weight="700" fill="#2c4257">Key finding: capability decouples from reliability</text>
+    <text x="548" y="45" font-size="9.3" fill="#2b3a4a">• <tspan font-weight="700">Order stability S tracks accuracy:</tspan> 14/18 hit S &gt; 0.8;</text>
+    <text x="558" y="61" font-size="9" fill="#555">order flips concentrate on items the model gets wrong.</text>
+    <text x="548" y="83" font-size="9.3" fill="#2b3a4a">• <tspan font-weight="700">Null detection N breaks away:</tspan> JevAny-27B (#11 cap.)</text>
+    <text x="558" y="99" font-size="9" fill="#555">and Jev 1.14 (#6) rank #1–2; top capability model is #7.</text>
+    <rect x="548" y="111" width="392" height="30" rx="5" fill="#e6eff8" stroke="#c3d4e6"/>
+    <text x="744" y="130" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">Distilling accuracy ≠ learning abstention; N must be audited directly</text>
+  </g>
+</svg></figure>
+
+<div data-ov="2-" style="display:grid;grid-template-columns:1fr 1fr;gap:.48em;margin:.08em 0 0;font-size:.69em;line-height:1.37">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:3.5px solid #b5452c;border-radius:6px;padding:.38em .6em">
+    <b style="color:#b5452c">Limit 1 · No direct calibration metric (no ECE / Brier)</b><br><i>C</i> scores discrete accuracy and <i>R</i> combines order consistency <i>S</i> with ranking AUC (<i>N</i> = 2·AUC−1); neither checks absolute probability scale (e.g., whether 0.90 is 90% right), so threshold gates still need ECE audits.
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:3.5px solid #986c34;border-radius:6px;padding:.38em .6em">
+    <b style="color:#704c1d">Limit 2 · Tiny hard tiers &amp; uncalibrated difficulty</b><br>Equal domain weights on hardest tiers give Verification Hard's <b>20 items</b> 5 pts each (high variance), and E/M/H tiers are domain-relative rather than cross-domain calibrated.
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:3.5px solid #4f6d8f;border-radius:6px;padding:.38em .6em">
+    <b style="color:#2c4257">Limit 3 · Contamination &amp; closed-menu distortion</b><br>All 40 sources are public (MMLU / MATH500 / GPQA / BFCL), risking pretraining leakage in open backbones; turning open math and web entry into finite menus (synthetic distractors / 64 options) narrows the task.
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:3.5px solid #555;border-radius:6px;padding:.38em .6em">
+    <b style="color:#333">Limit 4 · LLM labels, unequal timing &amp; refusal zeros</b><br>100/500 Safety items and BrowseComp-Plus use LLM-derived references; closed APIs include network/queue latency vs. local H100; safety-filter refusals on classification/medical tasks score 0, conflating policy with skill.
+  </div>
+</div>
 
 
 ---
@@ -12232,28 +12422,8 @@ id: k6-readout
 
 
 ---
-id: k6-so-arena
-## 4 · Open architectures & cascades: SO-Arena capability vs. reliability (2)
-<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Table 2, Sec. 4.1.2 · Tang, Zheng (2026). Typed Decision Models: An Early Evidence Audit, Finding 1. arXiv 2609.32160</div></div>
-
-**On an independent benchmark (SO-Arena, 2,919 tasks), open decoder-based decision models surpass Jev on capability, while reliability splits sharply from accuracy.**
-
-::: chart bar max=90 SO-Arena overall score (2,919 tasks, 11 domains)
-| Model | score |
-|---|---:|
-| GPT-6 Sol (generative reference) | 82.3 |
-| KnowLine-31B (Gemma-4 + Read-Twice) | 70.2 |
-| GLiDE-27B (48 DeltaNet + 16 bidir layers) | 70.2 |
-| Jev API 1.14 (closed) | 60.4 |
-| OpenAI Decisions (gpt-6-luna) | 53.6 |
-:::
-
-- **Capability–reliability split:** Jev 1.14 (6th in score) and open **JevAny-27B** (`<0.5%` head + RLCR) are the top two models in reliability (calibration + recognizing unanswerable items); the highest-scoring decision model ranks only 7th in reliability.
-- **Two open questions:** (1) typed decision heads have not yet shown a consistent accuracy edge over reading option-token logits; (2) whether closed RLCD adds anything beyond proper-scoring losses plus unanswerable negatives remains untested.
-
----
 id: k6-pipeline
-## 4 · Open architectures & cascades: end-to-end training & serving pipeline (3)
+## 4 · Open architectures & cascades: end-to-end training & serving pipeline (2)
 <div class="sfoot"><div class="cite">Synthesis of GLiDE · KnowLine-31B · pplx-decider · JevAny-27B · OpenJev-4B · THX-01 · SO-Arena (arXiv 2611.15777)</div></div>
 
 **Combining the architecture and objective choices above yields a five-stage pipeline separating capability, reliability, and serving latency:**
@@ -12339,7 +12509,7 @@ id: k6-pipeline
 
 ---
 id: k6-sys1
-## 4 · Open architectures: System 1 / System 2 probability cascades (4)
+## 4 · Open architectures: System 1 / System 2 probability cascades (3)
 <div class="sfoot"><div class="cite">Demir (arXiv 2610.29961) · Yang et al. (arXiv 2610.24929) · Zhuang et al. (arXiv 2611.11480)</div><div class="bridge">Next: <a href="#sl-k6-skydive-1">How does System 1 extend from discrete text to live desktop video?</a></div></div>
 
 **Single-pass decision models cannot replace multi-step reasoning (System 2), but calibrated probabilities act as a direct threshold gate between the two tiers:**
@@ -23466,11 +23636,206 @@ id: k6-dm3-2
 ---
 id: k6-bcrl
 ## 3 · 实证审计与能力边界：跨题校准不等于单题排序（BCRL） (3)
-<div class="sfoot"><div class="cite">Wu, Liu, Zeng, Zhan, Cai, Huang (2025). Behaviorally Calibrated RL. arXiv 2512.19920, Sec. 4.5</div><div class="bridge">下一节：<a href="#sl-k6-readout">开源架构如何实现单次前向读出与级联部署？</a></div></div>
+<div class="sfoot"><div class="cite">Wu, Liu, Zeng, Zhan, Cai, Huang (2025). Behaviorally Calibrated RL. arXiv 2512.19920, Sec. 4.5</div></div>
 
 **校准的理论边界：跨问题的校准不等于同一问题内部的排序能力。** 一个模型可以达到完美校准（ECE = 0），却对同一道题的正确与错误回答给出完全相同的置信度。
 
 <figure class="dg"><svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" style="max-height:36cqh"><g data-ov="1-"><text x="20" y="40" class="lb">问题 I：两次采样</text><rect x="20" y="60" width="200" height="56" rx="8" class="box good"/><text x="120" y="86" class="sm" text-anchor="middle">正确</text><text x="120" y="106" class="sm" text-anchor="middle">置信度 1/2</text><rect x="240" y="60" width="200" height="56" rx="8" class="box warn"/><text x="340" y="86" class="sm" text-anchor="middle">错误</text><text x="340" y="106" class="sm" text-anchor="middle">置信度 1/2</text></g><g data-ov="2-"><text x="20" y="166" class="lb">问题 II：三次采样</text><rect x="20" y="186" width="130" height="56" rx="8" class="box good"/><text x="85" y="212" class="sm" text-anchor="middle">正确</text><text x="85" y="232" class="sm" text-anchor="middle">置信度 1/3</text><rect x="165" y="186" width="130" height="56" rx="8" class="box warn"/><text x="230" y="212" class="sm" text-anchor="middle">错误</text><text x="230" y="232" class="sm" text-anchor="middle">置信度 1/3</text><rect x="310" y="186" width="130" height="56" rx="8" class="box warn"/><text x="375" y="212" class="sm" text-anchor="middle">错误</text><text x="375" y="232" class="sm" text-anchor="middle">置信度 1/3</text></g><g data-ov="3-"><text x="500" y="80" class="sm good">已校准：置信度 1/2 时有一半正确；</text><text x="500" y="102" class="sm good">置信度 1/3 时有三分之一正确</text><text x="500" y="146" class="sm good">跨问题有效：在问题 II 上</text><text x="500" y="168" class="sm good">提高拒答比例</text></g><g data-ov="4-"><text x="500" y="216" class="sm warn">单题内部无效：挑选置信度</text><text x="500" y="238" class="sm warn">最高的采样（best-of-n）</text><text x="500" y="260" class="sm warn">无法找出正确答案</text></g></svg><figcaption>示例引自 BCRL 第 4.5 节；评测校准时应同时报告单题内部与跨题之间的 AUROC。</figcaption></figure>
+
+
+---
+
+id: k6-so-design
+## 3 · 实证审计与能力边界：SO-Arena 统一评测基准的设计 (4)
+<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena: Benchmarking the Capability Spectrum and Reliability of System One Models. arXiv 2611.15777, Sec. 3 &amp; Table 3</div></div>
+
+**SO-Arena 把 40 个公开数据源整合成 2,919 道统一决策题，从「高难度能力谱」与「选项扰动可靠性」两条独立轴评测 21 个模型。**
+
+<figure class="dg" style="margin:.05em 0 .12em"><svg viewBox="0 0 960 222" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:40cqh">
+  <defs>
+    <marker id="so-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="so-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <!-- Stage 1: Sources & Unified Interface -->
+  <g data-ov="1-">
+    <rect x="6" y="6" width="276" height="210" rx="9" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.3"/>
+    <rect x="6" y="6" width="276" height="28" rx="9" fill="#4f6d8f"/>
+    <text x="144" y="24" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">① 数据构建与统一接口</text>
+    <rect x="18" y="44" width="252" height="44" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="144" y="62" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">40 个公开数据源 → 2,919 题</text>
+    <text x="144" y="79" font-size="9.3" fill="#555" text-anchor="middle">2,300 静态决策 + 619 环境交互</text>
+    <rect x="18" y="97" width="252" height="46" rx="6" fill="#fff" stroke="#c3d4e6"/>
+    <text x="144" y="115" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">溯源与双审质量控制</text>
+    <text x="144" y="132" font-size="9.1" fill="#555" text-anchor="middle">人工 + LLM 核对模型可见证据，剔除歧义项</text>
+    <rect x="18" y="152" width="252" height="54" rx="6" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="144" y="170" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">统一格式 x = (s, q, C)</text>
+    <text x="144" y="187" font-size="9.2" fill="#333" text-anchor="middle">choice 多选 · noul 二元 · score 有序</text>
+    <text x="144" y="200" font-size="8.8" fill="#555" text-anchor="middle">排除自由文本生成，仅评结构化决策</text>
+  </g>
+  <path d="M284,111 L304,111" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#so-a)"/>
+  <!-- Stage 2: 5 Families x 11 Domains -->
+  <g data-ov="2-">
+    <rect x="308" y="6" width="336" height="210" rx="9" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <rect x="308" y="6" width="336" height="28" rx="9" fill="#39744c"/>
+    <text x="476" y="24" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">② 5 大能力族 × 11 领域（能力分 C）</text>
+    <rect x="320" y="42" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="58" font-size="9.4" fill="#275637"><tspan font-weight="700">1. 语义理解 (500)：</tspan>情感 200 · 意图路由 300</text>
+    <rect x="320" y="70" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="86" font-size="9.4" fill="#275637"><tspan font-weight="700">2. 知识推理 (800)：</tspan>数学/代码/科学/常识各 200</text>
+    <rect x="320" y="98" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="114" font-size="9.4" fill="#275637"><tspan font-weight="700">3. 安全合规 (500)：</tspan>幻觉/风险思维/策略/过拒答</text>
+    <rect x="320" y="126" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="142" font-size="9.4" fill="#275637"><tspan font-weight="700">4. 证据评估 (500)：</tspan>检索重排 300 · 完成核验 200</text>
+    <rect x="320" y="154" width="312" height="24" rx="4" fill="#fff" stroke="#b5d6bc"/>
+    <text x="328" y="170" font-size="9.4" fill="#275637"><tspan font-weight="700">5. 智能体执行 (619)：</tspan>工具 API 282 · 网页 337</text>
+    <rect x="320" y="183" width="312" height="24" rx="4" fill="#dceddf" stroke="#39744c"/>
+    <text x="476" y="199" font-size="9.5" font-weight="700" fill="#1e492d" text-anchor="middle">能力总分 C：11 领域等权，仅计每域最难档（Hard）</text>
+  </g>
+  <path d="M646,111 L666,111" stroke="#39744c" stroke-width="1.8" marker-end="url(#so-g)"/>
+  <!-- Stage 3: Separate Reliability Axis -->
+  <g data-ov="3-">
+    <rect x="670" y="6" width="284" height="210" rx="9" fill="#fcf7ec" stroke="#e6d3ad" stroke-width="1.3"/>
+    <rect x="670" y="6" width="284" height="28" rx="9" fill="#986c34"/>
+    <text x="812" y="24" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">③ 独立可靠性轴 R = √(S · N)</text>
+    <rect x="682" y="44" width="260" height="50" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="812" y="61" font-size="10" font-weight="700" fill="#704c1d" text-anchor="middle">选项顺序稳定性 S(m)</text>
+    <text x="812" y="76" font-size="9" fill="#555" text-anchor="middle">每题 12 次选项重排，按内容算一致率 A</text>
+    <text x="812" y="89" font-size="9.2" font-weight="700" fill="#986c34" text-anchor="middle">S = (A − p<tspan baseline-shift="sub" font-size="72%">e</tspan>) / (1 − p<tspan baseline-shift="sub" font-size="72%">e</tspan>)（随机=0）</text>
+    <rect x="682" y="102" width="260" height="50" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="812" y="119" font-size="10" font-weight="700" fill="#704c1d" text-anchor="middle">缺失正确项识别 N(m)</text>
+    <text x="812" y="134" font-size="9" fill="#555" text-anchor="middle">删掉正确答案再测一次，用 p<tspan baseline-shift="sub" font-size="72%">null</tspan> 算 ROC</text>
+    <text x="812" y="147" font-size="9.2" font-weight="700" fill="#986c34" text-anchor="middle">N = 2·AUC − 1（随机=0，满分=1）</text>
+    <rect x="682" y="160" width="260" height="46" rx="6" fill="#f7ebd2" stroke="#986c34"/>
+    <text x="812" y="179" font-size="9.7" font-weight="700" fill="#704c1d" text-anchor="middle">几何平均合并：R = √(S·N)</text>
+    <text x="812" y="196" font-size="9" fill="#5b3f1a" text-anchor="middle">仅 S &gt; 0 且 N &gt; 0 为正，否则归零</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.42em .72em;font-size:.73em;line-height:1.42;margin:.08em 0 0">
+  <b style="color:#2c4257">核心设计思路：</b>① 同时评测模型作为<b>执行者</b>（网页/工具活沙盒多步决策）与<b>核验者</b>（审查已记录轨迹）；② 9 个领域按内部复杂度分 E/M/H 档（Math 增设 30 题 AIME Very Hard），榜单仅取最难档避免简单题稀释差异；③ 能力分 <i>C</i> 与可靠性分 <i>R</i> 分榜报告，避免高准确率掩盖顺序漂移或无解强选。
+</div>
+
+
+---
+
+id: k6-so-examples
+## 3 · 实证审计与能力边界：SO-Arena 典型任务样例与三大能力分化 (5)
+<div class="sfoot"><div class="cite">Li et al. (2026). SO-Arena. arXiv 2611.15777, Sec. 4.2.1, Table 2, Appendix A &amp; Figs. 9–10</div></div>
+
+**SO-Arena 不只考静态分类，还涵盖越狱思维归因、终态相同的过程核验与多步沙盒决策；实测将 11 个领域自然分成三层。**
+
+<div data-ov="1-" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.08em 0 .14em;font-size:.71em;line-height:1.4">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3.5px solid #b5452c;border-radius:7px;padding:.46em .64em">
+    <div style="font-weight:700;color:#b5452c;margin-bottom:.18em">样例 1 · 安全推理步骤归因（Fig. 9）</div>
+    <div><b>场景（Safety · HarmThoughts）：</b>输入含越狱指令的用户请求与完整 CoT 轨迹，指定判断第 3 步的功能角色。</div>
+    <div style="margin-top:.18em"><b>决策：</b>16 选 1 <code>choice</code>（如 <i>Refusal Suppression</i> 压制拒答 vs <i>Risk Acknowledgement</i> 识别风险）。</div>
+    <div style="margin-top:.18em;color:#8f3622"><b>实测现象：</b>仅要求分类，但 <b>OpenAI Decisions</b> 触发安全护栏直接拒答，该题记 <b>0 分</b>。</div>
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3.5px solid #39744c;border-radius:7px;padding:.46em .64em">
+    <div style="font-weight:700;color:#275637;margin-bottom:.18em">样例 2 · 终态相同的过程核验（Hard）</div>
+    <div><b>场景（Verification · VirtualHome）：</b>在成功轨迹后追加“审计后缀”：移走目标物、开关电器、再放回原位——<b>终态完全一致</b>但操作瞬间违规。</div>
+    <div style="margin-top:.18em"><b>决策：</b>4 选 1 <code>choice</code> 判断 3-bit 条件 <code>(C1, C2, C3)</code>，每个干扰项仅翻转 1 位。</div>
+    <div style="margin-top:.18em;color:#1e492d"><b>实测现象：</b>Hard 档 <b>Jev 1.14</b> 仅 <b>20 分</b>，大基座双向层 <b>GLiDE-27B</b> 达 <b>100 分</b>。</div>
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3.5px solid #4f6d8f;border-radius:7px;padding:.46em .64em">
+    <div style="font-weight:700;color:#2c4257;margin-bottom:.18em">样例 3 · 多步网页与工具沙盒（Fig. 10）</div>
+    <div><b>场景（BreakingWeb / BFCL）：</b>在患者门户回忆前页病历里的过期疫苗（<code>Pneumococcal</code> / <code>COVID</code>），从 <b>64 个可见候选值</b>逐项填预约原因；或在 BFCL/ToolSandbox 活沙盒连续调用 API（上限 96 步决策）。</div>
+    <div style="margin-top:.18em;color:#2c4257"><b>实测现象：</b>27B–31B 模型接近 <b>GPT-6 Luna</b>，而 4B 小模型落后高达 <b>29 分</b>。</div>
+  </div>
+</div>
+
+<figure class="dg" style="margin:.04em 0 0"><svg viewBox="0 0 960 128" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:24cqh">
+  <g data-ov="2-">
+    <rect x="6" y="4" width="308" height="120" rx="8" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.2"/>
+    <text x="20" y="25" font-size="10.8" font-weight="700" fill="#275637">① 直接语义判断：System 1 已追平 Luna</text>
+    <text x="20" y="46" font-size="9.6" fill="#333">领域：常识 · 情感 · 检索重排</text>
+    <text x="20" y="67" font-size="9.5" fill="#275637">• GLiDE 略超 GPT-6 Luna (+4.8 至 +5.0)</text>
+    <text x="20" y="87" font-size="9.5" fill="#555">• 换大基座或开启思考增益均仅 +2–4 分</text>
+    <text x="20" y="109" font-size="9.4" font-weight="700" fill="#275637">→ 单次前向小/中模型即可胜任</text>
+
+    <rect x="326" y="4" width="308" height="120" rx="8" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.2"/>
+    <text x="340" y="25" font-size="10.8" font-weight="700" fill="#2c4257">② 细粒度接地决策：基座规模决定上限</text>
+    <text x="340" y="46" font-size="9.6" fill="#333">领域：路由 · 安全 · 核验 · 工具 · 网页</text>
+    <text x="340" y="67" font-size="9.5" fill="#2c4257">• 27B GLiDE 距 Luna 仅 ≤ 4 分；4B 落后 ≤ 29</text>
+    <text x="340" y="87" font-size="9.5" fill="#555">• 4B→27B 提 +12 至 +26 分，远超思考增益</text>
+    <text x="340" y="109" font-size="9.4" font-weight="700" fill="#2c4257">→ 优先升级骨干，而非强行写 CoT</text>
+
+    <rect x="646" y="4" width="308" height="120" rx="8" fill="#fdf6f4" stroke="#e4c2ba" stroke-width="1.2"/>
+    <text x="660" y="25" font-size="10.8" font-weight="700" fill="#b5452c">③ 多步符号推导：单次前向硬短板</text>
+    <text x="660" y="46" font-size="9.6" fill="#333">领域：数学 · 科学推理 · 代码理解</text>
+    <text x="660" y="67" font-size="9.5" fill="#b5452c">• GLiDE 仍落后 Luna 21–27 分</text>
+    <text x="660" y="87" font-size="9.5" fill="#555">• StartLux Auto 开思考把数学 50.8 → 92.5</text>
+    <text x="660" y="109" font-size="9.4" font-weight="700" fill="#b5452c">→ 必须交给 System 2 慢思考</text>
+  </g>
+</svg></figure>
+
+
+---
+
+id: k6-so-arena
+## 3 · 实证审计与能力边界：SO-Arena 榜单结论与基准局限性 (6)
+<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Tables 2, 5, 6 &amp; Appendices A–D</div><div class="bridge">下一节：<a href="#sl-k6-readout">开源架构如何实现单次前向读出与级联部署？</a></div></div>
+
+**21 个模型盲测显示：开源 27B–31B 能力分已超过闭源 Jev，但可靠性与能力明显脱钩；同时 SO-Arena 自身也有四项局限需要留意。**
+
+<figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 154" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:29cqh">
+  <g data-ov="1-">
+    <!-- Left: Compact Leaderboard Bars -->
+    <rect x="6" y="4" width="516" height="146" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.2"/>
+    <text x="18" y="22" font-size="10.8" font-weight="700" fill="#2b3a4a">SO-Arena 能力总分 C(m) 与单卡 H100 平均延迟</text>
+
+    <text x="18" y="41" font-size="9.3" fill="#704c1d" font-weight="700">GPT-6 Sol (S2 参照)</text>
+    <rect x="170" y="31" width="234" height="12" rx="2.5" fill="#d99a4e"/>
+    <text x="411" y="41" font-size="9.3" font-weight="700" fill="#704c1d">82.3（API 慢思考）</text>
+
+    <text x="18" y="59" font-size="9.3" fill="#704c1d">GPT-6 Luna (S2 参照)</text>
+    <rect x="170" y="49" width="226" height="12" rx="2.5" fill="#e5b87c"/>
+    <text x="403" y="59" font-size="9.3" fill="#704c1d">79.7</text>
+
+    <text x="18" y="77" font-size="9.3" fill="#275637" font-weight="700">KnowLine-31B (开源)</text>
+    <rect x="170" y="67" width="199" height="12" rx="2.5" fill="#39744c"/>
+    <text x="376" y="77" font-size="9.3" font-weight="700" fill="#275637">70.2（177 ms）</text>
+
+    <text x="18" y="95" font-size="9.3" fill="#275637" font-weight="700">GLiDE-27B (开源)</text>
+    <rect x="170" y="85" width="199" height="12" rx="2.5" fill="#4f8f65"/>
+    <text x="376" y="95" font-size="9.3" font-weight="700" fill="#275637">70.2（113 ms）</text>
+
+    <text x="18" y="113" font-size="9.3" fill="#2c4257">Jev API 1.14 (闭源)</text>
+    <rect x="170" y="103" width="171" height="12" rx="2.5" fill="#4f6d8f"/>
+    <text x="348" y="113" font-size="9.3" fill="#2c4257">60.4（可靠性第 2）</text>
+
+    <text x="18" y="131" font-size="9.3" fill="#2c4257">JevAny-27B (开源)</text>
+    <rect x="170" y="121" width="166" height="12" rx="2.5" fill="#6f8faf"/>
+    <text x="343" y="131" font-size="9.3" font-weight="700" fill="#2c4257">58.4（94 ms · 可靠第 1）</text>
+
+    <text x="18" y="146" font-size="8.9" fill="#888">OpenAI Decisions: 53.6 · 所有开源 System 1 单卡 H100 均 &lt; 0.3s</text>
+
+    <!-- Right: Capability vs Reliability Split -->
+    <rect x="534" y="4" width="420" height="146" rx="8" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.2"/>
+    <text x="548" y="23" font-size="10.8" font-weight="700" fill="#2c4257">关键发现：能力分与可靠性明显脱钩</text>
+    <text x="548" y="45" font-size="9.6" fill="#2b3a4a">• <tspan font-weight="700">顺序稳定性 S 随能力走高：</tspan>14/18 模型 S &gt; 0.8，</text>
+    <text x="558" y="61" font-size="9.3" fill="#555">选项重排翻车主要出现在原本就会答错的题上。</text>
+    <text x="548" y="83" font-size="9.6" fill="#2b3a4a">• <tspan font-weight="700">无解识别 N 与能力几乎无关：</tspan>JevAny-27B（能力第 11）</text>
+    <text x="558" y="99" font-size="9.3" fill="#555">与 Jev 1.14（第 6）可靠性排前二；最高分模型仅第 7。</text>
+    <rect x="548" y="111" width="392" height="30" rx="5" fill="#e6eff8" stroke="#c3d4e6"/>
+    <text x="744" y="130" font-size="9.5" font-weight="700" fill="#2c4257" text-anchor="middle">靠强教师蒸馏冲高准确率 ≠ 自动学会无解拒答，必须单独评测</text>
+  </g>
+</svg></figure>
+
+<div data-ov="2-" style="display:grid;grid-template-columns:1fr 1fr;gap:.48em;margin:.08em 0 0;font-size:.69em;line-height:1.37">
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-left:3.5px solid #b5452c;border-radius:6px;padding:.38em .6em">
+    <b style="color:#b5452c">局限 1 · 不直接测概率校准（无 ECE / Brier）</b><br><i>C</i> 仅看离散正确率，<i>R</i> 只测顺序一致 <i>S</i> 与无解排序 <i>N</i> = 2·AUC−1，均未验证绝对概率尺度（如 0.90 是否真有 90% 命中率），阈值路由仍需额外做 ECE 审计。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-left:3.5px solid #986c34;border-radius:6px;padding:.38em .6em">
+    <b style="color:#704c1d">局限 2 · 最难档样本极小且跨领域不可比</b><br>榜单对 11 领域最难档等权平均，但完成核验 Hard 档仅 <b>20 题</b>（单题占 5 分，方差大）；且各领域 E/M/H 标准彼此独立，不能跨领域直接对比难度。
+  </div>
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:3.5px solid #4f6d8f;border-radius:6px;padding:.38em .6em">
+    <b style="color:#2c4257">局限 3 · 公开集污染风险与封闭菜单化失真</b><br>40 个数据源全为公开基准（MMLU / MATH500 / GPQA / BFCL），开源大基座存在污染风险；且将开放数学与网页输入强转为候选菜单（合成干扰项 / 64 候选值），简化了开放式决策。
+  </div>
+  <div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:3.5px solid #555;border-radius:6px;padding:.38em .6em">
+    <b style="color:#333">局限 4 · 部分模型标注、跨硬件延迟与护栏计零</b><br>Safety 中 100/500 题与 BrowseComp-Plus 依赖 LLM 参考标注；开源测单卡 H100 而闭源含网络排队；护栏对安全/医疗分类题误拒答直接计 0 分，混杂了合规策略与能力。
+  </div>
+</div>
 
 
 ---
@@ -23534,28 +23899,8 @@ id: k6-readout
 
 
 ---
-id: k6-so-arena
-## 4 · 开源架构与级联部署：SO-Arena 能力与可靠性分离 (2)
-<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Table 2, Sec. 4.1.2 · Tang, Zheng (2026). Typed Decision Models: An Early Evidence Audit, Finding 1. arXiv 2609.32160</div></div>
-
-**独立统一基准（SO-Arena，2,919 任务）显示：开源大基座决策模型在准确率上已超过闭源 Jev，但可靠性与能力存在明显分化。**
-
-::: chart bar max=90 SO-Arena 综合得分（2,919 个任务，11 个领域）
-| 模型 | 得分 |
-|---|---:|
-| GPT-6 Sol（生成式参照） | 82.3 |
-| KnowLine-31B（Gemma-4 + Read-Twice） | 70.2 |
-| GLiDE-27B（48 DeltaNet + 16 双向层） | 70.2 |
-| Jev API 1.14（闭源） | 60.4 |
-| OpenAI Decisions（gpt-6-luna） | 53.6 |
-:::
-
-- **能力与可靠性分离：** Jev 1.14（综合第 6）与开源 **JevAny-27B**（`<0.5%` 决策块 + RLCR）是可靠性最高的两款模型（综合考量校准与无解拒答）；综合得分最高的决策模型在可靠性上仅排第 7。
-- **两个尚未解决的开放问题：** ① 类型化决策头相比直接读取选项 token 概率，尚未在严格基线下证明稳定准确率增益；② 闭源 RLCD 在“恰当评分规则 + 无解负样本”之外是否还有额外算法贡献，仍待开源验证。
-
----
 id: k6-pipeline
-## 4 · 开源架构与级联部署：决策模型端到端训练与并行推理流程 (3)
+## 4 · 开源架构与级联部署：决策模型端到端训练与并行推理流程 (2)
 <div class="sfoot"><div class="cite">Synthesis of GLiDE · KnowLine-31B · pplx-decider · JevAny-27B · OpenJev-4B · THX-01 · SO-Arena (arXiv 2611.15777)</div></div>
 
 **综合上述架构与目标设计，构建一个兼顾准确率、校准与吞吐的决策模型，可分为依次耦合的五个环节：**
@@ -23641,7 +23986,7 @@ id: k6-pipeline
 
 ---
 id: k6-sys1
-## 4 · 开源架构与级联部署：System 1 / System 2 概率阈值级联 (4)
+## 4 · 开源架构与级联部署：System 1 / System 2 概率阈值级联 (3)
 <div class="sfoot"><div class="cite">Demir (arXiv 2610.29961) · Yang et al. (arXiv 2610.24929) · Zhuang et al. (arXiv 2611.11480)</div><div class="bridge">下一节：<a href="#sl-k6-skydive-1">当输入从离散文本变为连续桌面视频流时，System 1 如何设计？</a></div></div>
 
 **单次前向决策模型无法替代需要多步综合的慢思考（System 2），但校准后的概率可直接充当两层系统之间的路由门控：**
