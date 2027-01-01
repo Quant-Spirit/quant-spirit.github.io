@@ -11909,22 +11909,171 @@ id: k6-dm2-rlcd
 
 ---
 
-## 2 · Calibration & objectives: unbiased gradients under bandit feedback (3)
-<div class="sfoot"><div class="cite">Antunes et al. (2026). Narrow Decision Models, Sec. 8.1, Eq. 3. arXiv 2610.25553 · Maio (2026). eve-rlcd. github.com/anthony-maio/eve-rlcd</div></div>
+id: k6-bandit-why
+## 2 · Calibration & objectives: why single-action bandit feedback arises (3)
+<div class="sfoot"><div class="cite">Antunes et al. (2026). Narrow Decision Models, Sec. 8.1. arXiv 2610.25553 · Maio (2026). eve-rlcd</div></div>
 
-**Why use RL at all? Under right/wrong feedback on one sampled option, the reward $c-p_a$ follows the Brier gradient on average.**
+**With full labels, supervised Brier loss is enough and RL is unnecessary—but online systems usually reveal only whether the one action you took succeeded.**
 
-<figure class="dg"><svg viewBox="0 0 960 230" xmlns="http://www.w3.org/2000/svg" style="max-height:28cqh"><defs><marker id="c5dm-a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="26" class="lb">model's distribution</text><text x="20" y="66" class="sm">A</text><rect x="102" y="52" width="140" height="20" class="box"/><text x="250" y="66" class="sm">0.5</text><text x="20" y="106" class="sm">B (true)</text><rect x="102" y="92" width="84" height="20" class="box good"/><text x="194" y="106" class="sm">0.3</text><text x="20" y="146" class="sm">C</text><rect x="102" y="132" width="56" height="20" class="box"/><text x="166" y="146" class="sm">0.2</text></g><g data-ov="2-"><rect x="300" y="40" width="300" height="56" rx="8" class="box warn"/><text x="450" y="64" class="sm" text-anchor="middle">sample A: wrong, c = 0</text><text x="450" y="86" class="sm" text-anchor="middle">r = 0 − 0.5 = −0.5: push A down</text></g><g data-ov="3-"><rect x="300" y="112" width="300" height="56" rx="8" class="box good"/><text x="450" y="136" class="sm" text-anchor="middle">sample B: right, c = 1</text><text x="450" y="158" class="sm" text-anchor="middle">r = 1 − 0.3 = +0.7: push B up</text></g><g data-ov="4-"><path d="M602,104 L650,104" class="ln mu2" marker-end="url(#c5dm-a3)"/><rect x="654" y="60" width="290" height="90" rx="8" class="box accent"/><text x="799" y="90" class="sm" text-anchor="middle">averaged over samples:</text><text x="799" y="114" class="sm" text-anchor="middle">the same step as gradient</text><text x="799" y="138" class="sm" text-anchor="middle">descent on the Brier score</text></g></svg><figcaption>Illustrative numbers. The feedback says only whether the sampled option was right.</figcaption></figure>
+<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:41cqh">
+  <defs>
+    <marker id="bw-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="bw-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="bw-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#986c34"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="8" y="6" width="464" height="214" rx="10" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <text x="24" y="27" font-size="11.3" font-weight="700" fill="#275637">Case A: Offline full-information labels (no RL needed)</text>
+    <rect x="24" y="38" width="432" height="36" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="240" y="60" font-size="9.9" fill="#2b3a4a" text-anchor="middle">State + {A, B, C} → single pass → (p<tspan baseline-shift="sub" font-size="72%">A</tspan>, p<tspan baseline-shift="sub" font-size="72%">B</tspan>, p<tspan baseline-shift="sub" font-size="72%">C</tspan>) = (0.5, 0.3, 0.2)</text>
+    <path d="M240,75 L240,89" stroke="#39744c" stroke-width="1.7" marker-end="url(#bw-g)"/>
+    <rect x="24" y="92" width="432" height="40" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="240" y="110" font-size="10" font-weight="700" fill="#275637" text-anchor="middle">Full ground-truth vector y = (0, 1, 0) observed</text>
+    <text x="240" y="125" font-size="9.3" fill="#4a5b50" text-anchor="middle">A wrong, B right, C wrong — every option's outcome is known</text>
+    <path d="M240,133 L240,147" stroke="#39744c" stroke-width="1.7" marker-end="url(#bw-g)"/>
+    <rect x="24" y="150" width="432" height="58" rx="6" fill="#e2f2e5" stroke="#39744c"/>
+    <text x="240" y="172" font-size="10.1" font-weight="700" fill="#275637" text-anchor="middle">Exact gradient: L = (p<tspan baseline-shift="sub" font-size="72%">A</tspan>−0)² + (p<tspan baseline-shift="sub" font-size="72%">B</tspan>−1)² + (p<tspan baseline-shift="sub" font-size="72%">C</tspan>−0)²</text>
+    <text x="240" y="193" font-size="9.6" fill="#275637" text-anchor="middle">Deterministic backprop · zero sampling variance · no action sampling</text>
+  </g>
+  <g data-ov="2-">
+    <rect x="488" y="6" width="464" height="214" rx="10" fill="#fcf7ec" stroke="#e6d3ad" stroke-width="1.3"/>
+    <text x="504" y="27" font-size="11.3" font-weight="700" fill="#986c34">Case B: Online single-action bandit feedback (needs RL)</text>
+    <rect x="504" y="38" width="432" height="36" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="720" y="60" font-size="9.9" fill="#2b3a4a" text-anchor="middle">Single pass → (0.5, 0.3, 0.2) → sample &amp; execute 1 action a = A</text>
+    <path d="M720,75 L720,89" stroke="#986c34" stroke-width="1.7" marker-end="url(#bw-a)"/>
+    <rect x="504" y="92" width="432" height="40" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="720" y="110" font-size="10" font-weight="700" fill="#986c34" text-anchor="middle">Environment returns only scalar c<tspan baseline-shift="sub" font-size="72%">A</tspan> = 0 (A failed)</text>
+    <text x="720" y="125" font-size="9.3" fill="#6b5835" text-anchor="middle">Unchosen B and C were never run — their outcomes are hidden (?, ?)</text>
+    <path d="M720,133 L720,147" stroke="#b5452c" stroke-width="1.7" marker-end="url(#bw-r)"/>
+    <rect x="504" y="150" width="432" height="58" rx="6" fill="#fdf1ee" stroke="#d89b8e"/>
+    <text x="720" y="172" font-size="10" font-weight="700" fill="#b5452c" text-anchor="middle">Cannot form full Brier loss; naive 0/1 RLVR (r = c<tspan baseline-shift="sub" font-size="72%">a</tspan>) gives:</text>
+    <text x="720" y="193" font-size="9.5" fill="#8f3622" text-anchor="middle">𝔼[c<tspan baseline-shift="sub" font-size="72%">a</tspan> ∇log p<tspan baseline-shift="sub" font-size="72%">a</tspan>] = Σ p<tspan baseline-shift="sub" font-size="72%">a</tspan>* ∇p<tspan baseline-shift="sub" font-size="72%">a</tspan> → linear objective pushes top option to 1.0</text>
+  </g>
+</svg></figure>
 
-$$\mathbb E_{a\sim p}\big[(c_a-p_a)\,\nabla\log p_a\big]=\sum_a (y_a-p_a)\nabla p_a=-\tfrac12\nabla\sum_a (p_a-y_a)^2$$
+<div data-ov="3-" style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:7px;padding:.46em .75em;font-size:.77em;line-height:1.45;margin:.1em 0 0">
+  <b style="color:#2c4257">Core question:</b> Production routers, ticket dispatchers, and tool selectors execute one action and observe only <i>c<sub>a</sub></i> ∈ {0, 1}. Can a scalar reward <i>r<sub>a</sub></i> on the sampled action make the policy gradient 𝔼[<i>r<sub>a</sub></i> ∇log <i>p<sub>a</sub></i>] match the full-information Brier gradient in expectation?
+</div>
 
-- $c_a\in\{0,1\}$: was the sampled option right; $p_a$ is a fixed number in the reward (no gradient through it). Plain 0/1 RLVR ($r=c_a$) lacks the $-p_a$ and pushes toward 0/1 certainty.
-- With full labels and a one-pass readout, minimizing Brier directly reaches the same optimum without sampling noise.
+
+---
+
+id: k6-bandit-math
+## 2 · Calibration & objectives: deriving the unbiased Bandit RLCD gradient (4)
+<div class="sfoot"><div class="cite">Antunes et al. (2026). Narrow Decision Models, Sec. 8.1, Eq. 3. arXiv 2610.25553 · Maio (2026). eve-rlcd</div></div>
+
+**Subtract the model's own probability $r_a = c_a - \operatorname{sg}(p_a)$: the $1/p_a$ from $\nabla\log p_a$ cancels the sampling probability $p_a$, recovering the exact Brier gradient in expectation.**
+
+$$\mathbb{E}_{a\sim p}\!\big[\,(c_a - \operatorname{sg}(p_a))\,\nabla_\theta \log p_a\,\big] = \sum_{a} p_a\,(p_a^* - p_a)\,\frac{\nabla_\theta p_a}{p_a} = \sum_{a}(p_a^* - p_a)\,\nabla_\theta p_a = -\frac{1}{2}\,\nabla_\theta \sum_{a}(p_a - p_a^*)^2$$
+
+<figure class="dg" style="margin:.04em 0 .12em"><svg viewBox="0 0 960 184" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:33cqh">
+  <defs>
+    <marker id="bm-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="6" y="8" width="214" height="168" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.2"/>
+    <text x="18" y="29" font-size="10.8" font-weight="700" fill="#2b3a4a">Example dist (true = B)</text>
+    <text x="18" y="64" font-size="10.4" font-weight="700" fill="#b5452c">A</text>
+    <rect x="44" y="50" width="120" height="18" rx="3" fill="#f6d8d2" stroke="#c97a6b"/>
+    <text x="172" y="63" font-size="10.2" fill="#333">0.5</text>
+    <text x="18" y="106" font-size="10.4" font-weight="700" fill="#275637">B ★</text>
+    <rect x="44" y="92" width="72" height="18" rx="3" fill="#cde8d3" stroke="#39744c"/>
+    <text x="124" y="105" font-size="10.2" font-weight="700" fill="#275637">0.3</text>
+    <text x="18" y="148" font-size="10.4" font-weight="700" fill="#555">C</text>
+    <rect x="44" y="134" width="48" height="18" rx="3" fill="#e6e4de" stroke="#999"/>
+    <text x="100" y="147" font-size="10.2" fill="#333">0.2</text>
+  </g>
+  <g data-ov="2-">
+    <rect x="236" y="8" width="406" height="50" rx="7" fill="#fdf1ee" stroke="#d89b8e" stroke-width="1.2"/>
+    <text x="248" y="28" font-size="9.9" font-weight="700" fill="#b5452c">Sample A (prob 0.5): wrong c = 0 → r = 0 − 0.5 = −0.5</text>
+    <text x="248" y="47" font-size="9.5" fill="#555">Expected term: 0.5 × (−0.5) × (∇p<tspan baseline-shift="sub" font-size="72%">A</tspan> / 0.5) = −0.5 ∇p<tspan baseline-shift="sub" font-size="72%">A</tspan></text>
+
+    <rect x="236" y="67" width="406" height="50" rx="7" fill="#eef6ef" stroke="#9bc8a6" stroke-width="1.2"/>
+    <text x="248" y="87" font-size="9.9" font-weight="700" fill="#275637">Sample B (prob 0.3): right c = 1 → r = 1 − 0.3 = +0.7</text>
+    <text x="248" y="106" font-size="9.5" fill="#334c3b">Expected term: 0.3 × (+0.7) × (∇p<tspan baseline-shift="sub" font-size="72%">B</tspan> / 0.3) = +0.7 ∇p<tspan baseline-shift="sub" font-size="72%">B</tspan></text>
+
+    <rect x="236" y="126" width="406" height="50" rx="7" fill="#f7f5f0" stroke="#ccc6b8" stroke-width="1.2"/>
+    <text x="248" y="146" font-size="9.9" font-weight="700" fill="#4a5560">Sample C (prob 0.2): wrong c = 0 → r = 0 − 0.2 = −0.2</text>
+    <text x="248" y="165" font-size="9.5" fill="#555">Expected term: 0.2 × (−0.2) × (∇p<tspan baseline-shift="sub" font-size="72%">C</tspan> / 0.2) = −0.2 ∇p<tspan baseline-shift="sub" font-size="72%">C</tspan></text>
+  </g>
+  <g data-ov="3-">
+    <path d="M645,92 L676,92" stroke="#4f6d8f" stroke-width="2" marker-end="url(#bm-b)"/>
+    <rect x="680" y="22" width="274" height="140" rx="9" fill="#f3f7fb" stroke="#4f6d8f" stroke-width="1.5"/>
+    <text x="817" y="45" font-size="10.8" font-weight="700" fill="#2c4257" text-anchor="middle">Sum across branches (p<tspan baseline-shift="sub" font-size="72%">a</tspan> cancels)</text>
+    <text x="817" y="70" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">−0.5 ∇p<tspan baseline-shift="sub" font-size="72%">A</tspan> + 0.7 ∇p<tspan baseline-shift="sub" font-size="72%">B</tspan> − 0.2 ∇p<tspan baseline-shift="sub" font-size="72%">C</tspan></text>
+    <text x="817" y="92" font-size="9.4" fill="#4f6d8f" text-anchor="middle">= −½ ∇[(p<tspan baseline-shift="sub" font-size="72%">A</tspan>−0)² + (p<tspan baseline-shift="sub" font-size="72%">B</tspan>−1)² + (p<tspan baseline-shift="sub" font-size="72%">C</tspan>−0)²]</text>
+    <line x1="700" y1="108" x2="934" y2="108" stroke="#c3d4e6" stroke-width="1"/>
+    <text x="817" y="129" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">Observe only 1 action per step</text>
+    <text x="817" y="148" font-size="9.8" font-weight="700" fill="#275637" text-anchor="middle">Expected step = exact Brier descent</text>
+  </g>
+</svg></figure>
+
+<div data-ov="4-" style="display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:.08em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .65em">
+    <b style="color:#275637">Intuition: −sg(<i>p<sub>a</sub></i>) is an automatic brake</b><br>Confident mistakes (high <i>p<sub>a</sub></i>, <i>c<sub>a</sub></i> = 0) get penalized harder; as <i>p<sub>a</sub></i> approaches the true success rate <i>p<sub>a</sub><sup>*</sup></i> (or <i>y<sub>a</sub></i> when deterministic), expected reward <i>p<sub>a</sub><sup>*</sup> − p<sub>a</sub></i> vanishes instead of pushing toward 1.0.
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.4em .65em">
+    <b style="color:#986c34">Implementation rule: stop-gradient on <i>p<sub>a</sub></i> (<code>.detach()</code>)</b><br>Treat <i>p<sub>a</sub></i> inside the reward as a frozen scalar so gradients flow only through ∇log <i>p<sub>a</sub></i>; differentiating through <i>r<sub>a</sub></i> adds a spurious −𝔼[∇<i>p<sub>a</sub></i> · log <i>p<sub>a</sub></i>] bias term.
+  </div>
+</div>
+
+
+---
+
+id: k6-bandit-impl
+## 2 · Calibration & objectives: variance reduction, results & boundaries (5)
+<div class="sfoot"><div class="cite">Antunes et al. (2026). Narrow Decision Models, Sec. 8.1 · Maio (2026). eve-rlcd · Gao &amp; Wang (2026). OpenJev-RLCD (arXiv 2609.38850)</div></div>
+
+**Unbiased does not mean low-variance: pairing Bandit RLCD with a leave-one-out baseline and SFT-KL preserves calibration under single-action feedback—yet RL is strictly needed in only two regimes.**
+
+<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 192" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:36cqh">
+  <g data-ov="1-">
+    <rect x="6" y="6" width="468" height="180" rx="9" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.3"/>
+    <text x="22" y="27" font-size="11.1" font-weight="700" fill="#2c4257">Variance reduction: why LOO baseline stays unbiased</text>
+    <rect x="22" y="38" width="436" height="44" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="240" y="57" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">K samples/prompt: A<tspan baseline-shift="sub" font-size="72%">i</tspan> = r<tspan baseline-shift="sub" font-size="72%">i</tspan> − (1 / (K−1)) Σ<tspan baseline-shift="sub" font-size="72%">j≠i</tspan> r<tspan baseline-shift="sub" font-size="72%">j</tspan></text>
+    <text x="240" y="74" font-size="9.3" fill="#555" text-anchor="middle">where r<tspan baseline-shift="sub" font-size="72%">i</tspan> = c<tspan baseline-shift="sub" font-size="72%">aᵢ</tspan> − sg(p<tspan baseline-shift="sub" font-size="72%">aᵢ</tspan>) (eve-rlcd group rollout)</text>
+    <rect x="22" y="92" width="436" height="82" rx="6" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="34" y="112" font-size="9.5" fill="#2c4257">• Any action-independent baseline b satisfies 𝔼[b·∇log p<tspan baseline-shift="sub" font-size="72%">a</tspan>] = b·Σ<tspan baseline-shift="sub" font-size="72%">a</tspan>∇p<tspan baseline-shift="sub" font-size="72%">a</tspan> = 0</text>
+    <text x="34" y="135" font-size="9.5" fill="#275637" font-weight="700">• Subtracting peer mean preserves exact Brier expectation, cuts variance</text>
+    <text x="34" y="158" font-size="9.5" fill="#4a5560">• Add λ·KL(π<tspan baseline-shift="sub" font-size="72%">θ</tspan> ‖ π<tspan baseline-shift="sub" font-size="72%">SFT</tspan>) to prevent representation drift on noisy batches</text>
+  </g>
+  <g data-ov="2-">
+    <rect x="488" y="6" width="466" height="180" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <text x="504" y="27" font-size="11.1" font-weight="700" fill="#2b3a4a">Empirical contrast (eve-rlcd): −sg(p<tspan baseline-shift="sub" font-size="72%">a</tspan>) cuts ECE 9×</text>
+    <text x="504" y="52" font-size="9.8" font-weight="700" fill="#4f6d8f">Accuracy (higher is better ↑)</text>
+    <text x="504" y="72" font-size="9.4" fill="#555">SFT baseline</text>
+    <rect x="644" y="60" width="194" height="16" rx="3" fill="#d5dce3" stroke="#8b9aab"/>
+    <text x="846" y="72" font-size="9.6" font-weight="700" fill="#4a5560">0.748</text>
+    <text x="504" y="94" font-size="9.4" font-weight="700" fill="#275637">Bandit RLCD (c − p)</text>
+    <rect x="644" y="82" width="210" height="16" rx="3" fill="#39744c"/>
+    <text x="862" y="94" font-size="9.6" font-weight="700" fill="#275637">0.808</text>
+    <text x="504" y="122" font-size="9.8" font-weight="700" fill="#b5452c">Expected Calibration Error ECE (lower is better ↓)</text>
+    <text x="504" y="142" font-size="9.4" font-weight="700" fill="#275637">Bandit RLCD (c − p)</text>
+    <rect x="644" y="130" width="26" height="16" rx="3" fill="#39744c"/>
+    <text x="678" y="142" font-size="9.6" font-weight="700" fill="#275637">0.023 (calibrated ✓)</text>
+    <text x="504" y="164" font-size="9.4" font-weight="700" fill="#b5452c">0/1 RLVR (r = c)</text>
+    <rect x="644" y="152" width="212" height="16" rx="3" fill="#b5452c"/>
+    <text x="864" y="164" font-size="9.6" font-weight="700" fill="#b5452c">0.213 (9× worse ✗)</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.38">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.4em .6em">
+    <b style="color:#2c4257">No RL needed: offline full labels</b><br>When all option outcomes are known and readout is single-pass, direct Brier / Log loss reaches the same optimum with zero RL variance.
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .6em">
+    <b style="color:#275637">RL required (1): bandit feedback</b><br>Production routers and ticket handlers run one action and observe only <i>c<sub>a</sub></i>, never the counterfactuals → use Bandit RLCD.
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.4em .6em">
+    <b style="color:#986c34">RL required (2): rationale-first</b><br>Models like <code>OpenJev-RLCD</code> sample discrete rationale text before scoring; non-differentiable tokens require policy gradients even with full labels.
+  </div>
+</div>
 
 
 ---
 id: k6-unified-loss
-## 2 · Calibration & objectives: unifying objectives by supervision regime (4)
+## 2 · Calibration & objectives: unifying objectives by supervision regime (6)
 <div class="sfoot"><div class="cite">Maio (2026) eve-rlcd · Gao &amp; Wang OpenJev-RLCD (arXiv 2609.38850) · Antunes et al. (arXiv 2610.25553) · Fastino GLiDE · PelaAI KnowLine-31B</div><div class="bridge">Next: <a href="#sl-k6-dm3">What capability and calibration limits did independent audits find?</a></div></div>
 <style>#sl-k6-unified-loss table{font-size:.66em;line-height:1.27;margin:.08em 0 .18em}#sl-k6-unified-loss td,#sl-k6-unified-loss th{padding:.24em .4em}</style>
 
@@ -23053,22 +23202,180 @@ id: k6-dm2-rlcd
 
 ---
 
-## 2 · 校准理论与训练目标：单动作反馈下的无偏梯度（Bandit RLCD） (3)
-<div class="sfoot"><div class="cite">Antunes et al. (2026). Narrow Decision Models, Sec. 8.1, Eq. 3. arXiv 2610.25553 · Maio (2026). eve-rlcd. github.com/anthony-maio/eve-rlcd</div></div>
+id: k6-bandit-why
+## 2 · 校准理论与训练目标：为什么会遇到单动作 Bandit 反馈？ (3)
+<div class="sfoot"><div class="cite">Antunes et al. (2026). Narrow Decision Models, Sec. 8.1. arXiv 2610.25553 · Maio (2026). eve-rlcd</div></div>
 
-**为何还要用 RL？当仅对单个采样选项提供对/错反馈时，reward $c-p_a$ 在平均意义下与 Brier 梯度一致。**
+**如果所有选项的对错都知道，直接做监督 Brier 损失就行，根本不需要 RL；但在真实线上系统里，往往只能看到「刚执行的那个动作」成了没有。**
 
-<figure class="dg"><svg viewBox="0 0 960 230" xmlns="http://www.w3.org/2000/svg" style="max-height:28cqh"><defs><marker id="c5dm-a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><g data-ov="1-"><text x="20" y="26" class="lb">模型的分布</text><text x="20" y="66" class="sm">A</text><rect x="102" y="52" width="140" height="20" class="box"/><text x="250" y="66" class="sm">0.5</text><text x="20" y="106" class="sm">B (真实)</text><rect x="102" y="92" width="84" height="20" class="box good"/><text x="194" y="106" class="sm">0.3</text><text x="20" y="146" class="sm">C</text><rect x="102" y="132" width="56" height="20" class="box"/><text x="166" y="146" class="sm">0.2</text></g><g data-ov="2-"><rect x="300" y="40" width="300" height="56" rx="8" class="box warn"/><text x="450" y="64" class="sm" text-anchor="middle">采样 A：错，c = 0</text><text x="450" y="86" class="sm" text-anchor="middle">r = 0 − 0.5 = −0.5：压低 A</text></g><g data-ov="3-"><rect x="300" y="112" width="300" height="56" rx="8" class="box good"/><text x="450" y="136" class="sm" text-anchor="middle">采样 B：对，c = 1</text><text x="450" y="158" class="sm" text-anchor="middle">r = 1 − 0.3 = +0.7：抬高 B</text></g><g data-ov="4-"><path d="M602,104 L650,104" class="ln mu2" marker-end="url(#c5dm-a3)"/><rect x="654" y="60" width="290" height="90" rx="8" class="box accent"/><text x="799" y="90" class="sm" text-anchor="middle">对采样取平均后：</text><text x="799" y="114" class="sm" text-anchor="middle">更新步长等价于</text><text x="799" y="138" class="sm" text-anchor="middle">Brier 分数的梯度下降</text></g></svg><figcaption>数字仅供示例。反馈仅说明被采样的选项是否正确。</figcaption></figure>
+<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 226" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:41cqh">
+  <defs>
+    <marker id="bw-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="bw-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b5452c"/></marker>
+    <marker id="bw-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#986c34"/></marker>
+  </defs>
+  <!-- Left Panel: Full-information supervision -->
+  <g data-ov="1-">
+    <rect x="8" y="6" width="464" height="214" rx="10" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <text x="24" y="27" font-size="11.6" font-weight="700" fill="#275637">情况 A：离线全信息标签（直接监督学习，无需 RL）</text>
+    <rect x="24" y="38" width="432" height="36" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="240" y="60" font-size="10.2" fill="#2b3a4a" text-anchor="middle">State + 选项 {A, B, C} → 单次前向 → (p<tspan baseline-shift="sub" font-size="72%">A</tspan>, p<tspan baseline-shift="sub" font-size="72%">B</tspan>, p<tspan baseline-shift="sub" font-size="72%">C</tspan>) = (0.5, 0.3, 0.2)</text>
+    <path d="M240,75 L240,89" stroke="#39744c" stroke-width="1.7" marker-end="url(#bw-g)"/>
+    <rect x="24" y="92" width="432" height="40" rx="6" fill="#fff" stroke="#39744c"/>
+    <text x="240" y="110" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">观测到完整真值向量 y = (0, 1, 0)</text>
+    <text x="240" y="125" font-size="9.5" fill="#4a5b50" text-anchor="middle">A 错、B 对、C 错全部已知，无隐藏信息</text>
+    <path d="M240,133 L240,147" stroke="#39744c" stroke-width="1.7" marker-end="url(#bw-g)"/>
+    <rect x="24" y="150" width="432" height="58" rx="6" fill="#e2f2e5" stroke="#39744c"/>
+    <text x="240" y="172" font-size="10.4" font-weight="700" fill="#275637" text-anchor="middle">直接求解析梯度：L = (p<tspan baseline-shift="sub" font-size="72%">A</tspan>−0)² + (p<tspan baseline-shift="sub" font-size="72%">B</tspan>−1)² + (p<tspan baseline-shift="sub" font-size="72%">C</tspan>−0)²</text>
+    <text x="240" y="193" font-size="9.8" fill="#275637" text-anchor="middle">确定性反向传播 · 零采样方差 · 无需采样动作</text>
+  </g>
+  <!-- Right Panel: Single-action Bandit feedback -->
+  <g data-ov="2-">
+    <rect x="488" y="6" width="464" height="214" rx="10" fill="#fcf7ec" stroke="#e6d3ad" stroke-width="1.3"/>
+    <text x="504" y="27" font-size="11.6" font-weight="700" fill="#986c34">情况 B：在线单动作 Bandit 反馈（必须用 RL）</text>
+    <rect x="504" y="38" width="432" height="36" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="720" y="60" font-size="10.2" fill="#2b3a4a" text-anchor="middle">单次前向 → (0.5, 0.3, 0.2) → 按分布采样并执行 1 个动作 a = A</text>
+    <path d="M720,75 L720,89" stroke="#986c34" stroke-width="1.7" marker-end="url(#bw-a)"/>
+    <rect x="504" y="92" width="432" height="40" rx="6" fill="#fff" stroke="#986c34"/>
+    <text x="720" y="110" font-size="10.2" font-weight="700" fill="#986c34" text-anchor="middle">环境只返回标量 c<tspan baseline-shift="sub" font-size="72%">A</tspan> = 0（刚执行的 A 失败）</text>
+    <text x="720" y="125" font-size="9.5" fill="#6b5835" text-anchor="middle">未执行的 B、C 没法重跑，真实结果未知（?, ?）</text>
+    <path d="M720,133 L720,147" stroke="#b5452c" stroke-width="1.7" marker-end="url(#bw-r)"/>
+    <rect x="504" y="150" width="432" height="58" rx="6" fill="#fdf1ee" stroke="#d89b8e"/>
+    <text x="720" y="172" font-size="10.3" font-weight="700" fill="#b5452c" text-anchor="middle">无法直接算全向量 Brier 损失；若直接套 0/1 RLVR（r = c<tspan baseline-shift="sub" font-size="72%">a</tspan>）：</text>
+    <text x="720" y="193" font-size="9.8" fill="#8f3622" text-anchor="middle">𝔼[c<tspan baseline-shift="sub" font-size="72%">a</tspan> ∇log p<tspan baseline-shift="sub" font-size="72%">a</tspan>] = Σ p<tspan baseline-shift="sub" font-size="72%">a</tspan>* ∇p<tspan baseline-shift="sub" font-size="72%">a</tspan> → 线性目标，把胜出项推向 1.0，校准崩溃</text>
+  </g>
+</svg></figure>
 
-$$\mathbb E_{a\sim p}\big[(c_a-p_a)\,\nabla\log p_a\big]=\sum_a (y_a-p_a)\nabla p_a=-\tfrac12\nabla\sum_a (p_a-y_a)^2$$
+<div data-ov="3-" style="background:#f3f7fb;border:1px solid #c3d4e6;border-left:4px solid #4f6d8f;border-radius:7px;padding:.46em .75em;font-size:.77em;line-height:1.45;margin:.1em 0 0">
+  <b style="color:#2c4257">核心问题：</b>线上路由、客服派单与工具调用都只执行单个动作，只能观测到 <i>c<sub>a</sub></i> ∈ {0, 1}。能否设计一个只依赖被采样动作的标量奖励 <i>r<sub>a</sub></i>，让策略梯度 𝔼[<i>r<sub>a</sub></i> ∇log <i>p<sub>a</sub></i>] 的期望恰好等于「全信息 Brier 损失」的负梯度？
+</div>
 
-- $c_a\in\{0,1\}$：被采样的选项是否正确；reward 中的 $p_a$ 是固定数值（不经其求梯度）。普通的 0/1 RLVR（$r=c_a$）缺少 $-p_a$ 项，会把概率推向 0/1 极端确定。
-- 若有完整标签且采用单次前向读取，直接最小化 Brier 分数即可到达同一最优解，且没有采样噪声。
+
+---
+
+id: k6-bandit-math
+## 2 · 校准理论与训练目标：Bandit RLCD 的无偏 Brier 梯度推导 (4)
+<div class="sfoot"><div class="cite">Antunes et al. (2026). Narrow Decision Models, Sec. 8.1, Eq. 3. arXiv 2610.25553 · Maio (2026). eve-rlcd</div></div>
+
+**把 0/1 奖励减去当前预测概率 $r_a = c_a - \operatorname{sg}(p_a)$：策略梯度里的 $1/p_a$ 恰好消掉采样概率 $p_a$，期望精确等于 Brier 负梯度。**
+
+$$\mathbb{E}_{a\sim p}\!\big[\,(c_a - \operatorname{sg}(p_a))\,\nabla_\theta \log p_a\,\big] = \sum_{a} p_a\,(p_a^* - p_a)\,\frac{\nabla_\theta p_a}{p_a} = \sum_{a}(p_a^* - p_a)\,\nabla_\theta p_a = -\frac{1}{2}\,\nabla_\theta \sum_{a}(p_a - p_a^*)^2$$
+
+<figure class="dg" style="margin:.04em 0 .12em"><svg viewBox="0 0 960 184" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:33cqh">
+  <defs>
+    <marker id="bm-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+  <!-- Left: Current distribution -->
+  <g data-ov="1-">
+    <rect x="6" y="8" width="214" height="168" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.2"/>
+    <text x="18" y="29" font-size="11" font-weight="700" fill="#2b3a4a">示例分布（真值 = B）</text>
+    <text x="18" y="64" font-size="10.4" font-weight="700" fill="#b5452c">A</text>
+    <rect x="44" y="50" width="120" height="18" rx="3" fill="#f6d8d2" stroke="#c97a6b"/>
+    <text x="172" y="63" font-size="10.2" fill="#333">0.5</text>
+    <text x="18" y="106" font-size="10.4" font-weight="700" fill="#275637">B ★</text>
+    <rect x="44" y="92" width="72" height="18" rx="3" fill="#cde8d3" stroke="#39744c"/>
+    <text x="124" y="105" font-size="10.2" font-weight="700" fill="#275637">0.3</text>
+    <text x="18" y="148" font-size="10.4" font-weight="700" fill="#555">C</text>
+    <rect x="44" y="134" width="48" height="18" rx="3" fill="#e6e4de" stroke="#999"/>
+    <text x="100" y="147" font-size="10.2" fill="#333">0.2</text>
+  </g>
+  <!-- Middle: 3 sampled branches -->
+  <g data-ov="2-">
+    <rect x="236" y="8" width="406" height="50" rx="7" fill="#fdf1ee" stroke="#d89b8e" stroke-width="1.2"/>
+    <text x="248" y="28" font-size="10.2" font-weight="700" fill="#b5452c">采样 A（概率 0.5）：错 c = 0 → r = 0 − 0.5 = −0.5</text>
+    <text x="248" y="47" font-size="9.8" fill="#555">期望贡献：0.5 × (−0.5) × (∇p<tspan baseline-shift="sub" font-size="72%">A</tspan> / 0.5) = −0.5 ∇p<tspan baseline-shift="sub" font-size="72%">A</tspan></text>
+
+    <rect x="236" y="67" width="406" height="50" rx="7" fill="#eef6ef" stroke="#9bc8a6" stroke-width="1.2"/>
+    <text x="248" y="87" font-size="10.2" font-weight="700" fill="#275637">采样 B（概率 0.3）：对 c = 1 → r = 1 − 0.3 = +0.7</text>
+    <text x="248" y="106" font-size="9.8" fill="#334c3b">期望贡献：0.3 × (+0.7) × (∇p<tspan baseline-shift="sub" font-size="72%">B</tspan> / 0.3) = +0.7 ∇p<tspan baseline-shift="sub" font-size="72%">B</tspan></text>
+
+    <rect x="236" y="126" width="406" height="50" rx="7" fill="#f7f5f0" stroke="#ccc6b8" stroke-width="1.2"/>
+    <text x="248" y="146" font-size="10.2" font-weight="700" fill="#4a5560">采样 C（概率 0.2）：错 c = 0 → r = 0 − 0.2 = −0.2</text>
+    <text x="248" y="165" font-size="9.8" fill="#555">期望贡献：0.2 × (−0.2) × (∇p<tspan baseline-shift="sub" font-size="72%">C</tspan> / 0.2) = −0.2 ∇p<tspan baseline-shift="sub" font-size="72%">C</tspan></text>
+  </g>
+  <!-- Right: Sum = Exact Brier Gradient -->
+  <g data-ov="3-">
+    <path d="M645,92 L676,92" stroke="#4f6d8f" stroke-width="2" marker-end="url(#bm-b)"/>
+    <rect x="680" y="22" width="274" height="140" rx="9" fill="#f3f7fb" stroke="#4f6d8f" stroke-width="1.5"/>
+    <text x="817" y="45" font-size="11.2" font-weight="700" fill="#2c4257" text-anchor="middle">三支求和（采样概率完全抵消）</text>
+    <text x="817" y="70" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">−0.5 ∇p<tspan baseline-shift="sub" font-size="72%">A</tspan> + 0.7 ∇p<tspan baseline-shift="sub" font-size="72%">B</tspan> − 0.2 ∇p<tspan baseline-shift="sub" font-size="72%">C</tspan></text>
+    <text x="817" y="92" font-size="9.6" fill="#4f6d8f" text-anchor="middle">= −½ ∇[(p<tspan baseline-shift="sub" font-size="72%">A</tspan>−0)² + (p<tspan baseline-shift="sub" font-size="72%">B</tspan>−1)² + (p<tspan baseline-shift="sub" font-size="72%">C</tspan>−0)²]</text>
+    <line x1="700" y1="108" x2="934" y2="108" stroke="#c3d4e6" stroke-width="1"/>
+    <text x="817" y="129" font-size="10" font-weight="700" fill="#275637" text-anchor="middle">每次只观测 1 个动作的对错</text>
+    <text x="817" y="148" font-size="10" font-weight="700" fill="#275637" text-anchor="middle">期望步长 = 精确 Brier 梯度下降</text>
+  </g>
+</svg></figure>
+
+<div data-ov="4-" style="display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:.08em 0 0;font-size:.73em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .65em">
+    <b style="color:#275637">直觉：−sg(<i>p<sub>a</sub></i>) 是自动刹车项</b><br>越自信却答错（<i>p<sub>a</sub></i> 高、<i>c<sub>a</sub></i> = 0），负奖励越重；快逼近真实概率时，期望奖励 <i>p<sub>a</sub><sup>*</sup> − p<sub>a</sub></i> 自动趋近 0（确定性标签时 <i>p<sub>a</sub><sup>*</sup> = y<sub>a</sub></i>），不会把概率推向 1.0。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.4em .65em">
+    <b style="color:#986c34">实现红线：<i>p<sub>a</sub></i> 必须 stop-gradient（<code>.detach()</code>）</b><br>奖励里的 <i>p<sub>a</sub></i> 只能作冻结标量，梯度仅通过 ∇log <i>p<sub>a</sub></i> 反传；若误对奖励里的 <i>p<sub>a</sub></i> 求导，会引入 −𝔼[∇<i>p<sub>a</sub></i> · log <i>p<sub>a</sub></i>] 偏差项，破坏无偏性。
+  </div>
+</div>
+
+
+---
+
+id: k6-bandit-impl
+## 2 · 校准理论与训练目标：Bandit RLCD 的工程落地与适用边界 (5)
+<div class="sfoot"><div class="cite">Antunes et al. (2026). Narrow Decision Models, Sec. 8.1 · Maio (2026). eve-rlcd · Gao &amp; Wang (2026). OpenJev-RLCD (arXiv 2609.38850)</div></div>
+
+**无偏梯度不等于低方差：加上留一基线（LOO）与 SFT-KL 约束后，Bandit RLCD 在单动作反馈下稳住校准；但它只在两类场景下不可替代。**
+
+<figure class="dg" style="margin:.06em 0 .14em"><svg viewBox="0 0 960 192" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:36cqh">
+  <!-- Left Panel: LOO variance reduction -->
+  <g data-ov="1-">
+    <rect x="6" y="6" width="468" height="180" rx="9" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.3"/>
+    <text x="22" y="27" font-size="11.4" font-weight="700" fill="#2c4257">降方差技巧：留一基线（LOO）为何仍保持无偏？</text>
+    <rect x="22" y="38" width="436" height="44" rx="6" fill="#fff" stroke="#4f6d8f"/>
+    <text x="240" y="57" font-size="10.2" font-weight="700" fill="#2c4257" text-anchor="middle">每题采样 K 次：A<tspan baseline-shift="sub" font-size="72%">i</tspan> = r<tspan baseline-shift="sub" font-size="72%">i</tspan> − (1 / (K−1)) Σ<tspan baseline-shift="sub" font-size="72%">j≠i</tspan> r<tspan baseline-shift="sub" font-size="72%">j</tspan></text>
+    <text x="240" y="74" font-size="9.5" fill="#555" text-anchor="middle">其中 r<tspan baseline-shift="sub" font-size="72%">i</tspan> = c<tspan baseline-shift="sub" font-size="72%">aᵢ</tspan> − sg(p<tspan baseline-shift="sub" font-size="72%">aᵢ</tspan>)（eve-rlcd 分组采样实现）</text>
+    <rect x="22" y="92" width="436" height="82" rx="6" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="34" y="112" font-size="9.8" fill="#2c4257">• 任何与当前动作 a<tspan baseline-shift="sub" font-size="72%">i</tspan> 无关的基线 b 满足：𝔼[b · ∇log p<tspan baseline-shift="sub" font-size="72%">a</tspan>] = b · Σ<tspan baseline-shift="sub" font-size="72%">a</tspan> ∇p<tspan baseline-shift="sub" font-size="72%">a</tspan> = b · ∇(1) = 0</text>
+    <text x="34" y="135" font-size="9.8" fill="#275637" font-weight="700">• 减去同组其他样本均值后，梯度期望不变、方差显著下降</text>
+    <text x="34" y="158" font-size="9.8" fill="#4a5560">• 叠加 λ·KL(π<tspan baseline-shift="sub" font-size="72%">θ</tspan> ‖ π<tspan baseline-shift="sub" font-size="72%">SFT</tspan>) 约束，防止小批量在线更新造成表示漂移</text>
+  </g>
+  <!-- Right Panel: Empirical contrast (eve-rlcd) -->
+  <g data-ov="2-">
+    <rect x="488" y="6" width="466" height="180" rx="9" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <text x="504" y="27" font-size="11.4" font-weight="700" fill="#2b3a4a">实测对照（eve-rlcd）：只差 −sg(p<tspan baseline-shift="sub" font-size="72%">a</tspan>)，校准差 9 倍</text>
+    <!-- Accuracy bars -->
+    <text x="504" y="52" font-size="10" font-weight="700" fill="#4f6d8f">准确率 Accuracy（越高越好 ↑）</text>
+    <text x="504" y="72" font-size="9.6" fill="#555">SFT 基线</text>
+    <rect x="644" y="60" width="194" height="16" rx="3" fill="#d5dce3" stroke="#8b9aab"/>
+    <text x="846" y="72" font-size="9.8" font-weight="700" fill="#4a5560">0.748</text>
+    <text x="504" y="94" font-size="9.6" font-weight="700" fill="#275637">Bandit RLCD (c − p)</text>
+    <rect x="644" y="82" width="210" height="16" rx="3" fill="#39744c"/>
+    <text x="862" y="94" font-size="9.8" font-weight="700" fill="#275637">0.808</text>
+    <!-- ECE bars -->
+    <text x="504" y="122" font-size="10" font-weight="700" fill="#b5452c">期望校准误差 ECE（越低越好 ↓）</text>
+    <text x="504" y="142" font-size="9.6" font-weight="700" fill="#275637">Bandit RLCD (c − p)</text>
+    <rect x="644" y="130" width="26" height="16" rx="3" fill="#39744c"/>
+    <text x="678" y="142" font-size="9.8" font-weight="700" fill="#275637">0.023（稳住校准 ✓）</text>
+    <text x="504" y="164" font-size="9.6" font-weight="700" fill="#b5452c">0/1 RLVR (r = c)</text>
+    <rect x="644" y="152" width="212" height="16" rx="3" fill="#b5452c"/>
+    <text x="864" y="164" font-size="9.8" font-weight="700" fill="#b5452c">0.213 (9× 恶化 ✗)</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.38">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.4em .6em">
+    <b style="color:#2c4257">不需要 RL：离线全标签</b><br>已知全部选项真值且单次前向读出概率时，直接最小化精确 Brier / Log 损失即可到达同一最优解，且零采样方差。
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .6em">
+    <b style="color:#275637">必须用 RL ①：单动作 Bandit</b><br>线上路由、推荐、工单系统只执行 1 个动作，只拿到该动作是否生效的 <i>c<sub>a</sub></i>，看不到未选选项真值 → 用 Bandit RLCD。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.4em .6em">
+    <b style="color:#986c34">必须用 RL ②：先写依据再打分</b><br>如 <code>OpenJev-RLCD</code> 先采样简短文本依据再读取概率；离散文本不可微，即使有全标签也必须用策略梯度。
+  </div>
+</div>
 
 
 ---
 id: k6-unified-loss
-## 2 · 校准理论与训练目标：按监督形态统一训练目标 (4)
+## 2 · 校准理论与训练目标：按监督形态统一训练目标 (6)
 <div class="sfoot"><div class="cite">Maio (2026) eve-rlcd · Gao &amp; Wang OpenJev-RLCD (arXiv 2609.38850) · Antunes et al. (arXiv 2610.25553) · Fastino GLiDE · PelaAI KnowLine-31B</div><div class="bridge">下一节：<a href="#sl-k6-dm3">独立审计发现了决策模型的哪些能力与校准边界？</a></div></div>
 <style>#sl-k6-unified-loss table{font-size:.66em;line-height:1.27;margin:.08em 0 .18em}#sl-k6-unified-loss td,#sl-k6-unified-loss th{padding:.24em .4em}</style>
 
