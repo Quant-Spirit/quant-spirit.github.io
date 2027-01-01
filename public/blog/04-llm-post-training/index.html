@@ -12622,12 +12622,15 @@ id: k6-readout-encoder
   </g>
 </svg></figure>
 
-<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.4">
-  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .65em">
-    <b style="color:#275637">Speed &amp; calibration in practice (THX-01 322M)</b><br>Full bidirectionality removes order bias natively; runs at <b>~10 ms</b> per request on one GPU (<b>~1 ms</b> batched) and fits on CPUs; reaches <b>ECE ≈ 0.003</b> on internal support tickets (~75% auto-routed).
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em;margin:.08em 0 0;font-size:.69em;line-height:1.38">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.38em .58em">
+    <b style="color:#2c4257">Relation to classic BERT</b><br>Same bidirectional encoder and BERT-QA span heads, but instead of a fixed <code>Linear(d, K)</code> head, options are passed as text at inference and trained with soft targets + proper scoring.
   </div>
-  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.4em .65em">
-    <b style="color:#704c1d">Boundary: when to move up to 4B–31B decoders</b><br>300M encoders excel at high-QPS routing, multilingual triage, and verbatim extraction, but lag 4B–31B decoders on world knowledge, long cross-page context, and complex tool calls.
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.38em .58em">
+    <b style="color:#275637">Speed &amp; calibration (THX-01 322M)</b><br>Native bidirectional symmetry; runs at <b>~10 ms</b>/req on one GPU (<b>~1 ms</b> batched) and on CPUs; reaches <b>ECE ≈ 0.003</b> on internal support tickets (~75% auto-routed).
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.38em .58em">
+    <b style="color:#704c1d">When to switch up</b><br>Strong for high-QPS routing, multilingual triage, and verbatim extraction; switch to 4B–31B decoders or System 2 for world knowledge, cross-page synthesis, and complex tools.
   </div>
 </div>
 
@@ -24361,12 +24364,15 @@ id: k6-readout-encoder
   </g>
 </svg></figure>
 
-<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.4">
-  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .65em">
-    <b style="color:#275637">实测效率与校准（THX-01 322M）</b><br>全双向结构天然无顺序偏置；单卡 GPU 单次前向 <b>~10 ms</b>（批处理 <b>~1 ms/决策</b>），可在 CPU 边缘节点运行；内部工单路由实测 <b>ECE ≈ 0.003</b>，自动处理约 75% 高置信请求。
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em;margin:.08em 0 0;font-size:.69em;line-height:1.38">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:6px;padding:.38em .58em">
+    <b style="color:#2c4257">和经典 BERT 的关系与区别</b><br>骨架就是现代版 BERT，起止位抽取沿用 BERT-QA；但不再写死 <code>Linear(d, K)</code> 分类头，而是把选项文本拼进输入动态打分，并用教师软蒸馏 + 恰当评分训练。
   </div>
-  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.4em .65em">
-    <b style="color:#704c1d">适用边界：何时必须换 4B–31B 解码器？</b><br>300M 级编码器擅长工单分类、多语分流、原文摘录等高并发路由；但世界知识、长上下文跨页关联与复杂工具选择明显弱于 4B–31B 解码器，超出范围时需升级骨干或交给 System 2。
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.38em .58em">
+    <b style="color:#275637">速度与校准（THX-01 322M）</b><br>全双向天然无顺序偏置；单卡 GPU <b>~10 ms</b>（批处理 <b>~1 ms</b>），可跑 CPU；内部工单路由 <b>ECE ≈ 0.003</b>，自动处理约 75% 请求。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.38em .58em">
+    <b style="color:#704c1d">适用边界</b><br>擅长高并发工单分类、多语分流与原文摘录；涉及世界知识、长文档跨页关联或复杂工具调用时，需换 4B–31B 解码器或交给 System 2。
   </div>
 </div>
 
