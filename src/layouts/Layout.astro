@@ -1,19 +1,29 @@
 ---
 interface Props {
   title: string;
+  description?: string;
 }
 
-const { title } = Astro.props;
+const {
+  title,
+  description = 'Quant-Spirit: open research on prediction-related problems and quantitative trading.',
+} = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="description" content="Quant-Spirit: open research on prediction in enterprise, finance and quantitative markets" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap"
+      rel="stylesheet"
+    />
     <title>{title}</title>
   </head>
   <body>
@@ -23,19 +33,30 @@ const { title } = Astro.props;
 
 <style is:global>
   :root {
-    --bg: #0a0a0f;
-    --bg-card: #12121a;
-    --border: #1e1e2e;
-    --text: #e0e0e8;
-    --text-muted: #8888a0;
-    --accent: #6c5ce7;
-    --accent-glow: rgba(108, 92, 231, 0.3);
-    --green: #00e676;
-    --font: 'Inter', system-ui, -apple-system, sans-serif;
-    --mono: 'JetBrains Mono', 'Fira Code', monospace;
+    --bg: #faf9f6;
+    --bg-alt: #f3f1eb;
+    --bg-card: #ffffff;
+    --border: #e5e1d8;
+    --border-strong: #d2ccc0;
+    --text: #14181f;
+    --text-secondary: #374151;
+    --text-muted: #5b6472;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: rgba(29, 78, 216, 0.08);
+    --accent-border: rgba(29, 78, 216, 0.24);
+    --teal: #0f766e;
+    --teal-soft: rgba(15, 118, 110, 0.08);
+    --teal-border: rgba(15, 118, 110, 0.24);
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.09);
+    --amber-border: rgba(180, 83, 9, 0.26);
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+    --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.06), 0 2px 6px rgba(17, 24, 39, 0.03);
+    --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --serif: 'Source Serif 4', Georgia, 'Songti SC', serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
   * {
     margin: 0;
@@ -45,27 +66,31 @@ const { title } = Astro.props;
 
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
   }
 
   body {
     font-family: var(--font);
     background: var(--bg);
     color: var(--text);
-    line-height: 1.6;
+    line-height: 1.62;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   a {
     color: var(--accent);
     text-decoration: none;
-    transition: opacity 0.2s;
+    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
   }
+
   a:hover {
-    opacity: 0.8;
+    color: var(--accent-hover);
   }
 
   ::selection {
-    background: var(--accent);
-    color: #fff;
+    background: rgba(29, 78, 216, 0.16);
+    color: var(--text);
   }
 </style>

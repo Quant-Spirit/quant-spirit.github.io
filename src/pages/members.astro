@@ -10,13 +10,13 @@ import '../styles/shared.css';
   <div class="page">
     <header class="page-header">
       <h1>Members</h1>
-      <p>Researchers and engineers building open AI for prediction.</p>
+      <p>Researchers and engineers building open AI for prediction and quantitative trading.</p>
     </header>
 
     <section class="section">
       <div class="container">
         <div class="team-grid">
-          <a href="https://github.com/CurryTang" target="_blank" class="team-card">
+          <a href="https://github.com/CurryTang" target="_blank" rel="noopener" class="team-card">
             <img src="https://github.com/CurryTang.png" alt="CurryTang" class="avatar" />
             <h3>CurryTang</h3>
             <p class="team-role">Founder</p>
@@ -33,32 +33,36 @@ import '../styles/shared.css';
   .team-grid {
     display: flex;
     justify-content: center;
-    gap: 2rem;
+    gap: 1.75rem;
     flex-wrap: wrap;
   }
   .team-card {
     text-align: center;
-    padding: 2rem;
+    padding: 2rem 2.2rem;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--bg-card);
-    transition: border-color 0.3s, transform 0.3s;
-    min-width: 180px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    min-width: 200px;
     color: var(--text);
   }
   .team-card:hover {
     border-color: var(--accent);
+    box-shadow: var(--shadow-md);
     transform: translateY(-2px);
+    color: var(--text);
   }
   .avatar {
-    width: 80px;
-    height: 80px;
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
     margin-bottom: 1rem;
     border: 2px solid var(--border);
   }
   .team-card h3 {
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
     margin-bottom: 0.2rem;
   }
   .team-role {

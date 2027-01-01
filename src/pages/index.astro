@@ -5,95 +5,136 @@ import Footer from '../components/Footer.astro';
 import '../styles/shared.css';
 ---
 
-<Layout title="Quant-Spirit">
+<Layout title="Quant-Spirit — Open Research on Prediction & Quant Trading">
   <Nav />
   <div class="page">
     <!-- HERO -->
     <section class="hero">
-      <div class="hero-grid"></div>
+      <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-content">
-        <p class="hero-tag">Open Prediction Research</p>
-        <h1>Predicting what comes next<br/><span class="gradient-text">with frontier AI</span></h1>
+        <p class="hero-tag">Open Research Collective</p>
+        <h1>
+          Open research on <span class="accent-text">prediction</span><br />
+          and quantitative trading
+        </h1>
         <p class="hero-sub">
-          Open research on prediction in enterprise, finance and quantitative
-          markets. We share models, data and code for everyone.
+          We study prediction-related problems across foundation models, LLM post-training,
+          calibrated decision making, and quantitative trading—and publish our lectures, models,
+          benchmarks, and code in the open.
         </p>
         <div class="hero-actions">
-          <a href="/research" class="btn-primary">View Research</a>
-          <a href="/artifacts" class="btn-secondary">Browse Artifacts →</a>
+          <a href="/blog" class="btn-primary">Explore Lectures &amp; Blog →</a>
+          <a href="/research" class="btn-secondary">View Research</a>
         </div>
       </div>
     </section>
 
-    <!-- MISSION PREVIEW -->
+    <!-- RESEARCH AREAS -->
     <section class="section section-alt">
       <div class="container">
-        <h2 class="section-title">Our Mission</h2>
+        <p class="section-kicker">Focus Areas</p>
+        <h2 class="section-title">What we work on</h2>
         <p class="section-sub">
-          Quant-Spirit is an open research collective working on prediction. We study how
-          frontier AI forecasts outcomes from real-world data, from enterprise databases to
-          financial and market time series, and we publish models, datasets and
-          reproducible experiments.
+          Prediction sits at the core of machine learning and quantitative finance. We work across
+          three connected tracks—from general relational and time-series forecasting to calibrated
+          LLM post-training and live market decision making.
         </p>
         <div class="card-grid">
           <div class="card">
-            <h3>Enterprise Prediction</h3>
-            <p>Forecasting from relational business data, such as customer churn, demand and sales.</p>
+            <h3>Predictive Foundation Models</h3>
+            <p>
+              Relational, tabular, and time-series foundation models trained to generalize across
+              enterprise databases, financial panels, and forecasting benchmarks.
+            </p>
           </div>
           <div class="card">
-            <h3>Finance</h3>
-            <p>Prediction on financial records and time series for risk, credit and asset outcomes.</p>
+            <h3>Post-Training &amp; Calibrated Decisions</h3>
+            <p>
+              RLVR, on-policy distillation, and System-1 decision models trained with proper scoring
+              rules so probabilities stay calibrated under shift.
+            </p>
           </div>
           <div class="card">
-            <h3>Quantitative Markets</h3>
-            <p>Signal research on prediction markets and crypto markets, from event contracts to order books.</p>
+            <h3>Quantitative Trading &amp; Markets</h3>
+            <p>
+              Signal research, agentic market deep research, and systematic evaluation across
+              quantitative finance, crypto order books, and prediction markets.
+            </p>
           </div>
         </div>
-        <p class="cta-link"><a href="/about">Learn more about us →</a></p>
+        <p class="cta-link"><a href="/about">Read more about Quant-Spirit →</a></p>
       </div>
     </section>
 
-    <!-- RESEARCH PREVIEW -->
+    <!-- ONGOING RESEARCH -->
     <section class="section">
       <div class="container">
-        <h2 class="section-title">Ongoing Research</h2>
-        <p class="section-sub">Current projects from the lab.</p>
-        <div class="card-grid">
+        <p class="section-kicker">Active Tracks</p>
+        <h2 class="section-title">Ongoing research</h2>
+        <p class="section-sub">Current projects and open benchmarks from the collective.</p>
+        <div class="card-grid-2">
           <div class="card">
             <span class="tag tag-ongoing">Ongoing</span>
             <h3>Agentic Post-Training for Market Deep Research</h3>
-            <p>Agent-driven post-training that turns market research, news and on-chain signals into forecasts for prediction and crypto markets.</p>
+            <p>
+              Agent-driven post-training that turns market research, news, and on-chain signals into
+              calibrated forecasts and trading hypotheses for prediction and crypto markets.
+            </p>
           </div>
           <div class="card">
             <span class="tag tag-ongoing">Ongoing</span>
             <h3>ArbitrageBench</h3>
-            <p>A benchmark that measures how well frontier LLMs handle real-world arbitrage problems.</p>
+            <p>
+              A reproducible benchmark measuring how well frontier LLMs and reasoning agents reason
+              over real-world pricing constraints and arbitrage opportunities.
+            </p>
           </div>
         </div>
         <p class="cta-link"><a href="/research">See all research →</a></p>
       </div>
     </section>
 
-    <!-- BLOG PREVIEW -->
+    <!-- BLOG & LECTURES PREVIEW -->
     <section class="section section-alt">
       <div class="container">
-        <h2 class="section-title">Latest from the Blog</h2>
-        <p class="section-sub">Technical deep-dives on prediction, modeling and quantitative finance.</p>
-        <div class="card-grid">
-          <a href="/blog/01-introduction-to-quant/" class="card" style="text-decoration: none; color: inherit; display: flex; flex-direction: column;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <p class="section-kicker">Writing &amp; Lectures</p>
+        <h2 class="section-title">Latest from the blog</h2>
+        <p class="section-sub">
+          Technical deep-dives and bilingual lecture decks on LLM post-training, predictive
+          foundation models, and quantitative finance.
+        </p>
+        <div class="card-grid-2">
+          <a href="/blog/04-llm-post-training/" class="card post-link">
+            <div class="post-meta">
+              <span class="tag">Lecture · EN / 中文</span>
+              <span class="meta-date">Dec 2026 · 5 chapters</span>
+            </div>
+            <span class="post-series">Machine Learning Systems • Part I</span>
+            <h3>A Comprehensive Review of LLM Post-Training</h3>
+            <p>
+              Five chapter-by-chapter interactive decks (398 slides, 207 references) covering SFT
+              &amp; Mid-Training, alignment &amp; safety, reasoning RL &amp; agents, on-policy
+              distillation (MOPD), and System-1 decision models.
+            </p>
+            <div class="post-cta">Browse 5 chapters →</div>
+          </a>
+
+          <a href="/blog/01-introduction-to-quant/" class="card post-link">
+            <div class="post-meta">
               <span class="tag">Foundations</span>
-              <span style="font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted);">Sep 2026 · 30 min read</span>
+              <span class="meta-date">Sep 2026 · 30 min read</span>
             </div>
-            <span style="font-family: var(--mono); font-size: 0.8rem; color: var(--accent); display: block; margin-bottom: 0.4rem; font-weight: 500;">Foundations of Quantitative Finance • Part I</span>
-            <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.6rem; color: var(--text); line-height: 1.35;">Demystifying the Machine: An Introduction to Quant</h3>
-            <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; flex-grow: 1;">A rigorous exploration of mathematical formulations, P-quant alpha vs. Q-quant pricing, loss landscapes, heteroskedasticity, and the Sharpe ratio paradox.</p>
-            <div style="margin-top: 1.25rem; font-size: 0.88rem; font-weight: 500; color: var(--accent); display: flex; align-items: center; gap: 0.4rem;">
-              Read article →
-            </div>
+            <span class="post-series">Foundations of Quantitative Finance • Part I</span>
+            <h3>Demystifying the Machine: An Introduction to Quant</h3>
+            <p>
+              The mathematical, computational, and empirical architecture of modern quantitative
+              finance: P-quant alpha vs. Q-quant pricing, loss landscapes, heteroskedasticity, and
+              the Sharpe ratio paradox.
+            </p>
+            <div class="post-cta">Read article →</div>
           </a>
         </div>
-        <p class="cta-link"><a href="/blog">Visit all blog posts →</a></p>
+        <p class="cta-link"><a href="/blog">Visit all blog posts &amp; lectures →</a></p>
       </div>
     </section>
 
@@ -104,86 +145,104 @@ import '../styles/shared.css';
 <style>
   .hero {
     position: relative;
-    min-height: calc(100vh - 4.5rem);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    padding: 6.2rem 1.5rem 5.4rem;
     text-align: center;
-    padding: 4rem 1.5rem;
+    background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+    overflow: hidden;
   }
   .hero-grid {
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(108, 92, 231, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(108, 92, 231, 0.05) 1px, transparent 1px);
-    background-size: 60px 60px;
-    mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, black 30%, transparent 100%);
+      linear-gradient(rgba(29, 78, 216, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(29, 78, 216, 0.055) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 72% 65% at 50% 35%, black 20%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 65% at 50% 35%, black 20%, transparent 100%);
   }
   .hero-content {
     position: relative;
-    max-width: 760px;
+    max-width: 780px;
+    margin: 0 auto;
   }
   .hero-tag {
     display: inline-block;
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 500;
     color: var(--accent);
-    border: 1px solid var(--accent);
-    padding: 0.3rem 0.8rem;
-    border-radius: 20px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
     margin-bottom: 1.5rem;
     letter-spacing: 0.04em;
   }
   h1 {
-    font-size: clamp(2.2rem, 5.5vw, 3.6rem);
-    font-weight: 700;
-    line-height: 1.15;
-    margin-bottom: 1.2rem;
-    letter-spacing: -0.02em;
+    font-family: var(--serif);
+    font-size: clamp(2.35rem, 5.2vw, 3.75rem);
+    font-weight: 600;
+    line-height: 1.12;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.028em;
+    color: var(--text);
   }
-  .gradient-text {
-    background: linear-gradient(135deg, var(--accent), var(--green));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .accent-text {
+    color: var(--accent);
   }
   .hero-sub {
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     color: var(--text-muted);
-    max-width: 580px;
-    margin: 0 auto 2rem;
-    line-height: 1.7;
+    max-width: 630px;
+    margin: 0 auto 2.2rem;
+    line-height: 1.72;
   }
   .hero-actions {
     display: flex;
-    gap: 1rem;
+    gap: 0.85rem;
     justify-content: center;
     flex-wrap: wrap;
   }
-  .btn-primary {
-    padding: 0.7rem 1.6rem;
-    background: var(--accent);
-    color: #fff;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.95rem;
-    box-shadow: 0 0 24px var(--accent-glow);
+  .post-link {
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
   }
-  .btn-secondary {
-    padding: 0.7rem 1.6rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+  .post-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .post-meta .tag {
+    margin-bottom: 0;
+  }
+  .meta-date {
+    font-family: var(--mono);
+    font-size: 0.77rem;
     color: var(--text-muted);
+  }
+  .post-series {
+    font-family: var(--mono);
+    font-size: 0.79rem;
+    color: var(--accent);
     font-weight: 500;
-    font-size: 0.95rem;
+    margin-bottom: 0.42rem;
   }
-  .btn-secondary:hover {
-    border-color: var(--text-muted);
-    color: var(--text);
+  .post-link h3 {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    margin-bottom: 0.55rem;
   }
-  .cta-link {
-    margin-top: 2rem;
-    font-size: 0.95rem;
+  .post-link p {
+    flex-grow: 1;
+  }
+  .post-cta {
+    margin-top: 1.2rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--accent);
   }
 </style>

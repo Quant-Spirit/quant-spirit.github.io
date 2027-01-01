@@ -1,0 +1,359 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Nav from '../../../components/Nav.astro';
+import Footer from '../../../components/Footer.astro';
+import '../../../styles/shared.css';
+
+const chapters = [
+  {
+    code: '00',
+    slug: 'overview',
+    slides: 5,
+    titleEn: 'Overview, Timeline & Interview Index',
+    titleZh: '总览、演进时间线与面试索引',
+    summary:
+      '2017–2026 post-training timeline across all five tracks plus a clickable 50-question interview index jumping straight into each chapter.',
+    topics: ['Timeline 2017–2026', '50 Interview Q&As', 'Cross-chapter roadmap'],
+  },
+  {
+    code: '01',
+    slug: 'ch1',
+    slides: 92,
+    titleEn: 'Foundations, SFT & Mid-Training',
+    titleZh: '基础、SFT 与 Mid-Training',
+    summary:
+      'How SFT differs from pretraining, response-token masking, forgetting dynamics & KL-SFT, rejection sampling (RFT/STaR), data curation, chat template pitfalls, and WSD Mid-Training.',
+    topics: ['SFT Loss & Masking', 'Forgetting & LoRA', 'Data & Chat Templates', 'Mid-Training & WSD'],
+  },
+  {
+    code: '02',
+    slug: 'ch2',
+    slides: 71,
+    titleEn: 'Alignment: Preferences, Safety & Readability',
+    titleZh: '对齐：偏好、安全与可读性',
+    summary:
+      'RLHF & reward overoptimization, PPO vs. DPO & online preference loops, Generative RMs, Safety Tax & Deliberative Alignment, SecPO against prompt injection, and readability / unslopping.',
+    topics: ['RLHF / PPO / DPO', 'Generative RMs', 'Safety Tax & SecPO', 'Readability & Unslopping'],
+  },
+  {
+    code: '03',
+    slug: 'ch3',
+    slides: 129,
+    titleEn: 'Reasoning RL & Agents (RLVR)',
+    titleZh: '可验证强化学习与智能体（RLVR）',
+    summary:
+      'TRPO → PPO → GRPO → DAPO/GSPO, off-policy mismatch & bit-level KL0, credit assignment, long-horizon compaction & TITO harnesses, Terminal RL end-to-end case study, reward-hacking defenses, and RL systems.',
+    topics: ['GRPO / DAPO / GSPO', 'KL0 & Off-Policy', 'Harness & TITO', 'Terminal RL & Infra'],
+  },
+  {
+    code: '04',
+    slug: 'ch4',
+    slides: 51,
+    titleEn: 'Distillation & On-Policy Methods',
+    titleZh: '蒸馏与同策略方法（OPD / MOPD）',
+    summary:
+      'Off-policy SFT vs. on-policy distillation (GKD, MiniLLM), multi-teacher MOPD vs. sequential RL, length gaming, self-distillation (OPSD / SDPO), TILDA probability lower bounds, and Pedagogical RL.',
+    topics: ['GKD & MiniLLM', 'MOPD Multi-Teacher', 'OPSD & TILDA', 'Pedagogical RL'],
+  },
+  {
+    code: '05',
+    slug: 'ch5',
+    slides: 50,
+    titleEn: 'System 1, Decision Models & References',
+    titleZh: 'System 1、决策模型与参考文献',
+    summary:
+      'Why 0/1 rewards break calibration, RLCR & Bandit RLCD, SO-Arena & empirical reliability audits, open single-pass decision model architectures (Readout 1–3, bidirectional encoders), Skydive streaming control, and all 207 references.',
+    topics: ['Proper Scoring & RLCD', 'SO-Arena Audit', 'Open Decision Pipeline', 'Skydive & 207 Refs'],
+  },
+];
+---
+
+<Layout
+  title="A Comprehensive Review of LLM Post-Training — Quant-Spirit"
+  description="Bilingual 5-chapter lecture (398 slides, 207 references) on LLM Post-Training: SFT & Mid-Training, Alignment, Reasoning RL & Agents, Distillation & MOPD, and System-1 Decision Models."
+>
+  <Nav />
+  <div class="page">
+    <header class="hub-header">
+      <div class="container">
+        <a href="/blog" class="back-link">← Back to Blog &amp; Lectures</a>
+        <p class="section-kicker" style="margin-top: 1.1rem;">Machine Learning Systems • Part I</p>
+        <h1>A Comprehensive Review of LLM Post-Training</h1>
+        <p class="hub-subtitle">
+          LLM 后训练综述 · Split by chapter for fast loading and smooth slide navigation.
+          Switch between English and Chinese in place inside any chapter.
+        </p>
+
+        <div class="hub-stats">
+          <span><strong>5</strong> Chapters + Overview</span>
+          <span><strong>398</strong> Slides (EN / 中文 1:1)</span>
+          <span><strong>207</strong> Deduplicated References</span>
+          <span>Updated <strong>Dec 2026</strong></span>
+        </div>
+
+        <div class="hub-actions">
+          <a href="./overview/?lang=en&mode=present" class="btn-primary">Start Overview (English) →</a>
+          <a href="./overview/?lang=zh&mode=present" class="btn-secondary">开始总览（中文）→</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="container">
+        <div class="chapter-grid">
+          {chapters.map((ch) => (
+            <article class="card chapter-card">
+              <div class="ch-top">
+                <span class="ch-num">{ch.code === '00' ? 'Overview' : `Chapter ${ch.code}`}</span>
+                <span class="ch-slides">{ch.slides} slides</span>
+              </div>
+              <h3>{ch.titleEn}</h3>
+              <p class="ch-zh">{ch.titleZh}</p>
+              <p class="ch-summary">{ch.summary}</p>
+              <div class="ch-topics">
+                {ch.topics.map((t) => (
+                  <span class="topic-pill">{t}</span>
+                ))}
+              </div>
+              <div class="ch-links">
+                <a href={`./${ch.slug}/?lang=en&mode=present`} class="btn-primary btn-sm">
+                  English →
+                </a>
+                <a href={`./${ch.slug}/?lang=zh&mode=present`} class="btn-secondary btn-sm">
+                  中文 →
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="tips-box">
+          <strong>Navigation tips inside a chapter:</strong>
+          Use <kbd>←</kbd> <kbd>→</kbd> or click the canvas to step through animations,
+          <kbd>O</kbd> for slide overview grid, <kbd>G</kbd> to jump to a slide number,
+          <kbd>F</kbd> for fullscreen, and the top-right <code>EN / 中文</code> toggle to switch languages on the same slide.
+        </div>
+
+        <div class="errata-banner" style="margin-top: 2rem;">
+          <div>
+            <h3>Reader Feedback, Errata &amp; Pull Requests</h3>
+            <p>
+              Found a typo, equation bug, broken citation, or translation improvement? Click the
+              <strong>Errata</strong> button in any chapter's bottom-right bar to open a pre-filled
+              GitHub issue with the exact slide number, or propose a fix directly via PR in
+              <code>ERRATA.md</code>.
+            </p>
+          </div>
+          <div class="errata-actions">
+            <a
+              href="https://github.com/Quant-Spirit/quant-spirit.github.io/issues/new?labels=errata&title=%5BErrata%5D%2004-llm-post-training%20%E2%80%94%20"
+              target="_blank"
+              rel="noopener"
+              class="btn-primary btn-sm"
+            >
+              Open Errata Issue
+            </a>
+            <a
+              href="https://github.com/Quant-Spirit/quant-spirit.github.io/edit/main/ERRATA.md"
+              target="_blank"
+              rel="noopener"
+              class="btn-secondary btn-sm"
+            >
+              Submit Fix via PR
+            </a>
+            <a
+              href="https://github.com/Quant-Spirit/quant-spirit.github.io/issues?q=label%3Aerrata"
+              target="_blank"
+              rel="noopener"
+              class="btn-secondary btn-sm"
+            >
+              Browse Errata
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <Footer />
+  </div>
+</Layout>
+
+<script is:inline>
+  // Redirect legacy single-file bookmarks like /blog/04-llm-post-training/?lang=zh#/257
+  // to the corresponding chapter and local slide number.
+  (function () {
+    var m = /^#\/(\d+)(?:\/(\d+))?/.exec(location.hash || '');
+    if (!m) return;
+    var n = parseInt(m[1], 10);
+    var ov = m[2] ? '/' + m[2] : '';
+    var params = new URLSearchParams(location.search);
+    var lang = params.get('lang') === 'zh' ? 'zh' : 'en';
+    var ranges = [
+      { dir: 'overview', start: 1, end: 5 },
+      { dir: 'ch1', start: 6, end: 97 },
+      { dir: 'ch2', start: 98, end: 168 },
+      { dir: 'ch3', start: 169, end: 297 },
+      { dir: 'ch4', start: 298, end: 348 },
+      { dir: 'ch5', start: 349, end: 398 },
+    ];
+    for (var i = 0; i < ranges.length; i++) {
+      var r = ranges[i];
+      if (n >= r.start && n <= r.end) {
+        var local = n - r.start + 1;
+        location.replace('./' + r.dir + '/?lang=' + lang + '&mode=present#/' + local + ov);
+        return;
+      }
+    }
+  })();
+</script>
+
+<style>
+  .hub-header {
+    padding: 3rem 1.5rem 2.8rem;
+    background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .back-link {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .back-link:hover {
+    color: var(--accent);
+  }
+  .hub-header h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+  .hub-subtitle {
+    color: var(--text-muted);
+    font-size: 1.03rem;
+    max-width: 720px;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+  }
+  .hub-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.5rem;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    padding: 0.85rem 1.1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    width: fit-content;
+  }
+  .hub-stats strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .hub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 1.35rem;
+  }
+  .chapter-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .ch-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.65rem;
+  }
+  .ch-num {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+  }
+  .ch-slides {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+  .chapter-card h3 {
+    font-family: var(--serif);
+    font-size: 1.24rem;
+    margin-bottom: 0.2rem;
+  }
+  .ch-zh {
+    font-size: 0.86rem;
+    color: var(--teal) !important;
+    font-weight: 500;
+    margin-bottom: 0.65rem;
+  }
+  .ch-summary {
+    flex-grow: 1;
+    margin-bottom: 1rem;
+  }
+  .ch-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.15rem;
+  }
+  .topic-pill {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    padding: 0.16rem 0.5rem;
+    border-radius: 6px;
+  }
+  .ch-links {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .tips-box {
+    margin-top: 2rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+  kbd {
+    font-family: var(--mono);
+    font-size: 0.78em;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0.08rem 0.36rem;
+    color: var(--text);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.84em;
+    background: #ffffff;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+</style>

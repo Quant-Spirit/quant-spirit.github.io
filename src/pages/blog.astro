@@ -9,12 +9,12 @@ const posts = [
     title: 'A Comprehensive Review of LLM Post-Training',
     series: 'Machine Learning Systems • Part I',
     description:
-      'A lecture on LLM post-training: SFT & Mid-Training, alignment & reward hacking, reasoning RL (TRPO/PPO/GRPO, Score Centering, KL0 & agents), distillation & MOPD, and System 1 decision models. In English and Chinese.',
-    url: '/blog/04-llm-post-training/?mode=present',
-    tag: 'Lecture',
+      'A bilingual lecture split into 5 fast-loading chapters (398 slides, 207 references): SFT & Mid-Training, alignment & safety, reasoning RL & agents (TRPO/PPO/GRPO, KL0, Harness & infra), on-policy distillation & MOPD, and System-1 decision models.',
+    url: '/blog/04-llm-post-training/',
+    tag: 'Lecture · EN / 中文',
     date: 'Dec 2026',
-    readTime: '394 slides',
-    cta: 'View slides →',
+    readTime: '5 chapters · 398 slides',
+    cta: 'Open chapter index →',
   },
   {
     title: 'Predictive FM and Application in Quant',
@@ -22,7 +22,7 @@ const posts = [
     description:
       'A lecture on predictive foundation models: time-series and tabular models, world models, LLMs as forecasters, applications in quantitative finance, and where symbolic and parametric knowledge meet. In English and Chinese.',
     url: '/blog/03-predictive-fm/?mode=present',
-    tag: 'Lecture',
+    tag: 'Lecture · EN / 中文',
     date: 'Dec 2026',
     readTime: '361 slides',
     cta: 'View slides →',
@@ -35,7 +35,7 @@ const posts = [
     url: '/blog/02-openrfm/',
     tag: 'Research',
     date: 'Nov 2026',
-    readTime: '361 slides',
+    readTime: 'Interactive deck',
     cta: 'View slides →',
   },
   {
@@ -47,35 +47,66 @@ const posts = [
     tag: 'Foundations',
     date: 'Sep 2026',
     readTime: '30 min read',
+    cta: 'Read article →',
   },
 ];
 ---
 
-<Layout title="Blog — Quant-Spirit">
+<Layout title="Blog & Lectures — Quant-Spirit">
   <Nav />
   <div class="page">
     <header class="page-header">
-      <h1>Blog</h1>
-      <p>Research notes, technical deep-dives, and market insights from the team.</p>
+      <h1>Blog &amp; Lectures</h1>
+      <p>
+        Open technical lectures, research notes, and deep-dives on prediction, post-training,
+        and quantitative trading.
+      </p>
     </header>
 
     <section class="section">
       <div class="container">
-        <div class="card-grid">
+        <div class="card-grid-2">
           {posts.map((post) => (
-            <a href={post.url} class="card post-card" style="text-decoration: none; color: inherit; display: flex; flex-direction: column;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <a href={post.url} class="card post-card">
+              <div class="post-meta">
                 <span class="tag">{post.tag}</span>
-                <span style="font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted);">{post.date} · {post.readTime}</span>
+                <span class="meta-date">{post.date} · {post.readTime}</span>
               </div>
-              <span style="font-family: var(--mono); font-size: 0.8rem; color: var(--accent); display: block; margin-bottom: 0.4rem; font-weight: 500;">{post.series}</span>
-              <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.6rem; color: var(--text); line-height: 1.35;">{post.title}</h3>
-              <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; flex-grow: 1;">{post.description}</p>
-              <div style="margin-top: 1.25rem; font-size: 0.88rem; font-weight: 500; color: var(--accent); display: flex; align-items: center; gap: 0.4rem;">
-                {post.cta ?? 'Read article →'}
-              </div>
+              <span class="post-series">{post.series}</span>
+              <h3>{post.title}</h3>
+              <p>{post.description}</p>
+              <div class="post-cta">{post.cta}</div>
             </a>
           ))}
+        </div>
+
+        <div class="errata-banner" style="margin-top: 2.5rem;">
+          <div>
+            <h3>Spotted a typo, math issue, or missing citation?</h3>
+            <p>
+              Every slide deck includes an <strong>Errata</strong> button in the bottom-right toolbar
+              that pre-fills a GitHub issue with the current chapter and slide. You can also submit a
+              fix directly via Pull Request to <code>ERRATA.md</code>.
+            </p>
+          </div>
+          <div class="errata-actions">
+            <a
+              href="https://github.com/Quant-Spirit/quant-spirit.github.io/issues/new?labels=errata&title=%5BErrata%5D%20"
+              target="_blank"
+              rel="noopener"
+              class="btn-primary btn-sm"
+            >
+              Report Errata
+            </a>
+            <a
+              href="https://github.com/Quant-Spirit/quant-spirit.github.io/edit/main/ERRATA.md"
+              target="_blank"
+              rel="noopener"
+              class="btn-secondary btn-sm"
+            >
+              Suggest Fix via PR
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -84,3 +115,55 @@ const posts = [
   </div>
 </Layout>
 
+<style>
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+  }
+  .post-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .post-meta .tag {
+    margin-bottom: 0;
+  }
+  .meta-date {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+  .post-series {
+    font-family: var(--mono);
+    font-size: 0.79rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 0.42rem;
+  }
+  .post-card h3 {
+    font-family: var(--serif);
+    font-size: 1.32rem;
+    margin-bottom: 0.55rem;
+  }
+  .post-card p {
+    flex-grow: 1;
+  }
+  .post-cta {
+    margin-top: 1.25rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.84em;
+    background: var(--bg-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+</style>

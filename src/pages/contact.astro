@@ -15,7 +15,7 @@ const emails = [
   <div class="page">
     <header class="page-header">
       <h1>Contact</h1>
-      <p>Reach out for collaborations, research questions, or joining the collective.</p>
+      <p>Reach out for collaborations, research questions, errata, or joining the collective.</p>
     </header>
 
     <section class="section">
@@ -28,6 +28,34 @@ const emails = [
             </a>
           ))}
         </div>
+
+        <div class="errata-banner" style="max-width: 720px; margin: 2rem auto 0;">
+          <div>
+            <h3>Lecture Errata &amp; Open PRs</h3>
+            <p>
+              For typos, mathematical corrections, or citation suggestions on our blog and lectures,
+              open an issue or pull request on GitHub.
+            </p>
+          </div>
+          <div class="errata-actions">
+            <a
+              href="https://github.com/Quant-Spirit/quant-spirit.github.io/issues/new?labels=errata"
+              target="_blank"
+              rel="noopener"
+              class="btn-primary btn-sm"
+            >
+              Open Issue
+            </a>
+            <a
+              href="https://github.com/Quant-Spirit/quant-spirit.github.io/edit/main/ERRATA.md"
+              target="_blank"
+              rel="noopener"
+              class="btn-secondary btn-sm"
+            >
+              Edit ERRATA.md
+            </a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -39,7 +67,7 @@ const emails = [
   .contact-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.5rem;
+    gap: 1.4rem;
     max-width: 720px;
     margin: 0 auto;
   }
@@ -47,17 +75,19 @@ const emails = [
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    padding: 2rem;
+    padding: 1.85rem;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
     color: var(--text);
-    transition: border-color 0.3s, transform 0.3s;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
   }
   .contact-card:hover {
     border-color: var(--accent);
+    box-shadow: var(--shadow-md);
     transform: translateY(-2px);
-    opacity: 1;
+    color: var(--text);
   }
   .contact-label {
     font-size: 0.85rem;
@@ -65,7 +95,8 @@ const emails = [
   }
   .contact-email {
     font-family: var(--mono);
-    font-size: 1rem;
+    font-size: 0.98rem;
+    font-weight: 500;
     color: var(--accent);
   }
 </style>

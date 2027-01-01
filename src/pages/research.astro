@@ -7,7 +7,7 @@ import '../styles/shared.css';
 const projects = [
   {
     status: 'Released',
-    title: 'Foundation Model for Prediction',
+    title: 'Foundation Model for Prediction (OpenRFM)',
     description:
       'A general-purpose foundation model for prediction on relational and time-series data. It targets enterprise tasks such as churn and sales, financial outcomes, and market signals from prediction markets and crypto.',
     links: [
@@ -17,16 +17,25 @@ const projects = [
     ],
   },
   {
+    status: 'Released',
+    title: 'LLM Post-Training & Calibrated Decision Models',
+    description:
+      'An open bilingual synthesis of modern LLM post-training—covering SFT, Mid-Training, alignment & safety, RLVR & agent harnesses, on-policy distillation (MOPD), and calibrated System-1 decision models for prediction.',
+    links: [
+      { label: 'Browse 5-Chapter Lecture →', href: '/blog/04-llm-post-training/' },
+    ],
+  },
+  {
     status: 'Ongoing',
     title: 'Agentic Post-Training for Market Deep Research',
     description:
-      'Agent-driven post-training that synthesizes market research, news, social signals and on-chain data into forecasts and trading hypotheses for prediction and crypto markets.',
+      'Agent-driven post-training that synthesizes market research, news, social signals, and on-chain data into calibrated forecasts and trading hypotheses for prediction and crypto markets.',
   },
   {
     status: 'Ongoing',
     title: 'ArbitrageBench',
     description:
-      'A benchmark that measures how well frontier LLMs handle real-world arbitrage problems.',
+      'A benchmark measuring how well frontier LLMs and reasoning agents handle real-world arbitrage and quantitative market constraints.',
   },
 ];
 ---
@@ -36,13 +45,16 @@ const projects = [
   <div class="page">
     <header class="page-header">
       <h1>Research</h1>
-      <p>Open research on prediction in enterprise, finance and quantitative markets.</p>
+      <p>
+        Open research on prediction-related problems, LLM post-training, and quantitative trading.
+      </p>
     </header>
 
     <section class="section">
       <div class="container">
-        <h2 class="section-title">Ongoing Works</h2>
-        <div class="card-grid">
+        <p class="section-kicker">In Progress</p>
+        <h2 class="section-title">Ongoing works</h2>
+        <div class="card-grid-2">
           {projects.filter((p) => p.status === 'Ongoing').map((p) => (
             <article class="card">
               <span class="tag tag-ongoing">{p.status}</span>
@@ -51,7 +63,13 @@ const projects = [
               {p.links && (
                 <p class="card-links">
                   {p.links.map((l) => (
-                    <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined}>{l.label}</a>
+                    <a
+                      href={l.href}
+                      target={l.href.startsWith('http') ? '_blank' : undefined}
+                      rel={l.href.startsWith('http') ? 'noopener' : undefined}
+                    >
+                      {l.label}
+                    </a>
                   ))}
                 </p>
               )}
@@ -63,8 +81,9 @@ const projects = [
 
     <section class="section section-alt">
       <div class="container">
-        <h2 class="section-title">Released Works</h2>
-        <div class="card-grid">
+        <p class="section-kicker">Published</p>
+        <h2 class="section-title">Released works</h2>
+        <div class="card-grid-2">
           {projects.filter((p) => p.status !== 'Ongoing').map((p) => (
             <article class="card">
               <span class="tag">{p.status}</span>
@@ -73,7 +92,13 @@ const projects = [
               {p.links && (
                 <p class="card-links">
                   {p.links.map((l) => (
-                    <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined}>{l.label}</a>
+                    <a
+                      href={l.href}
+                      target={l.href.startsWith('http') ? '_blank' : undefined}
+                      rel={l.href.startsWith('http') ? 'noopener' : undefined}
+                    >
+                      {l.label}
+                    </a>
                   ))}
                 </p>
               )}
@@ -88,5 +113,12 @@ const projects = [
 </Layout>
 
 <style>
-  .card-links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: 0.8rem; }
+  .card-links {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
 </style>
