@@ -16,3 +16,4 @@ If you spot a typo, broken link, math error, missing citation, or translation is
 | Date | Post / Lecture | Chapter & Slide | Language | Description / Suggested Fix | Status | Reporter |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12 | `04-llm-post-training` | All chapters | EN / ZH | Initial chapter-split release (398 slides, 207 references) | Open for review | @CurryTang |
+| 2026-12 | `03-predictive-fm` | All chapters | EN / ZH | Initial chapter-split release (6 chapters + overview, 253 slides) | Open for review | @CurryTang |
