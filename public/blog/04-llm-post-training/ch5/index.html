@@ -7050,11 +7050,14 @@ else boot();
   text-decoration: none; display: inline-flex; align-items: center; gap: .3em;
 }
 .ctl a.ctl-link:hover { background: var(--bg-soft); border-color: var(--accent); color: var(--accent); }
+/* Leave room on the right edge for the Hypothes.is annotation strip */
+.lang-fixed { right: 56px !important; }
+.ctl { right: 3.4rem; }
 </style>
 <script data-reader>
 addEventListener('load', function () {
   var d = window.deck; if (!d) return;
-  var cfg = {"hub":"../","errata":"Quant-Spirit/quant-spirit.github.io"};
+  var cfg = {"hub":"../","index":"../overview/","errata":"Quant-Spirit/quant-spirit.github.io","annotate":true};
   var set = d.setMode.bind(d);
   d.setMode = function (m) { if (m === 'present') set(m); };
   set('present');
@@ -7070,37 +7073,64 @@ addEventListener('load', function () {
   if (ctl && cfg.errata) {
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.title = 'Report a typo, math issue, or suggest a fix via GitHub';
+    btn.title = 'Report a typo, math issue, or suggest a fix via GitHub (auto-quotes selected text)';
     btn.textContent = 'Errata';
     btn.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
       var s = d.slides[d.i] || {};
-      var lang = document.documentElement.getAttribute('lang') || 'en';
+      var rawLang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
+      var lang = rawLang.indexOf('zh') === 0 ? 'zh' : 'en';
       var slideNo = (d.i + 1) + '/' + d.slides.length;
       var slideTitle = (s.title || '').trim();
+      var sel = window.getSelection ? String(window.getSelection()).trim().slice(0, 400) : '';
       var title = '[Errata] ' + document.title + ' — Slide ' + slideNo + (slideTitle ? ' (' + slideTitle + ')' : '');
-      var body = [
+      var lines = [
         '**Chapter:** ' + document.title,
         '**Slide:** ' + slideNo + (slideTitle ? ' — ' + slideTitle : ''),
         '**Language:** ' + lang,
         '**URL:** ' + location.href,
-        '',
+        ''
+      ];
+      if (sel) {
+        lines.push('### Highlighted text / 选中内容', '> ' + sel.replace(/\n+/g, '\n> '), '');
+      }
+      lines.push(
         '### Issue / 勘误说明',
         '<!-- Describe the typo, equation/citation error, or layout issue -->',
         '',
         '### Suggested fix / 建议修改',
         ''
-      ].join('\n');
+      );
       var url = 'https://github.com/' + cfg.errata + '/issues/new?labels=errata&title=' +
-        encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+        encodeURIComponent(title) + '&body=' + encodeURIComponent(lines.join('\n'));
       window.open(url, '_blank', 'noopener,noreferrer');
     });
     ctl.appendChild(btn);
+  }
+  if (cfg.index) {
+    addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'i' || e.key === 'I') {
+        var hasLocal = d.slides && d.slides.some(function (s) { return s.el && s.el.classList.contains('ix'); });
+        if (!hasLocal) {
+          e.preventDefault();
+          var rawLang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
+          var lang = rawLang.indexOf('zh') === 0 ? 'zh' : 'en';
+          location.href = cfg.index + '?lang=' + lang + '&mode=present#/3';
+        }
+      }
+    });
   }
 });
 addEventListener('keydown', function (e) {
   if (/^[pPnNvV]$/.test(e.key)) { e.stopImmediatePropagation(); e.preventDefault(); }
 }, true);
 </script>
+<script type="application/json" class="js-hypothesis-config">
+{"openSidebar":false,"showHighlights":true,"enableExperimentalNewNoteButton":true,"theme":"clean"}
+</script>
+<script src="https://hypothes.is/embed.js" async></script>
 </body>
 </html>

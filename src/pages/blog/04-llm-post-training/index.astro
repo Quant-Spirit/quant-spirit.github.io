@@ -128,20 +128,23 @@ const chapters = [
         </div>
 
         <div class="tips-box">
-          <strong>Navigation tips inside a chapter:</strong>
+          <strong>Navigation &amp; inline comments inside a chapter:</strong>
           Use <kbd>←</kbd> <kbd>→</kbd> or click the canvas to step through animations,
-          <kbd>O</kbd> for slide overview grid, <kbd>G</kbd> to jump to a slide number,
-          <kbd>F</kbd> for fullscreen, and the top-right <code>EN / 中文</code> toggle to switch languages on the same slide.
+          <kbd>O</kbd> for slide overview, <kbd>G</kbd> to jump to a slide,
+          <kbd>I</kbd> to jump to the interview index, <kbd>F</kbd> for fullscreen, and
+          <strong>select any text on a slide</strong> to leave Notion-style inline highlights &amp;
+          margin comments (powered by Hypothes.is, supports LaTeX <code>$...$</code>).
         </div>
 
         <div class="errata-banner" style="margin-top: 2rem;">
           <div>
-            <h3>Reader Feedback, Errata &amp; Pull Requests</h3>
+            <h3>Inline Comments, Errata &amp; Pull Requests</h3>
             <p>
-              Found a typo, equation bug, broken citation, or translation improvement? Click the
-              <strong>Errata</strong> button in any chapter's bottom-right bar to open a pre-filled
-              GitHub issue with the exact slide number, or propose a fix directly via PR in
-              <code>ERRATA.md</code>.
+              <strong>Discuss inline:</strong> highlight any passage on any chapter slide to add
+              threaded margin annotations via Hypothes.is.
+              <strong>Fix or report errata:</strong> click <strong>Errata</strong> in the
+              bottom-right bar (automatically quotes your selected text into a GitHub Issue) or
+              submit a Pull Request directly to <code>ERRATA.md</code>.
             </p>
           </div>
           <div class="errata-actions">
@@ -176,6 +179,10 @@ const chapters = [
 
     <Footer />
   </div>
+  <script is:inline type="application/json" class="js-hypothesis-config">
+    {"openSidebar":false,"showHighlights":true,"enableExperimentalNewNoteButton":true,"theme":"clean"}
+  </script>
+  <script is:inline src="https://hypothes.is/embed.js" async></script>
 </Layout>
 
 <script is:inline>
