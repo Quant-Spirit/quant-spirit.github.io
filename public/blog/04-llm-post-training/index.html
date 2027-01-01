@@ -9579,7 +9579,7 @@ id: iv-23
 | Single-node prototyping / LoRA SFT | **TRL / Unsloth** | Fast iteration (Unsloth targets single-GPU LoRA, not multi-node RL) |
 | Multi-node ≤70B standard RLHF | **veRL** | Mature colocate + FSDP stack |
 | Multi-node 100B+ / MoE production | **slime** | Tight **Megatron + SGLang** integration, bucketed NCCL weight sync |
-| Long CoT (&gt;8K) / max throughput | **AReaL** | Fully async + interruptible partial rollouts remove stragglers |
+| Long CoT (>8K) / max throughput | **AReaL** | Fully async + interruptible partial rollouts remove stragglers |
 
 - **slime 5-step dataflow:** SGLang rollouts + `logprobs` → Data Buffer computes rewards &amp; group advantages → varlen sequence packing → Megatron fwd/bwd step → **bucketed NCCL (~1GB/bucket)** broadcast to SGLang `update_weights`. slime targets weight-sync dead time &amp; engine speed; AReaL targets long-tail blocking.
 :::
@@ -11674,7 +11674,7 @@ layout: full
 ## System 1 & decision models: how the five parts connect
 <div class="sfoot"><div class="bridge">Next: <a href="#sl-k6-dm1">How do decision models output probabilities instead of free text?</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the five System 1 and decision model sections"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Interface &amp; theory</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Problem &amp; interface</text><text x="182" y="64">Probs · abstention · Jev</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> Calibration &amp; objectives</text><text x="452" y="64">Proper scoring · RLCD</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Empirical audits &amp; limits</text><text x="722" y="64">Drift · one-pass cap · BCRL</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ How do open architectures deploy in cascades, and extend to live video control?</text><text class="bl" x="10" y="164">Build &amp; extend</text><a href="#sl-k6-readout"><g class="n"><rect x="170" y="132" width="350" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> Open architectures &amp; cascades</text><text x="182" y="174">Readouts · SO-Arena · pipeline · S1/S2</text></g></a><a href="#sl-k6-skydive-1"><g class="n"><rect x="570" y="132" width="390" height="54" rx="7"/><text x="582" y="154"><tspan class="num">5</tspan> Continuous-modality System 1</text><text x="582" y="174">Skydive live video · KV · live safety</text></g></a><line class="e" x1="524" y1="159.0" x2="566" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to jump to its section. Progresses from interface and calibration theory to empirical audits, open cascades, and continuous audiovisual control.</figcaption></figure>
+<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the five System 1 and decision model sections"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">Interface &amp; theory</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> Problem &amp; interface</text><text x="182" y="64">Probs · abstention · Jev</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> Calibration &amp; objectives</text><text x="452" y="64">Proper scoring · RLCD</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> Decision model evaluation</text><text x="722" y="64">Calibration · one-pass · SO-Arena</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ How are open decision models built and routed, and how does System 1 extend to live video?</text><text class="bl" x="10" y="164">Build &amp; extend</text><a href="#sl-k6-readout"><g class="n"><rect x="170" y="132" width="350" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> Open decision models</text><text x="182" y="174">Readouts · pipeline · S1/S2 routing</text></g></a><a href="#sl-k6-skydive-1"><g class="n"><rect x="570" y="132" width="390" height="54" rx="7"/><text x="582" y="154"><tspan class="num">5</tspan> Streaming System 1</text><text x="582" y="174">Skydive live video · KV · safety</text></g></a><line class="e" x1="524" y1="159.0" x2="566" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>Click a box to jump to its section. Progresses from interface and calibration theory to empirical audits, open cascades, and continuous audiovisual control.</figcaption></figure>
 ---
 id: k6-dm1
 ## 1 · Problem & interface: probabilities as outputs (1)
@@ -12074,7 +12074,7 @@ id: k6-bandit-impl
 ---
 id: k6-unified-loss
 ## 2 · Calibration & objectives: unifying objectives by supervision regime (6)
-<div class="sfoot"><div class="cite">Maio (2026) eve-rlcd · Gao &amp; Wang OpenJev-RLCD (arXiv 2609.38850) · Antunes et al. (arXiv 2610.25553) · Fastino GLiDE · PelaAI KnowLine-31B</div><div class="bridge">Next: <a href="#sl-k6-dm3">What capability and calibration limits did independent audits find?</a></div></div>
+<div class="sfoot"><div class="cite">Maio (2026) eve-rlcd · Gao &amp; Wang OpenJev-RLCD (arXiv 2609.38850) · Antunes et al. (arXiv 2610.25553) · Fastino GLiDE · PelaAI KnowLine-31B</div><div class="bridge">Next: <a href="#sl-k6-dm3">How are decision models evaluated on calibration, abstention, and capability?</a></div></div>
 <style>#sl-k6-unified-loss table{font-size:.66em;line-height:1.27;margin:.08em 0 .18em}#sl-k6-unified-loss td,#sl-k6-unified-loss th{padding:.24em .4em}</style>
 
 **Existing decision-model training objectives fit one unified loss; the active terms depend strictly on the feedback regime and whether rationale tokens are sampled:**
@@ -12096,7 +12096,7 @@ $$\mathcal{L}(\theta)=\underbrace{\alpha\,\mathcal{L}_{\text{proper}}\!\left(p_\
 ---
 
 id: k6-dm3
-## 3 · Empirical audits & limits: task calibration shift & missing options (1)
+## 3 · Decision model evaluation: calibration error & abstention (1)
 <div class="sfoot"><div class="cite">Zhuang et al. (2026). Beyond Ranking, arXiv 2611.11480 · Demir (2026). Commit or Abstain?, arXiv 2610.29961 · Tang &amp; Zheng (2026), arXiv 2609.32160 · Guo et al. (2026), arXiv 2609.29429</div></div>
 <style>#sl-k6-dm3 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-k6-dm3 td,#sl-k6-dm3 th{padding:.24em .4em}#sl-k6-dm3 ul{font-size:.82em;line-height:1.34;margin:.15em 0}</style>
 
@@ -12109,7 +12109,7 @@ id: k6-dm3
 |---|---:|---|
 | Alignment failures (44-bench pooled / med) | 0.047 / **0.168** | Pooling cancels opposite-sign errors |
 | Legal holdings (CaseHOLD + none) | 0.056 | Strong AUROC, needs local scale check |
-| TREC DL21 (native probs) | **0.211** | Only 66% relevant &gt;0.9; 158 wrong hard 0/1 |
+| TREC DL21 (native probs) | **0.211** | Only 66% relevant >0.9; 158 wrong hard 0/1 |
 | TREC DL21 (Platt fit on DL19) | **0.100** | Brier `0.213→0.147`; LogLoss `1.315→0.478` |
 
 - 2-param Platt scaling fixes overconfidence in-domain, but does not reliably transfer across base-rate shifts (BEIR).
@@ -12130,7 +12130,7 @@ id: k6-dm3
 ---
 
 id: k6-dm3-2
-## 3 · Empirical audits & limits: one-pass limits & soft-label distillation (2)
+## 3 · Decision model evaluation: one-pass limits & soft-label distillation (2)
 <div class="sfoot"><div class="cite">Yang et al. (2026). What Can't Jev Decide?, arXiv 2610.24929 · Demir (2026). Commit or Abstain?, arXiv 2610.29961, Table 3</div></div>
 <style>#sl-k6-dm3-2 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-k6-dm3-2 td,#sl-k6-dm3-2 th{padding:.24em .4em}#sl-k6-dm3-2 ul{font-size:.82em;line-height:1.34;margin:.15em 0}</style>
 
@@ -12163,7 +12163,7 @@ id: k6-dm3-2
 
 ---
 id: k6-bcrl
-## 3 · Empirical audits & limits: cross-question calibration ≠ within-question ranking (3)
+## 3 · Decision model evaluation: cross-question calibration ≠ within-question ranking (3)
 <div class="sfoot"><div class="cite">Wu, Liu, Zeng, Zhan, Cai, Huang (2025). Behaviorally Calibrated RL. arXiv 2512.19920, Sec. 4.5</div></div>
 
 **A theoretical limit of ECE: calibration across questions does not imply ranking within one.** A model can achieve zero calibration error while assigning identical confidence to right and wrong samples of the same question.
@@ -12174,7 +12174,7 @@ id: k6-bcrl
 ---
 
 id: k6-so-design
-## 3 · Empirical audits & limits: how SO-Arena is designed (4)
+## 3 · Decision model evaluation: SO-Arena benchmark design (4)
 <div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena: Benchmarking the Capability Spectrum and Reliability of System One Models. arXiv 2611.15777, Sec. 3 &amp; Table 3</div></div>
 
 **SO-Arena unifies 40 public sources into 2,919 typed decision tasks, evaluating 21 models along two separate axes: hard-tier capability and perturbation reliability.**
@@ -12244,7 +12244,7 @@ id: k6-so-design
 ---
 
 id: k6-so-examples
-## 3 · Empirical audits & limits: concrete SO-Arena tasks & 3-way split (5)
+## 3 · Decision model evaluation: SO-Arena task examples & 3-way split (5)
 <div class="sfoot"><div class="cite">Li et al. (2026). SO-Arena. arXiv 2611.15777, Sec. 4.2.1, Table 2, Appendix A &amp; Figs. 9–10</div></div>
 
 **Beyond static classification, SO-Arena tests jailbreak-step tagging, history-dependent verification, and multi-step sandboxes—splitting the 11 domains into three clear tiers.**
@@ -12298,8 +12298,8 @@ id: k6-so-examples
 ---
 
 id: k6-so-arena
-## 3 · Empirical audits & limits: SO-Arena results & benchmark limitations (6)
-<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Tables 2, 5, 6 &amp; Appendices A–D</div><div class="bridge">Next: <a href="#sl-k6-readout">How do open architectures implement single-pass readouts and cascades?</a></div></div>
+## 3 · Decision model evaluation: SO-Arena results & limitations (6)
+<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Tables 2, 5, 6 &amp; Appendices A–D</div><div class="bridge">Next: <a href="#sl-k6-readout">How do open decision models implement readouts, training, and routing?</a></div></div>
 
 **Across 21 models, open 27B–31B models beat Jev on capability while reliability decouples sharply—and SO-Arena itself has four methodological limits to watch.**
 
@@ -12364,7 +12364,7 @@ id: k6-so-arena
 ---
 
 id: k6-readout
-## 4 · Open architectures: readout geometries & bidirectional masks (1)
+## 4 · Open decision models: three single-pass readout designs (1)
 <div class="sfoot"><div class="cite">Tang &amp; Zheng (arXiv 2609.32160, Sec. 3.3 &amp; Finding 1) · Fastino GLiDE · Perplexity pplx-decider · PelaAI KnowLine-31B · Shen OpenJev-4B</div></div>
 
 **Open single-pass decision models differ primarily along two architectural axes: how option probabilities are read out and how causal masking is removed:**
@@ -12423,7 +12423,7 @@ id: k6-readout
 
 ---
 id: k6-pipeline
-## 4 · Open architectures & cascades: end-to-end training & serving pipeline (2)
+## 4 · Open decision models: training & serving pipeline (2)
 <div class="sfoot"><div class="cite">Synthesis of GLiDE · KnowLine-31B · pplx-decider · JevAny-27B · OpenJev-4B · THX-01 · SO-Arena (arXiv 2611.15777)</div></div>
 
 **Combining the architecture and objective choices above yields a five-stage pipeline separating capability, reliability, and serving latency:**
@@ -12509,7 +12509,7 @@ id: k6-pipeline
 
 ---
 id: k6-sys1
-## 4 · Open architectures: System 1 / System 2 probability cascades (3)
+## 4 · Open decision models: routing between System 1 and System 2 (3)
 <div class="sfoot"><div class="cite">Demir (arXiv 2610.29961) · Yang et al. (arXiv 2610.24929) · Zhuang et al. (arXiv 2611.11480)</div><div class="bridge">Next: <a href="#sl-k6-skydive-1">How does System 1 extend from discrete text to live desktop video?</a></div></div>
 
 **Single-pass decision models cannot replace multi-step reasoning (System 2), but calibrated probabilities act as a direct threshold gate between the two tiers:**
@@ -12540,7 +12540,7 @@ id: k6-sys1
 
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.4">
   <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.42em .62em">
-    <b style="color:#b5452c">Prereq 1 · Local recalibration first</b><br>Section 3 audits show raw probability scales drift by task (TREC DL21 &gt;0.9 is only 66% relevant); fit Platt / temperature scaling on a few hundred local labels before setting gates.
+    <b style="color:#b5452c">Prereq 1 · Local recalibration first</b><br>Section 3 evaluations show raw probability scales drift by task (TREC DL21 &gt;0.9 is only 66% relevant); fit Platt / temperature scaling on a few hundred local labels before setting gates.
   </div>
   <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.42em .62em">
     <b style="color:#704c1d">Prereq 2 · Independent abstention gate</b><br>A <code>choice</code> call always picks an option; run a parallel <b>Companion Noul</b> check for OOD inputs—the CaseHOLD cascade cuts wrong citations from <b>18.4% to 9.4%</b>.
@@ -12552,7 +12552,7 @@ id: k6-sys1
 
 ---
 id: k6-skydive-1
-## 5 · Continuous System 1: Skydive full-duplex video-action flow (1)
+## 5 · Streaming System 1: Skydive live desktop control (1)
 <div class="sfoot"><div class="cite">OpenAI (Dec 14, 2026). Skydive Computer Use (GPT-6.1 Terra) · OSWorld 2.1 Benchmarks</div></div>
 
 **Decision models cover discrete states and bounded option sets; OpenAI Skydive applies the same low-latency principle to continuous modalities—replacing blocking screenshot loops with a full-duplex video, audio, and OS-action stream.**
@@ -12626,7 +12626,7 @@ id: k6-skydive-1
 
 ---
 id: k6-skydive-2
-## 5 · Continuous System 1: streaming KV, pacing & live safety (2)
+## 5 · Streaming System 1: streaming context, pacing & safety gates (2)
 <div class="sfoot"><div class="cite">OpenAI (Dec 2026). Skydive Computer Use · Hybrid System 1 / System 2 Agent Architectures</div></div>
 
 **Sustaining up to ~300 OS actions/min requires four supporting systems and post-training mechanisms beyond fast inference:**
@@ -23546,7 +23546,7 @@ id: k6-bandit-impl
 ---
 id: k6-unified-loss
 ## 2 · 校准理论与训练目标：按监督形态统一训练目标 (6)
-<div class="sfoot"><div class="cite">Maio (2026) eve-rlcd · Gao &amp; Wang OpenJev-RLCD (arXiv 2609.38850) · Antunes et al. (arXiv 2610.25553) · Fastino GLiDE · PelaAI KnowLine-31B</div><div class="bridge">下一节：<a href="#sl-k6-dm3">独立审计发现了决策模型的哪些能力与校准边界？</a></div></div>
+<div class="sfoot"><div class="cite">Maio (2026) eve-rlcd · Gao &amp; Wang OpenJev-RLCD (arXiv 2609.38850) · Antunes et al. (arXiv 2610.25553) · Fastino GLiDE · PelaAI KnowLine-31B</div><div class="bridge">下一节：<a href="#sl-k6-dm3">怎么评测决策模型的校准、拒答与能力？</a></div></div>
 <style>#sl-k6-unified-loss table{font-size:.66em;line-height:1.27;margin:.08em 0 .18em}#sl-k6-unified-loss td,#sl-k6-unified-loss th{padding:.24em .4em}</style>
 
 **现有决策模型的训练目标可统一写为同一损失框架，具体启用的项完全由“可观测反馈形态”与“是否生成推理依据”决定：**
@@ -23568,7 +23568,7 @@ $$\mathcal{L}(\theta)=\underbrace{\alpha\,\mathcal{L}_{\text{proper}}\!\left(p_\
 ---
 
 id: k6-dm3
-## 3 · 实证审计与能力边界：任务校准漂移与缺失选项拒答 (1)
+## 3 · 决策模型评测：校准误差与无解拒答 (1)
 <div class="sfoot"><div class="cite">Zhuang et al. (2026). Beyond Ranking, arXiv 2611.11480 · Demir (2026). Commit or Abstain?, arXiv 2610.29961 · Tang &amp; Zheng (2026), arXiv 2609.32160 · Guo et al. (2026), arXiv 2609.29429</div></div>
 <style>#sl-k6-dm3 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-k6-dm3 td,#sl-k6-dm3 th{padding:.24em .4em}#sl-k6-dm3 ul{font-size:.82em;line-height:1.34;margin:.15em 0}</style>
 
@@ -23602,7 +23602,7 @@ id: k6-dm3
 ---
 
 id: k6-dm3-2
-## 3 · 实证审计与能力边界：单次前向计算上限与概率蒸馏 (2)
+## 3 · 决策模型评测：单次前向的局限与软标签蒸馏 (2)
 <div class="sfoot"><div class="cite">Yang et al. (2026). What Can't Jev Decide?, arXiv 2610.24929 · Demir (2026). Commit or Abstain?, arXiv 2610.29961, Table 3</div></div>
 <style>#sl-k6-dm3-2 table{font-size:.75em;line-height:1.25;margin:.12em 0}#sl-k6-dm3-2 td,#sl-k6-dm3-2 th{padding:.24em .4em}#sl-k6-dm3-2 ul{font-size:.82em;line-height:1.34;margin:.15em 0}</style>
 
@@ -23610,7 +23610,7 @@ id: k6-dm3-2
 
 ::: columns
 ::: col
-**1 · 单次前向的能力边界（What Can't Jev Decide）**
+**1 · 单次前向的局限（What Can't Jev Decide）**
 | 受控任务（最长 8K token） | Jev 单次前向 | Qwen3.8-27B 思考 |
 |---|---:|---:|
 | 单条记录的内容是什么？ | **100%** | 100% |
@@ -23635,7 +23635,7 @@ id: k6-dm3-2
 
 ---
 id: k6-bcrl
-## 3 · 实证审计与能力边界：跨题校准不等于单题排序（BCRL） (3)
+## 3 · 决策模型评测：跨题校准不等于单题排序（BCRL） (3)
 <div class="sfoot"><div class="cite">Wu, Liu, Zeng, Zhan, Cai, Huang (2025). Behaviorally Calibrated RL. arXiv 2512.19920, Sec. 4.5</div></div>
 
 **校准的理论边界：跨问题的校准不等于同一问题内部的排序能力。** 一个模型可以达到完美校准（ECE = 0），却对同一道题的正确与错误回答给出完全相同的置信度。
@@ -23646,7 +23646,7 @@ id: k6-bcrl
 ---
 
 id: k6-so-design
-## 3 · 实证审计与能力边界：SO-Arena 统一评测基准的设计 (4)
+## 3 · 决策模型评测：SO-Arena 基准设计 (4)
 <div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena: Benchmarking the Capability Spectrum and Reliability of System One Models. arXiv 2611.15777, Sec. 3 &amp; Table 3</div></div>
 
 **SO-Arena 把 40 个公开数据源整合成 2,919 道统一决策题，从「高难度能力谱」与「选项扰动可靠性」两条独立轴评测 21 个模型。**
@@ -23719,7 +23719,7 @@ id: k6-so-design
 ---
 
 id: k6-so-examples
-## 3 · 实证审计与能力边界：SO-Arena 典型任务样例与三大能力分化 (5)
+## 3 · 决策模型评测：SO-Arena 任务样例与三类表现 (5)
 <div class="sfoot"><div class="cite">Li et al. (2026). SO-Arena. arXiv 2611.15777, Sec. 4.2.1, Table 2, Appendix A &amp; Figs. 9–10</div></div>
 
 **SO-Arena 不只考静态分类，还涵盖越狱思维归因、终态相同的过程核验与多步沙盒决策；实测将 11 个领域自然分成三层。**
@@ -23773,8 +23773,8 @@ id: k6-so-examples
 ---
 
 id: k6-so-arena
-## 3 · 实证审计与能力边界：SO-Arena 榜单结论与基准局限性 (6)
-<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Tables 2, 5, 6 &amp; Appendices A–D</div><div class="bridge">下一节：<a href="#sl-k6-readout">开源架构如何实现单次前向读出与级联部署？</a></div></div>
+## 3 · 决策模型评测：SO-Arena 结果与局限 (6)
+<div class="sfoot"><div class="cite">Li, Dong, Feng, Li, Wang (2026). SO-Arena. arXiv 2611.15777, Tables 2, 5, 6 &amp; Appendices A–D</div><div class="bridge">下一节：<a href="#sl-k6-readout">开源决策模型怎么做读出、训练和路由？</a></div></div>
 
 **21 个模型盲测显示：开源 27B–31B 能力分已超过闭源 Jev，但可靠性与能力明显脱钩；同时 SO-Arena 自身也有四项局限需要留意。**
 
@@ -23841,7 +23841,7 @@ id: k6-so-arena
 ---
 
 id: k6-readout
-## 4 · 开源架构与级联部署：三种单次前向读出与双向掩码 (1)
+## 4 · 开源决策模型：三种单次前向读出方式 (1)
 <div class="sfoot"><div class="cite">Tang &amp; Zheng (arXiv 2609.32160, Sec. 3.3 &amp; Finding 1) · Fastino GLiDE · Perplexity pplx-decider · PelaAI KnowLine-31B · Shen OpenJev-4B</div></div>
 
 **要在单次前向中输出每个选项的概率，开源架构主要沿着“读出结构”与“双向注意力改造”两个维度展开：**
@@ -23900,7 +23900,7 @@ id: k6-readout
 
 ---
 id: k6-pipeline
-## 4 · 开源架构与级联部署：决策模型端到端训练与并行推理流程 (2)
+## 4 · 开源决策模型：完整训练与推理流程 (2)
 <div class="sfoot"><div class="cite">Synthesis of GLiDE · KnowLine-31B · pplx-decider · JevAny-27B · OpenJev-4B · THX-01 · SO-Arena (arXiv 2611.15777)</div></div>
 
 **综合上述架构与目标设计，构建一个兼顾准确率、校准与吞吐的决策模型，可分为依次耦合的五个环节：**
@@ -23986,7 +23986,7 @@ id: k6-pipeline
 
 ---
 id: k6-sys1
-## 4 · 开源架构与级联部署：System 1 / System 2 概率阈值级联 (3)
+## 4 · 开源决策模型：用概率阈值连接 System 1 与 System 2 (3)
 <div class="sfoot"><div class="cite">Demir (arXiv 2610.29961) · Yang et al. (arXiv 2610.24929) · Zhuang et al. (arXiv 2611.11480)</div><div class="bridge">下一节：<a href="#sl-k6-skydive-1">当输入从离散文本变为连续桌面视频流时，System 1 如何设计？</a></div></div>
 
 **单次前向决策模型无法替代需要多步综合的慢思考（System 2），但校准后的概率可直接充当两层系统之间的路由门控：**
@@ -24017,7 +24017,7 @@ id: k6-sys1
 
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.4">
   <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.42em .62em">
-    <b style="color:#b5452c">前提 1 · 先做本地重校准再设阈值</b><br>第 3 节审计表明原始概率尺度会随任务漂移（TREC DL21 原始 &gt;0.9 仅 66% 相关）；必须在目标业务几百条标注上拟合 Platt / 温度参数后再定放行线。
+    <b style="color:#b5452c">前提 1 · 先做本地重校准再设阈值</b><br>第 3 节评测表明原始概率尺度会随任务漂移（TREC DL21 原始 &gt;0.9 仅 66% 相关）；必须在目标业务几百条标注上拟合 Platt / 温度参数后再定放行线。
   </div>
   <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.42em .62em">
     <b style="color:#704c1d">前提 2 · 独立拒答门控防止强制误选</b><br><code>choice</code> 总会选出一项；须并行跑独立 <b>Companion Noul</b> 过滤域外输入，CaseHOLD 级联实测可将错误引用率从 <b>18.4% 降至 9.4%</b>。
@@ -24029,7 +24029,7 @@ id: k6-sys1
 
 ---
 id: k6-skydive-1
-## 5 · 连续模态 System 1：Skydive 全双工视频动作架构 (1)
+## 5 · 视频流 System 1：Skydive 实时桌面控制 (1)
 <div class="sfoot"><div class="cite">OpenAI (Dec 14, 2026). Skydive Computer Use (GPT-6.1 Terra) · OSWorld 2.1 Benchmarks</div></div>
 
 **前述决策模型处理的是离散状态与有界选项；OpenAI Skydive 将同一低延迟思路延伸到连续模态——把桌面控制从阻塞式“截屏→思考→点击”改造为全双工视听动作流。**
@@ -24103,7 +24103,7 @@ id: k6-skydive-1
 
 ---
 id: k6-skydive-2
-## 5 · 连续模态 System 1：流式上下文、节奏后训练与实时安全 (2)
+## 5 · 视频流 System 1：上下文压缩、操作节奏与安全门控 (2)
 <div class="sfoot"><div class="cite">OpenAI (Dec 2026). Skydive Computer Use · Hybrid System 1 / System 2 Agent Architectures</div></div>
 
 **以最高 ~300 次操作/分钟的速率持续控制操作系统，除了低延迟推理之外，还需要四项配套机制：**
