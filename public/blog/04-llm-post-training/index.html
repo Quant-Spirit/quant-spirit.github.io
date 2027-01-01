@@ -11862,20 +11862,54 @@ id: k6-dm2
 ---
 
 id: k6-dm2-rlcd
-## 2 · Calibration & objectives: RLCR vs. RLCD (2)
-<div class="sfoot"><div class="cite">Damani, Puri, Slocum, Shenfeld, Choshen, Kim, Andreas (2026). Beyond Binary Rewards (RLCR). ICLR 2026; arXiv 2507.16806 · TypeSafe (2026). Machine-learning primer. docs.typesafe.ai · Roitman (2026). arXiv 2610.33775, Table 3, Sec. 6.2.3</div></div>
+## 2 · Calibration & objectives: public calibrated RL (RLCR) vs. RLCD (2)
+<div class="sfoot"><div class="cite">Damani, Puri, Slocum, Shenfeld, Choshen, Kim, Andreas (2026). Beyond Binary Rewards (RLCR). ICLR 2026; arXiv 2507.16806 · TypeSafe (2026). Machine-learning primer · Roitman (2026). arXiv 2610.33775, Sec. 6.2.3</div></div>
 
-**RLCR and RLCD are different methods with similar names.**
+**The canonical public calibrated-RL method is RLCR, which adds a Brier term to generative RL; TypeSafe's closed RLCD instead drops free text and scores an option distribution directly.**
 
-| | RLCR (MIT, generative confidence RL) | RLCD (TypeSafe) |
-|---|---|---|
-| output | answer text plus a stated confidence $q$ | one probability per declared option |
-| reward | $\mathbb 1[\text{correct}]-(q-\mathbb 1[\text{correct}])^2$ | not published |
-| model | Qwen2.5-7B, GRPO | Jev; architecture not published |
-| paper, code | arXiv 2507.16806, open | none |
+<figure class="dg" style="margin:.04em 0 .12em"><svg viewBox="0 0 960 166" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:31cqh">
+  <defs>
+    <marker id="rlcr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="rlcr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="6" y="6" width="948" height="72" rx="8" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.3"/>
+    <text x="18" y="24" font-size="11" font-weight="700" fill="#2c4257">RLCR (Public Calibrated RL · MIT, ICLR 2026 · Qwen2.5-7B + GRPO, open paper &amp; code)</text>
+    <rect x="18" y="34" width="144" height="34" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="90" y="55" font-size="10" fill="#2c4257" text-anchor="middle">Prompt x</text>
+    <path d="M164,51 L190,51" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#rlcr-b)"/>
+    <rect x="194" y="34" width="334" height="34" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="361" y="55" font-size="9.7" fill="#333" text-anchor="middle">Autoreg: &lt;think&gt; → &lt;answer&gt; ŷ → &lt;analysis&gt; → &lt;confidence&gt; q</text>
+    <path d="M530,51 L556,51" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#rlcr-b)"/>
+    <rect x="560" y="34" width="382" height="34" rx="5" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="751" y="55" font-size="10" font-weight="700" fill="#2c4257" text-anchor="middle">Reward r = 𝟙[right] − (q − 𝟙[right])² (accuracy + Brier on q)</text>
+  </g>
+  <g data-ov="2-">
+    <rect x="6" y="88" width="948" height="72" rx="8" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <text x="18" y="106" font-size="11" font-weight="700" fill="#275637">RLCD (Closed Decision-Model Training · TypeSafe Jev · no public paper, arch, or loss)</text>
+    <rect x="18" y="116" width="144" height="34" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="90" y="137" font-size="10" fill="#275637" text-anchor="middle">State + {A, B, C}</text>
+    <path d="M164,133 L190,133" stroke="#39744c" stroke-width="1.7" marker-end="url(#rlcr-g)"/>
+    <rect x="194" y="116" width="334" height="34" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="361" y="137" font-size="9.8" fill="#333" text-anchor="middle">Single pass, no free text → option distribution (p<tspan baseline-shift="sub" font-size="72%">A</tspan>, p<tspan baseline-shift="sub" font-size="72%">B</tspan>, p<tspan baseline-shift="sub" font-size="72%">C</tspan>)</text>
+    <path d="M530,133 L556,133" stroke="#39744c" stroke-width="1.7" marker-end="url(#rlcr-g)"/>
+    <rect x="560" y="116" width="382" height="34" rx="5" fill="#e6f3e8" stroke="#39744c"/>
+    <text x="751" y="137" font-size="9.9" font-weight="700" fill="#275637" text-anchor="middle">Calibrates option distribution directly (closed; open derivation next)</text>
+  </g>
+</svg></figure>
 
-- RLCR scores one answer and the confidence attached to it. RLCD, as described, scores a distribution over options.
-- A survey lists the two together as "RLCD / RLCR" and adds a weight that the RLCR paper does not have. Read that formula as the survey's own.
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 .18em;font-size:.73em;line-height:1.4">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:7px;padding:.42em .65em">
+    <b style="color:#2c4257">How public calibrated RL (RLCR) works</b><br>RLCR keeps the standard generative LLM interface: after answering, the model states a scalar confidence <i>q</i> and trains via GRPO on <b>correctness + Brier loss</b>. It proves proper scoring plugs directly into LLM RL, while still paying full autoregressive decoding cost.
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:7px;padding:.42em .65em">
+    <b style="color:#275637">How decision-model RLCD differs</b><br>RLCR scores a single text answer and its verbalized scalar <i>q</i>; TypeSafe's RLCD targets a text-free decision interface, calibrating the full probability vector over declared options. The acronyms look alike, but the scored objects differ.
+  </div>
+</div>
+
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #986c34;border-radius:6px;padding:.34em .68em;font-size:.71em;line-height:1.36">
+  <b style="color:#704c1d">Literature note:</b> Roitman's survey (Sec. 6.2.3) merges both as "RLCD / RLCR" with a weight α that does not appear in Damani et al. Because RLCD itself is closed, the next slide derives how open work trains an option distribution directly under bandit feedback.
+</div>
 
 
 ---
@@ -22779,10 +22813,9 @@ id: ch-cal
 ---
 id: k6-map
 layout: full
-## System 1 与决策模型：五个部分如何衔接
+## System 1 与决策模型
 <div class="sfoot"><div class="bridge">下一页：<a href="#sl-k6-dm1">决策模型如何直接输出概率而非自由文本？</a></div></div>
 
-<figure class="fig smap"><svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System 1 与决策模型五个部分的逻辑衔接图"><defs><marker id="sm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g data-ov="1-" class="t1"><text class="bl" x="10" y="54">接口与理论</text><a href="#sl-k6-dm1"><g class="n"><rect x="170" y="22" width="230" height="54" rx="7"/><text x="182" y="44"><tspan class="num">1</tspan> 问题定义与接口</text><text x="182" y="64">概率输出 · 拒答 · Jev 推断</text></g></a><a href="#sl-k6-dm2"><g class="n"><rect x="440" y="22" width="230" height="54" rx="7"/><text x="452" y="44"><tspan class="num">2</tspan> 校准理论与训练目标</text><text x="452" y="64">恰当评分 · RLCD · 统一损失</text></g></a><a href="#sl-k6-dm3"><g class="n"><rect x="710" y="22" width="250" height="54" rx="7"/><text x="722" y="44"><tspan class="num">3</tspan> 实证审计与能力边界</text><text x="722" y="64">漂移 · 单步上限 · BCRL 反例</text></g></a><line class="e" x1="404" y1="49.0" x2="436" y2="49.0" marker-end="url(#sm-a)"/><line class="e" x1="674" y1="49.0" x2="706" y2="49.0" marker-end="url(#sm-a)"/></g><g data-ov="2-" class="t2"><line class="sep" x1="10" y1="104" x2="990" y2="104"/><text class="cn" x="500" y="98">↓ 如何用开源架构复现并级联部署，以及如何延伸到连续视听实时控制？</text><text class="bl" x="10" y="164">构建与延伸</text><a href="#sl-k6-readout"><g class="n"><rect x="170" y="132" width="350" height="54" rx="7"/><text x="182" y="154"><tspan class="num">4</tspan> 开源架构与级联部署</text><text x="182" y="174">读出结构 · SO-Arena · 五步流程 · S1/S2 级联</text></g></a><a href="#sl-k6-skydive-1"><g class="n"><rect x="570" y="132" width="390" height="54" rx="7"/><text x="582" y="154"><tspan class="num">5</tspan> 连续模态 System 1：实时视听动作流</text><text x="582" y="174">Skydive 全双工视频流 · KV 管理 · 高频安全</text></g></a><line class="e" x1="524" y1="159.0" x2="566" y2="159.0" marker-end="url(#sm-a)"/></g></svg><figcaption>点击方框跳转至对应小节。全章按“接口定义 → 校准理论 → 实证边界 → 开源构建与级联 → 连续视听控制”递进展开。</figcaption></figure>
 ---
 id: k6-dm1
 ## 1 · 问题定义与接口：概率即输出 (1)
@@ -22798,10 +22831,9 @@ id: k6-dm1
 
 ---
 
-## 1 · 问题定义与接口：Jev 的公开信息与边界 (2)
+## 1 · 问题定义与接口 (2)
 <div class="sfoot"><div class="cite">TypeSafe (2026). Jev documentation: Confidence, Models, Machine-learning primer. docs.typesafe.ai · Tang, Zheng (2026). Typed Decision Models: An Early Evidence Audit, Sec. 3.1. arXiv 2609.32160 · Roitman (2026). arXiv 2610.33775, Sec. 6.2</div></div>
 
-**关于 Jev，TypeSafe 公开了什么，又没有公开什么。**
 
 | | TypeSafe 的说法 | 是否公开？ |
 |---|---|---|
@@ -22813,12 +22845,11 @@ id: k6-dm1
 | benchmark | 无 | 否 |
 
 - “Confidence”把高出均匀分布的 $p_{\max}$ 做了重缩放：反映的是分布的尖锐度，而非答对的概率。官方未公布校准 benchmark；文档建议在用户自己的数据上设定阈值。
-- 一篇综述将带有线性头的编码器以及 Brier 或 log-loss reward 归于 TypeSafe，但 TypeSafe 公开资料中并无对应出处。
 
 
 ---
 
-## 1 · 问题定义与接口：封闭选项集与 Companion Noul 拒答 (3)
+## 1 · 问题定义与接口 (3)
 <div class="sfoot"><div class="cite">TypeSafe (2026). Jev documentation: Companion Noul pattern. docs.typesafe.ai · Antunes et al. (2026). Narrow Decision Models, Sec. 3, 10.4. arXiv 2610.25553</div></div>
 
 **choice 问题总会选出其中一个选项。“以上皆非”必须作为单独的问题提出。**
@@ -22979,20 +23010,54 @@ id: k6-dm2
 ---
 
 id: k6-dm2-rlcd
-## 2 · 校准理论与训练目标：RLCR 与 RLCD 的机制区别 (2)
-<div class="sfoot"><div class="cite">Damani, Puri, Slocum, Shenfeld, Choshen, Kim, Andreas (2026). Beyond Binary Rewards (RLCR). ICLR 2026; arXiv 2507.16806 · TypeSafe (2026). Machine-learning primer. docs.typesafe.ai · Roitman (2026). arXiv 2610.33775, Table 3, Sec. 6.2.3</div></div>
+## 2 · 校准理论与训练目标：公开校准 RL 方法（RLCR）与 RLCD 的差异 (2)
+<div class="sfoot"><div class="cite">Damani, Puri, Slocum, Shenfeld, Choshen, Kim, Andreas (2026). Beyond Binary Rewards (RLCR). ICLR 2026; arXiv 2507.16806 · TypeSafe (2026). Machine-learning primer · Roitman (2026). arXiv 2610.33775, Sec. 6.2.3</div></div>
 
-**RLCR 与 RLCD 名称相似，实为不同的方法。**
+**把严格恰当评分规则接入强化学习，最典型的公开方法是生成式校准 RL（RLCR）；而闭源决策模型所称的 RLCD 则将评分对象从“口述置信度”改成了“选项概率分布”。**
 
-| | RLCR（MIT，生成式置信度校准） | RLCD（TypeSafe） |
-|---|---|---|
-| 输出 | 回答文本及陈述置信度 $q$ | 每个已声明选项的概率 |
-| reward | $\mathbb 1[\text{correct}]-(q-\mathbb 1[\text{correct}])^2$ | 未公开 |
-| 模型 | Qwen2.5-7B，GRPO | Jev；架构未公开 |
-| 论文、代码 | arXiv 2507.16806，开源 | 无 |
+<figure class="dg" style="margin:.04em 0 .12em"><svg viewBox="0 0 960 166" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:31cqh">
+  <defs>
+    <marker id="rlcr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+    <marker id="rlcr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="6" y="6" width="948" height="72" rx="8" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.3"/>
+    <text x="18" y="24" font-size="11.2" font-weight="700" fill="#2c4257">RLCR（公开校准 RL · MIT，ICLR 2026 · Qwen2.5-7B + GRPO，论文与代码开源）</text>
+    <rect x="18" y="34" width="144" height="34" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="90" y="55" font-size="10.2" fill="#2c4257" text-anchor="middle">输入问题 x</text>
+    <path d="M164,51 L190,51" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#rlcr-b)"/>
+    <rect x="194" y="34" width="334" height="34" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="361" y="55" font-size="10" fill="#333" text-anchor="middle">自回归生成：&lt;think&gt; → &lt;answer&gt; ŷ → &lt;analysis&gt; → &lt;confidence&gt; q</text>
+    <path d="M530,51 L556,51" stroke="#4f6d8f" stroke-width="1.7" marker-end="url(#rlcr-b)"/>
+    <rect x="560" y="34" width="382" height="34" rx="5" fill="#eef4fa" stroke="#4f6d8f"/>
+    <text x="751" y="55" font-size="10.3" font-weight="700" fill="#2c4257" text-anchor="middle">奖励 r = 𝟙[正确] − (q − 𝟙[正确])²（正确性 + 口述 q 的 Brier 项）</text>
+  </g>
+  <g data-ov="2-">
+    <rect x="6" y="88" width="948" height="72" rx="8" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <text x="18" y="106" font-size="11.2" font-weight="700" fill="#275637">RLCD（闭源决策模型训练 · TypeSafe Jev · 未公开论文、架构与具体损失）</text>
+    <rect x="18" y="116" width="144" height="34" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="90" y="137" font-size="10.2" fill="#275637" text-anchor="middle">State + 选项 {A, B, C}</text>
+    <path d="M164,133 L190,133" stroke="#39744c" stroke-width="1.7" marker-end="url(#rlcr-g)"/>
+    <rect x="194" y="116" width="334" height="34" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="361" y="137" font-size="10.2" fill="#333" text-anchor="middle">单次前向，不生成自由文本 → 直接输出选项分布 (p<tspan baseline-shift="sub" font-size="72%">A</tspan>, p<tspan baseline-shift="sub" font-size="72%">B</tspan>, p<tspan baseline-shift="sub" font-size="72%">C</tspan>)</text>
+    <path d="M530,133 L556,133" stroke="#39744c" stroke-width="1.7" marker-end="url(#rlcr-g)"/>
+    <rect x="560" y="116" width="382" height="34" rx="5" fill="#e6f3e8" stroke="#39744c"/>
+    <text x="751" y="137" font-size="10.2" font-weight="700" fill="#275637" text-anchor="middle">直接对整个选项分布做校准评分（具体损失未公开；见下页开源推导）</text>
+  </g>
+</svg></figure>
 
-- RLCR 对单个回答及其附带的置信度评分。如官方所述，RLCD 对选项上的分布评分。
-- 一篇综述将两者并称为“RLCD / RLCR”，并引入了一个 RLCR 论文中并不存在的权重。该公式应视为综述作者自己的表述。
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 .18em;font-size:.73em;line-height:1.4">
+  <div style="background:#f3f7fb;border:1px solid #c3d4e6;border-top:3px solid #4f6d8f;border-radius:7px;padding:.42em .65em">
+    <b style="color:#2c4257">公开校准 RL（RLCR）的工作方式</b><br>作为开源标准方法，RLCR 不改生成式接口：让推理模型在答完题后额外输出口述置信度 <i>q</i>，用 <b>正确性 + Brier 校准项</b> 做 GRPO。这证明了恰当评分规则可直接接入大模型 RL，但仍需逐 token 生成完整推理文本。
+  </div>
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:7px;padding:.42em .65em">
+    <b style="color:#275637">与决策模型 RLCD 的本质分界</b><br>RLCR 评分的是“单个回答附带的一个口述数字 <i>q</i>”；而 Jev 宣称的 RLCD 面向无自由文本的决策接口，直接校准整个选项概率分布。二者缩写相近、目标对象不同。
+  </div>
+</div>
+
+<div style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #986c34;border-radius:6px;padding:.34em .68em;font-size:.71em;line-height:1.36">
+  <b style="color:#704c1d">文献核对提示：</b>Roitman 综述（Sec. 6.2.3）将两者并称为“RLCD / RLCR”并引入了 RLCR 原论文中并不存在的权重 α；查阅文献时需注意区分。既然 RLCD 未公开，下一页我们看开源社区如何对“选项分布”推导出等价于 Brier 梯度的 RL 奖励。
+</div>
 
 
 ---
