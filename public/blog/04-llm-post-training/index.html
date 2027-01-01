@@ -12367,7 +12367,7 @@ id: k6-pipeline
 ## 4 · Open decision models: overall architecture & pipeline (1)
 <div class="sfoot"><div class="cite">Synthesis of GLiDE · KnowLine-31B · pplx-decider · JevAny-27B · OpenJev-4B · THX-01 · SO-Arena (arXiv 2611.15777)</div></div>
 
-**Turning a general language model into a fast, calibrated open decision model splits into five coupled modules—unpacked one by one over the next four slides:**
+**Turning a general language model into a fast, calibrated open decision model splits into five coupled modules—unpacked one by one over the next six slides:**
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:43cqh"><defs><marker id="s1-u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
   <rect x="6" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
@@ -12505,14 +12505,137 @@ id: k6-readout
 </svg></figure>
 
 <div data-ov="2-" style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .72em;font-size:.72em;line-height:1.42">
-  <b style="color:#4f6d8f">Choosing a readout:</b> (1) pick a ~300M bidirectional encoder for ~10 ms edge routing; (2) pick a 4B–31B decoder for general accuracy; (3) Tang &amp; Zheng (Finding 1) find no consistent accuracy win yet for separate typed heads over option-token logits (AUROC 0.974 vs. 0.950)—the bigger lever is removing causal order bias (next slide).
+  <b style="color:#4f6d8f">Choosing a readout:</b> Option 1 simply takes softmax over letter logits; Options 2 and 3 add dedicated markers, interactors, or span-pooling heads (unpacked in detail on the next two slides). Tang &amp; Zheng (Finding 1) see no consistent accuracy win yet for separate typed heads over option-letter logits (AUROC 0.974 vs. 0.950).
+</div>
+
+
+---
+
+id: k6-readout-marker
+## 4 · Open decision models: readout 2 — marker tokens & option interactor (3)
+<div class="sfoot"><div class="cite">Shen (2026) OpenJev-4B · Perplexity pplx-decider (joint-chunked-readout-v1) · SimpleJev JevAny-27B · Tang &amp; Zheng (arXiv 2609.32160)</div></div>
+
+**Instead of reading vocabulary letter logits, append dedicated marker tokens after each option or question block and score their hidden states through an option interactor and decision head.**
+
+<figure class="dg" style="margin:.05em 0 .12em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
+  <defs>
+    <marker id="rm-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="rm-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="6" y="6" width="948" height="58" rx="8" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.2"/>
+    <text x="18" y="23" font-size="9.9" font-weight="700" fill="#2c4257">Step 1 · Insert readout marker tokens (multiple questions share one State prefix in a single prefill)</text>
+    <rect x="18" y="30" width="214" height="26" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="125" y="47" font-size="9.3" font-weight="700" fill="#2c4257" text-anchor="middle">[State + q] (shared KV prefix)</text>
+    <rect x="242" y="30" width="164" height="26" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="324" y="47" font-size="9.3" fill="#275637" text-anchor="middle">[Option 1 text] <tspan font-weight="700">&lt;M1&gt;</tspan></text>
+    <rect x="416" y="30" width="164" height="26" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="498" y="47" font-size="9.3" fill="#275637" text-anchor="middle">[Option 2 text] <tspan font-weight="700">&lt;M2&gt;</tspan></text>
+    <rect x="590" y="30" width="164" height="26" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="672" y="47" font-size="9.3" fill="#275637" text-anchor="middle">[Option 3 text] <tspan font-weight="700">&lt;M3&gt;</tspan></text>
+    <rect x="764" y="30" width="178" height="26" rx="5" fill="#fdf6f4" stroke="#d89b8e"/>
+    <text x="853" y="47" font-size="9.3" font-weight="700" fill="#b5452c" text-anchor="middle">[Abstain slot] &lt;M<tspan baseline-shift="sub" font-size="72%">null</tspan>&gt;</text>
+  </g>
+  <g data-ov="2-">
+    <path d="M324,66 L324,84" stroke="#39744c" stroke-width="1.6" marker-end="url(#rm-g)"/>
+    <path d="M498,66 L498,84" stroke="#39744c" stroke-width="1.6" marker-end="url(#rm-g)"/>
+    <path d="M672,66 L672,74 L518,74 L518,84" stroke="#39744c" stroke-width="1.5" fill="none" marker-end="url(#rm-g)"/>
+    <path d="M853,66 L853,74 L518,74" stroke="#39744c" stroke-width="1.5" fill="none"/>
+    <rect x="6" y="88" width="546" height="108" rx="8" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <text x="20" y="108" font-size="10.2" font-weight="700" fill="#275637">Step 2 · Extract marker states → Option Set Interactor</text>
+    <rect x="20" y="118" width="154" height="32" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="97" y="138" font-size="9.2" fill="#275637" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">1</tspan>, h<tspan baseline-shift="sub" font-size="72%">2</tspan>, h<tspan baseline-shift="sub" font-size="72%">3</tspan>, h<tspan baseline-shift="sub" font-size="72%">null</tspan> ∈ ℝ<tspan baseline-shift="super" font-size="72%">d</tspan></text>
+    <path d="M176,134 L198,134" stroke="#39744c" stroke-width="1.6" marker-end="url(#rm-g)"/>
+    <rect x="202" y="116" width="336" height="36" rx="5" fill="#dceddf" stroke="#39744c"/>
+    <text x="370" y="132" font-size="9.2" font-weight="700" fill="#1e492d" text-anchor="middle">2-layer pos-free self-attn (h<tspan baseline-shift="sub" font-size="72%">1</tspan> ↔ h<tspan baseline-shift="sub" font-size="72%">2</tspan> ↔ h<tspan baseline-shift="sub" font-size="72%">3</tspan> ↔ h<tspan baseline-shift="sub" font-size="72%">null</tspan>)</text>
+    <text x="370" y="147" font-size="8.6" fill="#275637" text-anchor="middle">Models overlap &amp; competition across candidates (permutation-equivariant)</text>
+    <text x="20" y="172" font-size="8.8" fill="#3a4740">• OpenJev-4B: 2-layer cross-option interactor; pplx-decider: joint-chunked parallel readout</text>
+    <text x="20" y="188" font-size="8.8" fill="#3a4740">• JevAny-27B: attaches &lt;0.5% lightweight block, keeping the base System 2 chat intact</text>
+  </g>
+  <g data-ov="3-">
+    <path d="M554,142 L584,142" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#rm-b)"/>
+    <rect x="588" y="88" width="366" height="108" rx="8" fill="#fcf7ec" stroke="#e6d3ad" stroke-width="1.3"/>
+    <text x="602" y="108" font-size="10.2" font-weight="700" fill="#704c1d">Step 3 · Shared decision head → calibrated probs</text>
+    <rect x="602" y="118" width="338" height="34" rx="5" fill="#fff" stroke="#986c34"/>
+    <text x="771" y="139" font-size="9.3" font-weight="700" fill="#704c1d" text-anchor="middle">s<tspan baseline-shift="sub" font-size="72%">i</tspan> = wᵀ h′<tspan baseline-shift="sub" font-size="72%">i</tspan> (or [255, d] head) → softmax(s)</text>
+    <text x="602" y="171" font-size="9" font-weight="700" fill="#275637">Output: (p<tspan baseline-shift="sub" font-size="72%">1</tspan>, p<tspan baseline-shift="sub" font-size="72%">2</tspan>, p<tspan baseline-shift="sub" font-size="72%">3</tspan>, p<tspan baseline-shift="sub" font-size="72%">null</tspan>) for any option count</text>
+    <text x="602" y="187" font-size="8.7" fill="#5b3f1a">Not bound to A–Z letter tokens; scales dynamically to 255+ choices</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .65em">
+    <b style="color:#275637">Strengths: dynamic options + equivariance + chat intact</b><br>Callers pass variable-length candidate sets plus an explicit <code>Null</code> slot per request; a position-free interactor keeps outputs permutation-equivariant; a &lt;0.5% attached block (JevAny) switches cleanly back to chat.
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.4em .65em">
+    <b style="color:#b5452c">Trade-offs: needs SFT warm-up &amp; upstream masking care</b><br>Freshly initialized heads lack pretrained logit calibration and require multi-format SFT warm-up; if the backbone remains strictly causal, early <code>&lt;M1&gt;</code> vectors still miss later option text before entering the interactor.
+  </div>
+</div>
+
+
+---
+
+id: k6-readout-encoder
+## 4 · Open decision models: readout 3 — bidirectional encoder & span pooling (4)
+<div class="sfoot"><div class="cite">HAL-X AI (2026). THX-01: 322M Multilingual Decision Model (mmBERT-base) · Tang &amp; Zheng (arXiv 2609.32160, Table 2)</div></div>
+
+**When a workflow needs ~10 ms edge latency without 30B world knowledge, a compact bidirectional encoder (322M mmBERT) encodes state and options jointly and scores pooled spans.**
+
+<figure class="dg" style="margin:.05em 0 .12em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
+  <defs>
+    <marker id="re-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#986c34"/></marker>
+    <marker id="re-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <g data-ov="1-">
+    <rect x="6" y="6" width="948" height="54" rx="8" fill="#fcf7ec" stroke="#e6d3ad" stroke-width="1.2"/>
+    <text x="18" y="23" font-size="9.9" font-weight="700" fill="#704c1d">Step 1 · Pack state, question, and all options into one fully bidirectional sequence (symmetric from layer 1)</text>
+    <rect x="18" y="30" width="54" height="23" rx="4" fill="#986c34"/><text x="45" y="45" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">[CLS]</text>
+    <rect x="78" y="30" width="234" height="23" rx="4" fill="#fff" stroke="#986c34"/><text x="195" y="45" font-size="9" fill="#333" text-anchor="middle">State (ticket / doc / JSON text)</text>
+    <rect x="318" y="30" width="128" height="23" rx="4" fill="#fff" stroke="#986c34"/><text x="382" y="45" font-size="9" fill="#704c1d" text-anchor="middle">[SEP] Question q</text>
+    <rect x="452" y="30" width="156" height="23" rx="4" fill="#f7ebd2" stroke="#986c34"/><text x="530" y="45" font-size="9" font-weight="700" fill="#704c1d" text-anchor="middle">[SEP] Option 1 span</text>
+    <rect x="614" y="30" width="156" height="23" rx="4" fill="#f7ebd2" stroke="#986c34"/><text x="692" y="45" font-size="9" font-weight="700" fill="#704c1d" text-anchor="middle">[SEP] Option 2 span</text>
+    <rect x="776" y="30" width="166" height="23" rx="4" fill="#f7ebd2" stroke="#986c34"/><text x="859" y="45" font-size="9" font-weight="700" fill="#704c1d" text-anchor="middle">[SEP] Option 3 span</text>
+  </g>
+  <g data-ov="2-">
+    <path d="M480,62 L480,79" stroke="#986c34" stroke-width="1.8" marker-end="url(#re-w)"/>
+    <rect x="6" y="83" width="464" height="113" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <text x="20" y="103" font-size="10.2" font-weight="700" fill="#2b3a4a">Step 2 · Bidirectional backbone + span pooling</text>
+    <rect x="20" y="113" width="436" height="32" rx="5" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="238" y="133" font-size="9.1" font-weight="700" fill="#704c1d" text-anchor="middle">22-layer mmBERT-base (307M backbone · 256k vocab · 100+ langs)</text>
+    <rect x="20" y="153" width="210" height="34" rx="5" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="125" y="168" font-size="9" font-weight="700" fill="#2c4257" text-anchor="middle">Pool query/state → h<tspan baseline-shift="sub" font-size="72%">q</tspan></text>
+    <text x="125" y="182" font-size="8.3" fill="#555" text-anchor="middle">Keep per-token states over State</text>
+    <rect x="246" y="153" width="210" height="34" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="351" y="168" font-size="9" font-weight="700" fill="#275637" text-anchor="middle">Pool option spans → h<tspan baseline-shift="sub" font-size="72%">1</tspan>, h<tspan baseline-shift="sub" font-size="72%">2</tspan>, h<tspan baseline-shift="sub" font-size="72%">3</tspan></text>
+    <text x="351" y="182" font-size="8.3" fill="#3a4740" text-anchor="middle">Mean / attention pool per option span</text>
+  </g>
+  <g data-ov="3-">
+    <path d="M472,140 L502,140" stroke="#39744c" stroke-width="1.8" marker-end="url(#re-g)"/>
+    <rect x="506" y="83" width="448" height="113" rx="8" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <text x="520" y="103" font-size="10.2" font-weight="700" fill="#275637">Step 3 · 15M typed decision heads (322M total)</text>
+    <rect x="520" y="113" width="420" height="34" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="530" y="128" font-size="9" font-weight="700" fill="#275637">Choice / Noul / Score: bilinear or MLP f(h<tspan baseline-shift="sub" font-size="72%">q</tspan>, h<tspan baseline-shift="sub" font-size="72%">i</tspan>) → softmax</text>
+    <text x="530" y="142" font-size="8.4" fill="#555">Trained with exact Log + Spherical − RPS proper scoring</text>
+    <rect x="520" y="153" width="420" height="34" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="530" y="168" font-size="9" font-weight="700" fill="#2c4257">Excerpt / Citation / Number: predict start/end spans on State</text>
+    <text x="530" y="182" font-size="8.4" fill="#555">Extracts verbatim offsets and numbers natively with zero generation</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .65em">
+    <b style="color:#275637">Speed &amp; calibration in practice (THX-01 322M)</b><br>Full bidirectionality removes order bias natively; runs at <b>~10 ms</b> per request on one GPU (<b>~1 ms</b> batched) and fits on CPUs; reaches <b>ECE ≈ 0.003</b> on internal support tickets (~75% auto-routed).
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.4em .65em">
+    <b style="color:#704c1d">Boundary: when to move up to 4B–31B decoders</b><br>300M encoders excel at high-QPS routing, multilingual triage, and verbatim extraction, but lag 4B–31B decoders on world knowledge, long cross-page context, and complex tool calls.
+  </div>
 </div>
 
 
 ---
 
 id: k6-bidir
-## 4 · Open decision models: module 1 — removing causal option-order bias (3)
+## 4 · Open decision models: module 1 — removing causal option-order bias (5)
 <div class="sfoot"><div class="cite">Fastino GLiDE · Perplexity pplx-decider · PelaAI KnowLine-31B · Sthanika Sieve-31B-v3 · NUS Jeva-4B · SO-Arena (arXiv 2611.15777)</div></div>
 
 **A standard decoder's causal mask lets Option C attend to A and B while Option A sees neither—open models remove this asymmetry in three ways.**
@@ -12589,7 +12712,7 @@ id: k6-bidir
 ---
 
 id: k6-data-train
-## 4 · Open decision models: modules 2–3 — data, soft targets & guardrails (4)
+## 4 · Open decision models: modules 2–3 — data, soft targets & guardrails (6)
 <div class="sfoot"><div class="cite">Fastino GLiDE · PelaAI KnowLine-31B · SimpleJev JevAny-27B · HAL-X THX-01 · Maio eve-rlcd · SO-Arena (arXiv 2611.15777)</div></div>
 
 **Modules 2 (data) and 3 (training) directly determine where a model lands on SO-Arena's two axes: teacher soft targets drive capability, while unanswerable negatives and proper scoring drive reliability.**
@@ -12642,7 +12765,7 @@ id: k6-data-train
 
 ---
 id: k6-sys1
-## 4 · Open decision models: modules 4–5 — recalibration & System 1/2 routing (5)
+## 4 · Open decision models: modules 4–5 — recalibration & System 1/2 routing (7)
 <div class="sfoot"><div class="cite">Demir (arXiv 2610.29961) · Yang et al. (arXiv 2610.24929) · Zhuang et al. (arXiv 2611.11480)</div><div class="bridge">Next: <a href="#sl-k6-skydive-1">How does System 1 extend from discrete text to live desktop video?</a></div></div>
 
 **Single-pass decision models cannot replace multi-step reasoning (System 2), but calibrated probabilities act as a direct threshold gate between the two tiers:**
@@ -23977,7 +24100,7 @@ id: k6-pipeline
 ## 4 · 开源决策模型：整体架构与训练推理流程 (1)
 <div class="sfoot"><div class="cite">Synthesis of GLiDE · KnowLine-31B · pplx-decider · JevAny-27B · OpenJev-4B · THX-01 · SO-Arena (arXiv 2611.15777)</div></div>
 
-**把通用语言模型改造成高准、高可靠、低延迟的开源决策模型，整体分为五个依次衔接的模块（接下来四页逐一拆解）：**
+**把通用语言模型改造成高准、高可靠、低延迟的开源决策模型，整体分为五个依次衔接的模块（接下来六页逐一拆解）：**
 
 <figure class="dg" style="margin:.04em 0 .1em"><svg viewBox="0 0 960 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:43cqh"><defs><marker id="s1-u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
   <rect x="6" y="6" width="176" height="214" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
@@ -24115,14 +24238,143 @@ id: k6-readout
 </svg></figure>
 
 <div data-ov="2-" style="background:#f7f5f0;border:1px solid #d8d3c8;border-left:4px solid #4f6d8f;border-radius:6px;padding:.38em .72em;font-size:.72em;line-height:1.42">
-  <b style="color:#4f6d8f">读出方式怎么选？</b> ① 追求极低延迟（~10 ms）选 300M 双向编码器；② 通用高准选 4B–31B 解码器；③ 现有对照（Tang &amp; Zheng Finding 1）显示，在合理基线下独立决策头相对选项字母 Logit 尚未展现稳定准确率优势（AUROC 0.974 vs. 0.950），真正拉开差距的是下一页要讲的<b>双向交互改造</b>。
+  <b style="color:#4f6d8f">读出方式怎么选？</b> 方法 ① 直接对词表里的字母 logit 做 softmax，结构最简单；方法 ② 与 ③ 需要专门设计标记位、交互器或区间池化头（接下来两页逐一展开）。现有对照（Tang &amp; Zheng Finding 1）显示，独立决策头相对字母 logit 尚未展现稳定准确率优势（AUROC 0.974 vs. 0.950）。
+</div>
+
+
+---
+
+id: k6-readout-marker
+## 4 · 开源决策模型：读出 ② 标记 Token 与选项交互器 (3)
+<div class="sfoot"><div class="cite">Shen (2026) OpenJev-4B · Perplexity pplx-decider (joint-chunked-readout-v1) · SimpleJev JevAny-27B · Tang &amp; Zheng (arXiv 2609.32160)</div></div>
+
+**不借用词表里的字母 token，而是在每个选项或问题块末尾插入专用标记 token，抽出隐状态送入选项交互器与决策头直接打分。**
+
+<figure class="dg" style="margin:.05em 0 .12em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
+  <defs>
+    <marker id="rm-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+    <marker id="rm-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f6d8f"/></marker>
+  </defs>
+  <!-- Step 1: Sequence with Marker Tokens -->
+  <g data-ov="1-">
+    <rect x="6" y="6" width="948" height="58" rx="8" fill="#f3f7fb" stroke="#c3d4e6" stroke-width="1.2"/>
+    <text x="18" y="23" font-size="10.2" font-weight="700" fill="#2c4257">Step 1 · 输入序列插入专用标记 Token（多题可共享同一 State 前缀，单次 prefill 并行读出）</text>
+    <rect x="18" y="30" width="214" height="26" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="125" y="47" font-size="9.6" font-weight="700" fill="#2c4257" text-anchor="middle">[State + 问题 q]（共享 KV 前缀）</text>
+    <rect x="242" y="30" width="164" height="26" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="324" y="47" font-size="9.5" fill="#275637" text-anchor="middle">[选项 1 文本] <tspan font-weight="700">&lt;M1&gt;</tspan></text>
+    <rect x="416" y="30" width="164" height="26" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="498" y="47" font-size="9.5" fill="#275637" text-anchor="middle">[选项 2 文本] <tspan font-weight="700">&lt;M2&gt;</tspan></text>
+    <rect x="590" y="30" width="164" height="26" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="672" y="47" font-size="9.5" fill="#275637" text-anchor="middle">[选项 3 文本] <tspan font-weight="700">&lt;M3&gt;</tspan></text>
+    <rect x="764" y="30" width="178" height="26" rx="5" fill="#fdf6f4" stroke="#d89b8e"/>
+    <text x="853" y="47" font-size="9.5" font-weight="700" fill="#b5452c" text-anchor="middle">[可选拒答槽] &lt;M<tspan baseline-shift="sub" font-size="72%">null</tspan>&gt;</text>
+  </g>
+  <!-- Step 2: Extract Hidden States & Option Set Interactor -->
+  <g data-ov="2-">
+    <path d="M324,66 L324,84" stroke="#39744c" stroke-width="1.6" marker-end="url(#rm-g)"/>
+    <path d="M498,66 L498,84" stroke="#39744c" stroke-width="1.6" marker-end="url(#rm-g)"/>
+    <path d="M672,66 L672,74 L518,74 L518,84" stroke="#39744c" stroke-width="1.5" fill="none" marker-end="url(#rm-g)"/>
+    <path d="M853,66 L853,74 L518,74" stroke="#39744c" stroke-width="1.5" fill="none"/>
+    <rect x="6" y="88" width="546" height="108" rx="8" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <text x="20" y="108" font-size="10.6" font-weight="700" fill="#275637">Step 2 · 抽取标记隐状态 → 选项交互器（Option Set Interactor）</text>
+    <rect x="20" y="118" width="154" height="32" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="97" y="138" font-size="9.5" fill="#275637" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">1</tspan>, h<tspan baseline-shift="sub" font-size="72%">2</tspan>, h<tspan baseline-shift="sub" font-size="72%">3</tspan>, h<tspan baseline-shift="sub" font-size="72%">null</tspan> ∈ ℝ<tspan baseline-shift="super" font-size="72%">d</tspan></text>
+    <path d="M176,134 L198,134" stroke="#39744c" stroke-width="1.6" marker-end="url(#rm-g)"/>
+    <rect x="202" y="116" width="336" height="36" rx="5" fill="#dceddf" stroke="#39744c"/>
+    <text x="370" y="132" font-size="9.6" font-weight="700" fill="#1e492d" text-anchor="middle">2 层无位置编码自注意力（h<tspan baseline-shift="sub" font-size="72%">1</tspan> ↔ h<tspan baseline-shift="sub" font-size="72%">2</tspan> ↔ h<tspan baseline-shift="sub" font-size="72%">3</tspan> ↔ h<tspan baseline-shift="sub" font-size="72%">null</tspan>）</text>
+    <text x="370" y="147" font-size="8.8" fill="#275637" text-anchor="middle">建模候选选项之间的语义重叠与竞争（置换等变）</text>
+    <text x="20" y="172" font-size="9.1" fill="#3a4740">• OpenJev-4B：2 层跨选项交互器；pplx-decider：joint-chunked 多题标记位并行读出</text>
+    <text x="20" y="188" font-size="9.1" fill="#3a4740">• JevAny-27B：仅在骨干上挂载 &lt;0.5% 参数轻量决策块，保留原模型 System 2 对话</text>
+  </g>
+  <!-- Step 3: Shared Decision Head & Softmax -->
+  <g data-ov="3-">
+    <path d="M554,142 L584,142" stroke="#4f6d8f" stroke-width="1.8" marker-end="url(#rm-b)"/>
+    <rect x="588" y="88" width="366" height="108" rx="8" fill="#fcf7ec" stroke="#e6d3ad" stroke-width="1.3"/>
+    <text x="602" y="108" font-size="10.6" font-weight="700" fill="#704c1d">Step 3 · 共享决策头 → 校准概率分布</text>
+    <rect x="602" y="118" width="338" height="34" rx="5" fill="#fff" stroke="#986c34"/>
+    <text x="771" y="139" font-size="9.6" font-weight="700" fill="#704c1d" text-anchor="middle">s<tspan baseline-shift="sub" font-size="72%">i</tspan> = wᵀ h′<tspan baseline-shift="sub" font-size="72%">i</tspan>（或 [255, d] 投影头）→ softmax(s)</text>
+    <text x="602" y="171" font-size="9.3" font-weight="700" fill="#275637">输出：(p<tspan baseline-shift="sub" font-size="72%">1</tspan>, p<tspan baseline-shift="sub" font-size="72%">2</tspan>, p<tspan baseline-shift="sub" font-size="72%">3</tspan>, p<tspan baseline-shift="sub" font-size="72%">null</tspan>)，选项个数动态可变</text>
+    <text x="602" y="187" font-size="9" fill="#5b3f1a">不依赖词表字母 A–Z，最多可扩展到数百个动态候选</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .65em">
+    <b style="color:#275637">核心优势：动态选项 + 置换等变 + 保对话</b><br>调用方每次请求可传入任意数量与长度的候选（含显式 <code>Null</code> 槽）；交互器不加位置编码，保证重排选项时分数同步重排；轻量外挂头（JevAny &lt;0.5%）可随时切回普通对话模式。
+  </div>
+  <div style="background:#fdf6f4;border:1px solid #e4c2ba;border-top:3px solid #b5452c;border-radius:6px;padding:.4em .65em">
+    <b style="color:#b5452c">工程代价：需要 SFT 预热 + 仍受上游掩码约束</b><br>随机初始化的交互器与决策头没有预训练校准先验，需较大规模多格式 SFT 预热；若解码器骨干本身未解除因果掩码，靠前的 <code>&lt;M1&gt;</code> 在进入交互器前仍看不到靠后的选项文本。
+  </div>
+</div>
+
+
+---
+
+id: k6-readout-encoder
+## 4 · 开源决策模型：读出 ③ 双向编码器与区间池化 (4)
+<div class="sfoot"><div class="cite">HAL-X AI (2026). THX-01: 322M Multilingual Decision Model (mmBERT-base) · Tang &amp; Zheng (arXiv 2609.32160, Table 2)</div></div>
+
+**当场景追求 ~10 ms 边缘延迟且不需要 30B 世界知识时，可直接用小型全双向编码器（如 322M mmBERT）一次编码全部状态与选项，按区间池化后打分。**
+
+<figure class="dg" style="margin:.05em 0 .12em"><svg viewBox="0 0 960 202" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:38cqh">
+  <defs>
+    <marker id="re-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#986c34"/></marker>
+    <marker id="re-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#39744c"/></marker>
+  </defs>
+  <!-- Step 1: Packed Sequence -->
+  <g data-ov="1-">
+    <rect x="6" y="6" width="948" height="54" rx="8" fill="#fcf7ec" stroke="#e6d3ad" stroke-width="1.2"/>
+    <text x="18" y="23" font-size="10.2" font-weight="700" fill="#704c1d">Step 1 · 状态、问题与所有选项拼成单条序列，送入全双向编码器（从第 1 层起全局互看）</text>
+    <rect x="18" y="30" width="54" height="23" rx="4" fill="#986c34"/><text x="45" y="45" font-size="9.2" font-weight="700" fill="#fff" text-anchor="middle">[CLS]</text>
+    <rect x="78" y="30" width="234" height="23" rx="4" fill="#fff" stroke="#986c34"/><text x="195" y="45" font-size="9.2" fill="#333" text-anchor="middle">State（工单 / 文档 / JSON 原文）</text>
+    <rect x="318" y="30" width="128" height="23" rx="4" fill="#fff" stroke="#986c34"/><text x="382" y="45" font-size="9.2" fill="#704c1d" text-anchor="middle">[SEP] 问题 q</text>
+    <rect x="452" y="30" width="156" height="23" rx="4" fill="#f7ebd2" stroke="#986c34"/><text x="530" y="45" font-size="9.2" font-weight="700" fill="#704c1d" text-anchor="middle">[SEP] 选项 1 区间</text>
+    <rect x="614" y="30" width="156" height="23" rx="4" fill="#f7ebd2" stroke="#986c34"/><text x="692" y="45" font-size="9.2" font-weight="700" fill="#704c1d" text-anchor="middle">[SEP] 选项 2 区间</text>
+    <rect x="776" y="30" width="166" height="23" rx="4" fill="#f7ebd2" stroke="#986c34"/><text x="859" y="45" font-size="9.2" font-weight="700" fill="#704c1d" text-anchor="middle">[SEP] 选项 3 区间</text>
+  </g>
+  <!-- Step 2: Bidirectional Encoder + Span Pooling -->
+  <g data-ov="2-">
+    <path d="M480,62 L480,79" stroke="#986c34" stroke-width="1.8" marker-end="url(#re-w)"/>
+    <rect x="6" y="83" width="464" height="113" rx="8" fill="#fbfaf7" stroke="#d8d3c8" stroke-width="1.3"/>
+    <text x="20" y="103" font-size="10.5" font-weight="700" fill="#2b3a4a">Step 2 · 双向骨干 + 区间向量池化（Span Pooling）</text>
+    <rect x="20" y="113" width="436" height="32" rx="5" fill="#fcf7ec" stroke="#e6d3ad"/>
+    <text x="238" y="133" font-size="9.4" font-weight="700" fill="#704c1d" text-anchor="middle">22 层 mmBERT-base（307M 骨干 · 256k 词表 · 100+ 语种）</text>
+    <rect x="20" y="153" width="210" height="34" rx="5" fill="#eef4fa" stroke="#c3d4e6"/>
+    <text x="125" y="168" font-size="9.2" font-weight="700" fill="#2c4257" text-anchor="middle">问题/状态池化 → h<tspan baseline-shift="sub" font-size="72%">q</tspan></text>
+    <text x="125" y="182" font-size="8.6" fill="#555" text-anchor="middle">同时保留 State 逐 token 隐状态</text>
+    <rect x="246" y="153" width="210" height="34" rx="5" fill="#eef6ef" stroke="#b5d6bc"/>
+    <text x="351" y="168" font-size="9.2" font-weight="700" fill="#275637" text-anchor="middle">各选项区间池化 → h<tspan baseline-shift="sub" font-size="72%">1</tspan>, h<tspan baseline-shift="sub" font-size="72%">2</tspan>, h<tspan baseline-shift="sub" font-size="72%">3</tspan></text>
+    <text x="351" y="182" font-size="8.6" fill="#3a4740" text-anchor="middle">按选项起止 span 做均值/注意力池化</text>
+  </g>
+  <!-- Step 3: Multi-Type 15M Decision Heads -->
+  <g data-ov="3-">
+    <path d="M472,140 L502,140" stroke="#39744c" stroke-width="1.8" marker-end="url(#re-g)"/>
+    <rect x="506" y="83" width="448" height="113" rx="8" fill="#eef6ef" stroke="#b5d6bc" stroke-width="1.3"/>
+    <text x="520" y="103" font-size="10.5" font-weight="700" fill="#275637">Step 3 · 15M 类型化决策头（合计 322M 参数）</text>
+    <rect x="520" y="113" width="420" height="34" rx="5" fill="#fff" stroke="#39744c"/>
+    <text x="530" y="128" font-size="9.3" font-weight="700" fill="#275637">Choice / Noul / Score：双线性或 MLP 打分 f(h<tspan baseline-shift="sub" font-size="72%">q</tspan>, h<tspan baseline-shift="sub" font-size="72%">i</tspan>) → softmax</text>
+    <text x="530" y="142" font-size="8.7" fill="#555">用 Log + Spherical − RPS 精确恰当评分训练，输出校准分布</text>
+    <rect x="520" y="153" width="420" height="34" rx="5" fill="#fff" stroke="#4f6d8f"/>
+    <text x="530" y="168" font-size="9.3" font-weight="700" fill="#2c4257">Excerpt / Citation / Number：在 State 隐状态上直接预测起止位</text>
+    <text x="530" y="182" font-size="8.7" fill="#555">原生抽取原文字符区间、引文与数值，零幻觉且不生成文本</text>
+  </g>
+</svg></figure>
+
+<div data-ov="3-" style="display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin:.08em 0 0;font-size:.71em;line-height:1.4">
+  <div style="background:#eef6ef;border:1px solid #b5d6bc;border-top:3px solid #39744c;border-radius:6px;padding:.4em .65em">
+    <b style="color:#275637">实测效率与校准（THX-01 322M）</b><br>全双向结构天然无顺序偏置；单卡 GPU 单次前向 <b>~10 ms</b>（批处理 <b>~1 ms/决策</b>），可在 CPU 边缘节点运行；内部工单路由实测 <b>ECE ≈ 0.003</b>，自动处理约 75% 高置信请求。
+  </div>
+  <div style="background:#fcf7ec;border:1px solid #e6d3ad;border-top:3px solid #986c34;border-radius:6px;padding:.4em .65em">
+    <b style="color:#704c1d">适用边界：何时必须换 4B–31B 解码器？</b><br>300M 级编码器擅长工单分类、多语分流、原文摘录等高并发路由；但世界知识、长上下文跨页关联与复杂工具选择明显弱于 4B–31B 解码器，超出范围时需升级骨干或交给 System 2。
+  </div>
 </div>
 
 
 ---
 
 id: k6-bidir
-## 4 · 开源决策模型：模块 ① 消除因果掩码的选项顺序偏置 (3)
+## 4 · 开源决策模型：模块 ① 消除因果掩码的选项顺序偏置 (5)
 <div class="sfoot"><div class="cite">Fastino GLiDE · Perplexity pplx-decider · PelaAI KnowLine-31B · Sthanika Sieve-31B-v3 · NUS Jeva-4B · SO-Arena (arXiv 2611.15777)</div></div>
 
 **解码器默认用下三角因果掩码：排在前面的选项 A 看不到 B 和 C，而 C 能看全 A 和 B——开源模型用三种方式消除这种顺序不对称。**
@@ -24208,7 +24460,7 @@ id: k6-bidir
 ---
 
 id: k6-data-train
-## 4 · 开源决策模型：模块 ②③ 数据构造、软蒸馏与防崩塌训练 (4)
+## 4 · 开源决策模型：模块 ②③ 数据构造、软蒸馏与防崩塌训练 (6)
 <div class="sfoot"><div class="cite">Fastino GLiDE · PelaAI KnowLine-31B · SimpleJev JevAny-27B · HAL-X THX-01 · Maio eve-rlcd · SO-Arena (arXiv 2611.15777)</div></div>
 
 **模块 ②（数据）与模块 ③（训练）直接决定了模型在 SO-Arena 两条轴上的去向：强教师软分布拉高能力，无解负样本与恰当评分守住可靠性。**
@@ -24265,7 +24517,7 @@ id: k6-data-train
 
 ---
 id: k6-sys1
-## 4 · 开源决策模型：模块 ④⑤ 本地重校准与 System 1/2 路由 (5)
+## 4 · 开源决策模型：模块 ④⑤ 本地重校准与 System 1/2 路由 (7)
 <div class="sfoot"><div class="cite">Demir (arXiv 2610.29961) · Yang et al. (arXiv 2610.24929) · Zhuang et al. (arXiv 2611.11480)</div><div class="bridge">下一节：<a href="#sl-k6-skydive-1">当输入从离散文本变为连续桌面视频流时，System 1 如何设计？</a></div></div>
 
 **单次前向决策模型无法替代需要多步综合的慢思考（System 2），但校准后的概率可直接充当两层系统之间的路由门控：**
