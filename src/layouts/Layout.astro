@@ -28,6 +28,60 @@ const {
   </head>
   <body>
     <slot />
+    <div class="site-fb-wrap" data-site-fb>
+      <div class="site-fb-pop" hidden>
+        <div class="site-fb-hd">
+          <span>Feedback &amp; Discussion / 反馈</span>
+          <button type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="site-fb-actions">
+          <a data-fb-issue target="_blank" rel="noopener noreferrer">
+            <span>Send Feedback / 提问建议</span><span>→</span>
+          </a>
+          <a data-fb-errata target="_blank" rel="noopener noreferrer">
+            <span>Report Errata / 勘误报错</span><span>→</span>
+          </a>
+          <a href="https://github.com/Quant-Spirit/quant-spirit.github.io/discussions" target="_blank" rel="noopener noreferrer">
+            <span>GitHub Discussions / 社区讨论</span><span>→</span>
+          </a>
+          <a href="https://github.com/Quant-Spirit/quant-spirit.github.io/edit/main/ERRATA.md" target="_blank" rel="noopener noreferrer">
+            <span>Suggest Fix via PR (ERRATA.md)</span><span>→</span>
+          </a>
+        </div>
+      </div>
+      <button type="button" class="site-fb-btn" aria-expanded="false">Feedback</button>
+    </div>
+    <script is:inline>
+      (function () {
+        var wrap = document.querySelector('[data-site-fb]');
+        if (!wrap) return;
+        var btn = wrap.querySelector('.site-fb-btn');
+        var pop = wrap.querySelector('.site-fb-pop');
+        var repo = 'Quant-Spirit/quant-spirit.github.io';
+        function sync() {
+          var page = location.pathname || '/';
+          var baseBody = '**Page:** ' + location.href + '\n\n';
+          pop.querySelector('[data-fb-issue]').href =
+            'https://github.com/' + repo + '/issues/new?labels=feedback&title=' +
+            encodeURIComponent('[Feedback] ' + page) + '&body=' +
+            encodeURIComponent(baseBody + '### Feedback or Question / 反馈与建议\n\n');
+          pop.querySelector('[data-fb-errata]').href =
+            'https://github.com/' + repo + '/issues/new?labels=errata&title=' +
+            encodeURIComponent('[Errata] ' + page) + '&body=' +
+            encodeURIComponent(baseBody + '### Issue / 勘误说明\n\n### Suggested fix / 建议修改\n\n');
+        }
+        function setOpen(open) {
+          pop.hidden = !open;
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) sync();
+        }
+        btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(pop.hidden); });
+        pop.addEventListener('click', function (e) { e.stopPropagation(); });
+        pop.querySelector('.site-fb-hd button').addEventListener('click', function () { setOpen(false); });
+        document.addEventListener('click', function () { if (!pop.hidden) setOpen(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) setOpen(false); });
+      })();
+    </script>
   </body>
 </html>
 
@@ -92,5 +146,81 @@ const {
   ::selection {
     background: rgba(29, 78, 216, 0.16);
     color: var(--text);
+  }
+
+  .site-fb-wrap {
+    position: fixed;
+    right: 1.2rem;
+    bottom: 1.2rem;
+    z-index: 95;
+  }
+  .site-fb-btn {
+    font: 500 0.84rem/1 var(--font);
+    color: var(--accent);
+    background: var(--bg-card);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 0.56rem 1rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  }
+  .site-fb-btn:hover {
+    border-color: var(--accent);
+    background: #ffffff;
+    transform: translateY(-1px);
+  }
+  .site-fb-pop {
+    position: absolute;
+    right: 0;
+    bottom: 2.9rem;
+    width: min(295px, calc(100vw - 2.4rem));
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 0.9rem;
+    box-shadow: 0 14px 36px rgba(17, 24, 39, 0.12);
+  }
+  .site-fb-pop[hidden] {
+    display: none;
+  }
+  .site-fb-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.6rem;
+  }
+  .site-fb-hd button {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+  .site-fb-actions {
+    display: grid;
+    gap: 0.42rem;
+  }
+  .site-fb-actions a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.52rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+  .site-fb-actions a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #ffffff;
   }
 </style>

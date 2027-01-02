@@ -1,0 +1,24 @@
+name: Lecture / Blog Errata
+description: Report a typo, math error, broken link, citation gap, or translation issue
+title: "[Errata] "
+labels: ["errata"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Post, Chapter & Slide
+      placeholder: e.g. 04-llm-post-training / Ch3 / Slide 42 (ZH)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Issue description / 勘误说明
+      placeholder: Describe what looks wrong (or paste the quoted sentence).
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested correction / 建议修改
+      placeholder: Optional proposed wording, equation fix, or reference link.

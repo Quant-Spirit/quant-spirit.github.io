@@ -1,0 +1,17 @@
+name: Reader Feedback & Questions
+description: Share feedback, ask technical questions, or suggest new topics/papers to cover
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Related page or lecture (optional)
+      placeholder: e.g. 03-predictive-fm, 04-llm-post-training, or general site
+  - type: textarea
+    id: message
+    attributes:
+      label: Feedback, question, or suggestion / 反馈与建议
+      placeholder: Share your thoughts, technical questions, or papers you'd like to see covered.
+    validations:
+      required: true

@@ -2122,5 +2122,52 @@
       }
     });
   </script>
+<!-- qs-feedback-start -->
+<style data-qs-fb>
+.qs-fb-wrap{position:fixed;right:3.4rem;bottom:1.2rem;z-index:9990;font-family:Inter,system-ui,sans-serif}
+.qs-fb-btn{font:600 13px/1 Inter,system-ui,sans-serif;color:#1d4ed8;background:#fff;border:1px solid rgba(29,78,216,.3);border-radius:999px;padding:9px 15px;cursor:pointer;box-shadow:0 6px 20px rgba(15,23,42,.12)}
+.qs-fb-btn:hover{border-color:#1d4ed8;background:#f8fafc}
+.qs-fb-pop{position:absolute;right:0;bottom:44px;width:min(300px,calc(100vw - 2.4rem));background:#fff;color:#14181f;border:1px solid #d2ccc0;border-radius:12px;padding:14px;box-shadow:0 14px 36px rgba(15,23,42,.16)}
+.qs-fb-pop[hidden]{display:none}
+.qs-fb-hd{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13.5px;margin-bottom:8px}
+.qs-fb-hd button{border:0;background:transparent;color:#5b6472;cursor:pointer;font-size:17px;line-height:1}
+.qs-fb-actions{display:grid;gap:7px}
+.qs-fb-actions a{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid #e5e1d8;background:#faf9f6;color:#14181f;text-decoration:none;font-size:12.5px;font-weight:500}
+.qs-fb-actions a:hover{border-color:#1d4ed8;color:#1d4ed8;background:#fff}
+.qs-fb-tip{margin-top:8px;padding-top:8px;border-top:1px solid #e5e1d8;font-size:11px;color:#5b6472;line-height:1.45}
+</style>
+<div class="qs-fb-wrap">
+  <div class="qs-fb-pop" hidden>
+    <div class="qs-fb-hd"><span>Feedback &amp; Errata / 反馈</span><button type="button" aria-label="Close">&times;</button></div>
+    <div class="qs-fb-actions">
+      <a data-kind="errata" target="_blank" rel="noopener noreferrer"><span>Report Errata / 勘误报错</span><span>&rarr;</span></a>
+      <a data-kind="feedback" target="_blank" rel="noopener noreferrer"><span>Feedback &amp; Questions / 提问建议</span><span>&rarr;</span></a>
+      <a href="https://github.com/Quant-Spirit/quant-spirit.github.io/discussions" target="_blank" rel="noopener noreferrer"><span>GitHub Discussions / 社区讨论</span><span>&rarr;</span></a>
+      <a href="https://github.com/Quant-Spirit/quant-spirit.github.io/edit/main/ERRATA.md" target="_blank" rel="noopener noreferrer"><span>Suggest Fix via PR (ERRATA.md)</span><span>&rarr;</span></a>
+    </div>
+    <div class="qs-fb-tip">Tip: Select any text to highlight &amp; leave Notion-style inline comments (Hypothes.is, supports LaTeX).</div>
+  </div>
+  <button type="button" class="qs-fb-btn">Feedback</button>
+</div>
+<script data-qs-fb>
+(function(){
+  var wrap=document.querySelector('.qs-fb-wrap'),btn=wrap.querySelector('.qs-fb-btn'),pop=wrap.querySelector('.qs-fb-pop'),sel='';
+  document.addEventListener('selectionchange',function(){var s=String(window.getSelection()||'').trim();if(s)sel=s.slice(0,400);});
+  function url(k){
+    var b='**Article:** '+document.title+'\n**URL:** '+location.href+'\n\n'+(sel?'### Highlighted text\n> '+sel.replace(/\n+/g,'\n> ')+'\n\n':'')+(k==='errata'?'### Issue / 勘误说明\n\n### Suggested fix / 建议修改\n':'### Feedback or Question / 反馈与提问\n');
+    return 'https://github.com/Quant-Spirit/quant-spirit.github.io/issues/new?labels='+k+'&title='+encodeURIComponent((k==='errata'?'[Errata] ':'[Feedback] ')+document.title)+'&body='+encodeURIComponent(b);
+  }
+  function toggle(o){pop.hidden=!o;if(o){pop.querySelector('a[data-kind="errata"]').href=url('errata');pop.querySelector('a[data-kind="feedback"]').href=url('feedback');}}
+  btn.addEventListener('click',function(e){e.stopPropagation();toggle(pop.hidden);});
+  pop.addEventListener('click',function(e){e.stopPropagation();});
+  pop.querySelector('.qs-fb-hd button').addEventListener('click',function(){toggle(false);});
+  document.addEventListener('click',function(){if(!pop.hidden)toggle(false);});
+})();
+</script>
+<script type="application/json" class="js-hypothesis-config">
+{"openSidebar":false,"showHighlights":true,"enableExperimentalNewNoteButton":true}
+</script>
+<script src="https://hypothes.is/embed.js" async></script>
+<!-- qs-feedback-end -->
 </body>
 </html>

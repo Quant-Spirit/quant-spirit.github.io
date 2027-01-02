@@ -7738,6 +7738,8 @@ else boot();
 
 </script>
 <style data-reader>
+.ctl { opacity: .62; }
+.ctl:hover, .ctl.fb-open { opacity: 1; }
 .ctl button[data-act="mode"],
 .ctl button[data-act="presenter"],
 .ctl button[data-act="notes"] { display: none; }
@@ -7747,8 +7749,47 @@ else boot();
   text-decoration: none; display: inline-flex; align-items: center; gap: .3em;
 }
 .ctl a.ctl-link:hover { background: var(--bg-soft); border-color: var(--accent); color: var(--accent); }
-/* Leave room on the right edge for the Hypothes.is annotation strip */
-.lang-fixed { right: 56px !important; }
+.ctl button.ctl-fb-btn {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+  color: var(--accent);
+}
+.ctl-fb-pop {
+  position: fixed; right: 3.4rem; bottom: 3.3rem; z-index: 80;
+  width: min(300px, calc(100vw - 2rem));
+  background: var(--bg); color: var(--fg);
+  border: 1px solid var(--rule); border-radius: .65rem;
+  box-shadow: 0 12px 32px rgb(15 23 42 / .14);
+  padding: .85rem .9rem; font: 400 12.5px/1.45 var(--sans);
+}
+.ctl-fb-pop[hidden] { display: none; }
+.ctl-fb-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 650; font-size: 13px; margin-bottom: .35rem; color: var(--fg);
+}
+.ctl-fb-hd button {
+  border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  font-size: 15px; line-height: 1; padding: 2px 4px;
+}
+.ctl-fb-sub { font-size: 11.5px; color: var(--muted); margin-bottom: .6rem; }
+.ctl-fb-quote {
+  font-size: 11px; color: var(--muted); background: var(--bg-soft);
+  border-left: 2.5px solid var(--accent); padding: .3rem .5rem; border-radius: 0 4px 4px 0;
+  margin-bottom: .6rem; max-height: 3.6em; overflow: hidden; text-overflow: ellipsis;
+}
+.ctl-fb-actions { display: grid; gap: .4rem; }
+.ctl-fb-actions a {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .48rem .65rem; border-radius: .42rem; text-decoration: none;
+  border: 1px solid var(--rule); background: var(--bg-soft); color: var(--fg);
+  font-weight: 550; font-size: 12px;
+}
+.ctl-fb-actions a:hover { border-color: var(--accent); color: var(--accent); background: var(--bg); }
+.ctl-fb-tip {
+  margin-top: .55rem; padding-top: .5rem; border-top: 1px solid var(--rule);
+  font-size: 11px; color: var(--muted); line-height: 1.4;
+}
+/* Leave room on the right edge for the Hypothes.is annotation tab */
+.lang-fixed { right: 56px; }
 .ctl { right: 3.4rem; }
 </style>
 <script data-reader>
@@ -7768,19 +7809,34 @@ addEventListener('load', function () {
     ctl.insertBefore(a, ctl.firstChild);
   }
   if (ctl && cfg.errata) {
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.title = 'Report a typo, math issue, or suggest a fix via GitHub (auto-quotes selected text)';
-    btn.textContent = 'Errata';
-    btn.addEventListener('click', function (e) {
-      e.preventDefault(); e.stopPropagation();
+    var lastSel = '';
+    document.addEventListener('selectionchange', function () {
+      var s = window.getSelection ? String(window.getSelection()).trim() : '';
+      if (s) lastSel = s.slice(0, 400);
+    });
+    var pop = document.createElement('div');
+    pop.className = 'ctl-fb-pop';
+    pop.hidden = true;
+    pop.innerHTML =
+      '<div class="ctl-fb-hd"><span>Feedback &amp; Errata / 反馈</span><button type="button" aria-label="Close">&times;</button></div>' +
+      '<div class="ctl-fb-sub"></div>' +
+      '<div class="ctl-fb-quote" hidden></div>' +
+      '<div class="ctl-fb-actions">' +
+        '<a data-kind="errata" target="_blank" rel="noopener noreferrer"><span>Report Errata / 勘误报错</span><span>&rarr;</span></a>' +
+        '<a data-kind="feedback" target="_blank" rel="noopener noreferrer"><span>Feedback &amp; Questions / 提问建议</span><span>&rarr;</span></a>' +
+        '<a data-kind="pr" target="_blank" rel="noopener noreferrer"><span>Suggest Fix via PR (ERRATA.md)</span><span>&rarr;</span></a>' +
+      '</div>' +
+      (cfg.annotate ? '<div class="ctl-fb-tip">Tip: Select any text on a slide to highlight &amp; leave Notion-style inline comments (or click the top-right tab).</div>' : '');
+    document.body.appendChild(pop);
+
+    function buildIssueUrl(kind) {
       var s = d.slides[d.i] || {};
       var rawLang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
       var lang = rawLang.indexOf('zh') === 0 ? 'zh' : 'en';
       var slideNo = (d.i + 1) + '/' + d.slides.length;
       var slideTitle = (s.title || '').trim();
-      var sel = window.getSelection ? String(window.getSelection()).trim().slice(0, 400) : '';
-      var title = '[Errata] ' + document.title + ' — Slide ' + slideNo + (slideTitle ? ' (' + slideTitle + ')' : '');
+      var prefix = kind === 'errata' ? '[Errata] ' : '[Feedback] ';
+      var title = prefix + document.title + ' — Slide ' + slideNo + (slideTitle ? ' (' + slideTitle + ')' : '');
       var lines = [
         '**Chapter:** ' + document.title,
         '**Slide:** ' + slideNo + (slideTitle ? ' — ' + slideTitle : ''),
@@ -7788,21 +7844,56 @@ addEventListener('load', function () {
         '**URL:** ' + location.href,
         ''
       ];
-      if (sel) {
-        lines.push('### Highlighted text / 选中内容', '> ' + sel.replace(/\n+/g, '\n> '), '');
+      if (lastSel) lines.push('### Highlighted text / 选中内容', '> ' + lastSel.replace(/\n+/g, '\n> '), '');
+      if (kind === 'errata') {
+        lines.push('### Issue / 勘误说明', '', '### Suggested fix / 建议修改', '');
+      } else {
+        lines.push('### Feedback or Question / 反馈与提问', '');
       }
-      lines.push(
-        '### Issue / 勘误说明',
-        '<!-- Describe the typo, equation/citation error, or layout issue -->',
-        '',
-        '### Suggested fix / 建议修改',
-        ''
-      );
-      var url = 'https://github.com/' + cfg.errata + '/issues/new?labels=errata&title=' +
-        encodeURIComponent(title) + '&body=' + encodeURIComponent(lines.join('\n'));
-      window.open(url, '_blank', 'noopener,noreferrer');
+      return 'https://github.com/' + cfg.errata + '/issues/new?labels=' + encodeURIComponent(kind) +
+        '&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(lines.join('\n'));
+    }
+
+    function syncPop() {
+      var s = d.slides[d.i] || {};
+      var slideNo = (d.i + 1) + '/' + d.slides.length;
+      var slideTitle = (s.title || '').trim();
+      pop.querySelector('.ctl-fb-sub').textContent = 'Slide ' + slideNo + (slideTitle ? ' · ' + slideTitle : '');
+      var q = pop.querySelector('.ctl-fb-quote');
+      if (lastSel) { q.hidden = false; q.textContent = '“' + lastSel.slice(0, 140) + (lastSel.length > 140 ? '…' : '') + '”'; }
+      else q.hidden = true;
+      pop.querySelector('a[data-kind="errata"]').href = buildIssueUrl('errata');
+      pop.querySelector('a[data-kind="feedback"]').href = buildIssueUrl('feedback');
+      pop.querySelector('a[data-kind="pr"]').href = 'https://github.com/' + cfg.errata + '/edit/main/ERRATA.md';
+    }
+
+    function setOpen(open) {
+      pop.hidden = !open;
+      ctl.classList.toggle('fb-open', open);
+      if (open) syncPop();
+    }
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ctl-fb-btn';
+    btn.title = 'Send feedback, ask a question, or report errata';
+    btn.textContent = 'Feedback';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var liveSel = window.getSelection ? String(window.getSelection()).trim() : '';
+      if (liveSel) lastSel = liveSel.slice(0, 400);
+      setOpen(pop.hidden);
     });
     ctl.appendChild(btn);
+
+    pop.addEventListener('click', function (e) { e.stopPropagation(); });
+    pop.querySelector('.ctl-fb-hd button').addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('click', function (e) {
+      if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) setOpen(false);
+    });
+    addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !pop.hidden) { e.stopImmediatePropagation(); e.preventDefault(); setOpen(false); }
+    }, true);
   }
   if (cfg.index) {
     addEventListener('keydown', function (e) {
@@ -7826,7 +7917,7 @@ addEventListener('keydown', function (e) {
 }, true);
 </script>
 <script type="application/json" class="js-hypothesis-config">
-{"openSidebar":false,"showHighlights":true,"enableExperimentalNewNoteButton":true,"theme":"clean"}
+{"openSidebar":false,"showHighlights":true,"enableExperimentalNewNoteButton":true}
 </script>
 <script src="https://hypothes.is/embed.js" async></script>
 </body>
